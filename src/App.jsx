@@ -33,6 +33,7 @@ import ForexSection from "./components/forex/ForexSection.jsx";
 import { Card3DTilt } from "./components/3d/index.js";
 import CalmDualGateway3D from "./components/CalmDualGateway3D.jsx";
 import CalmIpoBullBackdrop from "./components/animations/CalmIpoBullBackdrop.jsx";
+import AutoPauseVideo from "./components/AutoPauseVideo.jsx";
 
 /* =====================================================================
    BRAND TOKENS
@@ -8814,10 +8815,10 @@ export default function App() {
         {/* MAIN */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* HEADER */}
-          <header className="flex flex-col border-b sticky top-0 z-20 backdrop-blur-lg max-w-full"
+          <header className="flex flex-col border-b sticky top-0 z-20 max-w-full"
             style={{ 
               borderColor: dark ? "rgba(45,64,86,0.9)" : "rgba(11, 31, 51, 0.08)", 
-              background: dark ? "rgba(13,21,36,0.92)" : "rgba(245, 247, 244, 0.85)" 
+              background: dark ? "rgba(13,21,36,0.97)" : "rgba(245, 247, 244, 0.97)" 
             }}>
             {/* Top Navigation Row */}
             <div className="flex items-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-5 py-2 sm:py-3 w-full max-w-full min-w-0">
@@ -9202,12 +9203,8 @@ export default function App() {
                           </span>
                         </div>
 
-                        {/* Crisp Distinct Market Video Display (Instant Poster, No Black Screen) */}
-                        <video
-                          autoPlay
-                          loop
-                          muted
-                          playsInline
+                        {/* Crisp Distinct Market Video Display (Auto-pauses offscreen) */}
+                        <AutoPauseVideo
                           preload="auto"
                           poster="/videos/hero-market-poster.jpg"
                           className="w-full h-44 object-cover"

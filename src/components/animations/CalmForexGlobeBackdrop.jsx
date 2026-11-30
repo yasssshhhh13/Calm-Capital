@@ -21,13 +21,13 @@ export const CalmForexGlobeBackdrop = memo(function CalmForexGlobeBackdrop({
         <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/[0.03] via-transparent to-blue-500/[0.04]" />
       )}
 
-      {/* Hardware-Accelerated Ambient Glowing Mesh */}
+      {/* Hardware-Accelerated Ambient Glowing Mesh (Pure radial gradient, zero blur filter) */}
       {dark && (
-        <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-30">
+        <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-45">
           <div
-            className="absolute -right-20 -top-20 w-[400px] h-[400px] rounded-full blur-[70px]"
+            className="absolute -right-20 -top-20 w-[400px] h-[400px] rounded-full"
             style={{
-              background: "radial-gradient(circle, rgba(28, 155, 218, 0.3) 0%, rgba(14, 165, 233, 0.15) 40%, transparent 70%)"
+              background: "radial-gradient(circle, rgba(28, 155, 218, 0.28) 0%, rgba(14, 165, 233, 0.12) 40%, transparent 70%)"
             }}
           />
         </div>
@@ -38,8 +38,8 @@ export const CalmForexGlobeBackdrop = memo(function CalmForexGlobeBackdrop({
         
         {/* Deep Cyber Radial Glow */}
         <div
-          className={`absolute w-[300px] sm:w-[400px] h-[300px] sm:h-[400px] rounded-full blur-2xl ${
-            dark ? "opacity-60" : "opacity-25"
+          className={`absolute w-[300px] sm:w-[400px] h-[300px] sm:h-[400px] rounded-full ${
+            dark ? "opacity-65" : "opacity-30"
           }`}
           style={{
             background: dark

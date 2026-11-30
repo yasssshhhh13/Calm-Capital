@@ -3,7 +3,7 @@ import {
   Globe, Shield, TrendingUp, TrendingDown, Activity, Zap,
   BarChart2, ArrowRight, Calendar, BookOpen, Layers, CheckCircle2, Calculator
 } from "lucide-react";
-import CalmForexGlobeBackdrop from "../animations/CalmForexGlobeBackdrop";
+import AutoPauseVideo from "../AutoPauseVideo";
 import { fetchLiveForexRates } from "../../services/forexLiveRates.js";
 
 // Real Live Trading Pairs (Updated dynamically from institutional exchange feeds)
@@ -84,46 +84,82 @@ const INITIAL_TRADING_PAIRS = [
 
 /**
  * Desktop-Only 3D Kinetic Orbital Stage
- * Isolated in its own component so continuous rotation does NOT re-render the left editorial text or metrics.
+ * Uses direct DOM transforms in requestAnimationFrame with ZERO React re-renders.
  */
 const DesktopKinetic3DOrbit = memo(function DesktopKinetic3DOrbit({ selectedCurrency, onSelectCurrency, currencies = INITIAL_TRADING_PAIRS }) {
-  const [rotationAngle, setRotationAngle] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
+  const hoveredRef = useRef(false);
+  const angleRef = useRef(0);
+  const outerRingRef = useRef(null);
+  const innerRingRef = useRef(null);
+  const nodeRefs = useRef([]);
 
   useEffect(() => {
-    if (isHovered) return;
-    const interval = setInterval(() => {
-      setRotationAngle((prev) => (prev + 0.5) % 360);
-    }, 50);
-    return () => clearInterval(interval);
-  }, [isHovered]);
+    let rafId;
+    let lastTime = performance.now();
+
+    const tick = (now) => {
+      const dt = Math.min(now - lastTime, 50);
+      lastTime = now;
+
+      if (!hoveredRef.current) {
+        angleRef.current = (angleRef.current + dt * 0.012) % 360;
+        const a = angleRef.current;
+
+        if (outerRingRef.current) {
+          outerRingRef.current.style.transform = `rotateX(62deg) rotateZ(${(a * 0.7).toFixed(1)}deg)`;
+        }
+        if (innerRingRef.current) {
+          innerRingRef.current.style.transform = `rotateX(62deg) rotateZ(${(-a * 0.9).toFixed(1)}deg)`;
+        }
+
+        const radius = 120;
+        for (let idx = 0; idx < currencies.length; idx++) {
+          const el = nodeRefs.current[idx];
+          if (!el) continue;
+          const angleRad = ((idx * 60 + a) * Math.PI) / 180;
+          const xPos = Math.cos(angleRad) * radius;
+          const yPos = Math.sin(angleRad) * (radius * 0.45);
+          const isFront = Math.sin(angleRad) > 0;
+          const scale = isFront ? 1.04 : 0.86;
+          el.style.transform = `translate3d(${xPos.toFixed(1)}px, ${yPos.toFixed(1)}px, 0) scale(${scale})`;
+          el.style.zIndex = currencies[idx]?.code === selectedCurrency.code ? "40" : isFront ? "30" : "10";
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [currencies.length, selectedCurrency.code]);
 
   return (
     <div
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseEnter={() => { hoveredRef.current = true; }}
+      onMouseLeave={() => { hoveredRef.current = false; }}
       className="relative w-full max-w-[340px] aspect-square flex items-center justify-center [perspective:1000px] select-none"
     >
       {/* Outer Orbit Ring */}
       <div
-        className="absolute inset-0 rounded-full border border-dashed border-teal-500/25 dark:border-teal-400/25 pointer-events-none will-change-transform"
+        ref={outerRingRef}
+        className="absolute inset-0 rounded-full border border-dashed border-teal-500/25 dark:border-teal-400/25 pointer-events-none"
         style={{
-          transform: `rotateX(62deg) rotateZ(${rotationAngle * 0.7}deg)`,
+          transform: "rotateX(62deg) rotateZ(0deg)",
           backfaceVisibility: "hidden"
         }}
       />
 
       {/* Middle Counter-Rotating Ring */}
       <div
-        className="absolute inset-6 rounded-full border border-slate-200 dark:border-white/10 pointer-events-none will-change-transform"
+        ref={innerRingRef}
+        className="absolute inset-6 rounded-full border border-slate-200 dark:border-white/10 pointer-events-none"
         style={{
-          transform: `rotateX(62deg) rotateZ(${-rotationAngle * 0.9}deg)`,
+          transform: "rotateX(62deg) rotateZ(0deg)",
           backfaceVisibility: "hidden"
         }}
       />
 
       {/* Center Core Node */}
-      <div className="relative z-20 w-28 h-28 rounded-full bg-slate-900/90 text-white dark:bg-white/10 border border-teal-500/40 backdrop-blur-md flex flex-col items-center justify-center text-center p-2 shadow-xl shadow-teal-500/10">
+      <div className="relative z-20 w-28 h-28 rounded-full bg-slate-900/95 text-white border border-teal-500/40 flex flex-col items-center justify-center text-center p-2 shadow-xl shadow-teal-500/10">
         <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-teal-400">
           LIVE FEED
         </span>
@@ -140,28 +176,27 @@ const DesktopKinetic3DOrbit = memo(function DesktopKinetic3DOrbit({ selectedCurr
 
       {/* Orbiting 3D Currency Nodes */}
       {currencies.map((cur, idx) => {
-        const angleRad = ((idx * 60 + rotationAngle) * Math.PI) / 180;
+        const angleRad = ((idx * 60) * Math.PI) / 180;
         const radius = 120;
         const xPos = Math.cos(angleRad) * radius;
         const yPos = Math.sin(angleRad) * (radius * 0.45);
         const isFront = Math.sin(angleRad) > 0;
-        const scale = isFront ? 1.05 : 0.85;
+        const scale = isFront ? 1.04 : 0.86;
         const isSelected = selectedCurrency.code === cur.code;
 
         return (
           <div
             key={cur.code}
+            ref={(el) => { nodeRefs.current[idx] = el; }}
             onClick={() => onSelectCurrency(cur)}
             style={{
               transform: `translate3d(${xPos.toFixed(1)}px, ${yPos.toFixed(1)}px, 0) scale(${scale})`,
               zIndex: isSelected ? 40 : isFront ? 30 : 10,
               backfaceVisibility: "hidden"
             }}
-            className={`absolute p-2 sm:p-2.5 rounded-2xl border transition-all cursor-pointer flex items-center gap-2 shadow-md will-change-transform ${isSelected
-              ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950 border-teal-400 shadow-xl scale-110 ring-2 ring-teal-500/40"
-              : isFront
-                ? "bg-white/95 dark:bg-[#0E1E36]/95 border-slate-200/90 dark:border-white/15 text-slate-800 dark:text-slate-200 hover:border-teal-400"
-                : "bg-white/70 dark:bg-[#0E1E36]/70 border-slate-200/50 dark:border-white/10 text-slate-600 dark:text-slate-400 opacity-80 hover:opacity-100"
+            className={`absolute p-2 sm:p-2.5 rounded-2xl border transition-colors cursor-pointer flex items-center gap-2 shadow-md ${isSelected
+              ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950 border-teal-400 shadow-xl ring-2 ring-teal-500/40"
+              : "bg-white/95 dark:bg-[#0E1E36]/95 border-slate-200/90 dark:border-white/15 text-slate-800 dark:text-slate-200 hover:border-teal-400"
               }`}
           >
             <span className="text-base leading-none">{cur.flag}</span>
@@ -303,13 +338,9 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
   return (
     <div className="relative w-full rounded-3xl overflow-hidden bg-white dark:bg-[#071324] border border-slate-200/80 dark:border-white/10 shadow-xl p-5 sm:p-8 lg:p-10 select-none transition-all">
 
-      {/* 1. REAL HD INTERBANK TRADING VIDEO BACKDROP (Bold & Clearly Visible, Instant Poster) */}
+      {/* 1. REAL HD INTERBANK TRADING VIDEO BACKDROP (Auto-pauses offscreen) */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-3xl bg-[#06121f]">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
+        <AutoPauseVideo
           preload="auto"
           poster="/videos/forex-market-poster.jpg"
           className={`w-full h-full object-cover transition-opacity duration-700 ${dark ? "opacity-60" : "opacity-55"
@@ -327,9 +358,15 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
         />
       </div>
 
-      {/* 2. Ambient Radial Accents */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-teal-500/[0.04] dark:bg-teal-500/[0.07] rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-[#1c9bda]/[0.04] dark:bg-[#1c9bda]/[0.07] rounded-full blur-3xl pointer-events-none" />
+      {/* 2. Ambient Radial Accents (Zero blur filter cost) */}
+      <div
+        className="absolute top-0 right-1/4 w-96 h-96 rounded-full pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(20,184,166,0.08) 0%, transparent 70%)" }}
+      />
+      <div
+        className="absolute bottom-0 left-1/4 w-96 h-96 rounded-full pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(28,155,218,0.08) 0%, transparent 70%)" }}
+      />
 
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
 

@@ -358,18 +358,14 @@ html.dark footer a:hover { color: var(--cc-blue) !important; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,0.5); }
 
 .glass-panel {
-  background: rgba(255,255,255,0.7);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid rgba(255,255,255,0.6);
-  box-shadow: 0 8px 32px 0 rgba(31,38,135,0.05);
+  background: rgba(255,255,255,0.92);
+  border: 1px solid rgba(11,31,51,0.08);
+  box-shadow: 0 8px 24px 0 rgba(31,38,135,0.05);
 }
 html.dark .glass-panel {
-  background: rgba(18,29,45,0.82);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  border: 1px solid rgba(45,64,86,0.7);
-  box-shadow: 0 8px 32px 0 rgba(0,0,0,0.5);
+  background: rgba(18,29,45,0.94);
+  border: 1px solid rgba(45,64,86,0.75);
+  box-shadow: 0 8px 24px 0 rgba(0,0,0,0.45);
 }
 
 .glow-blue { box-shadow: 0 0 14px 2px rgba(59,130,246,0.25); border-color: #3b82f6 !important; }
@@ -412,26 +408,24 @@ html.dark .glow-blue { box-shadow: 0 0 16px 2px rgba(28,155,218,0.4); border-col
   transform-style: preserve-3d;
 }
 
-/* 3D Depth Card */
+/* 3D Depth Card (Zero idle GPU layers) */
 .card-3d-luxury {
   position: relative;
-  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.32s ease, border-color 0.25s ease;
-  transform: translateZ(0);
-  will-change: transform, box-shadow;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.2s ease;
 }
 
 html:not(.dark) .card-3d-luxury:hover {
-  transform: translateY(-4px) translateZ(8px);
-  box-shadow: 0 20px 40px -12px rgba(11, 31, 51, 0.12), 0 0 0 1px rgba(28, 155, 218, 0.15) !important;
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -12px rgba(11, 31, 51, 0.12), 0 0 0 1px rgba(28, 155, 218, 0.15) !important;
 }
 
 html.dark .card-3d-luxury {
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 8px 20px -8px rgba(0, 0, 0, 0.5);
 }
 
 html.dark .card-3d-luxury:hover {
-  transform: translateY(-4px) translateZ(8px);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.15), 0 24px 48px -12px rgba(0, 0, 0, 0.8), 0 0 24px -4px rgba(28, 155, 218, 0.25) !important;
+  transform: translateY(-3px);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.15), 0 20px 36px -12px rgba(0, 0, 0, 0.7), 0 0 20px -4px rgba(28, 155, 218, 0.25) !important;
   border-color: rgba(28, 155, 218, 0.45) !important;
 }
 
@@ -509,17 +503,13 @@ html.dark .ambient-glow-bg {
 
 /* Glass Floating Navbar Dock */
 .glass-dock {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(11, 31, 51, 0.08);
-  box-shadow: 0 12px 32px -4px rgba(11, 31, 51, 0.06);
+  box-shadow: 0 12px 28px -4px rgba(11, 31, 51, 0.06);
 }
 
 html.dark .glass-dock {
-  background: rgba(11, 18, 32, 0.88);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  background: rgba(11, 18, 32, 0.96);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
 }

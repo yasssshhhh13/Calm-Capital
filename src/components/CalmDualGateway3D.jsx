@@ -5,12 +5,10 @@ import {
 } from "lucide-react";
 import CalmIpoBullBackdrop from "./animations/CalmIpoBullBackdrop";
 import CalmForexGlobeBackdrop from "./animations/CalmForexGlobeBackdrop";
+import AutoPauseVideo from "./AutoPauseVideo";
 import { fetchLiveForexRates } from "../services/forexLiveRates.js";
 
 export default function CalmDualGateway3D({ onSelectSection, activeSection = "ipos", dark = true }) {
-  const [leftTilt, setLeftTilt] = useState({ x: 0, y: 0 });
-  const [rightTilt, setRightTilt] = useState({ x: 0, y: 0 });
-  const [hoveredCard, setHoveredCard] = useState(null);
   const [isMobile, setIsMobile] = useState(false);
   const [forexSubtitle, setForexSubtitle] = useState("🌊 EUR/USD 1.0960 · Gold $3,560.50 · USD/JPY 159.24");
 
@@ -33,45 +31,40 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
   const rafRef = useRef(null);
 
   useEffect(() => {
-    const checkMobile = () => {
-      const isTouch =
-        (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
-        (typeof window !== "undefined" && "ontouchstart" in window) ||
-        (typeof window !== "undefined" && window.innerWidth < 768);
-      setIsMobile(Boolean(isTouch));
-    };
-    checkMobile();
-    window.addEventListener("resize", checkMobile, { passive: true });
+    const isTouch =
+      (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+      (typeof window !== "undefined" && "ontouchstart" in window) ||
+      (typeof window !== "undefined" && window.innerWidth < 768);
+    setIsMobile(Boolean(isTouch));
     return () => {
-      window.removeEventListener("resize", checkMobile);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
-  const handleMouseMove = (e, ref, setTilt) => {
+  const handleMouseMove = (e, ref) => {
     if (isMobile || !ref.current || rafRef.current) return;
     const clientX = e.clientX;
     const clientY = e.clientY;
 
     rafRef.current = requestAnimationFrame(() => {
       rafRef.current = null;
-      if (!ref.current) return;
-      const rect = ref.current.getBoundingClientRect();
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-
-      // Subtle, buttery 3D tilt without layout recalculation
-      const rotX = ((y - centerY) / centerY) * -5;
-      const rotY = ((x - centerX) / centerX) * 5;
-      setTilt({ x: rotX, y: rotY });
+      const el = ref.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const rotX = (((clientY - rect.top - rect.height / 2) / (rect.height / 2)) * -4).toFixed(2);
+      const rotY = (((clientX - rect.left - rect.width / 2) / (rect.width / 2)) * 4).toFixed(2);
+      el.style.transform = `perspective(1200px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
     });
   };
 
-  const handleMouseLeave = (setTilt) => {
-    setTilt({ x: 0, y: 0 });
-    setHoveredCard(null);
+  const handleMouseLeave = (ref) => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (ref.current) {
+      ref.current.style.transform = "";
+    }
   };
 
   return (
@@ -82,9 +75,15 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
           : "radial-gradient(ellipse at 50% 0%, #E9F4FB 0%, #F5F7FA 100%)"
       }}
     >
-      {/* Ambient background glows */}
-      <div className="absolute -top-24 left-1/4 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
-      <div className="absolute -top-24 right-1/4 w-96 h-96 rounded-full bg-[#1c9bda]/15 blur-3xl pointer-events-none" />
+      {/* Ambient background glows (Zero-cost radial gradients, no CSS blur filter) */}
+      <div
+        className="absolute -top-24 left-1/4 w-96 h-96 rounded-full pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(16,185,129,0.12) 0%, transparent 70%)" }}
+      />
+      <div
+        className="absolute -top-24 right-1/4 w-96 h-96 rounded-full pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(28,155,218,0.16) 0%, transparent 70%)" }}
+      />
 
       {/* Header Banner */}
       <div className="relative z-10 flex flex-col items-center text-center mb-6 md:mb-8 space-y-2">
@@ -107,22 +106,15 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
         {/* LEFT GATE: INDIAN IPO INTELLIGENCE */}
         <div
           ref={leftRef}
-          onMouseMove={(e) => {
-            if (!isMobile) {
-              setHoveredCard("ipos");
-              handleMouseMove(e, leftRef, setLeftTilt);
-            }
-          }}
-          onMouseLeave={() => !isMobile && handleMouseLeave(setLeftTilt)}
+          onMouseMove={(e) => handleMouseMove(e, leftRef)}
+          onMouseLeave={() => handleMouseLeave(leftRef)}
           onClick={() => onSelectSection("ipos")}
           className={`relative group rounded-3xl p-5 sm:p-6 md:p-7 cursor-pointer transition-transform duration-200 border overflow-hidden ${activeSection === "ipos"
               ? "border-emerald-500/80 ring-2 ring-emerald-500/30 shadow-[0_0_35px_rgba(16,185,129,0.25)]"
               : "border-slate-200/80 dark:border-white/10 hover:border-emerald-500/60 hover:shadow-[0_0_25px_rgba(16,185,129,0.15)]"
             }`}
           style={{
-            background: dark ? "#071322" : "#ffffff",
-            transform: isMobile ? "none" : `rotateX(${leftTilt.x}deg) rotateY(${leftTilt.y}deg) translateZ(0)`,
-            willChange: isMobile ? "auto" : "transform"
+            background: dark ? "#071322" : "#ffffff"
           }}
         >
           {/* Subtle Vector Background */}
@@ -171,12 +163,8 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
                 </div>
               </div>
 
-              {/* CRYSTAL-CLEAR HD EQUITY IPO VIDEO (Instant Poster, No Black Screen) */}
-              <video
-                autoPlay
-                loop
-                muted
-                playsInline
+              {/* CRYSTAL-CLEAR HD EQUITY IPO VIDEO (Auto-pauses offscreen) */}
+              <AutoPauseVideo
                 preload="auto"
                 poster="/videos/ipo-market-poster.jpg"
                 className="w-full h-full object-cover pt-6"
@@ -210,22 +198,15 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
         {/* RIGHT GATE: GLOBAL FOREX MACRO HUB */}
         <div
           ref={rightRef}
-          onMouseMove={(e) => {
-            if (!isMobile) {
-              setHoveredCard("forex");
-              handleMouseMove(e, rightRef, setRightTilt);
-            }
-          }}
-          onMouseLeave={() => !isMobile && handleMouseLeave(setRightTilt)}
+          onMouseMove={(e) => handleMouseMove(e, rightRef)}
+          onMouseLeave={() => handleMouseLeave(rightRef)}
           onClick={() => onSelectSection("forex")}
           className={`relative group rounded-3xl p-5 sm:p-6 md:p-7 cursor-pointer transition-transform duration-200 border overflow-hidden ${activeSection === "forex"
               ? "border-[#1c9bda]/80 ring-2 ring-[#1c9bda]/30 shadow-[0_0_35px_rgba(28,155,218,0.25)]"
               : "border-slate-200/80 dark:border-white/10 hover:border-[#1c9bda]/60 hover:shadow-[0_0_25px_rgba(28,155,218,0.15)]"
             }`}
           style={{
-            background: dark ? "#071322" : "#ffffff",
-            transform: isMobile ? "none" : `rotateX(${rightTilt.x}deg) rotateY(${rightTilt.y}deg) translateZ(0)`,
-            willChange: isMobile ? "auto" : "transform"
+            background: dark ? "#071322" : "#ffffff"
           }}
         >
           {/* Subtle Vector Background */}
@@ -274,12 +255,8 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
                 </div>
               </div>
 
-              {/* CRYSTAL-CLEAR HD FOREX TERMINALS VIDEO (Instant Poster, No Black Screen) */}
-              <video
-                autoPlay
-                loop
-                muted
-                playsInline
+              {/* CRYSTAL-CLEAR HD FOREX TERMINALS VIDEO (Auto-pauses offscreen) */}
+              <AutoPauseVideo
                 preload="auto"
                 poster="/videos/forex-market-poster.jpg"
                 className="w-full h-full object-cover pt-6"
