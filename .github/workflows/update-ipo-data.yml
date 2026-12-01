@@ -53,12 +53,17 @@ jobs:
           step "Registrar lists"      node scripts/sync-registrar-ipos.mjs
           step "Scrape IPO data"      node scripts/scrape-ipo-data.mjs
           step "Discover new IPOs"    node scripts/discover-new-ipos.mjs
-          step "DRHP financials"      python scripts/extract-drhp-financials.py
           step "Forex calendar"       node scripts/sync-forex-news.mjs
 
       # Sanitize must succeed: it recomputes Upcoming/Open/Closed/Listed from IST dates.
       - name: Sanitize & sync
         run: node scripts/sanitize-and-sync.mjs
+
+      # Financials straight from each visible IPO's RHP/DRHP (public/financials.json).
+      # Best-effort: if a source is down, the last verified figures stay live.
+      - name: Offer-document financials
+        run: |
+          node scripts/financials/update-visible.mjs || echo "::warning title=Financials::offer-document step failed; keeping previous financials.json"
 
       - name: Automated Quality Gate — Comprehensive System Audit
         run: |
@@ -74,7 +79,7 @@ jobs:
         run: |
           git config user.name "ipo-data-bot"
           git config user.email "actions@github.com"
-          git add public/live-data.json public/ipos.json public/forex-news.json api/kfintech-ipos.json api/bigshare-ipos.json api/linkintime-ipos.json api/maashitla-ipos.json
+          git add public/live-data.json public/ipos.json public/forex-news.json api/kfintech-ipos.json api/bigshare-ipos.json api/linkintime-ipos.json api/maashitla-ipos.json public/financials.json data/financials/
           if git diff --cached --quiet; then
             echo "No data changes — skipping commit."
             exit 0

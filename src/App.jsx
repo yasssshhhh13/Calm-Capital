@@ -26,6 +26,7 @@ import {
   displayIpoName,
   isIpoVisible,
 } from "./seo.js";
+import DocFinancials from "./components/ipo/DocFinancials.jsx";
 
 const initialIpoData = [];
 import { useAuth } from "./auth.jsx";
@@ -1084,6 +1085,73 @@ let _liveIposCacheVersion = 0;    // last version we computed for
 let _liveDataVersion = 0;         // bumped when overlay, base, or prices change
 function invalidateLiveIposCache() { _liveDataVersion++; _liveIposCache = null; }
 
+// Financials extracted from each IPO's RHP/DRHP (public/financials.json, built by
+// scripts/financials/build-financials.mjs). When a verified record exists it is
+// the source of truth and replaces the legacy scraped `fin`.
+let _finDocs = {};
+
+function applyDocFinancials(ipo) {
+  const rec = _finDocs[ipo.id];
+  if (!rec || rec.status !== "verified" || rec.latestFullYear == null || !rec.periods) return ipo;
+  const i = rec.latestFullYear;
+  const v = (k) => {
+    const x = rec.values?.[k]?.[i];
+    return typeof x === "number" ? x : null;
+  };
+  const round2 = (n) => (n == null || !isFinite(n) ? null : Math.round(n * 100) / 100);
+  const revenue = v("revenueOps") ?? v("totalIncome");
+  const pat = v("pat");
+  const netWorth = v("netWorth");
+  const debt = v("borrowings");
+  const eps = v("epsBasic") ?? v("eps");
+  const roe = v("ronw") ?? (pat != null && netWorth > 0 ? round2((pat / netWorth) * 100) : null);
+  const priceRef = ipo.priceMax || ipo.priceMin;
+  const fin = {
+    revenue,
+    pat,
+    ebitda: v("ebitda"),
+    netWorth,
+    debt,
+    eps,
+    roe,
+    roce: null,
+    // P/E only means something for profitable companies
+    pe: eps != null && eps > 0 && priceRef ? round2(priceRef / eps) : null,
+    patMargin: revenue ? round2((pat / revenue) * 100) : null,
+    de: debt != null && netWorth > 0 ? round2(debt / netWorth) : null,
+  };
+  const period = rec.periods[i];
+  const finMeta = {
+    status: "Verified",
+    method: "Offer document summary table",
+    sourceDoc: rec.source?.docType || "RHP",
+    sourceUrl: rec.source?.pdfUrl || rec.source?.pageUrl || null,
+    sourcePage: rec.source?.pageUrl || null,
+    filingDate: rec.source?.filedDate || null,
+    fy: period?.fy || period?.label,
+    period: period?.fy || period?.label,
+    pageNum: null,
+    verifiedAt: rec.extractedAt,
+  };
+  return { ...ipo, fin, finMeta, finDoc: rec };
+}
+
+async function fetchFinancialDocs() {
+  try {
+    const res = await fetch(`/financials.json?t=${Math.floor(Date.now() / 600000)}`);
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (data && data.items && typeof data.items === "object") {
+      _finDocs = data.items;
+      invalidateLiveIposCache();
+      return true;
+    }
+  } catch (err) {
+    console.warn("financials.json not loaded:", err?.message);
+  }
+  return false;
+}
+
 // Validates financial data objects to ensure accuracy and consistency.
 // Returns a validated fin object, or null (N/A) if verification fails.
 function validateFinancials(ipo) {
@@ -1274,7 +1342,7 @@ function getLiveIPOS() {
     if (_realtimePrices[merged.id]) {
       finalIpo = { ...finalIpo, currentPrice: _realtimePrices[merged.id].price };
     }
-    finalIpo = { ...finalIpo, status: liveStatus(finalIpo, today) };
+    finalIpo = applyDocFinancials({ ...finalIpo, status: liveStatus(finalIpo, today) });
     if (finalIpo.status !== "Listed") {
       finalIpo.listedAt = null;
       finalIpo.currentPrice = null;
@@ -4154,8 +4222,15 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
       </div>
 
       {/* ── 6. Financials Section ── */}
-      <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-6 space-y-4">
-        {(() => {
+      <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-4 sm:p-6 space-y-4">
+        {ipo.finDoc ? (
+          <>
+            <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider pb-2 border-b border-slate-100 dark:border-white/5">
+              Financials from the offer document
+            </h3>
+            <DocFinancials ipo={ipo} />
+          </>
+        ) : (() => {
           const getMockHistoricalValues = (currentVal) => {
             if (currentVal == null) return null;
             const fy26 = currentVal;
@@ -4404,7 +4479,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
         })()}
 
             {/* Trace reference info filing link */}
-            {ipo.finMeta && (
+            {ipo.finMeta && !ipo.finDoc && (
               <div
                 className="p-3.5 rounded-xl border flex flex-wrap gap-3 justify-between items-center text-[10px] font-medium"
                 style={{
@@ -7054,7 +7129,7 @@ const AllotmentTab = React.memo(function AllotmentTab({ query, onOpen, watchlist
 /* =====================================================================
    SUBSCRIPTIONS TAB
 ===================================================================== */
-const SubscriptionsTab = React.memo(function SubscriptionsTab({ dark, query }) {
+const SubscriptionsTab = React.memo(function SubscriptionsTab({ dark, query, tick }) {
   const [filterType, setFilterType] = useState(() => {
     try {
       return localStorage.getItem("calmcapital-subscriptions-filter") || "Mainboard";
@@ -7072,7 +7147,7 @@ const SubscriptionsTab = React.memo(function SubscriptionsTab({ dark, query }) {
 
   const allIpos = useMemo(() => {
     return getLiveIPOS().filter((i) => (i.status || getComputedStatus(i)) !== "Upcoming");
-  }, []);
+  }, [tick]);
 
   const { mainboardCount, smeCount, displayedIpos } = useMemo(() => {
     let mbCount = 0;
@@ -7218,7 +7293,7 @@ const SubscriptionsTab = React.memo(function SubscriptionsTab({ dark, query }) {
 /* =====================================================================
    FINANCIALS TAB
 ===================================================================== */
-const FinancialsTab = React.memo(function FinancialsTab({ onOpen, dark, query }) {
+const FinancialsTab = React.memo(function FinancialsTab({ onOpen, dark, query, tick }) {
   const [filterType, setFilterType] = useState(() => {
     try {
       return localStorage.getItem("calmcapital-financials-filter") || "Mainboard";
@@ -7236,7 +7311,7 @@ const FinancialsTab = React.memo(function FinancialsTab({ onOpen, dark, query })
 
   const allIpos = useMemo(() => {
     return getLiveIPOS().filter((i) => i.fin);
-  }, []);
+  }, [tick]);
 
   const { mainboardCount, smeCount, displayedIpos } = useMemo(() => {
     let mbCount = 0;
@@ -7379,7 +7454,7 @@ const FinancialsTab = React.memo(function FinancialsTab({ onOpen, dark, query })
                   }}
                 >
                   <a href={ipo.finMeta.sourceUrl} target="_blank" rel="noreferrer" className="underline font-bold" style={{ color: BRAND.blue }}>
-                    {ipo.finMeta.sourceDoc} (Pg. {ipo.finMeta.pageNum || "N/A"}) ↗
+                    {ipo.finMeta.sourceDoc}{ipo.finMeta.pageNum ? ` (Pg. ${ipo.finMeta.pageNum})` : ""}{ipo.finMeta.fy ? ` · ${ipo.finMeta.fy}` : ""} ↗
                   </a>
                   <span className="text-emerald-600 dark:text-emerald-400 font-bold">✓ {ipo.finMeta.status}</span>
                 </div>
@@ -7395,7 +7470,7 @@ const FinancialsTab = React.memo(function FinancialsTab({ onOpen, dark, query })
 /* =====================================================================
    DOCUMENTS TAB
 ===================================================================== */
-const DocumentsTab = React.memo(function DocumentsTab({ onOpen, query }) {
+const DocumentsTab = React.memo(function DocumentsTab({ onOpen, query, tick }) {
   const [filterType, setFilterType] = useState(() => {
     try {
       return localStorage.getItem("calmcapital-documents-filter") || "Mainboard";
@@ -7413,7 +7488,7 @@ const DocumentsTab = React.memo(function DocumentsTab({ onOpen, query }) {
 
   const allIpos = useMemo(() => {
     return getLiveIPOS();
-  }, []);
+  }, [tick]);
 
   const { mainboardCount, smeCount, displayedIpos } = useMemo(() => {
     let mbCount = 0;
@@ -8067,6 +8142,12 @@ export default function App() {
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, [loadingDb, scrollToTop]);
+
+  useEffect(() => {
+    fetchFinancialDocs().then((ok) => {
+      if (ok) setTick((t) => t + 1);
+    });
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -9996,9 +10077,9 @@ export default function App() {
 
             {tab === "gmp" && <GMPTab tick={tick} onOpen={handleSelectIpo} query={query} />}
             {tab === "compare" && <CompareTab onOpen={handleSelectIpo} />}
-            {tab === "subscriptions" && <SubscriptionsTab dark={dark} query={query} />}
-            {tab === "financials" && <FinancialsTab onOpen={handleSelectIpo} dark={dark} query={query} />}
-            {tab === "docs" && <DocumentsTab onOpen={handleSelectIpo} query={query} />}
+            {tab === "subscriptions" && <SubscriptionsTab dark={dark} query={query} tick={tick} />}
+            {tab === "financials" && <FinancialsTab onOpen={handleSelectIpo} dark={dark} query={query} tick={tick} />}
+            {tab === "docs" && <DocumentsTab onOpen={handleSelectIpo} query={query} tick={tick} />}
             {tab === "calculator" && <CalculatorTab tick={tick} onOpen={handleSelectIpo} />}
             {tab === "watchlist" && <WatchlistTab watchlist={watchlist} onOpen={handleSelectIpo} dark={dark} query={query} />}
             {tab === "demat" && <DematTab dark={dark} />}
