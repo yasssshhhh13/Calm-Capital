@@ -42,7 +42,7 @@ const BRAND = { blue: "#1c9bda", green: "#aed768", white: "#ffffff" };
 
 /* =====================================================================
    DATA — real, researched figures. Data as of July 3, 2026.
-   Estimated profit = GMP × lot size.
+   Estimated profit = Market Demand × lot size.
 ===================================================================== */
 const cleanCompanyName = (name) => {
   if (!name) return "";
@@ -122,7 +122,7 @@ const listingProfitLossPerLot = (i) => (i.listedAt && i.priceMax && i.lot) ? (i.
 /* =====================================================================
    CALMCAPITAL SCORE CALCULATION & COMPONENTS
    Evaluates an IPO out of 100% based on 3 core quantitative parameters (33.33% each):
-   1. GMP > 20% (+33.33%)
+   1. Market Demand > 20% (+33.33%)
    2. Good Financials & Reasonable Valuation (+33.33%) (PAT > 0, Margin >= 8%/ROE >= 12%, PE <= 45x)
    3. QIB Subscription >= 50X (+33.33%)
 ===================================================================== */
@@ -290,7 +290,7 @@ const CalmCapitalScoreCard = React.memo(function CalmCapitalScoreCard({ ipo, dar
         <div className={`p-2 rounded-xl border flex flex-col items-center justify-center text-center ${
           breakdown.gmpPassed ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400" : "bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/5 text-slate-400"
         }`}>
-          <span className="font-extrabold uppercase text-[9px] text-slate-500 dark:text-slate-400">1. GMP (33.3%)</span>
+          <span className="font-extrabold uppercase text-[9px] text-slate-500 dark:text-slate-400">1. Market Demand (33.3%)</span>
           <span className="font-mono font-bold text-[11px] mt-0.5 flex items-center gap-1">
             {breakdown.gmpPassed ? <CheckCircle size={10} className="text-emerald-500" /> : <X size={10} className="text-slate-400" />}
             {breakdown.gmpPct > 0 ? `+${breakdown.gmpPct}%` : "Low"}
@@ -521,10 +521,10 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
           <div className="space-y-1">
             <h4 className="text-xs font-black text-emerald-950 dark:text-emerald-200 uppercase tracking-wider flex items-center gap-1.5">
               <TrendingUp size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-              1. GMP Momentum (≥ 20%)
+              1. Market Demand Momentum (≥ 20%)
             </h4>
             <p className="text-[11px] text-slate-600 dark:text-slate-350 leading-relaxed font-medium">
-              Grey Market Premium cap must be 20% or higher above issue price cap, indicating strong market demand.
+              Market Demand must be at least 20% above the upper end of the price band, indicating strong investor interest.
             </p>
           </div>
         </div>
@@ -743,7 +743,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
                       ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-500/40 text-emerald-900 dark:text-emerald-200" 
                       : "bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/5 text-slate-500"
                   }`}>
-                    <span className="font-extrabold uppercase text-[8px] text-slate-600 dark:text-slate-300 block">1. GMP (33.3%)</span>
+                    <span className="font-extrabold uppercase text-[8px] text-slate-600 dark:text-slate-300 block">1. Market Demand (33.3%)</span>
                     <span className="font-mono font-black text-[11px] mt-0.5 flex items-center gap-0.5">
                       {breakdown.gmpPassed ? <CheckCircle size={10} className="text-emerald-600 dark:text-emerald-400" /> : <X size={10} className="text-slate-400" />}
                       {breakdown.gmpPct > 0 ? `+${breakdown.gmpPct}%` : "Low"}
@@ -2161,7 +2161,7 @@ function useWatchlist() {
 ===================================================================== */
 function buildSystemPrompt() {
   const rows = getLiveIPOS().map((i) =>
-    `${i.name} (${i.type}, ${i.status}): price ${formatPriceBand(i.priceMin, i.priceMax)}, lot ${i.lot}, GMP ₹${i.gmp} (${gainPct(i).toFixed(1)}%), ` +
+    `${i.name} (${i.type}, ${i.status}): price ${formatPriceBand(i.priceMin, i.priceMax)}, lot ${i.lot}, Market Demand ₹${i.gmp} (${gainPct(i).toFixed(1)}%), ` +
     `est. profit/lot ₹${profitPerLot(i)}, issue ₹${i.issueSize} Cr, open ${i.open} close ${i.close} listing ${i.listing}, sector ${i.sector}` +
     `${i.fin ? `, revenue ${cr(i.fin.revenue)}, PAT ${cr(i.fin.pat)}, ROE ${i.fin.roe}%, P/E ${i.fin.pe}x` : ""}` +
     `${i.sub ? `, subscription ${i.sub.overall}x overall` : ""}` +
@@ -2224,7 +2224,7 @@ const DEFAULT_SUGGESTED_Q = [
 
 function AssistantPane({ embedded, tick }) {
   const [messages, setMessages] = useState([
-    { role: "assistant", content: `Hi! Ask me about any IPO — GMP, subscription, financials, or estimated listing profit.` },
+    { role: "assistant", content: `Hi! Ask me about any IPO — Market Demand, subscription, financials, or estimated listing profit.` },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -2416,7 +2416,7 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
         </div>
         <div>
           <h1 className="text-base font-extrabold text-[#0B1F33] dark:text-white tracking-tight">IPO Profit Calculator</h1>
-          <p className="text-[11px] text-slate-455 dark:text-slate-500">Estimate your grey market returns before applying to any IPO</p>
+          <p className="text-[11px] text-slate-455 dark:text-slate-500">Estimate your estimated listing returns before applying to any IPO</p>
         </div>
       </div>
       
@@ -2576,7 +2576,7 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
               <span className="font-mono text-slate-805 dark:text-slate-200 font-bold">{ipo.lot ? `${ipo.lot} shares` : "—"}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-slate-550 dark:text-slate-400">Current GMP</span>
+              <span className="text-slate-550 dark:text-slate-400">Current Market Demand</span>
               <span className="font-mono text-slate-805 dark:text-slate-200 font-bold">{ipo.gmp != null ? rupee(ipo.gmp) : "—"}</span>
             </div>
           </div>
@@ -2627,7 +2627,7 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
               {profit >= 0 ? `Estimated Profit: +${rupee(profit)} (+${roi.toFixed(1)}%)` : `Estimated Loss: ${rupee(profit)} (${roi.toFixed(1)}%)`}
             </p>
             <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-2 font-medium leading-relaxed">
-              GMP figures are unofficial grey market indicators and do not guarantee listing price or profitability.
+              Market Demand figures are unofficial, indicative estimates and do not guarantee listing price or profitability.
             </p>
           </div>
         </div>
@@ -2937,7 +2937,7 @@ const IPOCard = React.memo(function IPOCard({ ipo, onOpen, watchlist, dark }) {
             <div
               className={`flex items-center justify-between rounded-xl px-3 py-2.5 mb-3 ${gmpBgClass}`}
             >
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">GMP</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Market Demand</span>
               {hasGmp ? (
                 <span className={`font-mono font-black text-[15px] leading-none flex items-center gap-1.5 tabular-nums ${gmpTone}`}>
                   {isPos && <ArrowUpRight size={14} strokeWidth={2.75} />}
@@ -3379,7 +3379,7 @@ const IPODetail = React.memo(function IPODetail({ ipo, onClose, watchlist, dark,
             <div className="rounded-xl border p-3.5 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.07] border-emerald-500/20 dark:border-emerald-500/10 flex items-center justify-between">
               <div>
                 <p className="text-[9px] uppercase font-black tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                  <Sparkles size={10} /> GMP TODAY
+                  <Sparkles size={10} /> MARKET DEMAND TODAY
                 </p>
                 <div className="flex items-baseline gap-1.5 mt-1">
                   <span className="text-lg font-black font-mono text-slate-850 dark:text-white">
@@ -3715,13 +3715,13 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
         {/* GMP Card and details */}
         <div className="md:col-span-6 bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-6 space-y-4">
           <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider flex items-center gap-1.5 border-b pb-2" style={{ borderColor: dark ? "rgba(45,64,86,0.9)" : "#D9E4EC" }}>
-            <CircleDollarSign size={14} className="text-[#1c9bda]" /> Grey Market Premium (GMP TODAY)
+            <CircleDollarSign size={14} className="text-[#1c9bda]" /> Market Demand (Today)
           </h3>
 
           {ipo.gmp != null ? (
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">GMP Premium:</span>
+                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Demand Premium:</span>
                 <span className="text-2xl font-black font-mono text-[#102A43] dark:text-white">
                   {ipo.gmp >= 0 ? "+" : "-"}₹{Math.abs(ipo.gmp)}
                 </span>
@@ -3738,7 +3738,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
                 </div>
                 <div className="text-slate-350 dark:text-slate-750 font-bold select-none">→</div>
                 <div className="flex-1 bg-[#1C9BDA]/5 dark:bg-[#1C9BDA]/10 py-1.5 px-2 rounded-xl border border-[#1C9BDA]/10">
-                  <span className="text-[9px] font-bold text-[#1C9BDA] uppercase block tracking-wider">GMP Premium</span>
+                  <span className="text-[9px] font-bold text-[#1C9BDA] uppercase block tracking-wider">Demand Premium</span>
                   <span className="font-mono font-black text-sm text-emerald-600 dark:text-emerald-400 mt-0.5 block">+{ipo.gmp}</span>
                 </div>
                 <div className="text-slate-350 dark:text-slate-750 font-bold select-none">→</div>
@@ -3751,7 +3751,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
               {/* Progress bar strength indicator */}
               <div className="space-y-1.5 pt-1">
                 <div className="flex justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                  <span>GMP PREMIUM STRENGTH</span>
+                  <span>DEMAND STRENGTH</span>
                   <span className="text-emerald-600 dark:text-emerald-400 font-mono">+{gainPct(ipo).toFixed(2)}%</span>
                 </div>
                 <div className="w-full h-2 bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden relative">
@@ -3775,12 +3775,12 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
               </div>
 
               <p className="text-[10px] text-slate-400 dark:text-slate-500 leading-tight italic">
-                Source: Unofficial grey market estimates. GMP represents unofficial transaction indicators and is subject to high volatility.
+                Market Demand is an unofficial, indicative estimate of investor interest before listing. It is not an exchange price and can change quickly.
               </p>
             </div>
           ) : (
             <div className="rounded-2xl border border-dashed border-slate-200 dark:border-white/10 p-6 text-center text-xs text-slate-400 dark:text-slate-500">
-              GMP estimates are currently unavailable or not applicable for this status.
+              Market Demand estimates are currently unavailable or not applicable for this status.
             </div>
           )}
         </div>
@@ -3817,7 +3817,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
                     <td className="p-2.5 font-mono font-bold text-slate-850 dark:text-white">{minInvestment ? rupee(minInvestment) : "—"}</td>
                   </tr>
                   <tr className="border-b border-slate-150 dark:border-white/5">
-                    <td className="p-2.5 font-medium text-slate-500">GMP Today:</td>
+                    <td className="p-2.5 font-medium text-slate-500">Market Demand Today:</td>
                     <td className="p-2.5 font-mono font-bold text-emerald-600 dark:text-emerald-400">
                       {ipo.gmp != null ? `+₹${ipo.gmp} (${((ipo.gmp / cutoffPrice) * 100).toFixed(2)}%)` : "—"}
                     </td>
@@ -4586,7 +4586,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
           Calm Capital Risk Warning & SEBI Disclaimer
         </p>
         <p className="text-slate-600 dark:text-slate-350 leading-[1.75]" style={{ fontSize: "14px" }}>
-          Calm Capital is a platform focused on making IPO information easy to understand. We are <strong>NOT</strong> a SEBI-registered investment adviser. Financial details, subscription multiples, and grey market premium (GMP) indicators are collected from public records and compiled for educational purposes only. Grey market premiums represent unofficial transaction indicators and are subject to high volatility and lack of regulation. Before applying for any IPO, please review the complete Draft Red Herring Prospectus (DRHP) filed with the Securities and Exchange Board of India (SEBI) and consult with a certified financial advisor. Nothing on this platform constitutes investment advice or a recommendation.
+          Calm Capital is a platform focused on making IPO information easy to understand. We are <strong>NOT</strong> a SEBI-registered investment adviser. Financial details, subscription multiples, and market demand indicators are collected from public records and compiled for educational purposes only. Market Demand figures are unofficial, indicative estimates that can change quickly and are not regulated or exchange-traded prices. Before applying for any IPO, please review the complete Draft Red Herring Prospectus (DRHP) filed with the Securities and Exchange Board of India (SEBI) and consult with a certified financial advisor. Nothing on this platform constitutes investment advice or a recommendation.
         </p>
       </div>
     </div>
@@ -4861,7 +4861,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
                     <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{getComputedStatus(ipo1)}</span>
                     {ipo1.gmp != null && (
                       <span className="text-[10px] font-bold font-mono text-emerald-600 dark:text-emerald-400">
-                        GMP +₹{ipo1.gmp} ({gmpPct1 != null ? `${gmpPct1.toFixed(1)}%` : ""})
+                        Demand +₹{ipo1.gmp} ({gmpPct1 != null ? `${gmpPct1.toFixed(1)}%` : ""})
                       </span>
                     )}
                   </div>
@@ -4912,7 +4912,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
                     <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{getComputedStatus(ipo2)}</span>
                     {ipo2.gmp != null && (
                       <span className="text-[10px] font-bold font-mono text-emerald-600 dark:text-emerald-400">
-                        GMP +₹{ipo2.gmp} ({gmpPct2 != null ? `${gmpPct2.toFixed(1)}%` : ""})
+                        Demand +₹{ipo2.gmp} ({gmpPct2 != null ? `${gmpPct2.toFixed(1)}%` : ""})
                       </span>
                     )}
                   </div>
@@ -5060,8 +5060,8 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
               <tbody>
                 {/* ── Section A: MARKET SIGNALS ── */}
                 {renderSectionHeader("Market Signals & Returns", TrendingUp)}
-                {renderMetricRow("Current GMP", gmpVal1 != null ? rupee(gmpVal1) : "—", gmpVal2 != null ? rupee(gmpVal2) : "—", { higherIsBetter: true, rawA: gmpVal1, rawB: gmpVal2 })}
-                {renderMetricRow("GMP %", gmpPct1 != null ? `${gmpPct1.toFixed(2)}%` : "—", gmpPct2 != null ? `${gmpPct2.toFixed(2)}%` : "—", { higherIsBetter: true, rawA: gmpPct1, rawB: gmpPct2 })}
+                {renderMetricRow("Current Market Demand", gmpVal1 != null ? rupee(gmpVal1) : "—", gmpVal2 != null ? rupee(gmpVal2) : "—", { higherIsBetter: true, rawA: gmpVal1, rawB: gmpVal2 })}
+                {renderMetricRow("Demand %", gmpPct1 != null ? `${gmpPct1.toFixed(2)}%` : "—", gmpPct2 != null ? `${gmpPct2.toFixed(2)}%` : "—", { higherIsBetter: true, rawA: gmpPct1, rawB: gmpPct2 })}
                 {renderMetricRow("Est. Profit (1 Lot)", profit1 > 0 ? `+${rupee(profit1)}` : "—", profit2 > 0 ? `+${rupee(profit2)}` : "—", { higherIsBetter: true, rawA: profit1, rawB: profit2 })}
 
                 {/* ── Section B: IPO STRUCTURE ── */}
@@ -5108,7 +5108,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
                   <td className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 w-1/3 min-w-[140px]">
                     <div className="flex flex-col">
                       <span>Sentiment</span>
-                      <span className="text-[10px] font-normal text-slate-400 dark:text-slate-500">Based on GMP %</span>
+                      <span className="text-[10px] font-normal text-slate-400 dark:text-slate-500">Based on Demand %</span>
                     </div>
                   </td>
                   <td className="py-3 px-4 text-xs font-mono font-bold w-1/3 text-center">
@@ -5147,7 +5147,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
 });
 
 /* =====================================================================
-   GMP TRENDS TAB
+   Market Demand TRENDS TAB
 ===================================================================== */
 const GMP_STATUS_ORDER = { Open: 1, Closed: 2, Upcoming: 3 };
 
@@ -5198,14 +5198,14 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
           <BarChart3 size={16} />
         </div>
         <div>
-          <h1 className="text-base font-extrabold text-[#0B1F33] dark:text-white tracking-tight">GMP % Gain</h1>
+          <h1 className="text-base font-extrabold text-[#0B1F33] dark:text-white tracking-tight">Market Demand % Gain</h1>
           <p className="text-[11px] text-slate-455 dark:text-slate-500">Open, Closed &amp; Upcoming IPOs — Listed IPOs excluded (Click to view details)</p>
         </div>
       </div>
 
       {data.length === 0 ? (
         <div className="text-center py-12 text-slate-400 dark:text-slate-500 text-sm">
-          No GMP data available for active IPOs right now.
+          No Market Demand data available for active IPOs right now.
         </div>
       ) : (
         <div className="space-y-1.5" style={{ position: "relative" }}>
@@ -5276,11 +5276,11 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
                   </div>
                   <div className="pt-1 border-t border-slate-100 dark:border-white/10 space-y-1">
                     <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">GMP</span>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">Market Demand</span>
                       <span className="text-xs font-bold font-mono text-slate-800 dark:text-white">{entry.gmp >= 0 ? "+" : ""}&#8377;{entry.gmp}</span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">GMP %</span>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">Demand %</span>
                       <span className={"text-xs font-bold font-mono " + (entry.pct < 0 ? "text-rose-500" : "text-emerald-500")}>{entry.pct > 0 ? "+" : ""}{entry.pct}%</span>
                     </div>
                     {cutoff && (
@@ -5483,8 +5483,8 @@ function SubscriptionDetailsList({ ipo, dark }) {
       ? "text-rose-700 dark:text-rose-300"
       : "text-slate-700 dark:text-slate-200";
     lines.push(
-      <div key="GMP" className="flex justify-between items-center py-2.5 border-b border-slate-100 dark:border-white/5 last:border-0">
-        <span className="text-slate-600 dark:text-slate-300 font-bold text-xs tracking-wide uppercase">GMP</span>
+      <div key="Market Demand" className="flex justify-between items-center py-2.5 border-b border-slate-100 dark:border-white/5 last:border-0">
+        <span className="text-slate-600 dark:text-slate-300 font-bold text-xs tracking-wide uppercase">Market Demand</span>
         <span className={`font-mono font-black text-[15px] tabular-nums flex items-center gap-1.5 ${gmpTone}`}>
           <span>{isPos ? "+" : ""}{isNeg ? "-" : ""}{isNeg ? rupee(Math.abs(gmpVal)) : rupee(gmpVal)}</span>
           {gmpPct != null && (
@@ -7778,7 +7778,7 @@ const IPO_NAV = [
   { id: "ai", label: "AI Assistant", icon: Sparkles },
   { id: "overview", label: "Overview", icon: Home },
   { id: "score", label: "CalmCapital Score", icon: ShieldCheck },
-  { id: "gmp", label: "GMP Trends", icon: TrendingUp },
+  { id: "gmp", label: "Market Demand Trends", icon: TrendingUp },
   { id: "open", label: "Open IPOs", icon: CircleDollarSign },
   { id: "upcoming", label: "Upcoming IPOs", icon: Calendar },
   { id: "closed", label: "Closed IPOs", icon: Clock },
@@ -8749,7 +8749,7 @@ export default function App() {
                         <ArrowRight size={13} className="text-emerald-500 group-hover:translate-x-1 transition-transform" />
                       </div>
                       <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-                        All 14 IPO analysis desks, GMP &amp; allotment.
+                        All 14 IPO analysis desks, Market Demand &amp; allotment.
                       </p>
                     </button>
                   </div>
@@ -9162,12 +9162,12 @@ export default function App() {
                       <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-[1.18] text-white">
                         Calm Capital —{" "}
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300">
-                          Live GMP &amp; Institutional-Grade IPO Analysis
+                          Live Market Demand &amp; Institutional-Grade IPO Analysis
                         </span>
                       </h1>
                       
                       <p className="text-xs sm:text-sm leading-relaxed text-slate-300 max-w-xl font-normal">
-                        Live GMP, IPO subscriptions, allotment chances, financials, DRHP/RHP, listing data and more, all in one place.
+                        Live Market Demand, IPO subscriptions, allotment chances, financials, DRHP/RHP, listing data and more, all in one place.
                       </p>
 
                       <div className="flex flex-wrap gap-3 pt-2">
@@ -9182,7 +9182,7 @@ export default function App() {
                           onClick={() => navigateToTab("gmp")}
                           className="px-5 py-2.5 rounded-xl text-xs font-bold transition-all border border-white/20 bg-white/10 hover:bg-white/15 text-white hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
                         >
-                          View Live GMP
+                          View Live Market Demand
                         </button>
                       </div>
                     </div>
@@ -9282,7 +9282,7 @@ export default function App() {
                               <TrendingUp size={15} />
                             </div>
                             <h3 className="text-sm font-bold text-[#0B1F33] dark:text-white uppercase tracking-wide">
-                              LIVE GMP STATUS
+                              LIVE MARKET DEMAND
                             </h3>
                             <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold tracking-wider uppercase">
                               <span className="relative flex h-1.5 w-1.5">
@@ -9322,7 +9322,7 @@ export default function App() {
                           onClick={() => navigateToTab("gmp")}
                           className="text-xs font-bold text-[#0F766E] dark:text-[#14B8A6] hover:underline flex items-center gap-1 cursor-pointer border-0 bg-transparent self-end sm:self-auto"
                         >
-                          View All GMP Trends <ChevronRight size={13} />
+                          View All Market Demand Trends <ChevronRight size={13} />
                         </button>
                       </div>
 
@@ -9385,7 +9385,7 @@ export default function App() {
                         </div>
                       ) : (
                         <div className="bg-slate-50/50 dark:bg-white/[0.01] border border-dashed border-slate-200 dark:border-white/10 rounded-2xl p-6 text-center text-xs text-slate-400 dark:text-slate-500">
-                          No live GMP data available for active/upcoming/closed {gmpMarket} IPOs right now.
+                          No live market demand data available for active/upcoming/closed {gmpMarket} IPOs right now.
                         </div>
                       )}
                     </div>
@@ -9583,8 +9583,8 @@ export default function App() {
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
                     {[
-                      { label: "Live GMP", icon: TrendingUp, tabId: "gmp" },
-                      { label: "GMP Trends", icon: BarChart3, tabId: "gmp" },
+                      { label: "Live Market Demand", icon: TrendingUp, tabId: "gmp" },
+                      { label: "Market Demand Trends", icon: BarChart3, tabId: "gmp" },
                       { label: "IPO Subscription", icon: LayoutGrid, tabId: "subscriptions" },
                       { label: "IPO Comparison", icon: ArrowLeftRight, tabId: "compare" },
                       { label: "IPO Allotment", icon: BookmarkCheck, tabId: "allotment" },
@@ -9612,9 +9612,9 @@ export default function App() {
                   let bodyText = "";
                   if (openIpos.length > 0) {
                     const openNames = openIpos.map(i => i.name || i.company).join(", ");
-                    bodyText = `${openIpos.length} IPO${openIpos.length > 1 ? 's are' : ' is'} open for bidding in India today: ${openNames}. Each issue shows live GMP, subscription status and allotment chances. Click any IPO card above to see detailed allotment chances, price band, lot size and listing date.`;
+                    bodyText = `${openIpos.length} IPO${openIpos.length > 1 ? 's are' : ' is'} open for bidding in India today: ${openNames}. Each issue shows live market demand, subscription status and allotment chances. Click any IPO card above to see detailed allotment chances, price band, lot size and listing date.`;
                   } else {
-                    bodyText = `There are no IPOs open for bidding today in India. However, there are ${counts.Upcoming} upcoming IPOs currently announced on Calm Capital. Click any upcoming IPO to check its expected timeline, price band, lot size and grey market premium (GMP) trends.`;
+                    bodyText = `There are no IPOs open for bidding today in India. However, there are ${counts.Upcoming} upcoming IPOs currently announced on Calm Capital. Click any upcoming IPO to check its expected timeline, price band, lot size and market demand trends.`;
                   }
                   
                   return (
@@ -10110,7 +10110,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
           <h4 className="font-bold text-[#102A43] dark:text-white uppercase tracking-wider text-xs">Tools</h4>
           <ul className="space-y-2.5 p-0 m-0 list-none text-[14px]">
             {[
-              { label: "Live GMP", tabId: "gmp" },
+              { label: "Live Market Demand", tabId: "gmp" },
               { label: "IPO Comparison", tabId: "compare" },
               { label: "IPO Subscription", tabId: "subscriptions" },
               { label: "Financials", tabId: "financials" },
@@ -10134,7 +10134,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
               { label: "DRHP / RHP", tabId: "docs" },
               { label: "IPO Subscriptions", tabId: "subscriptions" },
               { label: "Financial Analysis", tabId: "financials" },
-              { label: "Live GMP Trends", tabId: "gmp" },
+              { label: "Live Market Demand Trends", tabId: "gmp" },
             ].map(lnk => (
               <li key={lnk.label}>
                 <button onClick={() => navigateToTab(lnk.tabId)} className="bg-transparent border-0 p-0 text-[#52667A] hover:text-[#1c9bda] dark:text-slate-400 dark:hover:text-[#1c9bda] transition-colors cursor-pointer text-left text-[14px] font-medium">
@@ -10246,7 +10246,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
       </div>
 
       <p className="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed mt-4 border-t pt-4" style={{ borderColor: dark ? "rgba(255,255,255,0.04)" : "#D9E4EC" }}>
-        Calm Capital is an informational platform providing IPO-related data and research tools. Information including GMP and market estimates may be unofficial or subject to change. Nothing on this platform constitutes investment advice or a recommendation to buy or sell securities.
+        Calm Capital is an informational platform providing IPO-related data and research tools. Information including Market Demand and market estimates may be unofficial or subject to change. Nothing on this platform constitutes investment advice or a recommendation to buy or sell securities.
       </p>
     </footer>
   );
@@ -10336,7 +10336,7 @@ function AboutPage({ navigateToTab }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
           {[
-            "Live GMP estimates",
+            "Live Market Demand estimates",
             "IPO subscription data",
             "Allotment information & registrar links",
             "IPO timelines & important dates",
@@ -10345,7 +10345,7 @@ function AboutPage({ navigateToTab }) {
             "IPO structure & share allocation",
             "Official DRHP / RHP documents",
             "Interactive IPO lot size calculator",
-            "GMP trends & historical performance",
+            "market demand trends & historical performance",
             "Mainboard & SME IPO tracking",
             "IPO comparison & research tools",
           ].map((item, idx) => (
@@ -10550,7 +10550,7 @@ function TermsPage({ onBack }) {
         <div className="space-y-3">
           <h2 className="text-lg font-bold text-slate-800 dark:text-white">1. Informational Nature of Platform</h2>
           <p>
-            Calm Capital is a platform designed purely for educational and informational purposes. All information provided, including grey market premiums (GMP), subscription multiples, allotment schedules, and financial summaries, is compiled from publicly available data sources. We do not provide investment, tax, or legal advice.
+            Calm Capital is a platform designed purely for educational and informational purposes. All information provided, including market demand figures, subscription multiples, allotment schedules, and financial summaries, is compiled from publicly available data sources. We do not provide investment, tax, or legal advice.
           </p>
         </div>
 
@@ -10564,7 +10564,7 @@ function TermsPage({ onBack }) {
         <div className="space-y-3">
           <h2 className="text-lg font-bold text-slate-800 dark:text-white">3. Data Accuracy & Limitations</h2>
           <p>
-            While we strive to keep all metrics up to date and correct, we do not guarantee the completeness, accuracy, reliability, or availability of the information on the website. Metrics such as GMP are unofficial, highly volatile indicators of market sentiment and are subject to immediate change without notice.
+            While we strive to keep all metrics up to date and correct, we do not guarantee the completeness, accuracy, reliability, or availability of the information on the website. Metrics such as Market Demand are unofficial, highly volatile indicators of market sentiment and are subject to immediate change without notice.
           </p>
         </div>
 
@@ -10642,14 +10642,14 @@ function DisclaimerPage({ onBack }) {
         <div className="space-y-3">
           <h2 className="text-lg font-bold text-slate-800 dark:text-white">1. Informational & Educational Scope</h2>
           <p>
-            All materials published on Calm Capital—including financial highlights, debt ratios, allotment timelines, subscription counts, and GMP figures—are for informational and educational purposes only. They are not intended as financial advisory, nor do they constitute a solicitation or offer to buy or sell securities.
+            All materials published on Calm Capital—including financial highlights, debt ratios, allotment timelines, subscription counts, and Market Demand figures—are for informational and educational purposes only. They are not intended as financial advisory, nor do they constitute a solicitation or offer to buy or sell securities.
           </p>
         </div>
 
         <div className="space-y-3">
-          <h2 className="text-lg font-bold text-slate-800 dark:text-white">2. Grey Market Premium (GMP) Disclaimer</h2>
+          <h2 className="text-lg font-bold text-slate-800 dark:text-white">2. Market Demand Disclaimer</h2>
           <p>
-            Grey market premiums (GMP) are compiled from unofficial market reports and compiled solely as a sentiment indicator. They represent unofficial transaction indicators and are highly volatile, unregulated, and subject to high speculation. Listing gains are never guaranteed, and GMP should never be used as the sole criteria for applying for an IPO.
+            Market Demand figures are compiled from publicly reported, unofficial sources solely as an indicator of investor interest before listing. They are not exchange prices, are not regulated by SEBI or any exchange, and can change quickly. Calm Capital does not facilitate or encourage any off-market trading of IPO shares. Listing gains are never guaranteed, and Market Demand should never be used as the sole criteria for applying for an IPO.
           </p>
         </div>
 

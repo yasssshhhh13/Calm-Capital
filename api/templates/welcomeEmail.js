@@ -3,7 +3,7 @@
  * 
  * Showcases the 4 Hero Features:
  * 1. Multi-PAN Allotment Vault
- * 2. Live GMP & IPO Forensics
+ * 2. Live Market Demand & IPO Forensics
  * 3. Discipline Forex Journal
  * 4. Live Forex News & Macro Calendar
  * 
@@ -124,7 +124,7 @@ export function generateWelcomeEmail({ name = "Trader", email = "", loginTime = 
             </td>
           </tr>
 
-          <!-- HERO FEATURES SECTION (Multi-PAN, Live GMP, Forex Journal, Forex News) -->
+          <!-- HERO FEATURES SECTION (Multi-PAN, Live Market Demand, Forex Journal, Forex News) -->
           <tr>
             <td style="padding: 0 40px 16px 40px;" class="mobile-p-6">
               
@@ -159,7 +159,7 @@ export function generateWelcomeEmail({ name = "Trader", email = "", loginTime = 
                 </tr>
               </table>
 
-              <!-- Feature 2: Live GMP & IPO Forensics -->
+              <!-- Feature 2: Live Market Demand & IPO Forensics -->
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #071120; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 16px; margin-bottom: 14px; overflow: hidden;">
                 <tr>
                   <td style="padding: 22px 24px;" class="mobile-p-4">
@@ -167,17 +167,17 @@ export function generateWelcomeEmail({ name = "Trader", email = "", loginTime = 
                       <tr>
                         <td align="left" valign="middle" style="padding-bottom: 8px;">
                           <span style="display: inline-block; background-color: rgba(245, 158, 11, 0.12); border-radius: 6px; padding: 2px 8px; font-size: 9.5px; font-weight: 800; color: #FBBF24; text-transform: uppercase; letter-spacing: 0.8px;">
-                            PRIMARY MARKETS &bull; REAL-TIME GMP
+                            PRIMARY MARKETS &bull; REAL-TIME MARKET DEMAND
                           </span>
                         </td>
                       </tr>
                       <tr>
                         <td valign="top">
                           <span style="font-size: 16px; font-weight: 700; color: #FFFFFF; display: block; margin-bottom: 6px; line-height: 22px;">
-                            Live GMP &amp; Subscription Multiple Intelligence
+                            Live Market Demand &amp; Subscription Multiple Intelligence
                           </span>
                           <span style="font-size: 13px; line-height: 21px; color: #94A3B8; display: block;">
-                            Live Grey Market Premium (GMP) trends, Kostak rates, subject-to-sauda estimates, and institutional QIB/HNI subscription demand tracking for both Mainboard and SME public issues.
+                            Live market demand trends and institutional QIB/HNI subscription demand tracking for both Mainboard and SME public issues.
                           </span>
                         </td>
                       </tr>
@@ -279,7 +279,7 @@ export function generateWelcomeEmail({ name = "Trader", email = "", loginTime = 
                             Follow Us on Instagram: <a href="https://www.instagram.com/calmcapital_space?utm_source=qr" target="_blank" style="color: #E1306C; text-decoration: underline;">@calmcapital_space</a>
                           </span>
                           <span style="font-size: 12px; line-height: 18px; color: #94A3B8; display: block;">
-                            Daily IPO GMP updates, listing gain alerts, economic calendar insights, and market analytics.
+                            Daily IPO market demand updates, listing gain alerts, economic calendar insights, and market analytics.
                           </span>
                         </td>
                       </tr>
@@ -324,7 +324,7 @@ export function generateWelcomeEmail({ name = "Trader", email = "", loginTime = 
                 <!-- SEBI & RBI FEMA Regulatory Disclosures -->
                 <tr>
                   <td style="font-size: 11px; line-height: 18px; color: #475569; text-align: left; padding-bottom: 12px;">
-                    <strong style="color: #64748B;">SEBI Regulatory Status:</strong> Calm Capital is an independent informational and research platform. We are not registered with the Securities and Exchange Board of India (SEBI) as investment advisers or research analysts. Information provided on the platform, including Grey Market Premiums (GMP) and subscription figures, is for educational and analytical purposes only and should not be construed as financial advice.
+                    <strong style="color: #64748B;">SEBI Regulatory Status:</strong> Calm Capital is an independent informational and research platform. We are not registered with the Securities and Exchange Board of India (SEBI) as investment advisers or research analysts. Information provided on the platform, including Market Demand (Market Demand) and subscription figures, is for educational and analytical purposes only and should not be construed as financial advice.
                   </td>
                 </tr>
                 <tr>
@@ -359,7 +359,7 @@ Your single destination for disciplined Indian IPO forensics and quantitative Fo
 
 HERO FEATURES ON YOUR TRADING DESK:
 1. Multi-PAN Family Allotment Vault: Save family PANs once and check batch IPO allotments across Link Intime, KFintech, and Bigshare in 1 single click.
-2. Live GMP & Subscription Tracker: Real-time Grey Market Premiums, Kostak rates, subject-to-sauda estimates, and institutional QIB/HNI subscription demand.
+2. Live Market Demand & Subscription Tracker: Live market demand trends and institutional QIB/HNI subscription demand.
 3. Private Discipline Forex Journal: Audit trade expectancy, calculate automatic R:R modeling, and track execution composure across prop firm accounts ($5k to $200k).
 4. Live Forex News & Economic Calendar: High-impact macro events, central bank benchmark policy rates (RBI, US Fed, ECB, BoE), and live economic calendars.
 

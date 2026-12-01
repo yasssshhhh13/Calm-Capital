@@ -139,7 +139,7 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
                 <ArrowRight className="w-5 h-5 text-emerald-400 transform group-hover:translate-x-1.5 transition-transform shrink-0" />
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-300 mt-1 leading-relaxed">
-                Live GMP premiums, institutional QIB subscriptions, financial health scoring, and multi-PAN allotment chances.
+                Live market demand, institutional QIB subscriptions, financial health scoring, and multi-PAN allotment chances.
               </p>
             </div>
 
@@ -176,7 +176,7 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
             <div className="grid grid-cols-2 gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
               <div className="p-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 flex items-center gap-2">
                 <Activity className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span className="truncate">Live GMP &amp; Valuations</span>
+                <span className="truncate">Live Market Demand &amp; Valuations</span>
               </div>
               <div className="p-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-teal-400 shrink-0" />

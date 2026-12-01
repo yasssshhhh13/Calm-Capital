@@ -183,7 +183,7 @@ export default function IpoSpatial3DDeck({ ipos = [], dark, onSelectIpo }) {
                 {/* Card Middle: GMP & Issue Size Highlight */}
                 <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.03] border border-slate-100 dark:border-white/5 space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[10px] font-bold uppercase text-slate-400">Current GMP</span>
+                    <span className="text-[10px] font-bold uppercase text-slate-400">Current Market Demand</span>
                     <span
                       className={`font-black font-mono text-sm flex items-center gap-1 ${
                         isPositiveGmp ? "text-emerald-500" : "text-slate-400"

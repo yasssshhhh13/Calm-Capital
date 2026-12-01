@@ -8,7 +8,7 @@ const DEFAULT_OG_PATH = "/og-image.png";
 
 const HOME_TITLE = "Calm Capital — Indian IPO Intelligence & Institutional Forex Desk";
 const HOME_DESCRIPTION =
-  "Dual-market financial intelligence platform: Analyze Indian IPOs with live GMP, subscription odds, and allotment status, or trade global Forex with real-time macro calendars, position calculators, and cloud discipline journals.";
+  "Dual-market financial intelligence platform: Analyze Indian IPOs with live market demand, subscription odds, and allotment status, or trade global Forex with real-time macro calendars, position calculators, and cloud discipline journals.";
 
 /** Tab id → public path (no trailing slash except root). */
 export const TAB_PATHS = {
@@ -18,7 +18,7 @@ export const TAB_PATHS = {
   upcoming: "/upcoming",
   closed: "/closed",
   listed: "/listed",
-  gmp: "/gmp",
+  gmp: "/market-demand",
   subscriptions: "/subscriptions",
   allotment: "/allotment",
   financials: "/financials",
@@ -44,6 +44,7 @@ export const PATH_TO_TAB = {
   "/upcoming": "upcoming",
   "/closed": "closed",
   "/listed": "listed",
+  "/market-demand": "gmp",
   "/gmp": "gmp",
   "/live-gmp": "gmp",
   "/subscriptions": "subscriptions",
@@ -67,7 +68,7 @@ export const PATH_TO_TAB = {
 export const SECTION_META = {
   compare: {
     title: "Side-by-Side IPO Comparison Tool | Calm Capital",
-    description: "Compare two IPOs side-by-side with live GMP, financials, subscription status, issue structure, valuation metrics and allotment odds on Calm Capital.",
+    description: "Compare two IPOs side-by-side with live market demand, financials, subscription status, issue structure, valuation metrics and allotment odds on Calm Capital.",
     path: "/compare",
   },
   forex: {
@@ -87,19 +88,19 @@ export const SECTION_META = {
   },
   score: {
     title: "CalmCapital Score Ratings | 3-Parameter Quantitative IPO Analysis | Calm Capital",
-    description: "View CalmCapital Score ratings for Indian IPOs based on 3 quantitative parameters: GMP momentum (≥20%), financial health & fair valuation, and QIB institutional demand (≥50X).",
+    description: "View CalmCapital Score ratings for Indian IPOs based on 3 quantitative parameters: market demand momentum (≥20%), financial health & fair valuation, and QIB institutional demand (≥50X).",
     path: "/score",
   },
   open: {
-    title: "Open IPOs | Live GMP & Subscription | Calm Capital",
+    title: "Open IPOs | Live Market Demand & Subscription | Calm Capital",
     description:
-      "Track open IPOs with live GMP, subscription status, allotment chances and key dates on Calm Capital.",
+      "Track open IPOs with live market demand, subscription status, allotment chances and key dates on Calm Capital.",
     path: "/open",
   },
   upcoming: {
-    title: "Upcoming IPOs | Calendar & GMP | Calm Capital",
+    title: "Upcoming IPOs | Calendar & Market Demand | Calm Capital",
     description:
-      "See upcoming IPOs, expected open dates, GMP trends and issue details on Calm Capital.",
+      "See upcoming IPOs, expected open dates, market demand trends and issue details on Calm Capital.",
     path: "/upcoming",
   },
   closed: {
@@ -109,16 +110,16 @@ export const SECTION_META = {
     path: "/closed",
   },
   listed: {
-    title: "Listed IPOs | Performance & GMP | Calm Capital",
+    title: "Listed IPOs | Performance & Market Demand | Calm Capital",
     description:
-      "Track listed IPO performance, listing gains, current price and historical GMP on Calm Capital.",
+      "Track listed IPO performance, listing gains, current price and historical Market Demand on Calm Capital.",
     path: "/listed",
   },
   gmp: {
-    title: "Live IPO GMP Today | Calm Capital",
+    title: "Live IPO Market Demand Today | Calm Capital",
     description:
-      "Check live IPO GMP today for open and upcoming issues, estimated listing price and trends on Calm Capital.",
-    path: "/gmp",
+      "Check live IPO Market Demand today for open and upcoming issues, estimated listing price and trends on Calm Capital.",
+    path: "/market-demand",
   },
   subscriptions: {
     title: "IPO Subscription Status Live | Calm Capital",
@@ -147,12 +148,12 @@ export const SECTION_META = {
   calculator: {
     title: "IPO Profit Calculator | Calm Capital",
     description:
-      "Calculate IPO investment amount, grey market premium (GMP) profit estimates, and returns by lot size.",
+      "Calculate IPO investment amount, market demand profit estimates, and returns by lot size.",
     path: "/calculator",
   },
   watchlist: {
     title: "IPO Watchlist | Calm Capital",
-    description: "Your saved IPOs for quick GMP, subscription and allotment tracking on Calm Capital.",
+    description: "Your saved IPOs for quick Market Demand, subscription and allotment tracking on Calm Capital.",
     path: "/watchlist",
   },
   demat: {
@@ -219,12 +220,12 @@ export function displayIpoName(ipo) {
 
 export function buildIpoTitle(ipo) {
   const name = displayIpoName(ipo);
-  return `${name} IPO GMP Today | Subscription | Allotment | Calm Capital`;
+  return `${name} IPO Market Demand Today | Subscription | Allotment | Calm Capital`;
 }
 
 export function buildIpoDescription(ipo) {
   const name = displayIpoName(ipo);
-  return `Check ${name} IPO GMP, subscription status, allotment chances, financials, review, DRHP, RHP, listing dates and more on Calm Capital.`;
+  return `Check ${name} IPO Market Demand, subscription status, allotment chances, financials, review, DRHP, RHP, listing dates and more on Calm Capital.`;
 }
 
 export function buildSectionMeta(tabId, siteUrl) {
@@ -286,13 +287,13 @@ export function buildIpoFaqs(ipo) {
   }
 
   faqs.push({
-    question: `What is the latest GMP of ${name} IPO?`,
+    question: `What is the latest market demand of ${name} IPO?`,
     answer:
       ipo.gmp != null && ipo.gmp !== ""
-        ? `The latest grey market premium (GMP) for ${name} IPO is ₹${ipo.gmp}${
+        ? `The latest market demand for ${name} IPO is ₹${ipo.gmp}${
             ipo.estListing != null ? ` with an estimated listing around ₹${ipo.estListing}` : ""
-          }. GMP is indicative and can change frequently.`
-        : `Live GMP for ${name} IPO is tracked on Calm Capital as soon as grey market data is available.`,
+          }. Market demand is indicative and can change frequently.`
+        : `Live Market Demand for ${name} IPO is tracked on Calm Capital as soon as market demand data is available.`,
   });
 
   if (ipo.allotment || ipo.listing) {
@@ -359,7 +360,7 @@ export function buildWebsiteSchema(siteUrl) {
         "@id": `${base}/#primary-markets`,
         name: "Indian IPO Intelligence",
         url: `${base}/`,
-        description: "Comprehensive Indian IPO analysis, live GMP premiums, QIB institutional subscription tracking, and multi-PAN allotment checking.",
+        description: "Comprehensive Indian IPO analysis, live market demand, QIB institutional subscription tracking, and multi-PAN allotment checking.",
       },
       {
         "@type": "WebPage",
@@ -370,10 +371,10 @@ export function buildWebsiteSchema(siteUrl) {
       },
       {
         "@type": "WebPage",
-        "@id": `${base}/gmp#live-gmp`,
-        name: "Live IPO GMP Today",
-        url: `${base}/gmp`,
-        description: "Real-time Grey Market Premiums, estimated listing prices, and momentum trends.",
+        "@id": `${base}/market-demand#live-market-demand`,
+        name: "Live IPO Market Demand Today",
+        url: `${base}/market-demand`,
+        description: "Real-time Market Demand, estimated listing prices, and momentum trends.",
       },
       {
         "@type": "WebPage",
@@ -394,7 +395,7 @@ export function buildWebsiteSchema(siteUrl) {
         "@id": `${base}/score#score`,
         name: "CalmCapital Quantitative Score",
         url: `${base}/score`,
-        description: "3-parameter quantitative IPO rating engine combining GMP momentum, financial health, and institutional demand.",
+        description: "3-parameter quantitative IPO rating engine combining market demand momentum, financial health, and institutional demand.",
       },
     ],
   };
@@ -418,15 +419,15 @@ export function buildSiteNavigationSchema(siteUrl) {
         "@type": "SiteNavigationElement",
         position: 2,
         name: "Indian IPO Intelligence",
-        description: "Primary equity market intelligence, live GMP, subscription status, and financials.",
+        description: "Primary equity market intelligence, live market demand, subscription status, and financials.",
         url: `${base}/`,
       },
       {
         "@type": "SiteNavigationElement",
         position: 3,
-        name: "Live IPO GMP Today",
-        description: "Real-time Grey Market Premium estimates and expected listing prices.",
-        url: `${base}/gmp`,
+        name: "Live IPO Market Demand Today",
+        description: "Real-time Market Demand estimates and expected listing prices.",
+        url: `${base}/market-demand`,
       },
       {
         "@type": "SiteNavigationElement",
@@ -446,7 +447,7 @@ export function buildSiteNavigationSchema(siteUrl) {
         "@type": "SiteNavigationElement",
         position: 6,
         name: "CalmCapital Score Ratings",
-        description: "3-parameter quantitative ratings combining GMP, financial audit, and institutional demand.",
+        description: "3-parameter quantitative ratings combining Market Demand, financial audit, and institutional demand.",
         url: `${base}/score`,
       },
     ],
@@ -460,7 +461,7 @@ export function buildFinancialServiceSchema(siteUrl) {
     "@id": `${base}/#service`,
     name: DEFAULT_SITE_NAME,
     url: `${base}/`,
-    description: "Institutional-grade dual-market intelligence: Indian IPO analysis, live GMP, subscription tracking, allotment tools, and global Forex macroeconomic desk.",
+    description: "Institutional-grade dual-market intelligence: Indian IPO analysis, live market demand, subscription tracking, allotment tools, and global Forex macroeconomic desk.",
     provider: { "@id": `${base}/#organization` },
     areaServed: ["IN", "US", "GB", "EU", "AE", "SG"],
     serviceType: [
@@ -707,7 +708,7 @@ export function buildIpoCrawlSummaryHtml(ipo) {
   <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="${escapeHtml(
     TAB_PATHS[String(ipo.status || "").toLowerCase()] || "/"
   )}">${escapeHtml(ipo.status || "IPO")}</a> / <span>${name}</span></nav>
-  <h1>${company} IPO GMP, Subscription &amp; Allotment</h1>
+  <h1>${company} IPO Market Demand, Subscription &amp; Allotment</h1>
   <p>${escapeHtml(buildIpoDescription(ipo))}</p>
   <ul>
     <li>Status: ${escapeHtml(ipo.status || "—")}</li>
@@ -717,7 +718,7 @@ export function buildIpoCrawlSummaryHtml(ipo) {
     <li>Close: ${escapeHtml(ipo.close || "TBA")}</li>
     <li>Allotment: ${escapeHtml(ipo.allotment || "TBA")}</li>
     <li>Listing: ${escapeHtml(ipo.listing || "TBA")}</li>
-    <li>GMP: ${ipo.gmp != null ? `₹${escapeHtml(ipo.gmp)}` : "—"}</li>
+    <li>Market Demand: ${ipo.gmp != null ? `₹${escapeHtml(ipo.gmp)}` : "—"}</li>
     <li>Price band: ${
       ipo.priceMin != null && ipo.priceMax != null
         ? (ipo.priceMin === ipo.priceMax ? `₹${escapeHtml(ipo.priceMax)}` : `₹${escapeHtml(ipo.priceMin)}–₹${escapeHtml(ipo.priceMax)}`)
@@ -732,7 +733,7 @@ export function buildIpoCrawlSummaryHtml(ipo) {
   <h2>FAQ</h2>
   ${faqHtml}
   <p>
-    <a href="/gmp">Live GMP</a> ·
+    <a href="/market-demand">Live Market Demand</a> ·
     <a href="/subscriptions">Subscription</a> ·
     <a href="/allotment">Allotment</a> ·
     <a href="/financials">Financials</a>

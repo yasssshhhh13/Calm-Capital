@@ -41,7 +41,7 @@ const SECTION_PATHS = [
   "/upcoming",
   "/closed",
   "/listed",
-  "/gmp",
+  "/market-demand",
   "/subscriptions",
   "/allotment",
   "/financials",
@@ -113,7 +113,7 @@ function injectBodyContent(html, summaryHtml) {
 async function writeSitemap(ipos, lastmod) {
   const urls = [];
   for (const p of SECTION_PATHS) {
-    const priority = p === "/" ? "1.0" : p === "/forex" || p === "/gmp" || p === "/allotment" ? "0.9" : "0.8";
+    const priority = p === "/" ? "1.0" : p === "/forex" || p === "/market-demand" || p === "/allotment" ? "0.9" : "0.8";
     urls.push({ loc: absoluteUrl(p, SITE_URL), lastmod, priority });
   }
   for (const ipo of ipos) {
@@ -187,7 +187,7 @@ function sectionSummaryHtml(tabId) {
   <p>
     <a href="/">Home / Indian IPOs</a> ·
     <a href="/forex">Forex Desk</a> ·
-    <a href="/gmp">Live GMP Today</a> ·
+    <a href="/market-demand">Live Market Demand Today</a> ·
     <a href="/allotment">IPO Allotment</a> ·
     <a href="/subscriptions">Subscription Status</a> ·
     <a href="/score">CalmCapital Score</a>
@@ -205,7 +205,7 @@ function sectionSummaryHtml(tabId) {
     <a href="/open">Open IPOs</a> ·
     <a href="/upcoming">Upcoming</a> ·
     <a href="/listed">Listed</a> ·
-    <a href="/gmp">Live GMP</a> ·
+    <a href="/market-demand">Live Market Demand</a> ·
     <a href="/subscriptions">Subscription</a> ·
     <a href="/allotment">Allotment</a>
   </p>

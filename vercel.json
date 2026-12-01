@@ -1,4 +1,8 @@
 {
+  "redirects": [
+    { "source": "/gmp", "destination": "/market-demand", "permanent": true },
+    { "source": "/live-gmp", "destination": "/market-demand", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
