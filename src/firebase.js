@@ -53,6 +53,28 @@ export async function signInWithFirebaseGoogle() {
 }
 
 /**
+ * Returns a Firebase ID token for the signed-in Google user, or null when there
+ * is no live Firebase session (or it belongs to a different email than expected).
+ * Server APIs verify this token, so cloud sync only works for real Google sessions.
+ */
+export async function getFirebaseIdToken(expectedEmail) {
+  try {
+    const auth = getFirebaseAuth();
+    if (!auth) return null;
+    if (typeof auth.authStateReady === "function") await auth.authStateReady();
+    const current = auth.currentUser;
+    if (!current) return null;
+    if (expectedEmail && (current.email || "").toLowerCase() !== String(expectedEmail).toLowerCase()) {
+      return null;
+    }
+    return await current.getIdToken();
+  } catch (err) {
+    console.warn("[Firebase Auth] Could not get ID token:", err?.code || err?.message);
+    return null;
+  }
+}
+
+/**
  * Sign Out from Firebase Session
  */
 export async function signOutFirebase() {

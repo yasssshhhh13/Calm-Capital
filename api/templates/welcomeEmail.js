@@ -10,10 +10,22 @@
  * Official Instagram Handle: @calmcapital_space (https://instagram.com/calmcapital_space)
  */
 
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export function generateWelcomeEmail({ name = "Trader", email = "", loginTime = "" }) {
   const formattedTime = loginTime || new Date().toUTCString();
   const displayName = name && name !== "Trader" ? name.trim() : "Trader";
   const userEmail = email ? email.toLowerCase() : "";
+  const htmlName = escapeHtml(displayName);
+  const htmlEmail = escapeHtml(userEmail);
+  const htmlTime = escapeHtml(formattedTime);
 
   const subject = `Welcome to Calm Capital — Your IPO & Forex Trading Desk is Ready`;
 
@@ -101,7 +113,7 @@ export function generateWelcomeEmail({ name = "Trader", email = "", loginTime = 
                     </div>
                     <h1 class="mobile-h1" style="font-size: 28px; line-height: 36px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.6px; margin-bottom: 12px;">
                       Welcome to Calm Capital,<br />
-                      <span style="color: #38BDF8;">${displayName}!</span>
+                      <span style="color: #38BDF8;">${htmlName}!</span>
                     </h1>
                     <p style="font-size: 14.5px; line-height: 24px; color: #94A3B8; margin: 0; font-weight: 400;">
                       Your single destination for disciplined Indian IPO forensics and quantitative Forex trading intelligence. Your personalized workspace and hero tools are ready to explore.
@@ -285,7 +297,7 @@ export function generateWelcomeEmail({ name = "Trader", email = "", loginTime = 
                 <tr>
                   <td valign="middle" style="padding: 16px 20px;">
                     <span style="font-size: 12px; line-height: 19px; color: #94A3B8; display: block;">
-                      &#x1F512; <strong style="color: #E2E8F0;">Security Confirmation:</strong> Signed in with <strong>${userEmail || "your Google Account"}</strong> via Google OAuth 2.0 at ${formattedTime}. Calm Capital maintains zero passwords and will never share or sell your private journal or PAN records.
+                      &#x1F512; <strong style="color: #E2E8F0;">Security Confirmation:</strong> Signed in with <strong>${htmlEmail || "your Google Account"}</strong> via Google OAuth 2.0 at ${htmlTime}. Calm Capital maintains zero passwords and will never share or sell your private journal or PAN records.
                     </span>
                   </td>
                 </tr>

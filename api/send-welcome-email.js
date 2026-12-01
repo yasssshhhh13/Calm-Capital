@@ -1,5 +1,6 @@
 import { generateWelcomeEmail } from "./templates/welcomeEmail.js";
 import nodemailer from "nodemailer";
+import { requireFirebaseUser, AuthError } from "./_lib/verifyFirebaseToken.js";
 
 /**
  * Calm Capital - Automated Welcome Email Dispatcher API
@@ -80,59 +81,53 @@ async function markWelcomeSent(email) {
 }
 
 export default async function handler(req, res) {
-  // CORS Headers
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.setHeader("Cache-Control", "no-store");
 
-  if (req.method === "OPTIONS") {
-    return res.status(200).end();
-  }
-
-  // 1. Preview Mode: Direct browser viewing
-  const isPreview = req.query.preview === "true" || req.body?.preview === true;
-  const targetEmail = req.query.email || req.body?.email || "trader@gmail.com";
-  const targetName = req.query.name || req.body?.name || "Trader";
-  const loginTime = req.body?.loginTime || new Date().toUTCString();
-
-  const { subject, html, text } = generateWelcomeEmail({
-    name: targetName,
-    email: targetEmail,
-    loginTime
-  });
-
-  if (req.method === "GET" && isPreview) {
-    res.setHeader("Content-Type", "text/html; charset=utf-8");
-    return res.status(200).send(html);
-  }
-
+  // 1. Preview Mode: renders the template with fixed sample data only.
+  //    Query parameters are never reflected into the HTML.
   if (req.method === "GET") {
+    if (req.query?.preview === "true") {
+      const { html } = generateWelcomeEmail({
+        name: "Trader",
+        email: "trader@example.com",
+        loginTime: new Date().toUTCString(),
+      });
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      return res.status(200).send(html);
+    }
     return res.status(200).json({
       status: "active",
       template: "Calm Capital Institutional Welcome Email",
-      previewUrl: "/api/send-welcome-email?preview=true"
+      previewUrl: "/api/send-welcome-email?preview=true",
     });
   }
 
-  // 2. Dispatch Mode: POST request
-  try {
-    const cleanTargetEmail = (req.body?.email || req.query?.email || "").toLowerCase().trim();
-    if (!cleanTargetEmail || !cleanTargetEmail.includes("@")) {
-      return res.status(400).json({ error: "Valid email address is required." });
-    }
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "GET, POST");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
 
-    // Strict 1-Time Delivery Rule: Check if user already received welcome email
-    const force = req.query.force === "true" || req.body?.force === true;
-    if (!force) {
-      const alreadySent = await isWelcomeAlreadySent(cleanTargetEmail);
-      if (alreadySent) {
-        return res.status(200).json({
-          success: true,
-          alreadySent: true,
-          message: `Welcome email was already sent to ${cleanTargetEmail}. Delivered strictly 1 time on first sign-in.`,
-          to: cleanTargetEmail
-        });
-      }
+  // 2. Dispatch Mode: only to the signed-in user's own verified Google email.
+  let authed;
+  try {
+    authed = await requireFirebaseUser(req);
+  } catch (err) {
+    const status = err instanceof AuthError ? err.status : 401;
+    return res.status(status).json({ error: err.message || "Unauthorized" });
+  }
+
+  const cleanTargetEmail = authed.email;
+  const { subject, html, text } = generateWelcomeEmail({
+    name: authed.name || "Trader",
+    email: cleanTargetEmail,
+    loginTime: new Date().toUTCString(),
+  });
+
+  try {
+    // Strict 1-time delivery per email.
+    const alreadySent = await isWelcomeAlreadySent(cleanTargetEmail);
+    if (alreadySent) {
+      return res.status(200).json({ success: true, alreadySent: true });
     }
 
     // -------------------------------------------------------------
@@ -253,9 +248,6 @@ export default async function handler(req, res) {
         return res.status(200).json({
           success: false,
           warning: resendData?.message || "Failed to deliver via Resend",
-          sandboxRestriction: resendData?.message?.includes("testing emails to your own email address") || false,
-          solution: "Resend free tier only allows sending to yash.22010255@gmail.com until calmcapital.space is added at resend.com/domains, OR you can add your Hostinger SMTP credentials (SMTP_USER & SMTP_PASS) to Vercel.",
-          subject
         });
       }
 
@@ -281,10 +273,7 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error("[Welcome Email Error]:", error);
-    return res.status(500).json({
-      error: "Internal error delivering welcome email",
-      message: error?.message
-    });
+    console.error("[Welcome Email Error]:", error?.message || error);
+    return res.status(500).json({ error: "Internal error delivering welcome email" });
   }
 }

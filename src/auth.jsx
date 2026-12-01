@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { signInWithFirebaseGoogle, signOutFirebase } from "./firebase.js";
+import { signInWithFirebaseGoogle, signOutFirebase, getFirebaseIdToken } from "./firebase.js";
 
 /**
  * Calm Capital - Google & Firebase Authentication Engine
@@ -87,11 +87,16 @@ function saveStoredSession(session) {
 }
 
 
-// Fetch user's saved PAN vault and profile from cloud
+// Fetch user's saved PAN vault and profile from cloud.
+// Requires a live Firebase Google session; the server derives the vault from the token.
 async function fetchCloudUser(email) {
   if (!email) return null;
+  const token = await getFirebaseIdToken(email);
+  if (!token) return null;
   try {
-    const res = await fetch(`/api/auth?action=get&identifier=${encodeURIComponent(email)}`);
+    const res = await fetch("/api/auth?action=get", {
+      headers: { Authorization: `Bearer ${token}` }
+    });
     if (res.ok) {
       const data = await res.json();
       return data?.user || null;
@@ -105,15 +110,14 @@ async function fetchCloudUser(email) {
 // Push user's PAN vault and allotments to cloud
 async function pushCloudUser(email, name, pans, allotments) {
   if (!email) return false;
+  const token = await getFirebaseIdToken(email);
+  if (!token) return false;
   try {
     const res = await fetch("/api/auth", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({
         action: "sync",
-        identifier: email,
-        email: email,
-        name: name,
         pans: Array.isArray(pans) ? pans : [],
         allotments: allotments || {}
       })
@@ -133,17 +137,17 @@ function triggerWelcomeEmail(email, name) {
     const sentKey = `calmcapital_welcome_sent_${cleanEmail}`;
     const alreadySent = localStorage.getItem(sentKey);
     if (alreadySent) return;
-    localStorage.setItem(sentKey, "true");
 
-    fetch("/api/send-welcome-email", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: cleanEmail,
-        name,
-        loginTime: new Date().toUTCString()
-      })
+    getFirebaseIdToken(cleanEmail).then((token) => {
+      if (!token) return null; // only real Google sessions can trigger the email
+      localStorage.setItem(sentKey, "true");
+      return fetch("/api/send-welcome-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: "{}"
+      });
     }).then(async (res) => {
+      if (!res) return;
       const data = await res.json();
       if (data?.alreadySent || data?.success) {
         localStorage.setItem(sentKey, "true");
