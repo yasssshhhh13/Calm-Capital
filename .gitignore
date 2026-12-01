@@ -11,3 +11,5 @@ dist
 .accounts-vault.json
 scratch/
 .cache/
+__pycache__/
+*.pyc
