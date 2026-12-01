@@ -2,16 +2,23 @@ name: Update Live IPO Data
 
 on:
   schedule:
-    # Every hour, every day. Cron is UTC.
-    - cron: "0 * * * *"
-  workflow_dispatch: {} # lets you trigger it manually from the Actions tab
+    # Hourly. Minute 23 instead of :00 — GitHub heavily delays/drops jobs
+    # scheduled at the top of the hour, which left gaps of ~8h between runs.
+    - cron: "23 * * * *"
+  workflow_dispatch: {} # manual trigger from the Actions tab (also used by /api/refresh)
 
 permissions:
   contents: write
 
+# Never run two refreshes at once (they would race on the same JSON files).
+concurrency:
+  group: update-ipo-data
+  cancel-in-progress: false
+
 jobs:
   scrape-and-commit:
     runs-on: ubuntu-latest
+    timeout-minutes: 50
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -20,9 +27,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+          cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Install Playwright + Chromium
         run: npx playwright install --with-deps chromium
@@ -37,26 +45,44 @@ jobs:
           python -m pip install --upgrade pip
           pip install pdfplumber
 
-      - name: Run scraper, discovery, registrar sync, and financials extraction
+      # Each source step is best-effort: if one website is down, keep going so
+      # the rest of the data (and the IST status state machine) still refreshes.
+      - name: Refresh data sources
         run: |
-          node scripts/sync-registrar-ipos.mjs
-          node scripts/scrape-ipo-data.mjs
-          node scripts/discover-new-ipos.mjs
-          python scripts/extract-drhp-financials.py
-          node scripts/sanitize-and-sync.mjs
-          node scripts/sync-forex-news.mjs
+          step() { name="$1"; shift; echo "::group::$name"; if "$@"; then echo "::endgroup::"; else echo "::endgroup::"; echo "::warning title=$name failed::$name exited non-zero; continuing with existing data"; echo "- ⚠️ $name failed (kept previous data)" >> "$GITHUB_STEP_SUMMARY"; fi; }
+          step "Registrar lists"      node scripts/sync-registrar-ipos.mjs
+          step "Scrape IPO data"      node scripts/scrape-ipo-data.mjs
+          step "Discover new IPOs"    node scripts/discover-new-ipos.mjs
+          step "DRHP financials"      python scripts/extract-drhp-financials.py
+          step "Forex calendar"       node scripts/sync-forex-news.mjs
+
+      # Sanitize must succeed: it recomputes Upcoming/Open/Closed/Listed from IST dates.
+      - name: Sanitize & sync
+        run: node scripts/sanitize-and-sync.mjs
 
       - name: Automated Quality Gate — Comprehensive System Audit
-        run: node scripts/monthly-system-audit.mjs
+        run: |
+          node scripts/monthly-system-audit.mjs 2>&1 | tee audit.log
+          status=${PIPESTATUS[0]}
+          {
+            echo "### Audit"
+            grep -E "AUDIT COMPLETE|\[FAIL\]" audit.log || true
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
 
       - name: Commit updated data if changed
         run: |
           git config user.name "ipo-data-bot"
           git config user.email "actions@github.com"
           git add public/live-data.json public/ipos.json public/forex-news.json api/kfintech-ipos.json api/bigshare-ipos.json api/linkintime-ipos.json api/maashitla-ipos.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: automated update of live data, discovered IPOs, registrar registries, and financials"
-            git push
-          else
+          if git diff --cached --quiet; then
             echo "No data changes — skipping commit."
+            exit 0
           fi
+          git commit -m "chore: automated update of live data, discovered IPOs, registrar registries, and financials"
+          # main may have moved during the ~20 min run (code deploys): rebase and retry.
+          for i in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase --autostash origin main || { git rebase --abort; exit 1; }
+          done
+          exit 1

@@ -156,6 +156,24 @@ async function scrapeDetail(page, url) {
           .replace(/(\d+)(st|nd|rd|th)/i, "$1")
           .replace(/\s+[A-Z]$/, "")
           .trim();
+        // Year-less text ("Jul 21") parses as 2001 in V8. Runs inside the
+        // browser (page.evaluate), so no imports: inline nearest-year logic.
+        if (!/\b\d{4}\b/.test(cleaned)) {
+          const m = cleaned.match(/([A-Za-z]{3,})\s+(\d{1,2})|(\d{1,2})\s+([A-Za-z]{3,})/);
+          if (!m) return null;
+          const mon = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+            .indexOf(String(m[1] || m[4]).slice(0, 3).toLowerCase()) + 1;
+          const day = parseInt(m[2] || m[3], 10);
+          if (!mon || !day) return null;
+          const now = new Date();
+          let bestY = now.getFullYear(), bestDist = Infinity;
+          for (const y of [bestY - 1, bestY, bestY + 1]) {
+            const dist = Math.abs(Date.UTC(y, mon - 1, day) - now.getTime());
+            if (dist < bestDist) { bestDist = dist; bestY = y; }
+          }
+          const p2 = (n) => String(n).padStart(2, "0");
+          return `${bestY}-${p2(mon)}-${p2(day)}`;
+        }
         const d = new Date(cleaned);
         if (!isNaN(d.getTime())) {
           const pad = (n) => String(n).padStart(2, "0");

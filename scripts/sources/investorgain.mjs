@@ -8,6 +8,7 @@
 
 import { NUM_RE, toNumber, normalizeName, isSameCompanyName, findExistingIpo } from "../lib/match.mjs";
 import { isVerifiedFin } from "../lib/financials.mjs";
+import { nearestYearDate } from "../lib/dates.mjs";
 
 export const GMP_URL = "https://www.investorgain.com/report/live-ipo-gmp/331/all/";
 export const SUB_URL = "https://www.investorgain.com/report/ipo-subscription-live/333/all/";
@@ -193,15 +194,18 @@ export function parseInvestorGainDate(dateText) {
   const monthStr = parts[1].toLowerCase();
   const months = { jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06", jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12" };
   const month = months[monthStr.slice(0, 3)];
-  if (!month) return null;
-  let year = new Date().getFullYear();
+  if (!month || !Number.isFinite(day) || day < 1 || day > 31) return null;
+  const pad = (n) => String(n).padStart(2, "0");
   if (parts.length >= 3) {
     const y = parseInt(parts[2], 10);
-    if (y < 100) year = 2000 + y;
-    else year = y;
+    if (Number.isFinite(y)) {
+      const year = y < 100 ? 2000 + y : y;
+      return `${year}-${month}-${pad(day)}`;
+    }
   }
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${year}-${month}-${pad(day)}`;
+  // No year printed ("5-Jan"): pick the year nearest today, so a January
+  // date seen in December lands in next year instead of 11 months ago.
+  return nearestYearDate(Number(month), day);
 }
 
 export function addDays(dateStr, days) {
