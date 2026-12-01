@@ -86,6 +86,20 @@ export async function signOutFirebase() {
   }
 }
 
+function journalDocUrl(config, userKey) {
+  return `https://firestore.googleapis.com/v1/projects/${config.projectId}/databases/(default)/documents/forex_journals/${encodeURIComponent(userKey)}?key=${config.apiKey}`;
+}
+
+/**
+ * Firestore rules (firestore.rules) only let a signed-in user read/write the
+ * document whose id is their own sanitized email, so every request carries the
+ * user's Firebase ID token. Returns null when there is no live Google session.
+ */
+async function journalAuthHeaders(emailOrUid) {
+  const token = await getFirebaseIdToken(emailOrUid);
+  return token ? { Authorization: `Bearer ${token}` } : null;
+}
+
 /**
  * Save user trading journal data to Google Cloud Firestore (via REST API).
  * Keyed by Gmail / UID. Persists accounts, trades, and rules across all devices.
@@ -103,8 +117,11 @@ export async function saveUserForexJournal(emailOrUid, data) {
     return true;
   }
 
+  const authHeaders = await journalAuthHeaders(emailOrUid);
+  if (!authHeaders) return false; // no live Google session: keep local only
+
   try {
-    const url = `https://firestore.googleapis.com/v1/projects/${config.projectId}/databases/(default)/documents/forex_journals/${userKey}?key=${config.apiKey}`;
+    const url = journalDocUrl(config, userKey);
     const payloadString = JSON.stringify(data);
     const body = {
       fields: {
@@ -116,7 +133,7 @@ export async function saveUserForexJournal(emailOrUid, data) {
 
     const res = await fetch(url, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...authHeaders },
       body: JSON.stringify(body)
     });
 
@@ -134,11 +151,11 @@ export async function loadUserForexJournal(emailOrUid) {
   const userKey = sanitizeUserKey(emailOrUid);
   const config = getFirebaseConfig();
 
-  // Try cloud first if keys exist
-  if (config.apiKey && config.projectId) {
+  // Try cloud first if keys exist and the user has a live Google session
+  const authHeaders = config.apiKey && config.projectId ? await journalAuthHeaders(emailOrUid) : null;
+  if (authHeaders) {
     try {
-      const url = `https://firestore.googleapis.com/v1/projects/${config.projectId}/databases/(default)/documents/forex_journals/${userKey}?key=${config.apiKey}`;
-      const res = await fetch(url);
+      const res = await fetch(journalDocUrl(config, userKey), { headers: authHeaders });
       if (res.ok) {
         const doc = await res.json();
         const rawPayload = doc?.fields?.payload?.stringValue;
@@ -178,8 +195,9 @@ export async function subscribeUserForexJournal(emailOrUid, callback) {
   let lastUpdated = "";
   const interval = setInterval(async () => {
     try {
-      const url = `https://firestore.googleapis.com/v1/projects/${config.projectId}/databases/(default)/documents/forex_journals/${userKey}?key=${config.apiKey}`;
-      const res = await fetch(url);
+      const authHeaders = await journalAuthHeaders(emailOrUid);
+      if (!authHeaders) return;
+      const res = await fetch(journalDocUrl(config, userKey), { headers: authHeaders });
       if (res.ok) {
         const doc = await res.json();
         const updatedAt = doc?.fields?.updatedAt?.stringValue || "";

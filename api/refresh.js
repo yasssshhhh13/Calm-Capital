@@ -1,16 +1,34 @@
 import { exec } from "child_process";
 import path from "path";
+import { rateLimit, clientIp } from "./_lib/rateLimit.js";
+
+// The hourly workflow already refreshes data; a manual trigger is only a nudge.
+// Cap it so visitors cannot burn GitHub Actions minutes or hammer the PAT.
+const GLOBAL_COOLDOWN = { limit: 1, windowSec: 900 }; // 1 dispatch / 15 min, site-wide
+const PER_IP = { limit: 5, windowSec: 3600 };         // 5 attempts / hour / IP
 
 let isScraping = false;
 
 export default async function handler(req, res) {
-  if (req.method !== "POST" && req.method !== "GET") {
-    res.setHeader("Allow", "GET, POST");
+  // POST only: a GET (link preview, crawler, prefetch) must never trigger a workflow.
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
 
   if (isScraping) {
     return res.status(429).json({ error: "Refresh already in progress. Please wait." });
+  }
+
+  const ipGate = await rateLimit(`refresh:ip:${clientIp(req)}`, PER_IP);
+  if (!ipGate.ok) {
+    res.setHeader("Retry-After", String(PER_IP.windowSec));
+    return res.status(429).json({ error: "Too many refresh requests. Data also updates automatically every hour." });
+  }
+  const globalGate = await rateLimit("refresh:global", GLOBAL_COOLDOWN);
+  if (!globalGate.ok) {
+    res.setHeader("Retry-After", String(GLOBAL_COOLDOWN.windowSec));
+    return res.status(429).json({ error: "A refresh was triggered recently. Latest data will appear shortly." });
   }
 
   // Check if we are running in Vercel Serverless environment
@@ -44,9 +62,7 @@ export default async function handler(req, res) {
         if (!fetchRes.ok) {
           const rawText = await fetchRes.text();
           console.error(`[API Refresh] GitHub API returned status ${fetchRes.status}: ${rawText}`);
-          return res.status(502).json({
-            error: `GitHub API error (status ${fetchRes.status}): ${rawText || "Failed to trigger workflow"}`
-          });
+          return res.status(502).json({ error: `Could not trigger data refresh (GitHub status ${fetchRes.status}).` });
         }
 
         return res.status(200).json({
@@ -57,15 +73,11 @@ export default async function handler(req, res) {
       } catch (err) {
         isScraping = false;
         console.error("[API Refresh] Failed to trigger GitHub Action:", err);
-        return res.status(500).json({
-          error: "Failed to trigger GitHub Action: " + err.message
-        });
+        return res.status(500).json({ error: "Failed to trigger data refresh." });
       }
     } else {
       // Vercel environment but missing token or repository information
-      return res.status(400).json({
-        error: "Direct scraping is not supported in Vercel's serverless environment due to lack of a headless browser. However, data updates automatically every hour. To trigger manually, please configure a 'GITHUB_PAT' environment variable in Vercel with a GitHub Personal Access Token (classic, with 'repo' and 'workflow' scopes)."
-      });
+      return res.status(503).json({ error: "Manual refresh is not configured. Data updates automatically every hour." });
     }
   }
 
@@ -80,7 +92,7 @@ export default async function handler(req, res) {
     if (error) {
       console.error("[API Refresh] Scraper failed:", error);
       console.error(stderr);
-      return res.status(500).json({ error: "Scraper execution failed: " + error.message, stderr });
+      return res.status(500).json({ error: "Scraper execution failed." });
     }
     console.log("[API Refresh] Scraper completed successfully.");
     return res.status(200).json({

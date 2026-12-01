@@ -1,4 +1,5 @@
 import fs from "fs";
+import { rateLimit, clientIp } from "./_lib/rateLimit.js";
 import path from "path";
 import { fileURLToPath } from "url";
 import crypto from "crypto";
@@ -368,12 +369,15 @@ async function getMaashitlaCompanies() {
 // MAIN API HANDLER
 // -------------------------------------------------------------
 
-export default async function handler(req, res) {
-  // CORS headers
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+// Abuse limits: each PAN is one live request to a registrar, so cap both
+// requests and PAN lookups per client IP.
+const MAX_PANS_PER_REQUEST = 25;
+const REQ_LIMIT = { limit: 30, windowSec: 600 };   // 30 checks / 10 min / IP
+const PAN_LIMIT = { limit: 200, windowSec: 600 };  // 200 PAN lookups / 10 min / IP
+const PAN_FORMAT = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 
+export default async function handler(req, res) {
+  // Same-origin only: no wildcard CORS.
   if (req.method === "OPTIONS") {
     return res.status(200).end();
   }
@@ -419,20 +423,40 @@ export default async function handler(req, res) {
   if (rawPans.length === 0) {
     return res.status(400).json({ error: "No PAN cards provided in request" });
   }
+  if (rawPans.length > MAX_PANS_PER_REQUEST) {
+    return res.status(400).json({ error: `Check up to ${MAX_PANS_PER_REQUEST} PANs at a time.` });
+  }
 
   const normalizedPans = rawPans.map((item, idx) => {
     if (typeof item === "string") {
       const clean = item.trim().toUpperCase();
       return { id: `pan-${idx}-${clean}`, label: `Member ${idx + 1}`, pan: clean, name: "" };
     }
-    const clean = (item.pan || item.panNumber || "").trim().toUpperCase();
+    if (!item || typeof item !== "object") return null;
+    const clean = String(item.pan || item.panNumber || "").trim().toUpperCase();
     return {
       id: item.id || `pan-${idx}-${clean}`,
       label: item.label || "Member",
       pan: clean,
       name: item.name || ""
     };
-  }).filter(p => p.pan.length > 0);
+  }).filter(p => p && PAN_FORMAT.test(p.pan));
+
+  if (normalizedPans.length === 0) {
+    return res.status(400).json({ error: "Enter a valid PAN (format ABCDE1234F)." });
+  }
+
+  const ip = clientIp(req);
+  const reqGate = await rateLimit(`allot:req:${ip}`, REQ_LIMIT);
+  const panGate = reqGate.ok
+    ? await rateLimit(`allot:pan:${ip}`, { ...PAN_LIMIT, cost: normalizedPans.length })
+    : reqGate;
+  if (!reqGate.ok || !panGate.ok) {
+    res.setHeader("Retry-After", String(reqGate.retryAfter));
+    return res.status(429).json({
+      error: "Too many allotment checks from your network. Please wait a few minutes and try again."
+    });
+  }
 
   const lot = Number(lotSize) || 1;
   const currentGmp = Number(gmp) || 0;
