@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import {
   TrendingUp, TrendingDown, PlusCircle, Trash2, Edit2, Download,
   Upload, Search, Filter, CheckCircle2, XCircle, Clock, AlertTriangle,
@@ -11,6 +11,7 @@ import {
   CartesianGrid, AreaChart, Area
 } from "recharts";
 import PropFirmRiskCalculator from "./PropFirmRiskCalculator";
+import ResponsiveModal from "../ui/ResponsiveModal.jsx";
 import { useAuth } from "../../auth.jsx";
 import {
   saveUserForexJournal,
@@ -290,6 +291,10 @@ export default function ForexJournalTab({ dark }) {
   const [isEditingRules, setIsEditingRules] = useState(false);
   const [checklistChecks, setChecklistChecks] = useState(() => new Array(DEFAULT_PRE_TRADE_RULES.length).fill(true));
   const [showChecklistModal, setShowChecklistModal] = useState(false);
+  const closeChecklistModal = useCallback(() => {
+    setIsEditingRules(false);
+    setShowChecklistModal(false);
+  }, []);
 
   // Cloud sync status across devices ("synced" | "saving" | "offline")
   const [cloudSyncStatus, setCloudSyncStatus] = useState("synced");
@@ -383,6 +388,7 @@ export default function ForexJournalTab({ dark }) {
   const [accFormName, setAccFormName] = useState("");
   const [accFormBalance, setAccFormBalance] = useState("2500");
   const [accFormType, setAccFormType] = useState("Real / Live");
+  const closeAccountModal = useCallback(() => setAccountModalOpen(false), []);
 
   const handleSaveAccount = (e) => {
     e.preventDefault();
@@ -414,6 +420,7 @@ export default function ForexJournalTab({ dark }) {
   const [activeViewMode, setActiveViewMode] = useState("TABLE"); // "TABLE" | "CALENDAR"
   const [showCalculator, setShowCalculator] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const closeTradeModal = useCallback(() => setModalOpen(false), []);
   const [editingTradeId, setEditingTradeId] = useState(null);
   const [filterPair, setFilterPair] = useState("ALL");
   const [filterStatus, setFilterStatus] = useState("ALL");
@@ -853,65 +860,74 @@ export default function ForexJournalTab({ dark }) {
     <div className="space-y-6">
 
       {/* Calm Capital Discipline Overview Banner */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm space-y-4">
+      <div className="p-4 sm:p-6 rounded-3xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5">
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20">
-                Institutional Journal
+                Journal
               </span>
               {isLoggedIn ? (
-                <>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>{user.name || user.email}</span>
+                <span
+                  className="max-w-full px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5 min-w-0"
+                  title="Synced to your Google account across devices"
+                >
+                  <Cloud className="w-3 h-3 shrink-0" />
+                  <span className="truncate">
+                    {cloudSyncStatus === "saving" ? "Syncing…" : "Cloud sync"} · {user.name || user.email}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 flex items-center gap-1.5" title="Synced to Firebase Firestore across all devices">
-                    <Cloud className="w-3 h-3 text-teal-500" />
-                    <span>{cloudSyncStatus === "saving" ? "Syncing..." : "Saved to Gmail (All Devices)"}</span>
-                  </span>
-                </>
+                </span>
               ) : (
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                  Sign In Required
+                  Sign in to sync
                 </span>
               )}
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Discipline-Engineered Execution
-              </span>
             </div>
-            <h2 className="text-xl md:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-              Forex Execution &amp; Discipline Journal
+            <h2 className="text-xl md:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+              Forex Discipline Journal
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
-              Track currency setups, automatic risk-to-reward ratios, session expectancy, and emotional composure.
-              Audit every trade with zero hindsight bias.
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
+              Log setups, auto-calculate risk-to-reward and P&amp;L, and review your discipline trade by trade.
             </p>
           </div>
 
           {/* Action Button Controls */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-3 gap-2 md:flex md:flex-wrap md:items-center md:justify-end md:shrink-0">
             <button
+              type="button"
+              onClick={handleOpenAddModal}
+              className="col-span-3 md:order-last h-11 md:h-10 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm md:text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <PlusCircle className="w-4 h-4 text-teal-400 dark:text-teal-600" />
+              <span>Log Trade</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setShowCalculator(!showCalculator)}
-              className="px-3.5 py-2.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-teal-400 border border-teal-500/30 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+              aria-pressed={showCalculator}
+              className="h-10 px-2 sm:px-3.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-teal-400 border border-teal-500/30 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              <Zap className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-              <span>{showCalculator ? "Hide Calculator" : "Position Sizing Engine"}</span>
+              <Zap className="w-3.5 h-3.5 shrink-0" />
+              <span className="sm:hidden">{showCalculator ? "Hide" : "Lot Size"}</span>
+              <span className="hidden sm:inline">{showCalculator ? "Hide Calculator" : "Position Sizing"}</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setShowChecklistModal(true)}
-              className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+              className="h-10 px-2 sm:px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              <Brain className="w-3.5 h-3.5 text-purple-500" />
-              <span>Pre-Trade Checklist</span>
+              <Brain className="w-3.5 h-3.5 shrink-0 text-purple-500" />
+              <span>Checklist</span>
             </button>
 
             <button
+              type="button"
               onClick={handleExportCSV}
-              className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 text-xs font-bold border border-slate-200/80 dark:border-white/10 transition-all flex items-center gap-1.5 cursor-pointer"
+              className="h-10 px-2 sm:px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 text-xs font-bold border border-slate-200/80 dark:border-white/10 transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-3.5 h-3.5 shrink-0" />
               <span>Export</span>
             </button>
 
@@ -932,21 +948,13 @@ export default function ForexJournalTab({ dark }) {
                     }
                   }
                 }}
-                className="px-3 py-2.5 rounded-xl text-rose-500 hover:bg-rose-500/10 border border-rose-500/20 text-xs font-bold transition-all flex items-center gap-1 cursor-pointer"
+                className="col-span-3 md:col-auto h-9 md:h-10 px-3 rounded-xl text-rose-500 hover:bg-rose-500/10 md:border md:border-rose-500/20 text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer"
                 title="Reset all trades to zero"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Reset Trades</span>
               </button>
             )}
-
-            <button
-              onClick={handleOpenAddModal}
-              className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
-            >
-              <PlusCircle className="w-4 h-4 text-teal-400 dark:text-teal-600" />
-              <span>+ Log Trade</span>
-            </button>
           </div>
         </div>
 
@@ -1047,97 +1055,100 @@ export default function ForexJournalTab({ dark }) {
       )}
 
       {/* Account Switcher Bar & Real Capital Config */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 mr-1 flex items-center gap-1.5">
+      <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          <span className="hidden sm:flex text-[11px] font-black uppercase tracking-wider text-slate-400 items-center gap-1.5 shrink-0">
             <Shield className="w-3.5 h-3.5 text-teal-500" />
-            Account:
+            Account
           </span>
 
-          <button
-            type="button"
-            onClick={() => setSelectedAccount("ALL")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border flex items-center gap-1.5 ${selectedAccount === "ALL"
-                ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent shadow-sm"
-                : "bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-100"
-              }`}
-          >
-            <span>All Portfolio</span>
-            <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-white/10 text-slate-500 dark:text-slate-400 font-bold">
-              {trades.length}
-            </span>
-          </button>
+          {/* Chips: one line, swipe horizontally on phones */}
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 py-0.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setSelectedAccount("ALL")}
+              aria-pressed={selectedAccount === "ALL"}
+              className={`h-9 shrink-0 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer border flex items-center gap-1.5 whitespace-nowrap ${selectedAccount === "ALL"
+                  ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent shadow-sm"
+                  : "bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-100"
+                }`}
+            >
+              <span>All</span>
+              <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold ${selectedAccount === "ALL" ? "bg-white/20 dark:bg-black/10" : "bg-slate-200 dark:bg-white/10 text-slate-500 dark:text-slate-400"}`}>
+                {trades.length}
+              </span>
+            </button>
 
-          {accounts.map((acc) => {
-            const accTrades = trades.filter((t) => t.account === acc.id || (!t.account && acc.id === "REAL_MAIN"));
-            const accClosed = accTrades.filter((t) => t.status !== "OPEN");
-            const accPnl = accTrades.reduce((sum, t) => sum + (parseFloat(t.pnl) || 0), 0);
-            const accEquity = (acc.startingBalance || 0) + accPnl;
-            const isSelected = selectedAccount === acc.id;
+            {accounts.map((acc) => {
+              const accTrades = trades.filter((t) => t.account === acc.id || (!t.account && acc.id === "REAL_MAIN"));
+              const accClosed = accTrades.filter((t) => t.status !== "OPEN");
+              const accPnl = accTrades.reduce((sum, t) => sum + (parseFloat(t.pnl) || 0), 0);
+              const accEquity = (acc.startingBalance || 0) + accPnl;
+              const isSelected = selectedAccount === acc.id;
 
-            return (
-              <div key={acc.id} className="relative group flex items-center">
-                <button
-                  type="button"
-                  onClick={() => setSelectedAccount(acc.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border flex items-center gap-1.5 ${
-                    isSelected
+              return (
+                <div
+                  key={acc.id}
+                  className={`h-9 shrink-0 flex items-center rounded-xl border transition-all ${isSelected
                       ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent shadow-sm"
-                      : "bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-100"
-                  }`}
+                      : "bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10"
+                    }`}
                 >
-                  <span>{acc.name}</span>
-                  <span className={`text-[10px] font-mono font-black px-1.5 py-0.5 rounded-md ${
-                    isSelected
-                      ? "bg-white/20 dark:bg-black/20 text-white dark:text-slate-900"
-                      : "bg-teal-500/10 text-teal-600 dark:text-teal-400 font-bold"
-                  }`}>
-                    ${accEquity.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
-                  </span>
-                  {accClosed.length > 0 && accPnl !== 0 && (
-                    <span className={`text-[9px] font-mono font-bold px-1 py-0.2 rounded ${
-                      accPnl > 0 ? "bg-emerald-500/20 text-emerald-400 dark:text-emerald-300" : "bg-rose-500/20 text-rose-300"
-                    }`}>
-                      {accPnl > 0 ? "+" : ""}${Math.round(accPnl)}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedAccount(acc.id)}
+                    aria-pressed={isSelected}
+                    className="h-full pl-3 pr-2 text-xs font-bold cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <span className="max-w-[9.5rem] truncate">{acc.name}</span>
+                    <span className={`text-[10px] font-mono font-black px-1.5 py-0.5 rounded-md ${isSelected
+                        ? "bg-white/20 dark:bg-black/10"
+                        : "bg-teal-500/10 text-teal-600 dark:text-teal-400"
+                      }`}>
+                      ${accEquity.toLocaleString(undefined, { maximumFractionDigits: 0 })}
                     </span>
-                  )}
-                </button>
-
-                {/* Quick Edit Capital Button */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setEditingAccount(acc);
-                    setAccFormName(acc.name);
-                    setAccFormBalance(String(acc.startingBalance || 0));
-                    setAccFormType(acc.type || "Real / Live");
-                    setAccountModalOpen(true);
-                  }}
-                  className="ml-1 p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
-                  title={`Edit Capital for ${acc.name}`}
-                >
-                  <Edit2 size={12} />
-                </button>
-              </div>
-            );
-          })}
+                    {accClosed.length > 0 && accPnl !== 0 && (
+                      <span className={`text-[10px] font-mono font-bold px-1 rounded ${accPnl > 0 ? "text-emerald-500" : "text-rose-500"}`}>
+                        {accPnl > 0 ? "+" : "−"}${Math.abs(Math.round(accPnl))}
+                      </span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setEditingAccount(acc);
+                      setAccFormName(acc.name);
+                      setAccFormBalance(String(acc.startingBalance || 0));
+                      setAccFormType(acc.type || "Real / Live");
+                      setAccountModalOpen(true);
+                    }}
+                    className={`h-full px-2 border-l cursor-pointer flex items-center rounded-r-xl ${isSelected ? "border-white/20 dark:border-black/10 hover:bg-white/10 dark:hover:bg-black/5" : "border-slate-200 dark:border-white/10 text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10"}`}
+                    aria-label={`Edit ${acc.name}`}
+                    title={`Edit capital for ${acc.name}`}
+                  >
+                    <Edit2 size={12} />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Add Real Account Button */}
+        {/* Add Account */}
         <button
           type="button"
           onClick={() => {
             setEditingAccount(null);
-            setAccFormName("My Real Live Account");
+            setAccFormName("My Live Account");
             setAccFormBalance("1500");
             setAccFormType("Real / Live");
             setAccountModalOpen(true);
           }}
-          className="px-3.5 py-1.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-500/30 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ml-auto"
+          className="h-10 sm:h-9 w-full sm:w-auto shrink-0 px-3.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-500/30 text-sm sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
         >
-          <PlusCircle size={14} className="text-teal-500" />
-          <span>+ Add Account / Set Capital ($)</span>
+          <PlusCircle size={15} className="text-teal-500" />
+          <span>Add Account</span>
         </button>
       </div>
 
@@ -1662,189 +1673,160 @@ export default function ForexJournalTab({ dark }) {
   }
 
   {/* PRE-TRADE CHECKLIST MODAL (USER CUSTOMIZABLE) */ }
-  {
-    showChecklistModal && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-        <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-2xl p-6 space-y-5 animate-in fade-in zoom-in-95">
-          {/* Modal Header */}
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <Brain className="w-5 h-5 text-teal-600 dark:text-teal-400 shrink-0" />
-              <h3 className="text-base font-black text-slate-900 dark:text-white">
-                {isEditingRules ? "Customize Execution Rules" : "Pre-Trade Execution Checklist"}
-              </h3>
-            </div>
-            <div className="flex items-center gap-2">
+  <ResponsiveModal
+    open={showChecklistModal}
+    onClose={closeChecklistModal}
+    labelledBy="cc-checklist-modal-title"
+    icon={<Brain className="w-5 h-5 text-teal-600 dark:text-teal-400" />}
+    title={isEditingRules ? "Customize Rules" : "Pre-Trade Checklist"}
+    subtitle={isEditingRules
+      ? "Edit, add or remove your discipline rules."
+      : `Tick all ${checklistRules.length} rules before you execute.`}
+    headerActions={
+      <button
+        type="button"
+        onClick={() => setIsEditingRules(!isEditingRules)}
+        className={`h-9 px-3 rounded-xl font-bold text-xs border flex items-center gap-1.5 transition-all cursor-pointer ${isEditingRules
+          ? "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/30"
+          : "bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10"
+          }`}
+        title={isEditingRules ? "Done editing" : "Edit your personal rules"}
+      >
+        {isEditingRules ? <Check className="w-3.5 h-3.5" /> : <Edit2 className="w-3.5 h-3.5 text-teal-500" />}
+        <span>{isEditingRules ? "Done" : "Edit"}</span>
+      </button>
+    }
+    footer={
+      isEditingRules ? (
+        <button
+          type="button"
+          onClick={() => setIsEditingRules(false)}
+          className="w-full h-11 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm shadow-sm transition-all cursor-pointer border-0"
+        >
+          Save Rules &amp; Return
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            setShowChecklistModal(false);
+            handleOpenAddModal();
+          }}
+          className="w-full h-11 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-sm shadow-sm transition-all cursor-pointer border-0"
+        >
+          Checklist Verified — Log Trade
+        </button>
+      )
+    }
+  >
+    {isEditingRules ? (
+      <div className="space-y-2.5">
+        {checklistRules.map((rule, idx) => (
+          <div
+            key={idx}
+            className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 focus-within:border-teal-500/50 transition-all"
+          >
+            <span className="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 text-xs font-mono font-black flex items-center justify-center shrink-0">
+              {idx + 1}
+            </span>
+            <input
+              type="text"
+              value={rule}
+              onChange={(e) => handleUpdateRule(idx, e.target.value)}
+              className="flex-1 min-w-0 h-10 bg-transparent text-base sm:text-sm font-semibold text-slate-900 dark:text-white border-none outline-none px-1"
+              placeholder="Enter rule description..."
+              aria-label={`Rule ${idx + 1}`}
+            />
+            {checklistRules.length > 1 && (
               <button
                 type="button"
-                onClick={() => setIsEditingRules(!isEditingRules)}
-                className={`px-3 py-1.5 rounded-xl font-bold text-xs border flex items-center gap-1.5 transition-all cursor-pointer ${isEditingRules
-                  ? "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/30"
-                  : "bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10"
-                  }`}
-                title={isEditingRules ? "Done Editing" : "Edit your personal rules"}
+                onClick={() => handleDeleteRule(idx)}
+                className="w-9 h-9 flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0"
+                aria-label={`Delete rule ${idx + 1}`}
               >
-                {isEditingRules ? (
-                  <>
-                    <Check className="w-3.5 h-3.5" />
-                    <span>Done</span>
-                  </>
-                ) : (
-                  <>
-                    <Edit2 className="w-3.5 h-3.5 text-teal-500" />
-                    <span>Edit Rules</span>
-                  </>
-                )}
+                <Trash2 className="w-4 h-4" />
               </button>
-              <button
-                onClick={() => {
-                  setIsEditingRules(false);
-                  setShowChecklistModal(false);
-                }}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+            )}
           </div>
-
-          {/* Subtitle / Instructions */}
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {isEditingRules
-              ? "Personalize your discipline rules. Edit existing rules, add your own setups, or remove rules:"
-              : `Calm Capital discipline protocol: verify all ${checklistRules.length} rules before executing on your funded allocation.`}
-          </p>
-
-          {/* Content: Edit Mode vs Checklist Mode */}
-          {isEditingRules ? (
-            <div className="space-y-3">
-              <div className="space-y-2.5 max-h-[320px] overflow-y-auto pr-1">
-                {checklistRules.map((rule, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 focus-within:border-teal-500/50 transition-all"
-                  >
-                    <span className="w-6 h-6 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 text-xs font-mono font-black flex items-center justify-center shrink-0">
-                      {idx + 1}
-                    </span>
-                    <input
-                      type="text"
-                      value={rule}
-                      onChange={(e) => handleUpdateRule(idx, e.target.value)}
-                      className="flex-1 bg-transparent text-xs font-semibold text-slate-900 dark:text-white border-none outline-none px-1"
-                      placeholder="Enter rule description..."
-                    />
-                    {checklistRules.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteRule(idx)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                        title="Delete rule"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              {/* Edit Controls Toolbar */}
-              <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-white/5">
-                <button
-                  type="button"
-                  onClick={handleAddRule}
-                  className="px-3.5 py-2 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-600 dark:text-teal-400 text-xs font-bold border border-teal-500/30 flex items-center gap-1.5 cursor-pointer"
-                >
-                  <PlusCircle className="w-4 h-4" />
-                  <span>Add Custom Rule</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleResetDefaultRules}
-                  className="px-3 py-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold cursor-pointer"
-                >
-                  Reset Defaults
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setIsEditingRules(false)}
-                className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow-sm transition-all cursor-pointer border-0"
-              >
-                Save Rules &amp; Return to Checklist
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
-                {checklistRules.map((rule, idx) => (
-                  <div
-                    key={idx}
-                    onClick={() => {
-                      const next = [...checklistChecks];
-                      next[idx] = !next[idx];
-                      setChecklistChecks(next);
-                    }}
-                    className={`p-3 rounded-xl border flex items-center gap-3 cursor-pointer transition-all ${checklistChecks[idx]
-                      ? "bg-teal-500/10 border-teal-500/40 text-teal-700 dark:text-teal-300"
-                      : "bg-slate-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-400"
-                      }`}
-                  >
-                    <div
-                      className={`w-5 h-5 rounded-md flex items-center justify-center border shrink-0 ${checklistChecks[idx]
-                        ? "bg-teal-600 border-teal-600 text-white"
-                        : "border-slate-300 dark:border-slate-600"
-                        }`}
-                    >
-                      {checklistChecks[idx] && <Check className="w-3.5 h-3.5" />}
-                    </div>
-                    <span className="text-xs font-semibold leading-relaxed">{rule}</span>
-                  </div>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setShowChecklistModal(false);
-                  handleOpenAddModal();
-                }}
-                className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs shadow-sm transition-all cursor-pointer border-0"
-              >
-                Checklist Verified — Proceed to Log Trade
-              </button>
-            </div>
-          )}
+        ))}
+        <div className="flex items-center justify-between pt-1">
+          <button
+            type="button"
+            onClick={handleAddRule}
+            className="h-10 px-3.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-600 dark:text-teal-400 text-sm font-bold border border-teal-500/30 flex items-center gap-1.5 cursor-pointer"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>Add Rule</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleResetDefaultRules}
+            className="h-10 px-3 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm font-bold cursor-pointer"
+          >
+            Reset Defaults
+          </button>
         </div>
       </div>
-    )
-  }
+    ) : (
+      <div className="space-y-2.5">
+        {checklistRules.map((rule, idx) => (
+          <button
+            type="button"
+            key={idx}
+            aria-pressed={!!checklistChecks[idx]}
+            onClick={() => {
+              const next = [...checklistChecks];
+              next[idx] = !next[idx];
+              setChecklistChecks(next);
+            }}
+            className={`w-full text-left p-3 rounded-xl border flex items-center gap-3 cursor-pointer transition-all ${checklistChecks[idx]
+              ? "bg-teal-500/10 border-teal-500/40 text-teal-700 dark:text-teal-300"
+              : "bg-slate-50 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300"
+              }`}
+          >
+            <span
+              className={`w-5 h-5 rounded-md flex items-center justify-center border shrink-0 ${checklistChecks[idx]
+                ? "bg-teal-600 border-teal-600 text-white"
+                : "border-slate-300 dark:border-slate-600"
+                }`}
+            >
+              {checklistChecks[idx] && <Check className="w-3.5 h-3.5" />}
+            </span>
+            <span className="text-sm font-semibold leading-snug">{rule}</span>
+          </button>
+        ))}
+      </div>
+    )}
+  </ResponsiveModal>
 
   {/* LOG / EDIT TRADE MODAL */ }
-  {
-    modalOpen && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
-        <div className="w-full max-w-2xl rounded-3xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-2xl p-6 sm:p-8 space-y-6 my-8 animate-in fade-in zoom-in-95">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/10 pb-4">
-            <div>
-              <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                {editingTradeId ? "Edit Journal Entry" : "Log New Trade"}
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Record exact execution parameters and psychological state.
-              </p>
-            </div>
-            <button
-              onClick={() => setModalOpen(false)}
-              className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          <form onSubmit={handleSaveTrade} className="space-y-4">
+  <ResponsiveModal
+    open={modalOpen}
+    onClose={closeTradeModal}
+    labelledBy="cc-trade-modal-title"
+    maxWidth="sm:max-w-2xl"
+    title={editingTradeId ? "Edit Journal Entry" : "Log New Trade"}
+    subtitle="Record execution parameters and your psychological state."
+    footer={
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={closeTradeModal}
+          className="h-11 px-4 ml-auto rounded-xl text-slate-500 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 text-sm font-bold cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          form="cc-trade-form"
+          className="h-11 px-6 flex-1 sm:flex-none rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-bold shadow-sm cursor-pointer"
+        >
+          {editingTradeId ? "Update Entry" : "Save Trade"}
+        </button>
+      </div>
+    }
+  >
+          <form id="cc-trade-form" onSubmit={handleSaveTrade} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
@@ -2151,188 +2133,151 @@ export default function ForexJournalTab({ dark }) {
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-white/10">
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="px-4 py-2.5 rounded-xl text-slate-500 hover:text-slate-800 dark:hover:text-white text-xs font-bold cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold shadow-sm cursor-pointer"
-              >
-                {editingTradeId ? "Update Entry" : "Save Trade Entry"}
-              </button>
-            </div>
           </form>
-        </div>
-      </div>
-    )
-  }
+  </ResponsiveModal>
 
   {/* ACCOUNT SETUP & REAL CAPITAL MANAGEMENT MODAL */ }
-  {
-    accountModalOpen && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
-        <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-2xl p-6 sm:p-8 space-y-6 my-8 animate-in fade-in zoom-in-95">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/10 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-600 dark:text-teal-400">
-                <DollarSign className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="text-base font-black text-slate-900 dark:text-white">
-                  {editingAccount ? "Edit Account & Starting Capital" : "Add Trading Account / Set Real Capital"}
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Deposit real capital amount ($XY) to track live equity &amp; ROI.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setAccountModalOpen(false)}
-              className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
+  <ResponsiveModal
+    open={accountModalOpen}
+    onClose={closeAccountModal}
+    labelledBy="cc-account-modal-title"
+    icon={
+      <div className="w-10 h-10 rounded-2xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-600 dark:text-teal-400">
+        <DollarSign className="w-5 h-5" />
+      </div>
+    }
+    title={editingAccount ? "Edit Account & Starting Capital" : "Add Trading Account"}
+    subtitle="Set your starting capital to track live equity & ROI."
+    footer={
+      <div className="flex items-center gap-2">
+        {editingAccount && accounts.length > 1 && (
+          <button
+            type="button"
+            onClick={() => {
+              handleDeleteAccount(editingAccount.id);
+              closeAccountModal();
+            }}
+            className="h-11 px-3 rounded-xl text-rose-500 hover:bg-rose-500/10 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+            aria-label="Delete account"
+          >
+            <Trash2 className="w-4 h-4" />
+            <span className="hidden sm:inline">Delete</span>
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={closeAccountModal}
+          className="h-11 px-4 ml-auto rounded-xl text-slate-500 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 text-sm font-bold cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          form="cc-account-form"
+          className="h-11 px-5 flex-1 sm:flex-none rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-black shadow-md transition-all cursor-pointer border-0"
+        >
+          {editingAccount ? "Save Changes" : "Save & Activate"}
+        </button>
+      </div>
+    }
+  >
+    <form id="cc-account-form" onSubmit={handleSaveAccount} className="space-y-5">
+      {/* Account Label */}
+      <div>
+        <label htmlFor="cc-acc-name" className="block text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
+          Account name / broker
+        </label>
+        <input
+          id="cc-acc-name"
+          type="text"
+          required
+          autoComplete="off"
+          value={accFormName}
+          onChange={(e) => setAccFormName(e.target.value)}
+          placeholder="e.g. Exness Zero, FTMO Challenge"
+          className="w-full h-12 px-4 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-base sm:text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/40"
+        />
+      </div>
+
+      {/* Capital Amount */}
+      <div>
+        <label htmlFor="cc-acc-balance" className="block text-[11px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400 mb-1.5">
+          Starting capital (USD)
+        </label>
+        <div className="relative">
+          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-base font-bold font-mono text-slate-400">
+            $
+          </span>
+          <input
+            id="cc-acc-balance"
+            type="number"
+            inputMode="decimal"
+            step="any"
+            min="1"
+            required
+            value={accFormBalance}
+            onChange={(e) => setAccFormBalance(e.target.value)}
+            placeholder="e.g. 2500"
+            className="w-full h-12 pl-8 pr-4 rounded-2xl bg-slate-50 dark:bg-white/5 border-2 border-teal-500/40 dark:border-teal-500/30 text-base font-mono font-black text-slate-900 dark:text-white focus:outline-none focus:border-teal-500"
+          />
+        </div>
+
+        {/* Fast Preset Chips */}
+        <div className="mt-3">
+          <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Quick presets</span>
+          <div className="grid grid-cols-4 gap-1.5">
+            {[500, 1000, 2500, 5000, 10000, 25000, 50000, 100000].map((amt) => (
+              <button
+                key={amt}
+                type="button"
+                onClick={() => setAccFormBalance(String(amt))}
+                className={`h-9 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer border ${parseFloat(accFormBalance) === amt
+                    ? "bg-teal-500 text-white border-teal-500 shadow-sm"
+                    : "bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-white/10 hover:bg-slate-200"
+                  }`}
+              >
+                ${amt >= 1000 ? `${amt / 1000}K` : amt}
+              </button>
+            ))}
           </div>
-
-          <form onSubmit={handleSaveAccount} className="space-y-5">
-            {/* Account Label */}
-            <div>
-              <label className="block text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
-                Account Name / Broker Label
-              </label>
-              <input
-                type="text"
-                required
-                value={accFormName}
-                onChange={(e) => setAccFormName(e.target.value)}
-                placeholder="e.g. Real Live Broker, Exness Zero, FTMO Challenge"
-                className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/40"
-              />
-            </div>
-
-            {/* Capital Amount */}
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-[10px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400">
-                  Starting Capital / Real Account Deposit ($ USD)
-                </label>
-                <span className="text-[10px] font-mono text-slate-400">Real XY amount</span>
-              </div>
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-base font-bold font-mono text-slate-400">
-                  $
-                </span>
-                <input
-                  type="number"
-                  step="any"
-                  min="1"
-                  required
-                  value={accFormBalance}
-                  onChange={(e) => setAccFormBalance(e.target.value)}
-                  placeholder="Enter custom amount, e.g. 500, 1500, 2500..."
-                  className="w-full pl-8 pr-4 py-3 rounded-2xl bg-slate-50 dark:bg-white/5 border-2 border-teal-500/40 dark:border-teal-500/30 text-base font-mono font-black text-slate-900 dark:text-white focus:outline-none focus:border-teal-500"
-                />
-              </div>
-
-              {/* Fast Preset Chips */}
-              <div className="mt-2.5 space-y-1.5">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Quick Capital Presets:</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {[500, 1000, 2500, 5000, 10000, 25000, 50000, 100000].map((amt) => (
-                    <button
-                      key={amt}
-                      type="button"
-                      onClick={() => setAccFormBalance(String(amt))}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold transition-all cursor-pointer border ${parseFloat(accFormBalance) === amt
-                          ? "bg-teal-500 text-white border-teal-500 shadow-sm"
-                          : "bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-white/10 hover:bg-slate-200"
-                        }`}
-                    >
-                      ${amt.toLocaleString()}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Account Category */}
-            <div>
-              <label className="block text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
-                Account Type
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {["Real / Live", "Prop Challenge", "Prop Funded", "Demo Practice"].map((type) => (
-                  <button
-                    key={type}
-                    type="button"
-                    onClick={() => setAccFormType(type)}
-                    className={`p-2.5 rounded-xl text-center text-xs font-bold transition-all cursor-pointer border ${accFormType === type
-                        ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-sm"
-                        : "bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-100"
-                      }`}
-                  >
-                    {type}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Informational Card */}
-            <div className="p-3.5 rounded-2xl bg-teal-500/10 border border-teal-500/20 text-xs text-teal-800 dark:text-teal-200 space-y-1">
-              <div className="font-bold flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                <span>Real Account Equity Baseline</span>
-              </div>
-              <p className="text-[11px] leading-relaxed opacity-90">
-                Your live equity will dynamically compute as: <strong>${(parseFloat(accFormBalance) || 0).toLocaleString()} (Deposited) + Realized P&amp;L</strong>. Every trade logged under this account will accurately update your growth % and drawdowns.
-              </p>
-            </div>
-
-            {/* Modal Buttons */}
-            <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-white/10">
-              {editingAccount && accounts.length > 1 ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleDeleteAccount(editingAccount.id);
-                    setAccountModalOpen(false);
-                  }}
-                  className="px-3.5 py-2.5 rounded-xl text-rose-500 hover:bg-rose-500/10 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Delete Account</span>
-                </button>
-              ) : (
-                <div />
-              )}
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setAccountModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl text-slate-500 hover:text-slate-800 dark:hover:text-white text-xs font-bold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-black shadow-md transition-all cursor-pointer border-0"
-                >
-                  {editingAccount ? "Save Account Changes" : "Save & Activate Account"}
-                </button>
-              </div>
-            </div>
-          </form>
         </div>
       </div>
-    )
-  }
+
+      {/* Account Category */}
+      <div>
+        <span className="block text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
+          Account type
+        </span>
+        <div className="grid grid-cols-2 gap-2">
+          {["Real / Live", "Prop Challenge", "Prop Funded", "Demo Practice"].map((type) => (
+            <button
+              key={type}
+              type="button"
+              aria-pressed={accFormType === type}
+              onClick={() => setAccFormType(type)}
+              className={`h-11 rounded-xl text-center text-sm font-bold transition-all cursor-pointer border ${accFormType === type
+                  ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-transparent shadow-sm"
+                  : "bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:bg-slate-100"
+                }`}
+            >
+              {type}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Informational Card */}
+      <div className="p-3.5 rounded-2xl bg-teal-500/10 border border-teal-500/20 text-teal-800 dark:text-teal-200">
+        <div className="text-xs font-bold flex items-center gap-1.5">
+          <ShieldCheck className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
+          <span>How equity is calculated</span>
+        </div>
+        <p className="mt-1 text-xs leading-relaxed opacity-90">
+          Equity = <strong>${(parseFloat(accFormBalance) || 0).toLocaleString()}</strong> starting capital + realized P&amp;L of trades logged to this account.
+        </p>
+      </div>
+    </form>
+  </ResponsiveModal>
 
     </div >
   );

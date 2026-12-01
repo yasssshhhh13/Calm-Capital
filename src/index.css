@@ -864,3 +864,39 @@ html.dark .glass-dock {
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
 }
+/* ── Mobile form & modal ergonomics ─────────────────────────────── */
+/* iOS Safari zooms the page when a focused input is < 16px. Keep form
+   controls at 16px on phones so typing never shifts the layout. */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Horizontal chip rows that swipe without a visible scrollbar */
+.no-scrollbar {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ResponsiveModal entrance: slide up on phones, fade/scale on desktop */
+@keyframes cc-sheet-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes cc-dialog-in {
+  from { transform: scale(0.97); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.cc-modal-panel { animation: cc-sheet-up 0.22s ease-out; }
+@media (min-width: 640px) {
+  .cc-modal-panel { animation: cc-dialog-in 0.16s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-modal-panel { animation: none; }
+}
