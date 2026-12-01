@@ -24,6 +24,7 @@ import {
   buildIpoFaqs,
   similarIpos,
   displayIpoName,
+  isIpoVisible,
 } from "./seo.js";
 
 const initialIpoData = [];
@@ -1288,7 +1289,9 @@ function getLiveIPOS() {
     return finalIpo;
   });
 
-  const result = dedupeIpoList(mergedList);
+  // Only show what's actionable now (see isIpoVisible in seo.js):
+  // upcoming within 30 days, open/closed, and listed for 7 days.
+  const result = dedupeIpoList(mergedList.filter((ipo) => isIpoVisible(ipo, today)));
   _liveIposCache = result;
   _liveIposCacheVersion = _liveDataVersion;
   return result;
@@ -8206,6 +8209,29 @@ export default function App() {
   const [refreshing, setRefreshing] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
   const [tick, setTick] = useState(0); // bumped hourly + on manual refresh to force re-derive live status/data
+
+  // Deep links (/ipo/:id): the mount-time effect runs before /ipos.json has
+  // loaded, so resolve the IPO again whenever data arrives (tick bumps).
+  useEffect(() => {
+    if (!currentPathIpoId || selected) return;
+    const found = findIpoByIdOrSlug(currentPathIpoId);
+    if (found) {
+      setSelected(found);
+      setViewMode("full");
+      const meta = applyIpoSeo(found);
+      trackPageView(meta.path, meta.title);
+    } else if (IPOS_BASE.length > 0) {
+      // IPO outside the display window: tell search engines to drop this URL.
+      let robots = document.querySelector('meta[name="robots"]');
+      if (!robots) {
+        robots = document.createElement("meta");
+        robots.setAttribute("name", "robots");
+        document.head.appendChild(robots);
+      }
+      robots.setAttribute("content", "noindex, follow");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tick, currentPathIpoId]);
   const [liveDataVersion, setLiveDataVersion] = useState(0); // notifications only — not price ticks
   const [dataUrl, setDataUrl] = useState("/live-data.json"); // same-origin file this repo's GitHub Action keeps updated — works automatically, no setup needed
   const [lastSync, setLastSync] = useState(null);
@@ -9022,22 +9048,38 @@ export default function App() {
                 />
               </IpoErrorBoundary>
             ) : currentPathIpoId && !selected ? (
-              <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-10 text-center space-y-4 my-8 shadow-sm">
+              <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-8 sm:p-10 text-center space-y-4 my-8 shadow-sm">
                 <Building2 size={44} className="mx-auto text-[#1c9bda]" />
-                <h2 className="text-xl font-bold text-slate-800 dark:text-white tracking-tight">
-                  IPO Details Loaded
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed font-medium">
-                  Viewing information for <strong className="text-slate-800 dark:text-white font-bold">{currentPathIpoId}</strong>.
-                </p>
-                <div className="flex justify-center gap-3 pt-2">
-                  <button
-                    onClick={() => navigateToTab("overview")}
-                    className="px-5 py-2.5 rounded-xl bg-[#1c9bda] text-white text-xs font-bold shadow-md hover:brightness-110 cursor-pointer border-0"
-                  >
-                    ← Return to Overview
-                  </button>
-                </div>
+                {IPOS_BASE.length === 0 ? (
+                  <>
+                    <h2 className="text-xl font-bold text-slate-800 dark:text-white tracking-tight">Loading IPO details…</h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Fetching the latest data.</p>
+                  </>
+                ) : (
+                  <>
+                    <h2 className="text-xl font-bold text-slate-800 dark:text-white tracking-tight">
+                      This IPO is no longer shown
+                    </h2>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+                      Calm Capital focuses on what's actionable now: IPOs opening in the next 30 days,
+                      open and closed issues, and IPOs listed in the last 7 days.
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-2.5 pt-2">
+                      <button
+                        onClick={() => navigateToTab("upcoming")}
+                        className="px-5 py-2.5 rounded-xl bg-[#1c9bda] text-white text-sm font-bold shadow-md hover:brightness-110 cursor-pointer border-0"
+                      >
+                        Upcoming IPOs
+                      </button>
+                      <button
+                        onClick={() => navigateToTab("overview")}
+                        className="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-200 text-sm font-bold cursor-pointer border border-slate-200 dark:border-white/10"
+                      >
+                        Overview
+                      </button>
+                    </div>
+                  </>
+                )}
               </div>
             ) : (
               <div key={tab} className="tab-enter">

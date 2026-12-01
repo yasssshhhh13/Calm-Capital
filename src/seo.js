@@ -205,6 +205,56 @@ export function ipoPath(id) {
   return `/ipo/${id}`;
 }
 
+// ── Which IPOs the site shows ────────────────────────────────────────────
+// Owner rule (2026-12-01): keep the site focused on what's actionable now.
+//  • Upcoming: only if the issue opens within the next 30 days (no date → hidden)
+//  • Open / Closed: always
+//  • Listed: for 7 days after listing day, then removed
+// Full history stays in ipos.json; this only controls what is displayed,
+// prerendered and put in the sitemap. Shared by the SPA and generate-seo.mjs.
+export const UPCOMING_WINDOW_DAYS = 30;
+export const LISTED_VISIBLE_DAYS = 7;
+
+/** Today's date in India (YYYY-MM-DD). */
+export function istTodayYmd(now = new Date()) {
+  return new Date(now.getTime() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+function addDaysYmd(ymd, days) {
+  const t = Date.parse(`${ymd}T00:00:00Z`) + days * 86400000;
+  return new Date(t).toISOString().slice(0, 10);
+}
+
+function ymdOf(value) {
+  if (!value) return null;
+  const s = String(value).slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
+}
+
+/**
+ * @param {object} ipo  needs status + open/listing dates (status should already be IST-current)
+ * @param {Date} [now]
+ */
+export function isIpoVisible(ipo, now = new Date()) {
+  if (!ipo) return false;
+  const today = istTodayYmd(now);
+  switch (ipo.status) {
+    case "Open":
+    case "Closed":
+      return true;
+    case "Upcoming": {
+      const open = ymdOf(ipo.open);
+      return !!open && open <= addDaysYmd(today, UPCOMING_WINDOW_DAYS);
+    }
+    case "Listed": {
+      const listing = ymdOf(ipo.listing) || ymdOf(ipo.listingDate);
+      return !!listing && today <= addDaysYmd(listing, LISTED_VISIBLE_DAYS);
+    }
+    default:
+      return false;
+  }
+}
+
 export function displayIpoName(ipo) {
   if (!ipo) return "IPO";
   const raw = ipo.name || ipo.company || "IPO";
@@ -623,6 +673,8 @@ function ensureJsonLd(id, data) {
 /** Apply meta tags + JSON-LD in the browser. */
 export function applySeo({ title, description, canonical, ogImage, jsonLd, siteName = DEFAULT_SITE_NAME }) {
   if (typeof document === "undefined") return;
+  // Every real page is indexable; clears a "noindex" left by the "no longer shown" IPO state.
+  document.querySelector('meta[name="robots"][content^="noindex"]')?.remove();
   if (title) document.title = title;
   if (description) {
     ensureMeta('meta[name="description"]', "name", "description", description);

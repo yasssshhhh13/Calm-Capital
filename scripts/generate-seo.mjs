@@ -23,6 +23,7 @@ import {
   escapeHtml,
   SECTION_META,
   ipoPath,
+  isIpoVisible,
 } from "../src/seo.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -274,7 +275,9 @@ async function writePrerenderShells(ipos, indexHtml) {
 async function main() {
   const withDist = process.argv.includes("--dist");
   const raw = await readFile(IPOS_PATH, "utf-8");
-  const ipos = JSON.parse(raw);
+  // Only IPOs the site actually shows (upcoming ≤30d, open/closed, listed ≤7d)
+  const ipos = JSON.parse(raw).filter((ipo) => isIpoVisible(ipo));
+  console.log(`[SEO] ${ipos.length} visible IPOs`);
   const lastmod = new Date().toISOString().slice(0, 10);
 
   await writeSitemap(ipos, lastmod);
