@@ -1016,6 +1016,78 @@
       },
       "status": "verified"
     },
+    "shreyas-fabtech": {
+      "source": {
+        "docType": "RHP",
+        "title": "Shreyas Fabtech RHP",
+        "pdfUrl": "https://www.chittorgarh.net/reports/ipo_notes/rhp-shreyasfabtechlimited.pdf",
+        "pageUrl": "https://www.investorgain.com/ipo/shreyas-fabtech-ipo/1797/",
+        "filedDate": "2026-11-27",
+        "exchange": "NSE Emerge"
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "lakhs",
+      "heading": "Annexure I - Restated Statement of Assets and Liabilities",
+      "periods": [
+        {
+          "label": "Jun 2026",
+          "fy": "FY2027",
+          "months": 3,
+          "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "totalIncome": [
+          18.17,
+          67.04,
+          77.44,
+          35.63
+        ],
+        "pat": [
+          2.46,
+          13.08,
+          9.2,
+          4.91
+        ],
+        "revenueOps": [
+          16.69,
+          64.81,
+          75.55,
+          35.27
+        ]
+      },
+      "labels": {
+        "totalIncome": "Total Income",
+        "pat": "Profit/(loss) for the year / period (VII-VIII)",
+        "revenueOps": "Revenue From Operations"
+      },
+      "latestFullYear": 1,
+      "nameVerified": true,
+      "extractedAt": "2026-12-01T14:44:00.207Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
     "swara-baby-products": {
       "source": {
         "docType": "RHP",
@@ -1237,6 +1309,99 @@
       },
       "status": "verified"
     },
+    "travelstack-tech": {
+      "source": {
+        "docType": "RHP",
+        "title": "Travelstack Tech Limited - RHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/nov-2026/Travelstack%20Tech%20Limited-p_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/travelstack-tech-limited-rhp_103325.html",
+        "filedDate": "2026-11-30",
+        "exchange": null
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "millions",
+      "heading": "Summary of Restated Financial Information",
+      "periods": [
+        {
+          "label": "Jun 2026",
+          "fy": "FY2027",
+          "months": 3,
+          "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "revenueOps": [
+          233.35,
+          968.12,
+          716.35,
+          547.77
+        ],
+        "pat": [
+          2.97,
+          43.16,
+          -6.27,
+          -114.07
+        ],
+        "epsBasic": [
+          0.21,
+          3.05,
+          -1.02,
+          -28.18
+        ],
+        "netWorth": [
+          198.23,
+          193.45,
+          130.74,
+          -572.81
+        ],
+        "nav": [
+          13.36,
+          13.16,
+          11.43,
+          -51.11
+        ],
+        "borrowings": [
+          129.72,
+          116.06,
+          78.14,
+          81.09
+        ]
+      },
+      "labels": {
+        "revenueOps": "Revenue from operations",
+        "pat": "Restated profit after tax",
+        "epsBasic": "Restated Earnings per equity share - Basic(in )",
+        "netWorth": "Net Worth",
+        "nav": "Net Asset Value Per Equity Share",
+        "borrowings": "Total borrowings"
+      },
+      "latestFullYear": 1,
+      "nameVerified": true,
+      "extractedAt": "2026-12-01T14:43:32.277Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
     "vishwas-refoils-consumer": {
       "source": {
         "docType": "RHP",
@@ -1403,5 +1568,5 @@
       "status": "verified"
     }
   },
-  "generatedAt": "2026-12-01T14:23:47.703Z"
+  "generatedAt": "2026-12-01T14:44:13.875Z"
 }
