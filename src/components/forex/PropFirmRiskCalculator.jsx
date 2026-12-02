@@ -80,7 +80,7 @@ export default function PropFirmRiskCalculator({ onClose, dark }) {
   }, [balance, riskPercent, stopLossPips, targetRr, selectedInst]);
 
   return (
-    <div className="p-6 rounded-3xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm space-y-6">
+    <div className="p-6 rounded-3xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm space-y-6">
       
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -142,7 +142,7 @@ export default function PropFirmRiskCalculator({ onClose, dark }) {
             className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-teal-500"
           >
             {INSTRUMENTS.map((inst) => (
-              <option key={inst.id} value={inst.id} className="dark:bg-[#0B1528]">
+              <option key={inst.id} value={inst.id} className="dark:bg-panel">
                 {inst.name}
               </option>
             ))}

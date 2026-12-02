@@ -964,7 +964,7 @@ export default function ForexJournalTab({ dark }) {
     <div className="space-y-6">
 
       {/* Calm Capital Discipline Overview Banner */}
-      <div className="p-4 sm:p-6 rounded-3xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm space-y-4">
+      <div className="p-4 sm:p-6 rounded-3xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5 min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -1070,7 +1070,7 @@ export default function ForexJournalTab({ dark }) {
 
       {/* Gated Journal Notice with 1-Click Google / Gmail Sign In */}
       {!isLoggedIn && (
-        <div className="relative rounded-3xl p-6 md:p-8 overflow-hidden border border-teal-500/30 bg-gradient-to-br from-white via-slate-50 to-teal-50/20 dark:from-[#0B1528] dark:via-[#0E1A33] dark:to-[#071324] shadow-xl text-center space-y-6">
+        <div className="relative rounded-3xl p-6 md:p-8 overflow-hidden border border-teal-500/30 bg-gradient-to-br from-white via-slate-50 to-teal-50/20 dark:from-panel dark:via-[#0E1A33] dark:to-[#071324] shadow-xl text-center space-y-6">
           <div className="max-w-xl mx-auto space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 text-xs font-black uppercase tracking-wider">
               <Lock className="w-3.5 h-3.5 text-teal-500" />
@@ -1151,7 +1151,7 @@ export default function ForexJournalTab({ dark }) {
       )}
 
       {/* Account Switcher Bar & Real Capital Config */}
-      <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm flex flex-col sm:flex-row sm:items-center gap-3">
+      <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm flex flex-col sm:flex-row sm:items-center gap-3">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <span className="hidden sm:flex text-[11px] font-black uppercase tracking-wider text-slate-400 items-center gap-1.5 shrink-0">
             <Shield className="w-3.5 h-3.5 text-teal-500" />
@@ -1251,7 +1251,7 @@ export default function ForexJournalTab({ dark }) {
       {/* Primary Executive KPI Ribbon (With Real Account Capital & Live Equity) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm relative group">
+        <div className="p-4 rounded-2xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm relative group">
           <div className="flex items-center justify-between">
             <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Initial Capital</p>
             {selectedAccount !== "ALL" && (
@@ -1280,7 +1280,7 @@ export default function ForexJournalTab({ dark }) {
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0B1528] border border-teal-500/30 shadow-sm">
+        <div className="p-4 rounded-2xl bg-white dark:bg-panel border border-teal-500/30 shadow-sm">
           <p className="text-[10px] font-black text-teal-600 dark:text-teal-400 uppercase tracking-wider">Current Equity</p>
           <p className="text-2xl font-black font-mono mt-1 text-slate-900 dark:text-white">
             ${liveEquity.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -1290,7 +1290,7 @@ export default function ForexJournalTab({ dark }) {
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm">
+        <div className="p-4 rounded-2xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm">
           <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Net Realized P&amp;L</p>
           <p
             className={`text-2xl font-black font-mono mt-1 ${stats.totalPnl >= 0 ? "text-emerald-500" : "text-rose-500"
@@ -1303,7 +1303,7 @@ export default function ForexJournalTab({ dark }) {
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm">
+        <div className="p-4 rounded-2xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm">
           <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Win Rate</p>
           <p className="text-2xl font-black font-mono text-teal-600 dark:text-teal-400 mt-1">
             {stats.winRate}%
@@ -1313,7 +1313,7 @@ export default function ForexJournalTab({ dark }) {
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm">
+        <div className="p-4 rounded-2xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm">
           <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Total Trades</p>
           <p className="text-2xl font-black font-mono text-slate-900 dark:text-white mt-1">
             {stats.total}
@@ -1321,7 +1321,7 @@ export default function ForexJournalTab({ dark }) {
           <span className="text-[10px] text-slate-400 font-mono">{stats.closedCount} Closed</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm">
+        <div className="p-4 rounded-2xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm">
           <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Profit Factor</p>
           <p className="text-2xl font-black font-mono text-slate-900 dark:text-white mt-1">
             {stats.profitFactor}
@@ -1331,7 +1331,7 @@ export default function ForexJournalTab({ dark }) {
       </div>
 
       {/* Cumulative Equity Growth Chart */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm space-y-4">
+      <div className="p-6 rounded-3xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm space-y-4">
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-2">
         <TrendingUp className="w-4 h-4 text-teal-500" />
@@ -1406,7 +1406,7 @@ export default function ForexJournalTab({ dark }) {
     {sessionStats.map((s) => (
       <div
         key={s.session}
-        className="p-4 rounded-2xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm"
+        className="p-4 rounded-2xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm"
       >
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
@@ -1434,7 +1434,7 @@ export default function ForexJournalTab({ dark }) {
       <button
         onClick={() => setActiveViewMode("TABLE")}
         className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeViewMode === "TABLE"
-          ? "bg-white dark:bg-[#0B1528] text-slate-900 dark:text-white shadow-sm"
+          ? "bg-white dark:bg-panel text-slate-900 dark:text-white shadow-sm"
           : "text-slate-500 hover:text-slate-900 dark:text-slate-400"
           }`}
       >
@@ -1443,7 +1443,7 @@ export default function ForexJournalTab({ dark }) {
       <button
         onClick={() => setActiveViewMode("CALENDAR")}
         className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeViewMode === "CALENDAR"
-          ? "bg-white dark:bg-[#0B1528] text-slate-900 dark:text-white shadow-sm"
+          ? "bg-white dark:bg-panel text-slate-900 dark:text-white shadow-sm"
           : "text-slate-500 hover:text-slate-900 dark:text-slate-400"
           }`}
       >
@@ -1459,7 +1459,7 @@ export default function ForexJournalTab({ dark }) {
   {/* MONTHLY CALENDAR HEATMAP VIEW */ }
   {
     activeViewMode === "CALENDAR" && (
-      <div className="p-6 rounded-3xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm space-y-4">
+      <div className="p-6 rounded-3xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
             <CalendarIcon className="w-4 h-4 text-teal-500" />
@@ -1537,7 +1537,7 @@ export default function ForexJournalTab({ dark }) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by pair, strategy, notes..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-teal-500 transition-all"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-teal-500 transition-all"
             />
           </div>
 
@@ -1545,7 +1545,7 @@ export default function ForexJournalTab({ dark }) {
             <select
               value={filterPair}
               onChange={(e) => setFilterPair(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 text-xs text-slate-700 dark:text-slate-300 font-semibold focus:outline-none"
+              className="px-3 py-2 rounded-xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 text-xs text-slate-700 dark:text-slate-300 font-semibold focus:outline-none"
             >
               <option value="ALL">All Pairs</option>
               {MAJOR_PAIRS.map((p) => (
@@ -1556,7 +1556,7 @@ export default function ForexJournalTab({ dark }) {
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 text-xs text-slate-700 dark:text-slate-300 font-semibold focus:outline-none"
+              className="px-3 py-2 rounded-xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 text-xs text-slate-700 dark:text-slate-300 font-semibold focus:outline-none"
             >
               <option value="ALL">All Outcomes</option>
               <option value="WIN">Wins Only</option>
@@ -1567,7 +1567,7 @@ export default function ForexJournalTab({ dark }) {
             <select
               value={filterSession}
               onChange={(e) => setFilterSession(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 text-xs text-slate-700 dark:text-slate-300 font-semibold focus:outline-none"
+              className="px-3 py-2 rounded-xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 text-xs text-slate-700 dark:text-slate-300 font-semibold focus:outline-none"
             >
               <option value="ALL">All Sessions</option>
               {SESSIONS.map((s) => (
@@ -1578,7 +1578,7 @@ export default function ForexJournalTab({ dark }) {
         </div>
 
         {/* Trade History Log Table */}
-        <div className="rounded-3xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm overflow-hidden">
+        <div className="rounded-3xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm overflow-hidden">
           <div className="p-4 md:p-5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between">
             <span className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
               Journal Entries ({filteredTrades.length})
@@ -1934,7 +1934,7 @@ export default function ForexJournalTab({ dark }) {
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white"
                 >
                   {accounts.map((acc) => (
-                    <option key={acc.id} value={acc.id} className="dark:bg-[#0B1528]">
+                    <option key={acc.id} value={acc.id} className="dark:bg-panel">
                       {acc.name} (${Number(acc.startingBalance || 0).toLocaleString()} USD)
                     </option>
                   ))}
@@ -1959,7 +1959,7 @@ export default function ForexJournalTab({ dark }) {
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white"
                 >
                   {MAJOR_PAIRS.map((p) => (
-                    <option key={p} value={p} className="dark:bg-[#0B1528]">{p}</option>
+                    <option key={p} value={p} className="dark:bg-panel">{p}</option>
                   ))}
                 </select>
               </div>
@@ -2004,7 +2004,7 @@ export default function ForexJournalTab({ dark }) {
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white"
                 >
                   {SESSIONS.map((s) => (
-                    <option key={s} value={s} className="dark:bg-[#0B1528]">{s}</option>
+                    <option key={s} value={s} className="dark:bg-panel">{s}</option>
                   ))}
                 </select>
               </div>
@@ -2019,7 +2019,7 @@ export default function ForexJournalTab({ dark }) {
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white"
                 >
                   {STRATEGIES.map((s) => (
-                    <option key={s} value={s} className="dark:bg-[#0B1528]">{s}</option>
+                    <option key={s} value={s} className="dark:bg-panel">{s}</option>
                   ))}
                 </select>
               </div>
@@ -2211,7 +2211,7 @@ export default function ForexJournalTab({ dark }) {
                 className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white"
               >
                 {PSYCHOLOGY_TAGS.map((tag) => (
-                  <option key={tag} value={tag} className="dark:bg-[#0B1528]">{tag}</option>
+                  <option key={tag} value={tag} className="dark:bg-panel">{tag}</option>
                 ))}
               </select>
             </div>

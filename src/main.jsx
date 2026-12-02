@@ -51,7 +51,7 @@ class GlobalErrorBoundary extends Component {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#0A1020",
+          backgroundColor: "var(--dm-sidebar)",
           color: "#e2e8f0",
           fontFamily: "'Inter', system-ui, sans-serif",
           padding: "24px",
@@ -60,7 +60,7 @@ class GlobalErrorBoundary extends Component {
           <div style={{
             maxWidth: "480px",
             width: "100%",
-            backgroundColor: "#121D2D",
+            backgroundColor: "rgb(var(--cc-panel))",
             border: "1px solid #2D4056",
             borderRadius: "24px",
             padding: "32px",

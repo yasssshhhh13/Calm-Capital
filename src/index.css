@@ -74,32 +74,32 @@ td, th {
   /* Negative Red */
 
   /* Light mode */
-  --bg-primary: #F5F7F4;
+  --bg-primary: #F4F6F9;
   /* Very subtle warm/neutral off-white background */
-  --text-primary: #0B1F33;
+  --text-primary: #0B1220;
   /* Deep Navy for headings and key info */
-  --text-secondary: #52667A;
-  --border-primary: rgba(11, 31, 51, 0.08);
+  --text-secondary: #5B6577;
+  --border-primary: rgba(15, 23, 42, 0.08);
   /* Clean modern thin border */
 
   /* Dark mode tokens */
-  --dm-page: #0B1220;
-  --dm-sidebar: #0A1020;
-  --dm-header: #0D1524;
-  --dm-card: #121D2D;
-  --dm-card-2: #172437;
-  --dm-input: #1A293D;
-  --dm-border: #2D4056;
-  --dm-border-ui: #344A61;
+  --dm-page: #0C0F14;
+  --dm-sidebar: #0A0D12;
+  --dm-header: #0C0F14;
+  --dm-card: #131821;
+  --dm-card-2: #191F2A;
+  --dm-input: #1B212C;
+  --dm-border: #242B37;
+  --dm-border-ui: #2C3442;
   --dm-border-act: var(--cc-blue);
 
-  --dm-text-1: #F8FAFC;
+  --dm-text-1: #F2F4F7;
   /* headings, numbers */
-  --dm-text-2: #B8C5D6;
+  --dm-text-2: #B4BCC8;
   /* body, labels */
-  --dm-text-3: #8EA1B7;
+  --dm-text-3: #848D9C;
   /* muted, placeholder */
-  --dm-text-nav: #C2D0E0;
+  --dm-text-nav: #BEC5D0;
   /* sidebar nav inactive */
 }
 
@@ -920,7 +920,7 @@ html.dark .glass-dock {
 /* ═══ Semantic theme tokens (used by Tailwind: bg-canvas, bg-panel, text-ink…) ═══
    Space-separated RGB so Tailwind opacity modifiers work (bg-panel/80). */
 :root {
-  --cc-canvas: 245 247 250;
+  --cc-canvas: 244 246 249;
   --cc-panel: 255 255 255;
   --cc-panel-2: 248 250 252;
   --cc-line: 226 232 240;
@@ -934,13 +934,13 @@ html.dark .glass-dock {
   --cc-warn: 217 119 6;
 }
 html.dark {
-  --cc-canvas: 9 14 24;
-  --cc-panel: 16 23 36;
-  --cc-panel-2: 22 31 47;
-  --cc-line: 38 50 70;
-  --cc-ink: 236 241 248;
-  --cc-muted: 160 174 194;
-  --cc-subtle: 112 128 150;
+  --cc-canvas: 12 15 20;
+  --cc-panel: 19 24 33;
+  --cc-panel-2: 25 31 42;
+  --cc-line: 36 43 55;
+  --cc-ink: 242 244 247;
+  --cc-muted: 180 188 200;
+  --cc-subtle: 132 141 156;
   --cc-brand: 56 176 234;
   --cc-brand-soft: 14 40 58;
   --cc-up: 22 199 132;

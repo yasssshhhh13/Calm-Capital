@@ -137,7 +137,7 @@ export default function DocFinancials({ ipo }) {
           <table className="w-full text-left border-collapse text-xs" style={{ minWidth: 140 + periods.length * 110 }}>
             <thead>
               <tr className="bg-slate-50 dark:bg-white/[0.02] border-b border-slate-150 dark:border-white/5 text-slate-500 font-bold">
-                <th className="p-3 sticky left-0 bg-slate-50 dark:bg-[#141f30] z-10">Restated (₹ Cr)</th>
+                <th className="p-3 sticky left-0 bg-slate-50 dark:bg-panel z-10">Restated (₹ Cr)</th>
                 {periods.map((p, idx) => (
                   <th
                     key={idx}
@@ -159,7 +159,7 @@ export default function DocFinancials({ ipo }) {
             <tbody className="divide-y divide-slate-150 dark:divide-white/5 text-slate-700 dark:text-slate-300">
               {rows.map((r) => (
                 <tr key={r.key} className="hover:bg-slate-50/50 dark:hover:bg-white/[0.01]">
-                  <td className="p-3 font-semibold whitespace-nowrap sticky left-0 bg-white dark:bg-[#121D2D] z-10">
+                  <td className="p-3 font-semibold whitespace-nowrap sticky left-0 bg-white dark:bg-panel z-10">
                     {r.label}
                   </td>
                   {periods.map((_, idx) => {

@@ -85,7 +85,7 @@ export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
       onClick={handleSafeClose}
     >
       <div
-        className="bg-white dark:bg-[#0A1020] border border-slate-200 dark:border-white/10 rounded-3xl w-full max-w-md flex flex-col shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] overflow-hidden animate-in zoom-in-95 duration-200"
+        className="bg-white dark:bg-canvas border border-slate-200 dark:border-white/10 rounded-3xl w-full max-w-md flex flex-col shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] overflow-hidden animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Premium Modal Header */}
@@ -93,7 +93,7 @@ export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
           <div className="flex items-center gap-3">
             <div className="relative">
               <img src="/logo.png" alt="Calm Capital" className="w-10 h-10 object-contain rounded-2xl p-1 bg-white dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shadow-sm" />
-              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-[#0A1020]" />
+              <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-canvas" />
             </div>
             <div>
               <div className="flex items-center gap-2">

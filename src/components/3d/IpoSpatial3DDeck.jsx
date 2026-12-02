@@ -73,7 +73,7 @@ export default function IpoSpatial3DDeck({ ipos = [], dark, onSelectIpo }) {
       onMouseLeave={() => setIsHovered(false)}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      className="relative w-full rounded-3xl p-6 md:p-8 bg-gradient-to-b from-white/90 via-slate-50/70 to-white/90 dark:from-[#0B1528] dark:via-[#070D18] dark:to-[#040812] border border-slate-200/80 dark:border-white/10 shadow-xl overflow-hidden select-none"
+      className="relative w-full rounded-3xl p-6 md:p-8 bg-gradient-to-b from-white/90 via-slate-50/70 to-white/90 dark:from-panel dark:via-[#070D18] dark:to-[#040812] border border-slate-200/80 dark:border-white/10 shadow-xl overflow-hidden select-none"
     >
       {/* Background Ambient Glow & Grid */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-500/10 via-transparent to-transparent pointer-events-none" />
@@ -139,7 +139,7 @@ export default function IpoSpatial3DDeck({ ipos = [], dark, onSelectIpo }) {
                 onClick={() => onSelectIpo && onSelectIpo(ipo)}
                 className={`absolute inset-0 rounded-2xl p-5 border transition-all duration-300 flex flex-col justify-between cursor-pointer select-none [backface-visibility:hidden] ${
                   isCurrent
-                    ? "bg-white/95 dark:bg-[#121D2D]/95 border-[#1c9bda]/60 dark:border-[#38bdf8]/60 shadow-2xl shadow-[#1c9bda]/20 scale-102"
+                    ? "bg-white/95 dark:bg-panel/95 border-[#1c9bda]/60 dark:border-[#38bdf8]/60 shadow-2xl shadow-[#1c9bda]/20 scale-102"
                     : "bg-white/80 dark:bg-[#0B1524]/85 border-slate-200/80 dark:border-white/10 shadow-lg opacity-70 hover:opacity-95"
                 } backdrop-blur-xl`}
                 style={{

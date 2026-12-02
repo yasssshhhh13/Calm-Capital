@@ -422,7 +422,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
     <div className="space-y-6">
       
       {/* 1. Header Banner & Mode Selector */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm relative overflow-hidden">
+      <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
@@ -454,7 +454,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
               onClick={() => setActiveTab("profit")}
               className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === "profit"
-                  ? "bg-white dark:bg-[#121D2D] text-slate-900 dark:text-white shadow-sm border border-slate-200/80 dark:border-white/10"
+                  ? "bg-white dark:bg-panel text-slate-900 dark:text-white shadow-sm border border-slate-200/80 dark:border-white/10"
                   : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
               }`}
             >
@@ -467,7 +467,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
               onClick={() => setActiveTab("position_size")}
               className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === "position_size"
-                  ? "bg-white dark:bg-[#121D2D] text-slate-900 dark:text-white shadow-sm border border-slate-200/80 dark:border-white/10"
+                  ? "bg-white dark:bg-panel text-slate-900 dark:text-white shadow-sm border border-slate-200/80 dark:border-white/10"
                   : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
               }`}
             >
@@ -485,7 +485,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-in fade-in duration-200">
           
           {/* LEFT: Input Form (Pair, Volume, Direction, Open, Close) */}
-          <div className="lg:col-span-7 p-6 sm:p-7 rounded-3xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm space-y-6">
+          <div className="lg:col-span-7 p-6 sm:p-7 rounded-3xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm space-y-6">
             
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/5 pb-3">
               <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-white flex items-center gap-2">
@@ -859,7 +859,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
             </div>
 
             {/* Formula Explainer Card */}
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 text-xs text-slate-600 dark:text-slate-400 space-y-2">
+            <div className="p-5 rounded-3xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 text-xs text-slate-600 dark:text-slate-400 space-y-2">
               <span className="font-bold text-slate-800 dark:text-white flex items-center gap-1.5 text-xs">
                 <Info className="w-4 h-4 text-[#1c9bda]" />
                 <span>How Profit is Calculated:</span>
@@ -884,7 +884,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-in fade-in duration-200">
           
           {/* LEFT: Position Sizing Input Form */}
-          <div className="lg:col-span-7 p-6 sm:p-7 rounded-3xl bg-white dark:bg-[#0B1528] border border-slate-200/80 dark:border-white/10 shadow-sm space-y-6">
+          <div className="lg:col-span-7 p-6 sm:p-7 rounded-3xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm space-y-6">
             
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/5 pb-3">
               <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-white flex items-center gap-2">

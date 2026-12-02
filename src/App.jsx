@@ -2080,11 +2080,11 @@ function NotificationBell({ hook, onOpenIpo }) {
       {/* Bell button */}
       <button
         onClick={toggleOpen}
-        className="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/30 dark:bg-[#121D2D]/30 hover:border-slate-300 dark:hover:border-slate-700 flex items-center justify-center text-slate-500 hover:text-slate-700 relative shadow-sm"
+        className="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/30 dark:bg-panel/30 hover:border-slate-300 dark:hover:border-slate-700 flex items-center justify-center text-slate-500 hover:text-slate-700 relative shadow-sm"
       >
         <Bell size={14} />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-blue-500 ring-2 ring-white dark:ring-[#0A1020]" />
+          <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-blue-500 ring-2 ring-white dark:ring-canvas" />
         )}
       </button>
 
@@ -2435,7 +2435,7 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
 
   if (!ipo) {
     return (
-      <div className="bg-white dark:bg-[#121D2D] border border-slate-200 dark:border-white/5 rounded-3xl p-12 text-center shadow-sm">
+      <div className="bg-white dark:bg-panel border border-slate-200 dark:border-white/5 rounded-3xl p-12 text-center shadow-sm">
         <CalcIcon size={48} className="mx-auto mb-4 text-slate-300 dark:text-slate-700" />
         <h2 className="text-lg font-bold text-slate-800 dark:text-white mb-2">Calculator Unavailable</h2>
         <p className="text-slate-500 text-sm max-w-sm mx-auto">
@@ -2493,7 +2493,7 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
       
       <div className="grid md:grid-cols-2 gap-6 items-start">
         {/* ── Input Card ── */}
-        <div className="bg-white dark:bg-[#121D2D] border border-slate-200 dark:border-white/5 rounded-3xl p-6 shadow-sm dark:shadow-xl space-y-5">
+        <div className="bg-white dark:bg-panel border border-slate-200 dark:border-white/5 rounded-3xl p-6 shadow-sm dark:shadow-xl space-y-5">
           
           {/* IPO Selector */}
           <div>
@@ -2538,10 +2538,10 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
 
             {/* Dropdown panel */}
             {listOpen && (
-              <div className="mt-2 rounded-2xl border border-slate-200 dark:border-white/5 bg-white dark:bg-[#121D2D] shadow-xl overflow-hidden flex flex-col" style={{ maxHeight: "340px" }}>
+              <div className="mt-2 rounded-2xl border border-slate-200 dark:border-white/5 bg-white dark:bg-panel shadow-xl overflow-hidden flex flex-col" style={{ maxHeight: "340px" }}>
 
                 {/* ── Sticky header: filter tabs + search ── */}
-                <div className="sticky top-0 z-20 bg-white dark:bg-[#121D2D] border-b border-slate-100 dark:border-white/5">
+                <div className="sticky top-0 z-20 bg-white dark:bg-panel border-b border-slate-100 dark:border-white/5">
 
                   {/* Filter tabs */}
                   <div className="flex gap-1 p-2.5 pb-2">
@@ -2573,7 +2573,7 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder={calcFilter ? `Search ${calcFilter} IPOs…` : "Search all IPOs…"}
-                        className="w-full bg-slate-50 dark:bg-[#121D2D] border border-slate-200 dark:border-white/5 rounded-xl pl-8 pr-3 py-2 text-base md:text-xs outline-none text-slate-700 dark:text-slate-200 placeholder:text-slate-400"
+                        className="w-full bg-slate-50 dark:bg-panel border border-slate-200 dark:border-white/5 rounded-xl pl-8 pr-3 py-2 text-base md:text-xs outline-none text-slate-700 dark:text-slate-200 placeholder:text-slate-400"
                       />
                     </div>
                   </div>
@@ -2658,16 +2658,16 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
             <div className="flex items-center gap-4">
               <button 
                 onClick={() => setLots((l) => Math.max(1, l - 1))} 
-                className="w-12 h-12 rounded-xl border border-blue-500/40 text-blue-500 bg-slate-50 dark:bg-[#121D2D] hover:bg-slate-100 dark:hover:bg-[#121D2D]/80 flex items-center justify-center text-lg font-bold transition-all shadow-[0_0_10px_rgba(59,130,246,0.15)] focus:outline-none"
+                className="w-12 h-12 rounded-xl border border-blue-500/40 text-blue-500 bg-slate-50 dark:bg-panel hover:bg-slate-100 dark:hover:bg-panel/80 flex items-center justify-center text-lg font-bold transition-all shadow-[0_0_10px_rgba(59,130,246,0.15)] focus:outline-none"
               >
                 <Minus size={16} />
               </button>
-              <div className="flex-1 bg-slate-50 dark:bg-[#121D2D] border border-slate-200 dark:border-slate-800 rounded-xl h-12 flex items-center justify-center font-mono text-xl font-bold text-slate-800 dark:text-white">
+              <div className="flex-1 bg-slate-50 dark:bg-panel border border-slate-200 dark:border-slate-800 rounded-xl h-12 flex items-center justify-center font-mono text-xl font-bold text-slate-800 dark:text-white">
                 {lots}
               </div>
               <button 
                 onClick={() => setLots((l) => l + 1)} 
-                className="w-12 h-12 rounded-xl border border-blue-500/40 text-blue-500 bg-slate-50 dark:bg-[#121D2D] hover:bg-slate-100 dark:hover:bg-[#121D2D]/80 flex items-center justify-center text-lg font-bold transition-all shadow-[0_0_10px_rgba(59,130,246,0.15)] focus:outline-none"
+                className="w-12 h-12 rounded-xl border border-blue-500/40 text-blue-500 bg-slate-50 dark:bg-panel hover:bg-slate-100 dark:hover:bg-panel/80 flex items-center justify-center text-lg font-bold transition-all shadow-[0_0_10px_rgba(59,130,246,0.15)] focus:outline-none"
               >
                 <span className="text-xl">+</span>
               </button>
@@ -2676,7 +2676,7 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
         </div>
 
         {/* ── Result Card ── */}
-        <div className="bg-white dark:bg-[#121D2D] border border-slate-200 dark:border-white/5 rounded-3xl p-6 shadow-sm dark:shadow-xl flex flex-col justify-between min-h-[340px]">
+        <div className="bg-white dark:bg-panel border border-slate-200 dark:border-white/5 rounded-3xl p-6 shadow-sm dark:shadow-xl flex flex-col justify-between min-h-[340px]">
           <div className="space-y-4">
             <p className="text-[10px] uppercase tracking-wider text-slate-450 dark:text-slate-500 font-bold mb-1">Result</p>
             {[
@@ -2907,7 +2907,7 @@ const IPOCard = React.memo(function IPOCard({ ipo, onOpen, watchlist, dark }) {
   return (
     <Card3DTilt className="h-full" maxTilt={6} scale={1.015}>
       <div
-        className="card-3d-luxury bg-white dark:bg-[#121D2D] border rounded-2xl overflow-hidden relative group transition-all h-full flex flex-col justify-between"
+        className="card-3d-luxury bg-white dark:bg-panel border rounded-2xl overflow-hidden relative group transition-all h-full flex flex-col justify-between"
         style={{ borderColor: fs.border, boxShadow: fs.shadow, contentVisibility: "auto", containIntrinsicSize: "1px 260px" }}
       >
         {/* Stretch link for SEO + open details (bookmark sits above this) */}
@@ -3170,7 +3170,7 @@ const ListedIPOCard = React.memo(function ListedIPOCard({ ipo, onOpen, watchlist
 
   return (
     <Card3DTilt className="h-full" maxTilt={6} scale={1.015}>
-      <div className="card-3d-luxury bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-2xl shadow-sm transition-all overflow-hidden relative h-full flex flex-col justify-between" style={{ contentVisibility: "auto", containIntrinsicSize: "1px 260px" }}>
+      <div className="card-3d-luxury bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-2xl shadow-sm transition-all overflow-hidden relative h-full flex flex-col justify-between" style={{ contentVisibility: "auto", containIntrinsicSize: "1px 260px" }}>
         <a
           href={ipoPath(ipo.id)}
           aria-label={`View ${ipo.company} IPO details`}
@@ -3344,7 +3344,7 @@ const IPODetail = React.memo(function IPODetail({ ipo, onClose, watchlist, dark,
       <div
         className="rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl transition-colors border my-auto flex flex-col"
         style={{
-          background: dark ? "#172437" : "#ffffff",
+          background: dark ? "rgb(var(--cc-panel-2))" : "#ffffff",
           borderColor: dark ? "rgba(52,74,97,0.9)" : "rgba(0,0,0,0.08)",
           color: dark ? "#ffffff" : "#1e293b"
         }}
@@ -3735,7 +3735,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
 
       {/* ── 2. Top Info Grid ── */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 border-t-[3px] border-t-[#1C9BDA] rounded-2xl p-4 flex items-start justify-between">
+        <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 border-t-[3px] border-t-[#1C9BDA] rounded-2xl p-4 flex items-start justify-between">
           <div>
             <span className="text-slate-455 dark:text-slate-500 block text-[11px] font-bold uppercase tracking-wider">Price Band</span>
             <span className="font-mono font-black text-xl text-slate-850 dark:text-white mt-1.5 block">
@@ -3746,7 +3746,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
             <CircleDollarSign size={15} />
           </div>
         </div>
-        <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 border-t-[3px] border-t-[#aed768] rounded-2xl p-4 flex items-start justify-between">
+        <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 border-t-[3px] border-t-[#aed768] rounded-2xl p-4 flex items-start justify-between">
           <div>
             <span className="text-slate-455 dark:text-slate-500 block text-[11px] font-bold uppercase tracking-wider">Lot Size</span>
             <span className="font-mono font-black text-xl text-slate-850 dark:text-white mt-1.5 block">
@@ -3757,7 +3757,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
             <LayoutGrid size={15} />
           </div>
         </div>
-        <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 border-t-[3px] border-t-[#1C9BDA] rounded-2xl p-4 flex items-start justify-between">
+        <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 border-t-[3px] border-t-[#1C9BDA] rounded-2xl p-4 flex items-start justify-between">
           <div>
             <span className="text-slate-455 dark:text-slate-500 block text-[11px] font-bold uppercase tracking-wider">Minimum Investment</span>
             <span className="font-mono font-black text-xl text-slate-850 dark:text-white mt-1.5 block">
@@ -3768,7 +3768,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
             <Landmark size={15} />
           </div>
         </div>
-        <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 border-t-[3px] border-t-[#aed768] rounded-2xl p-4 flex items-start justify-between">
+        <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 border-t-[3px] border-t-[#aed768] rounded-2xl p-4 flex items-start justify-between">
           <div>
             <span className="text-slate-455 dark:text-slate-500 block text-[11px] font-bold uppercase tracking-wider">Cut-off Price</span>
             <span className="font-mono font-black text-xl text-slate-850 dark:text-white mt-1.5 block">
@@ -3784,8 +3784,8 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
       {/* ── 3. GMP & Overview Row ── */}
       <div className="grid md:grid-cols-12 gap-6">
         {/* GMP Card and details */}
-        <div className="md:col-span-6 bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-6 space-y-4">
-          <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider flex items-center gap-1.5 border-b pb-2" style={{ borderColor: dark ? "rgba(45,64,86,0.9)" : "#D9E4EC" }}>
+        <div className="md:col-span-6 bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-6 space-y-4">
+          <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider flex items-center gap-1.5 border-b pb-2" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
             <CircleDollarSign size={14} className="text-[#1c9bda]" /> Market Demand (Today)
           </h3>
 
@@ -3857,9 +3857,9 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
         </div>
 
         {/* At a Glance Summary Card */}
-        <div className="md:col-span-6 bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-6 flex flex-col justify-between">
+        <div className="md:col-span-6 bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-6 flex flex-col justify-between">
           <div className="space-y-4">
-            <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider border-b pb-2" style={{ borderColor: dark ? "rgba(45,64,86,0.9)" : "#D9E4EC" }}>
+            <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider border-b pb-2" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
               {displayIpoName(ipo)} IPO At a Glance
             </h3>
 
@@ -3907,7 +3907,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
       {/* ── 4. About & Timeline ── */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
         {/* About the Company — rich multi-section layout using all available data */}
-        <div className="h-full bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-6 space-y-5 flex flex-col justify-between">
+        <div className="h-full bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-6 space-y-5 flex flex-col justify-between">
 
           {/* Section: About the Company */}
           <div>
@@ -4034,8 +4034,8 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
         </div>
 
         {/* IPO Timeline Events */}
-        <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-6 flex flex-col gap-4">
-          <div className="flex items-center justify-between border-b pb-2.5" style={{ borderColor: dark ? "rgba(45,64,86,0.9)" : "#D9E4EC" }}>
+        <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-6 flex flex-col gap-4">
+          <div className="flex items-center justify-between border-b pb-2.5" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
             <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider flex items-center gap-1.5">
               <Calendar size={13} className="text-[#1c9bda]" />
               IPO Schedule &amp; Important Dates
@@ -4079,7 +4079,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
                       <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
                         isCompleted ? "bg-emerald-500 border-emerald-500" :
                         isActiveStage ? "bg-[#1c9bda] border-[#1c9bda] ring-4 ring-[#1c9bda]/20" :
-                        "bg-white dark:bg-[#121D2D] border-slate-300 dark:border-slate-600"
+                        "bg-white dark:bg-panel border-slate-300 dark:border-slate-600"
                       }`}>
                         {isCompleted && <CheckCircle size={9} className="text-white" />}
                         {isActiveStage && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
@@ -4114,7 +4114,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
       </div>
 
             {/* ── 5. Subscription Tracker ── */}
-      <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-4 sm:p-6 space-y-4">
+      <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider flex items-center gap-2">
             <LayoutGrid size={14} className="text-[#1c9bda]" />
@@ -4222,7 +4222,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
       </div>
 
       {/* ── 6. Financials Section ── */}
-      <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-4 sm:p-6 space-y-4">
+      <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-4 sm:p-6 space-y-4">
         {ipo.finDoc ? (
           <>
             <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider pb-2 border-b border-slate-100 dark:border-white/5">
@@ -4246,7 +4246,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
             
             return (
               <div className="space-y-3 p-4 bg-slate-50/50 dark:bg-white/[0.01] rounded-2xl border border-slate-150 dark:border-white/5">
-                <div className="flex justify-between items-center border-b pb-1.5" style={{ borderColor: dark ? "rgba(45,64,86,0.9)" : "#D9E4EC" }}>
+                <div className="flex justify-between items-center border-b pb-1.5" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
                   <span className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">{label} Growth</span>
                   <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">Values in Cr</span>
                 </div>
@@ -4365,8 +4365,8 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
 
                   {/* Full Financials Modal Overlay */}
                   {showAllFinancials && (
-                    <div className="fixed inset-0 z-50 bg-[#0A1020]/75 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in" onClick={() => setShowAllFinancials(false)}>
-                      <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-6 max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl relative" onClick={(e) => e.stopPropagation()}>
+                    <div className="fixed inset-0 z-50 bg-canvas/75 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in" onClick={() => setShowAllFinancials(false)}>
+                      <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-6 max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl relative" onClick={(e) => e.stopPropagation()}>
                         <button 
                           onClick={() => setShowAllFinancials(false)}
                           className="absolute top-4 right-4 text-slate-455 hover:text-slate-800 dark:hover:text-white bg-transparent border-0 cursor-pointer p-1"
@@ -4374,7 +4374,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
                           <X size={20} />
                         </button>
 
-                        <div className="border-b pb-4 mb-4" style={{ borderColor: dark ? "rgba(45,64,86,0.9)" : "#D9E4EC" }}>
+                        <div className="border-b pb-4 mb-4" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
                           <h3 className="text-base font-bold text-slate-850 dark:text-white uppercase tracking-wider">{displayIpoName(ipo)} Detailed Financials</h3>
                           <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">Audit status: verified against SEBI RHP filings</p>
                         </div>
@@ -4392,7 +4392,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
                               </thead>
                               <tbody className="divide-y divide-slate-150 dark:divide-white/5 text-slate-700 dark:text-slate-350">
                                 {/* Alternating rows */}
-                                <tr className="bg-white dark:bg-[#121D2D] hover:bg-slate-50/50 dark:hover:bg-white/[0.005]">
+                                <tr className="bg-white dark:bg-panel hover:bg-slate-50/50 dark:hover:bg-white/[0.005]">
                                   <td className="p-3 font-semibold">Total Revenue (Cr)</td>
                                   <td className="p-3 text-right font-mono text-slate-400">₹{((ipo.fin.revenue || 0) * 0.70).toFixed(2)} Cr</td>
                                   <td className="p-3 text-right font-mono text-slate-400">₹{((ipo.fin.revenue || 0) * 0.85).toFixed(2)} Cr</td>
@@ -4408,7 +4408,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
                                     {ipo.fin.pat != null ? `₹${ipo.fin.pat} Cr` : "—"}
                                   </td>
                                 </tr>
-                                <tr className="bg-white dark:bg-[#121D2D] hover:bg-slate-50/50 dark:hover:bg-white/[0.005]">
+                                <tr className="bg-white dark:bg-panel hover:bg-slate-50/50 dark:hover:bg-white/[0.005]">
                                   <td className="p-3 font-semibold">EBITDA (Cr)</td>
                                   <td className="p-3 text-right font-mono text-slate-400">
                                     {ipo.fin.ebitda != null ? `₹${(ipo.fin.ebitda * 0.70).toFixed(2)} Cr` : "—"}
@@ -4432,7 +4432,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
                                     {ipo.fin.netWorth != null ? `₹${ipo.fin.netWorth} Cr` : "—"}
                                   </td>
                                 </tr>
-                                <tr className="bg-white dark:bg-[#121D2D] hover:bg-slate-50/50 dark:hover:bg-white/[0.005]">
+                                <tr className="bg-white dark:bg-panel hover:bg-slate-50/50 dark:hover:bg-white/[0.005]">
                                   <td className="p-3 font-semibold">Total Borrowings (Debt) (Cr)</td>
                                   <td className="p-3 text-right font-mono text-slate-400">
                                     {ipo.fin.debt != null ? `₹${(ipo.fin.debt * 0.70).toFixed(2)} Cr` : "—"}
@@ -4506,7 +4506,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
       </div>
 
       {/* ── 7. Issue Details ── */}
-      <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-6 space-y-4">
+      <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-6 space-y-4">
         <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider">
           IPO Structure & Issue Details
         </h3>
@@ -4580,8 +4580,8 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
         </div>
       </div>
       {/* ── 9. Documents (DRHP/RHP) ── */}
-      <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-6 space-y-4">
-        <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider border-b pb-2" style={{ borderColor: dark ? "rgba(45,64,86,0.9)" : "#D9E4EC" }}>
+      <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-6 space-y-4">
+        <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider border-b pb-2" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
           Official Filings & Documents
         </h3>
 
@@ -4628,7 +4628,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
 
       {/* ── 10. FAQs Section ── */}
       {faqs.length > 0 && (
-        <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-6 space-y-4">
+        <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-6 space-y-4">
           <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider">
             Frequently Asked Questions (FAQs)
           </h3>
@@ -4646,7 +4646,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
                     <ChevronRight size={13} className={`transform transition-transform text-slate-400 ${isActive ? "rotate-90" : ""}`} />
                   </button>
                   {isActive && (
-                    <div className="p-4 text-xs leading-relaxed border-t border-slate-150 dark:border-white/5 text-slate-555 dark:text-slate-350 bg-white dark:bg-[#172437]">
+                    <div className="p-4 text-xs leading-relaxed border-t border-slate-150 dark:border-white/5 text-slate-555 dark:text-slate-350 bg-white dark:bg-panel-2">
                       {f.answer}
                     </div>
                   )}
@@ -4913,7 +4913,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
       {/* ── Selection Cards Grid ── */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
         {/* IPO 1 Card */}
-        <div className="md:col-span-5 bg-white dark:bg-[#121D2D] border border-slate-200 dark:border-white/5 rounded-3xl p-5 shadow-sm space-y-3 relative">
+        <div className="md:col-span-5 bg-white dark:bg-panel border border-slate-200 dark:border-white/5 rounded-3xl p-5 shadow-sm space-y-3 relative">
           <div className="flex justify-between items-center">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-450 dark:text-slate-500">SELECT IPO 1</span>
             {ipo1 && onOpen && (
@@ -4957,14 +4957,14 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
           <button
             onClick={swapSelection}
             title="Swap IPO 1 and IPO 2"
-            className="w-10 h-10 rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-[#121D2D] hover:bg-slate-100 dark:hover:bg-white/5 text-slate-600 dark:text-slate-300 flex items-center justify-center shadow-md transition-transform hover:scale-105 cursor-pointer border-0"
+            className="w-10 h-10 rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-panel hover:bg-slate-100 dark:hover:bg-white/5 text-slate-600 dark:text-slate-300 flex items-center justify-center shadow-md transition-transform hover:scale-105 cursor-pointer border-0"
           >
             <ArrowLeftRight size={16} />
           </button>
         </div>
 
         {/* IPO 2 Card */}
-        <div className="md:col-span-5 bg-white dark:bg-[#121D2D] border border-slate-200 dark:border-white/5 rounded-3xl p-5 shadow-sm space-y-3 relative">
+        <div className="md:col-span-5 bg-white dark:bg-panel border border-slate-200 dark:border-white/5 rounded-3xl p-5 shadow-sm space-y-3 relative">
           <div className="flex justify-between items-center">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-450 dark:text-slate-500">SELECT IPO 2</span>
             {ipo2 && onOpen && (
@@ -5007,7 +5007,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
       {/* ── Selection Modals ── */}
       {modalOpen1 && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#121D2D] border border-slate-200 dark:border-white/10 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl space-y-4 p-5 max-h-[85vh] flex flex-col">
+          <div className="bg-white dark:bg-panel border border-slate-200 dark:border-white/10 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl space-y-4 p-5 max-h-[85vh] flex flex-col">
             <div className="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-white/5">
               <h3 className="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">Select IPO 1 ({market})</h3>
               <button onClick={() => setModalOpen1(false)} className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer bg-transparent border-0">
@@ -5020,7 +5020,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
                 value={search1}
                 onChange={(e) => setSearch1(e.target.value)}
                 placeholder={`Search eligible ${market} IPOs…`}
-                className="w-full bg-slate-50 dark:bg-[#1A293D] border border-slate-200 dark:border-white/10 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-800 dark:text-white outline-none"
+                className="w-full bg-slate-50 dark:bg-panel-2 border border-slate-200 dark:border-white/10 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-800 dark:text-white outline-none"
               />
             </div>
             <div className="overflow-y-auto flex-1 space-y-1 pr-1">
@@ -5054,7 +5054,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
 
       {modalOpen2 && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#121D2D] border border-slate-200 dark:border-white/10 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl space-y-4 p-5 max-h-[85vh] flex flex-col">
+          <div className="bg-white dark:bg-panel border border-slate-200 dark:border-white/10 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl space-y-4 p-5 max-h-[85vh] flex flex-col">
             <div className="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-white/5">
               <h3 className="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">Select IPO 2 ({market})</h3>
               <button onClick={() => setModalOpen2(false)} className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer bg-transparent border-0">
@@ -5067,7 +5067,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
                 value={search2}
                 onChange={(e) => setSearch2(e.target.value)}
                 placeholder={`Search eligible ${market} IPOs…`}
-                className="w-full bg-slate-50 dark:bg-[#1A293D] border border-slate-200 dark:border-white/10 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-800 dark:text-white outline-none"
+                className="w-full bg-slate-50 dark:bg-panel-2 border border-slate-200 dark:border-white/10 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-800 dark:text-white outline-none"
               />
             </div>
             <div className="overflow-y-auto flex-1 space-y-1 pr-1">
@@ -5101,7 +5101,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
 
       {/* ── Comparison Table View ── */}
       {ipo1 && ipo2 ? (
-        <div className="bg-white dark:bg-[#121D2D] border border-slate-200 dark:border-white/5 rounded-3xl overflow-hidden shadow-sm dark:shadow-xl">
+        <div className="bg-white dark:bg-panel border border-slate-200 dark:border-white/5 rounded-3xl overflow-hidden shadow-sm dark:shadow-xl">
           {/* Header Card Summary */}
           <div className="grid grid-cols-3 border-b border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.02] p-4 items-center">
             <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -5215,7 +5215,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
           </div>
         </div>
       ) : (
-        <div className="bg-white dark:bg-[#121D2D] border border-slate-200 dark:border-white/5 rounded-3xl p-12 text-center">
+        <div className="bg-white dark:bg-panel border border-slate-200 dark:border-white/5 rounded-3xl p-12 text-center">
           <ArrowLeftRight size={32} className="mx-auto mb-3 text-slate-300 dark:text-slate-700" />
           <p className="text-slate-500 text-sm font-semibold">Select two eligible {market} IPOs above to compare them side-by-side.</p>
         </div>
@@ -5269,7 +5269,7 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
   };
 
   return (
-    <div className="bg-white dark:bg-[#121D2D] border border-slate-200 dark:border-white/5 rounded-3xl p-6 shadow-sm dark:shadow-xl">
+    <div className="bg-white dark:bg-panel border border-slate-200 dark:border-white/5 rounded-3xl p-6 shadow-sm dark:shadow-xl">
       {/* Header */}
       <div className="flex items-center gap-2.5 mb-6">
         <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-500/10 flex items-center justify-center text-teal-600 dark:text-teal-400">
@@ -6036,7 +6036,7 @@ function FamilyPanManagerModal({ isOpen, onClose, familyPans, dark }) {
                 <select
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
-                  className="w-full bg-white dark:bg-[#121D2D] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white outline-none"
+                  className="w-full bg-white dark:bg-panel border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white outline-none"
                 >
                   <option value="Self">Self (Primary)</option>
                   <option value="Spouse">Spouse</option>
@@ -6057,7 +6057,7 @@ function FamilyPanManagerModal({ isOpen, onClose, familyPans, dark }) {
                     value={customLabel}
                     onChange={(e) => setCustomLabel(e.target.value)}
                     placeholder="e.g. Grandma, Uncle"
-                    className="w-full bg-white dark:bg-[#121D2D] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white outline-none"
+                    className="w-full bg-white dark:bg-panel border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white outline-none"
                   />
                 </div>
               )}
@@ -6069,7 +6069,7 @@ function FamilyPanManagerModal({ isOpen, onClose, familyPans, dark }) {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Ramesh Kumar"
-                  className="w-full bg-white dark:bg-[#121D2D] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white outline-none"
+                  className="w-full bg-white dark:bg-panel border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white outline-none"
                 />
               </div>
 
@@ -6086,7 +6086,7 @@ function FamilyPanManagerModal({ isOpen, onClose, familyPans, dark }) {
                     setError("");
                   }}
                   placeholder="ABCDE1234F"
-                  className="w-full bg-white dark:bg-[#121D2D] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-mono font-bold tracking-wider text-slate-800 dark:text-white outline-none uppercase"
+                  className="w-full bg-white dark:bg-panel border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-mono font-bold tracking-wider text-slate-800 dark:text-white outline-none uppercase"
                 />
               </div>
 
@@ -6100,7 +6100,7 @@ function FamilyPanManagerModal({ isOpen, onClose, familyPans, dark }) {
                   value={boid}
                   onChange={(e) => setBoid(e.target.value)}
                   placeholder="16-digit Demat / BOID"
-                  className="w-full bg-white dark:bg-[#121D2D] border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-slate-800 dark:text-white outline-none"
+                  className="w-full bg-white dark:bg-panel border border-slate-200 dark:border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-slate-800 dark:text-white outline-none"
                 />
               </div>
             </div>
@@ -6457,7 +6457,7 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
                         placeholder="Enter Code"
                         value={captchaAnswer}
                         onChange={(e) => setCaptchaAnswer(e.target.value)}
-                        className="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-[#121D2D] text-xs font-mono font-bold tracking-widest uppercase w-36 focus:outline-none focus:border-[#1c9bda]"
+                        className="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-panel text-xs font-mono font-bold tracking-widest uppercase w-36 focus:outline-none focus:border-[#1c9bda]"
                         maxLength={6}
                       />
                       <span className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -6695,7 +6695,7 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
                             className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                               isAllotted
                                 ? "bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-600/20"
-                                : "bg-white dark:bg-[#121D2D] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/10 hover:border-emerald-500 hover:text-emerald-500"
+                                : "bg-white dark:bg-panel text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/10 hover:border-emerald-500 hover:text-emerald-500"
                             }`}
                           >
                             ✓ Allotted
@@ -6707,7 +6707,7 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
                             className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                               isNotAllotted
                                 ? "bg-rose-600 text-white border-rose-600 shadow-md shadow-rose-600/20"
-                                : "bg-white dark:bg-[#121D2D] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/10 hover:border-rose-500 hover:text-rose-500"
+                                : "bg-white dark:bg-panel text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/10 hover:border-rose-500 hover:text-rose-500"
                             }`}
                           >
                             ✕ Not Allotted
@@ -6719,7 +6719,7 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
                             className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                               isNotApplied
                                 ? "bg-slate-600 text-white border-slate-600"
-                                : "bg-white dark:bg-[#121D2D] text-slate-400 border-slate-200 dark:border-white/10 hover:border-slate-400"
+                                : "bg-white dark:bg-panel text-slate-400 border-slate-200 dark:border-white/10 hover:border-slate-400"
                             }`}
                           >
                             Did Not Apply
@@ -6789,7 +6789,7 @@ const AllotmentCard = React.memo(function AllotmentCard({ ipo, onOpen, dark, tod
           e.preventDefault();
           onOpen?.(ipo);
         }}
-        className="card-3d-luxury bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-2xl p-5 shadow-sm transition-all flex flex-col justify-between h-full cursor-pointer no-underline text-inherit overflow-hidden"
+        className="card-3d-luxury bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-2xl p-5 shadow-sm transition-all flex flex-col justify-between h-full cursor-pointer no-underline text-inherit overflow-hidden"
       >
         <div className="w-full min-w-0">
           <div className="flex items-start gap-3 w-full min-w-0">
@@ -7230,7 +7230,7 @@ const SubscriptionsTab = React.memo(function SubscriptionsTab({ dark, query, tic
               key={ipo.id}
               className="rounded-3xl p-5 hover:shadow-lg transition-all flex flex-col justify-between"
               style={{
-                background: dark ? "#172437" : "#ffffff",
+                background: dark ? "rgb(var(--cc-panel-2))" : "#ffffff",
                 border: dark ? "1px solid rgba(255,255,255,0.07)" : "1px solid rgba(0,0,0,0.06)",
                 boxShadow: dark ? "none" : "0 4px 12px rgba(0,0,0,0.03)",
                 contentVisibility: "auto",
@@ -7405,7 +7405,7 @@ const FinancialsTab = React.memo(function FinancialsTab({ onOpen, dark, query, t
               onClick={() => onOpen?.(ipo)}
               className="rounded-2xl p-4 hover:shadow-lg transition-all cursor-pointer border border-transparent hover:border-slate-350 dark:hover:border-slate-800"
               style={{
-                background: dark ? "#172437" : "#ffffff",
+                background: dark ? "rgb(var(--cc-panel-2))" : "#ffffff",
                 border: dark ? "1px solid rgba(255,255,255,0.07)" : "1px solid rgba(0,0,0,0.06)",
                 boxShadow: dark ? "none" : "0 4px 12px rgba(0,0,0,0.03)",
                 contentVisibility: "auto",
@@ -7746,7 +7746,7 @@ const DematTab = React.memo(function DematTab({ dark }) {
         {brokers.map((broker) => (
           <div 
             key={broker.name}
-            className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between"
+            className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between"
           >
             <div>
               {/* Logo / Header */}
@@ -7818,7 +7818,7 @@ const StatCard = React.memo(function StatCard({ icon: Icon, label, value, tint, 
   } else if (labelLower.includes("score") || labelLower.includes("calmcapital")) {
     cardClass = "bg-[#F0F9FF] dark:bg-sky-950/10 border-sky-100 dark:border-sky-800/10 border-t-2 border-t-[#1c9bda]";
   } else {
-    cardClass = "bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-[#26364A]";
+    cardClass = "bg-white dark:bg-panel border border-slate-150 dark:border-[#26364A]";
   }
 
   return (
@@ -7956,7 +7956,7 @@ function HeaderSearchBar({ query, onQueryChange }) {
         onChange={handleChange}
         onKeyDown={handleKeyDown}
         placeholder="Search by company, sector, registrar..."
-        className="w-full bg-[#FAFBF9]/80 focus:bg-[#FFFFFF] dark:bg-[#1A293D] border border-slate-200 dark:border-[#34465C] rounded-xl pl-9 pr-14 py-2 text-sm outline-none shadow-sm transition-all focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 text-[#0B1F33] dark:text-[#F8FAFC] placeholder:text-slate-400 dark:placeholder:text-[#8FA3BA]"
+        className="w-full bg-[#FAFBF9]/80 focus:bg-[#FFFFFF] dark:bg-panel-2 border border-slate-200 dark:border-[#34465C] rounded-xl pl-9 pr-14 py-2 text-sm outline-none shadow-sm transition-all focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 text-[#0B1F33] dark:text-[#F8FAFC] placeholder:text-slate-400 dark:placeholder:text-[#8FA3BA]"
       />
       <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
         {localVal ? (
@@ -8640,13 +8640,13 @@ export default function App() {
             background: ${dark ? "linear-gradient(180deg, rgba(22, 28, 42, 0.95), rgba(15, 20, 32, 0.95))" : "#ffffff"};
             backdrop-filter: blur(20px) saturate(160%);
             -webkit-backdrop-filter: blur(20px) saturate(160%);
-            border: 1px solid ${dark ? "rgba(45,64,86,0.9)" : "rgba(0,0,0,0.06)"};
+            border: 1px solid ${dark ? "rgb(var(--cc-line))" : "rgba(0,0,0,0.06)"};
             box-shadow: ${dark ? "0 12px 40px -12px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.04)" : "0 10px 30px -10px rgba(148, 163, 184, 0.16), 0 1px 2px rgba(0,0,0,0.02)"};
             transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
           }
           .glass-inset {
             background: ${dark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)"};
-            border: 1px solid ${dark ? "rgba(45,64,86,0.9)" : "rgba(0,0,0,0.05)"};
+            border: 1px solid ${dark ? "rgb(var(--cc-line))" : "rgba(0,0,0,0.05)"};
             transition: background 0.2s ease, border-color 0.2s ease;
           }
           .glass-hover:hover {
@@ -8702,8 +8702,8 @@ export default function App() {
               : `${sidebarOpen ? "w-60" : "w-0"} transition-all duration-300 overflow-hidden shrink-0`
           } border-r`}
           style={{ 
-            borderColor: dark ? "rgba(45,64,86,0.9)" : "#D9E4EC",
-            background: dark ? "#0A1020" : "#EAF6FC"
+            borderColor: "rgb(var(--cc-line))",
+            background: dark ? "var(--dm-sidebar)" : "rgb(var(--cc-panel))"
           }}>
           <div className="w-60 p-4 flex flex-col h-full">
             {/* Brand */}
@@ -8722,7 +8722,7 @@ export default function App() {
 
             {/* Active Desk Switcher Pill */}
             <div className="px-1 py-1.5 mb-2 rounded-2xl bg-black/5 dark:bg-white/5 border border-slate-200/60 dark:border-white/5">
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-white/70 dark:bg-[#121D2D] border border-slate-200/80 dark:border-white/10 shadow-xs">
+              <div className="flex items-center gap-1 p-1 rounded-xl bg-white/70 dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-xs">
                 <button
                   type="button"
                   onClick={() => handleSwitchSection("ipos", tab === "forex" ? "overview" : tab)}
@@ -8752,7 +8752,7 @@ export default function App() {
             <nav className="mt-2 space-y-1 flex-1 overflow-y-auto">
               {mainSection === "ipos" ? (
                 <>
-                  <div className="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                  <div className="px-3 pt-1 pb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-subtle flex items-center justify-between">
                     <span>IPO Intelligence (14)</span>
                     <span className="text-[9px] font-mono text-emerald-500">LIVE</span>
                   </div>
@@ -8768,17 +8768,17 @@ export default function App() {
                           e.preventDefault();
                           navigateToTab(n.id);
                         }}
-                        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold relative transition-all no-underline cursor-pointer group ${
+                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] relative transition-colors no-underline cursor-pointer group ${
                           isActive
-                            ? "bg-[#0B1F33]/5 dark:bg-[#14B8A6]/10 text-[#0B1F33] dark:text-[#14B8A6] font-bold border-l-[3px] border-[#0F766E] dark:border-[#14B8A6] pl-2.5 shadow-xs"
-                            : "text-slate-700 dark:text-[#C2D0E0] hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-[#38BDF8] pl-3 font-semibold"
+                            ? "bg-brand/10 text-brand font-semibold before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-brand"
+                            : "text-muted hover:bg-panel-2 hover:text-ink font-medium"
                         }`}
                       >
                         <IconComponent
                           size={16}
                           strokeWidth={isActive ? 2.4 : 2.2}
                           className={`shrink-0 transition-colors ${
-                            isActive ? "text-[#0F766E] dark:text-[#14B8A6]" : "text-slate-600 dark:text-[#8FA3BA] group-hover:text-[#0B1F33] dark:group-hover:text-[#38BDF8]"
+                            isActive ? "text-brand" : "text-subtle group-hover:text-ink"
                           }`}
                         />
                         <span className="truncate tracking-tight">{n.label}</span>
@@ -8790,7 +8790,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => handleSwitchSection("forex", "news")}
-                      className="w-full p-3 rounded-2xl bg-gradient-to-br from-[#1c9bda]/10 to-teal-500/10 border border-[#1c9bda]/30 hover:border-[#1c9bda] text-left transition-all cursor-pointer group"
+                      className="w-full p-3 rounded-xl bg-panel-2 border border-line hover:border-brand/50 text-left transition-colors cursor-pointer group"
                     >
                       <div className="flex items-center justify-between text-xs font-black text-slate-800 dark:text-white">
                         <span className="flex items-center gap-1.5">
@@ -8807,7 +8807,7 @@ export default function App() {
                 </>
               ) : (
                 <>
-                  <div className="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                  <div className="px-3 pt-1 pb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-subtle flex items-center justify-between">
                     <span>Global Forex Desk (3)</span>
                     <span className="text-[9px] font-mono text-teal-400">INSTITUTIONAL</span>
                   </div>
@@ -8824,17 +8824,17 @@ export default function App() {
                           try { localStorage.setItem("calmcapital-forex-subtab", n.id); } catch { /* ignore */ }
                           if (isMobile()) setSidebarOpen(false);
                         }}
-                        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold relative transition-all cursor-pointer border-0 text-left ${
+                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] relative transition-colors cursor-pointer border-0 text-left ${
                           isActive
-                            ? "bg-[#1c9bda]/10 text-[#1c9bda] font-black border-l-[3px] border-[#1c9bda] pl-2.5 shadow-xs"
-                            : "text-slate-700 dark:text-[#C2D0E0] hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-[#38BDF8] pl-3 font-semibold bg-transparent"
+                            ? "bg-brand/10 text-brand font-semibold before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-brand"
+                            : "text-muted hover:bg-panel-2 hover:text-ink font-medium bg-transparent"
                         }`}
                       >
                         <IconComponent
                           size={16}
                           strokeWidth={isActive ? 2.4 : 2.2}
                           className={`shrink-0 transition-colors ${
-                            isActive ? "text-[#1c9bda]" : "text-slate-600 dark:text-[#8FA3BA]"
+                            isActive ? "text-brand" : "text-subtle"
                           }`}
                         />
                         <span className="truncate tracking-tight">{n.label}</span>
@@ -8922,10 +8922,10 @@ export default function App() {
         {/* MAIN */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* HEADER */}
-          <header className="flex flex-col border-b sticky top-0 z-20 max-w-full"
-            style={{ 
-              borderColor: dark ? "rgba(45,64,86,0.9)" : "rgba(11, 31, 51, 0.08)", 
-              background: dark ? "rgba(13,21,36,0.97)" : "rgba(245, 247, 244, 0.97)" 
+          <header className="flex flex-col border-b sticky top-0 z-20 max-w-full backdrop-blur-xl backdrop-saturate-150"
+            style={{
+              borderColor: "rgb(var(--cc-line))",
+              background: "rgb(var(--cc-canvas) / 0.82)"
             }}>
             {/* Top Navigation Row */}
             <div className="flex items-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-5 py-2 sm:py-3 w-full max-w-full min-w-0">
@@ -8942,7 +8942,7 @@ export default function App() {
                   onClick={() => handleSwitchSection("ipos", tab === "forex" ? "overview" : tab)}
                   className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border-0 flex items-center gap-1 sm:gap-1.5 ${
                     mainSection === "ipos"
-                      ? "bg-white dark:bg-[#121D2D] text-[#0B1F33] dark:text-white shadow-sm font-black border border-slate-200/80 dark:border-white/10"
+                      ? "bg-white dark:bg-panel text-[#0B1F33] dark:text-white shadow-sm font-black border border-slate-200/80 dark:border-white/10"
                       : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                   }`}
                 >
@@ -8980,7 +8980,7 @@ export default function App() {
                   className={`md:hidden w-8 h-8 rounded-xl border flex items-center justify-center transition-all cursor-pointer ${
                     mobileSearchOpen || query
                       ? "bg-teal-500/10 border-teal-500/30 text-teal-600 dark:text-teal-400"
-                      : "border-slate-200 dark:border-[#34465C] bg-[#FFFFFF]/60 dark:bg-[#121D2D]/80 text-slate-500 dark:text-[#C9D6E5]"
+                      : "border-slate-200 dark:border-[#34465C] bg-[#FFFFFF]/60 dark:bg-panel/80 text-slate-500 dark:text-[#C9D6E5]"
                   }`}
                   title="Search IPOs"
                 >
@@ -8988,7 +8988,7 @@ export default function App() {
                 </button>
 
                 <div className="hidden xl:flex items-center">
-                  <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-205 dark:border-[#34465C] bg-[#FFFFFF]/60 dark:bg-[#121D2D]/80 text-[#0B1F33] dark:text-[#C9D6E5] shadow-sm cursor-default">
+                  <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-205 dark:border-[#34465C] bg-[#FFFFFF]/60 dark:bg-panel/80 text-[#0B1F33] dark:text-[#C9D6E5] shadow-sm cursor-default">
                     <span className="relative flex h-1.5 w-1.5">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                       <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
@@ -8997,14 +8997,14 @@ export default function App() {
                   </div>
                 </div>
 
-                <button disabled={refreshing} onClick={refresh} className="hidden lg:flex w-9 h-9 rounded-xl border border-slate-200 dark:border-[#34465C] bg-[#FFFFFF]/60 dark:bg-[#121D2D]/80 hover:border-slate-300 dark:hover:border-[#14B8A6] items-center justify-center text-slate-500 dark:text-[#C9D6E5] hover:text-[#0B1F33] dark:hover:text-white shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all relative cursor-pointer border-0">
+                <button disabled={refreshing} onClick={refresh} className="hidden lg:flex w-9 h-9 rounded-xl border border-slate-200 dark:border-[#34465C] bg-[#FFFFFF]/60 dark:bg-panel/80 hover:border-slate-300 dark:hover:border-[#14B8A6] items-center justify-center text-slate-500 dark:text-[#C9D6E5] hover:text-[#0B1F33] dark:hover:text-white shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all relative cursor-pointer border-0">
                   <RefreshCw size={14} className={refreshing ? "animate-spin text-[#14B8A6]" : ""} />
                 </button>
                 
                 <button
                   type="button"
                   onClick={() => setPanManagerOpen(true)}
-                  className="hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#34465C] bg-[#FFFFFF]/60 dark:bg-[#121D2D]/80 hover:border-[#1c9bda] dark:hover:border-[#14B8A6] text-[#0B1F33] dark:text-[#C9D6E5] shadow-sm transition-all cursor-pointer text-xs font-bold shrink-0"
+                  className="hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#34465C] bg-[#FFFFFF]/60 dark:bg-panel/80 hover:border-[#1c9bda] dark:hover:border-[#14B8A6] text-[#0B1F33] dark:text-[#C9D6E5] shadow-sm transition-all cursor-pointer text-xs font-bold shrink-0"
                   title="Manage Family PANs for Batch Allotment"
                 >
                   <Users size={14} className="text-[#1c9bda]" />
@@ -9077,7 +9077,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => auth.openAuthModal("signin")}
-                    className="flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white hover:bg-slate-50 dark:bg-[#121D2D]/90 dark:hover:bg-[#1E293B] text-slate-800 dark:text-white transition-all cursor-pointer text-xs font-bold shadow-sm shrink-0"
+                    className="flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white hover:bg-slate-50 dark:bg-panel/90 dark:hover:bg-[#1E293B] text-slate-800 dark:text-white transition-all cursor-pointer text-xs font-bold shadow-sm shrink-0"
                     title="Sign In with Google / Gmail"
                   >
                     <svg className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" viewBox="0 0 24 24">
@@ -9094,7 +9094,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setDark(!dark)}
-                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-200 dark:border-[#34465C] bg-[#FFFFFF]/60 dark:bg-[#121D2D]/80 hover:border-slate-300 dark:hover:border-white/20 flex items-center justify-center text-slate-600 dark:text-slate-300 shadow-sm transition-all cursor-pointer shrink-0"
+                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-200 dark:border-[#34465C] bg-[#FFFFFF]/60 dark:bg-panel/80 hover:border-slate-300 dark:hover:border-white/20 flex items-center justify-center text-slate-600 dark:text-slate-300 shadow-sm transition-all cursor-pointer shrink-0"
                   title={dark ? "Switch to Light Mode" : "Switch to Dark Mode"}
                 >
                   {dark ? <Sun size={15} className="text-amber-400" /> : <Moon size={15} className="text-slate-600" />}
@@ -9129,7 +9129,7 @@ export default function App() {
                 />
               </IpoErrorBoundary>
             ) : currentPathIpoId && !selected ? (
-              <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-8 sm:p-10 text-center space-y-4 my-8 shadow-sm">
+              <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-8 sm:p-10 text-center space-y-4 my-8 shadow-sm">
                 <Building2 size={44} className="mx-auto text-[#1c9bda]" />
                 {IPOS_BASE.length === 0 ? (
                   <>
@@ -9227,7 +9227,7 @@ export default function App() {
                       }
 
                       return (
-                        <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-2xl p-12 text-center">
+                        <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-2xl p-12 text-center">
                           <Building2 size={32} className="mx-auto mb-3 text-slate-300 dark:text-slate-700" />
                           <p className="text-slate-500 text-sm">
                             No {searchStatusFilter !== "All" ? `${searchStatusFilter} ` : ""}IPOs found matching &ldquo;{query}&rdquo;.
@@ -9396,9 +9396,9 @@ export default function App() {
 
                   
                   return (
-                    <div className="rounded-2xl p-5 border border-slate-200 dark:border-white/5 bg-white dark:bg-[#121D2D] shadow-sm space-y-4">
+                    <div className="rounded-2xl p-5 border border-slate-200 dark:border-white/5 bg-white dark:bg-panel shadow-sm space-y-4">
                       {/* Header + Mainboard/SME Toggle + View All */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3.5" style={{ borderColor: dark ? "rgba(45,64,86,0.9)" : "#EAEFF2" }}>
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3.5" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#EAEFF2" }}>
                         <div className="flex flex-wrap items-center justify-between sm:justify-start gap-3 sm:gap-4">
                           <div className="flex items-center gap-2.5">
                             <div className="w-7 h-7 rounded-lg bg-teal-50 dark:bg-teal-500/10 flex items-center justify-center text-teal-600 dark:text-teal-400">
@@ -9522,7 +9522,7 @@ export default function App() {
                   if (!hasActivity) return null;
                   
                   return (
-                    <div className="rounded-2xl p-5 border border-slate-205 dark:border-white/5 bg-white dark:bg-[#121D2D] shadow-sm space-y-4">
+                    <div className="rounded-2xl p-5 border border-slate-205 dark:border-white/5 bg-white dark:bg-panel shadow-sm space-y-4">
                       <h3 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         Today's IPO Activity
@@ -9579,7 +9579,7 @@ export default function App() {
                 })()}
 
                 {/* 5. IPO Journey / Timeline */}
-                <div className="rounded-2xl p-5 border border-slate-205 dark:border-white/5 bg-white dark:bg-[#121D2D] shadow-sm space-y-4">
+                <div className="rounded-2xl p-5 border border-slate-205 dark:border-white/5 bg-white dark:bg-panel shadow-sm space-y-4">
                   <h3 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">
                     IPO Journey
                   </h3>
@@ -9658,7 +9658,7 @@ export default function App() {
                             ))}
                           </div>
                         ) : (
-                          <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-2xl p-8 text-center">
+                          <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-2xl p-8 text-center">
                             <CircleDollarSign size={24} className="mx-auto mb-2 text-slate-350 dark:text-slate-700" />
                             <p className="text-slate-500 text-xs">
                               No currently open {effectiveType} IPOs at the moment.
@@ -9670,7 +9670,7 @@ export default function App() {
                   })()}
 
                 {/* 7. Recent IPO Activity Announcements */}
-                <div className="rounded-2xl p-5 border border-slate-205 dark:border-white/5 bg-white dark:bg-[#121D2D] shadow-sm space-y-4">
+                <div className="rounded-2xl p-5 border border-slate-205 dark:border-white/5 bg-white dark:bg-panel shadow-sm space-y-4">
                   <h3 className="text-xs font-bold text-slate-850 dark:text-white uppercase tracking-wider flex items-center gap-2">
                     <Bell size={14} className="text-[#1c9bda]" />
                     Recent IPO Activity
@@ -9814,7 +9814,7 @@ export default function App() {
                       ))}
                     </div>
                   ) : (
-                    <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-2xl p-10 text-center space-y-3">
+                    <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-2xl p-10 text-center space-y-3">
                       <CircleDollarSign size={32} className="mx-auto text-slate-300 dark:text-slate-700" />
                       <p className="text-slate-700 dark:text-slate-200 text-sm font-semibold">
                         {query.trim()
@@ -9889,7 +9889,7 @@ export default function App() {
                       ))}
                     </div>
                   ) : (
-                    <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-2xl p-10 text-center space-y-3">
+                    <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-2xl p-10 text-center space-y-3">
                       <Calendar size={32} className="mx-auto text-slate-300 dark:text-slate-700" />
                       <p className="text-slate-700 dark:text-slate-200 text-sm font-semibold">
                         {query.trim()
@@ -9964,7 +9964,7 @@ export default function App() {
                       ))}
                     </div>
                   ) : (
-                    <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-2xl p-10 text-center space-y-3">
+                    <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-2xl p-10 text-center space-y-3">
                       <Calendar size={32} className="mx-auto text-slate-300 dark:text-slate-700" />
                       <p className="text-slate-700 dark:text-slate-200 text-sm font-semibold">
                         {query.trim()
@@ -10053,7 +10053,7 @@ export default function App() {
                       ))}
                     </div>
                   ) : (
-                    <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-2xl p-10 text-center space-y-3">
+                    <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-2xl p-10 text-center space-y-3">
                       <Building2 size={32} className="mx-auto text-slate-300 dark:text-slate-700" />
                       <p className="text-slate-700 dark:text-slate-200 text-sm font-semibold">
                         {query.trim()
@@ -10156,7 +10156,7 @@ export default function App() {
 ===================================================================== */
 function Footer({ dark, navigateToTab, setOverviewType }) {
   return (
-    <footer className="mt-16 border-t pt-10 pb-8 px-5 bg-white dark:bg-[#0A1020] rounded-3xl" style={{ borderColor: dark ? "rgba(45,64,86,0.9)" : "#D9E4EC" }}>
+    <footer className="mt-16 border-t pt-10 pb-8 px-5 bg-white dark:bg-canvas rounded-3xl" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 text-[14px]">
         
         {/* Brand Column */}
@@ -10290,7 +10290,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
       </div>
 
       {/* Connect With Us */}
-      <div className="mt-8 pt-6 border-t" style={{ borderColor: dark ? "rgba(45,64,86,0.9)" : "#D9E4EC" }}>
+      <div className="mt-8 pt-6 border-t" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
         <h4 className="font-bold text-[#102A43] dark:text-white uppercase tracking-wider text-xs mb-4">Connect With Us</h4>
         <div className="flex items-center gap-3">
           {/* Instagram */}
@@ -10357,7 +10357,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
         </div>
       </div>
 
-      <div className="mt-6 pt-5 border-t flex flex-col md:flex-row md:items-center md:justify-between gap-4" style={{ borderColor: dark ? "rgba(45,64,86,0.9)" : "#D9E4EC" }}>
+      <div className="mt-6 pt-5 border-t flex flex-col md:flex-row md:items-center md:justify-between gap-4" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
         <p className="text-[13px] text-slate-400 dark:text-slate-500">
           © 2026 Calm Capital. All rights reserved.
         </p>
@@ -10395,7 +10395,7 @@ class IpoErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-10 text-center space-y-4 my-6 shadow-sm">
+        <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-10 text-center space-y-4 my-6 shadow-sm">
           <AlertTriangle size={42} className="mx-auto text-amber-500" />
           <h2 className="text-xl font-bold text-slate-800 dark:text-white tracking-tight">
             Unable to load this IPO
@@ -10447,7 +10447,7 @@ function AboutPage({ navigateToTab }) {
       </div>
 
       {/* What You Can Research Section */}
-      <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-6 md:p-8 space-y-6">
+      <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-6 md:p-8 space-y-6">
         <div className="space-y-2">
           <h2 className="text-lg font-bold text-slate-855 dark:text-white tracking-tight">
             Comprehensive IPO Intelligence
@@ -10481,7 +10481,7 @@ function AboutPage({ navigateToTab }) {
       </div>
 
       {/* Why Calm Capital Section */}
-      <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-6 md:p-8 space-y-6">
+      <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-6 md:p-8 space-y-6">
         <div className="space-y-2">
           <h2 className="text-lg font-bold text-slate-855 dark:text-white tracking-tight">
             Why Calm Capital?
@@ -10571,7 +10571,7 @@ function LegalHeader({ title, onBack }) {
 
 function PrivacyPage({ onBack }) {
   return (
-    <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-6 md:p-8 space-y-6">
+    <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-6 md:p-8 space-y-6">
       <LegalHeader title="Privacy Policy" onBack={onBack} />
       
       <div className="text-[15px] leading-relaxed text-slate-655 dark:text-slate-350 space-y-6">
@@ -10662,7 +10662,7 @@ function PrivacyPage({ onBack }) {
 
 function TermsPage({ onBack }) {
   return (
-    <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-6 md:p-8 space-y-6">
+    <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-6 md:p-8 space-y-6">
       <LegalHeader title="Terms of Use" onBack={onBack} />
       
       <div className="text-[15px] leading-relaxed text-slate-655 dark:text-slate-350 space-y-6">
@@ -10741,7 +10741,7 @@ function TermsPage({ onBack }) {
 
 function DisclaimerPage({ onBack }) {
   return (
-    <div className="bg-white dark:bg-[#121D2D] border border-slate-150 dark:border-white/5 rounded-3xl p-6 md:p-8 space-y-6">
+    <div className="bg-white dark:bg-panel border border-slate-150 dark:border-white/5 rounded-3xl p-6 md:p-8 space-y-6">
       <LegalHeader title="Regulatory Disclaimer" onBack={onBack} />
       
       <div className="text-[15px] leading-relaxed text-slate-655 dark:text-slate-350 space-y-6">
