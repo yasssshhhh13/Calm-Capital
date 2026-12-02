@@ -6,10 +6,15 @@ on:
     # at round times). GitHub may still skip scheduled runs under load, so an
     # external scheduler also POSTs /api/refresh every 30 min (see api/refresh.js).
     - cron: "7,37 * * * *"
-  workflow_dispatch: {} # manual trigger from the Actions tab (also used by /api/refresh)
+  workflow_dispatch: {} # manual trigger, /api/refresh, and the 30-min self-chain below
+  # Editing this file starts a run straight away (which (re)starts the chain).
+  push:
+    branches: [main]
+    paths: [".github/workflows/update-ipo-data.yml"]
 
 permissions:
   contents: write
+  actions: write # lets a run queue the next one (30-min chain at the end)
 
 # Never run two refreshes at once (they would race on the same JSON files).
 concurrency:
@@ -21,6 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
+      - name: Note start time
+        run: echo "RUN_START=$(date +%s)" >> "$GITHUB_ENV"
+
       - name: Checkout repo
         uses: actions/checkout@v4
 
@@ -94,3 +102,27 @@ jobs:
             git pull --rebase --autostash origin main || { git rebase --abort; exit 1; }
           done
           exit 1
+
+      # GitHub only honours the cron above every ~6-9 h for this repo, so each
+      # run queues the next one 30 min after it started (GITHUB_TOKEN is allowed
+      # to trigger workflow_dispatch). It never starts a second chain: skipped if
+      # another run is already queued or running. If a run dies, the cron above
+      # restarts the chain.
+      - name: Queue next run (every 30 min)
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SELF_ID: ${{ github.run_id }}
+        run: |
+          wait=$(( RUN_START + 1800 - $(date +%s) ))
+          if [ "$wait" -gt 1500 ]; then wait=1500; fi
+          if [ "$wait" -gt 0 ]; then echo "Waiting ${wait}s"; sleep "$wait"; fi
+          others=$(gh run list --repo "$REPO" --workflow update-ipo-data.yml --limit 20 --json databaseId,status \
+            --jq "[.[] | select(.databaseId != $SELF_ID) | select(.status != \"completed\")] | length")
+          if [ "${others:-0}" -gt 0 ]; then
+            echo "Another run is already queued or running - not queuing a duplicate."
+          else
+            gh workflow run update-ipo-data.yml --repo "$REPO" --ref main
+            echo "Next refresh queued."
+          fi
