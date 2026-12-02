@@ -34,16 +34,22 @@ export async function fetchText(url, { retries = 2 } = {}) {
   throw lastErr;
 }
 
+const ENTITIES = {
+  nbsp: " ", amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“",
+  ndash: "–", mdash: "—", hellip: "…", trade: "™", reg: "®", copy: "©", times: "×", bull: "•", middot: "·",
+};
+export function decodeEntities(str) {
+  return String(str)
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&([a-z]+);/gi, (m, n) => ENTITIES[n.toLowerCase()] ?? m);
+}
+
 export function htmlToText(raw) {
-  return String(raw)
+  const stripped = String(raw)
     .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&#8377;|&#x20B9;/gi, "₹")
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/\s+/g, " ");
+    .replace(/<[^>]+>/g, " ");
+  return decodeEntities(stripped).replace(/\s+/g, " ");
 }
 
 const num = (s) => (s == null ? null : parseFloat(String(s).replace(/,/g, "")));
@@ -139,7 +145,55 @@ export function parseFacts(text) {
     } else rejected.push("listing price");
   }
 
+  // ── Business description & strengths (restated from the RHP) ──
+  m = t.match(/About [^.]{3,120}?(?:Ltd\.|Limited) Updated on \w{3} \d{1,2}, \d{4} (.+?)(?= Competitive Strengths | \+ Read More | Company Financials | Company Contact )/);
+  if (m) {
+    let about = m[1].trim()
+      .replace(/^(Company Overview|Overview)\s+/i, "")
+      .replace(/^About [^.]{3,80}?(?:Ltd\.?|Limited)\s+(?=[A-Z])/, "")
+      .replace(/\s+(?:Key )?Strengths\s.*$/, "");
+    if (about.length > 1400) about = about.slice(0, 1400).replace(/[^.]*$/, "").trim();
+    if (about.length > 80) f.about = about;
+  }
+  m = t.match(/Competitive Strengths (.+?)(?= \+ Read More | Company Financials | Company Contact | Objects of the Issue )/);
+  if (m) {
+    const items = m[1].split(/\.\s+/).map((s) => s.replace(/\.$/, "").trim()).filter((s) => s.length > 6 && s.length < 160);
+    if (items.length) f.strengths = items.slice(0, 8);
+  }
+  // Classify from the opening sentences (what the company does), not from
+  // customer lists further down ("…customers include beverage makers…").
+  if (f.about) f.sector = sectorFromText(f.about.split(/(?<=\.)\s+(?=[A-Z])/).slice(0, 2).join(" "));
+
   return { fields: f, rejected };
+}
+
+// Sector from what the company DOES (its RHP business description), not from
+// words in its name ("Integris Medtech" is medical devices, not IT services).
+const SECTOR_RULES = [
+  ["Pharmaceuticals", /pharmaceutical|generic drug|active pharmaceutical/i],
+  ["Medical Devices & Healthcare", /medical (devices?|equipment|technolog|products)|diagnostic|\bhospitals?\b|healthcare|cath ?lab/i],
+  ["Mining & Coal", /\bcoal\b|\bmining\b|\bminerals?\b/i],
+  ["Agrochemicals", /agrochemical|crop (protection|solutions)|pesticide|insecticide|herbicide/i],
+  ["Power & Electrical Equipment", /transformers?\b|switchgear|electrical equipment|power (equipment|distribution)/i],
+  ["Equipment Rental", /\brentals?\b|on hire basis|leasing of (equipment|machinery)/i],
+  ["Travel & Hospitality", /\btravel\b|ticketing|\bhotels?\b|tourism/i],
+  ["Consumer Products", /baby (care|products)|hygiene products|personal care|diapers?|cosmetic/i],
+  ["Food & Beverages", /\bfood\b|beverage|catering|restaurant|edible oils?|jaggery|\bsugar\b|agro-processing|bakery|dairy|snack/i],
+  ["Rubber & Tyres", /\brubber\b|\btyres?\b|elastomer/i],
+  ["Packaging", /packaging|\bBOPP\b|adhesive tapes?|tin cans|metal cans|paper (tubes|cores)|corrugat/i],
+  ["Networking & Telecom Hardware", /networking products|wireless|wi-?fi|routers?|ethernet/i],
+  ["Engineering & Fabrication", /fabricat|engineering company|precision[- ]engineered|machining|forging|operations and maintenance/i],
+  ["Renewable Energy", /\bsolar\b|renewable energy|wind energy|biomass/i],
+  ["Textiles", /textile|\bfabrics?\b|garments?|\byarn\b|apparel/i],
+  ["Financial Services", /\bNBFC\b|lending|microfinance|financial services|insurance|broking/i],
+  ["IT Services & Software", /software|IT services|\bSaaS\b|digital solutions|technology platform/i],
+  ["Real Estate & Construction", /real estate|construction company|\bEPC\b/i],
+  ["Chemicals", /chemicals?\b/i],
+  ["Logistics", /logistics|freight|warehousing/i],
+];
+export function sectorFromText(text) {
+  for (const [sector, re] of SECTOR_RULES) if (re.test(text)) return sector;
+  return null;
 }
 
 /** Collect {name, url} for every IPO on Chittorgarh's mainboard + SME list pages. */

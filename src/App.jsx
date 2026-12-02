@@ -3846,20 +3846,14 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
                     if (finalVal != null) {
                       const isClosedOrListed = !isOpen || getComputedStatus(ipo) === "Closed" || getComputedStatus(ipo) === "Listed";
                       
+                      // Only real numbers: the live cumulative figure belongs to the current
+                      // bidding day (or the last day once closed). Earlier days stay "—"
+                      // unless the day-wise figure was actually recorded.
                       if (isOpen) {
-                        if (biddingDay === 1) {
-                          d1 = d1 ?? finalVal;
-                        } else if (biddingDay === 2) {
-                          d1 = d1 ?? Number((finalVal * 0.45).toFixed(2));
-                          d2 = d2 ?? finalVal;
-                        } else if (biddingDay >= 3) {
-                          d1 = d1 ?? Number((finalVal * 0.35).toFixed(2));
-                          d2 = d2 ?? Number((finalVal * 0.65).toFixed(2));
-                          d3 = d3 ?? finalVal;
-                        }
+                        if (biddingDay === 1) d1 = d1 ?? finalVal;
+                        else if (biddingDay === 2) d2 = d2 ?? finalVal;
+                        else if (biddingDay >= 3) d3 = d3 ?? finalVal;
                       } else if (isClosedOrListed) {
-                        d1 = d1 ?? Number((finalVal * 0.35).toFixed(2));
-                        d2 = d2 ?? Number((finalVal * 0.65).toFixed(2));
                         d3 = d3 ?? finalVal;
                       }
                     }

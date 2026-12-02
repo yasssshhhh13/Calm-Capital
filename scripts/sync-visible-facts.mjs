@@ -105,6 +105,21 @@ async function main() {
       set("listedAt", f.listedAt);
       mark("listedAt", f.listedAt, `${f.listedAtExchange} listing-day open`);
     }
+    // Company description, strengths and sector from the RHP text — replacing
+    // generated filler ("…is a newly announced IPO in the General sector").
+    const filler = (s) => /newly announced (Mainboard|SME) IPO|has filed its DRHP with SEBI and is preparing/i.test(s || "");
+    if (f.about && (filler(ipo.about) || !ipo.about || ipo.about !== f.about)) set("about", f.about);
+    if (f.strengths?.length && JSON.stringify(ipo.strengths) !== JSON.stringify(f.strengths)) {
+      ipo.strengths = f.strengths; changed++; log.push(`${ipo.id}: strengths from RHP (${f.strengths.length})`);
+    }
+    if (Array.isArray(ipo.strengths) && ipo.strengths.some((s) => /^Established presence in the .* industry$|^Experienced promoter group and leadership team$/i.test(s)) && !f.strengths?.length) {
+      ipo.strengths = []; changed++; log.push(`${ipo.id}: removed boilerplate strengths`);
+    }
+    if (Array.isArray(ipo.risks) && ipo.risks.some((s) => /Subject to regulatory approvals and market conditions|Industry competitive pressures and operating scale constraints/i.test(s))) {
+      ipo.risks = []; changed++; log.push(`${ipo.id}: removed boilerplate risks`);
+    }
+    if (f.sector && ipo.sector !== f.sector) set("sector", f.sector);
+
     ipo.verification = verification;
 
     // The live overlay is merged over ipos.json in the app — keep it consistent.
