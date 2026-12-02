@@ -1195,10 +1195,10 @@ export default function ForexJournalTab({ dark }) {
             setAccFormType("Real / Live");
             setAccountModalOpen(true);
           }}
-          className="h-10 sm:h-9 w-full sm:w-auto shrink-0 px-3.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-500/30 text-sm sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+          className="h-10 sm:h-9 w-full sm:w-auto shrink-0 px-3.5 rounded-xl bg-panel hover:bg-panel-2 text-ink border border-line text-sm sm:text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
         >
-          <PlusCircle size={15} className="text-teal-500" />
-          <span>Add Account</span>
+          <PlusCircle size={15} className="text-muted" />
+          <span>Add account</span>
         </button>
       </div>
 

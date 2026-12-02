@@ -1,8 +1,5 @@
 import React, { useState } from "react";
-import {
-  Globe, Calendar, BookOpen, TrendingUp, TrendingDown,
-  ArrowRight, ShieldCheck, Activity, DollarSign, Calculator
-} from "lucide-react";
+import { Calendar, BookOpen, Calculator } from "lucide-react";
 import CalmForex3DStage from "./CalmForex3DStage";
 import TradingViewTickerTape from "./TradingViewTickerTape";
 import ForexNewsTab from "./ForexNewsTab";
@@ -18,76 +15,56 @@ export default function ForexSection({ dark, initialSubTab = "news", onSubTabCha
     else setInternalSubTab(t);
   };
 
+  const tabs = [
+    { id: "news", icon: Calendar, short: "News", label: "Economic calendar" },
+    { id: "journal", icon: BookOpen, short: "Journal", label: "Trading journal" },
+    { id: "calculator", icon: Calculator, short: "Calculator", label: "Profit & risk" },
+  ];
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      {/* The marketing hero only greets visitors on the landing (news) tab;
+          the journal and calculator open straight to the tool. */}
+      {activeSubTab === "news" && (
+        <CalmForex3DStage
+          dark={dark}
+          onSelectTab={(tab) => {
+            setActiveSubTab(tab);
+            const el = document.getElementById("forex-subnav");
+            if (el) el.scrollIntoView({ behavior: "smooth" });
+          }}
+        />
+      )}
 
-      {/* Calm Capital 3D Kinetic Macro & Currency Orbital Stage */}
-      <CalmForex3DStage
-        dark={dark}
-        onSelectTab={(tab) => {
-          setActiveSubTab(tab);
-          const el = document.getElementById("forex-subnav");
-          if (el) el.scrollIntoView({ behavior: "smooth" });
-        }}
-      />
+      {/* Forex sub-navigation */}
+      <nav id="forex-subnav" aria-label="Forex desk" className="flex items-center justify-between gap-3">
+        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-panel-2 border border-line w-full sm:w-auto">
+          {tabs.map(({ id, icon: Icon, short, label }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setActiveSubTab(id)}
+              aria-current={activeSubTab === id ? "page" : undefined}
+              className={`px-2 sm:px-4 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                activeSubTab === id ? "bg-panel text-ink shadow-card ring-1 ring-line" : "text-muted hover:text-ink"
+              }`}
+            >
+              <Icon className={`w-3.5 h-3.5 shrink-0 ${activeSubTab === id ? "text-brand" : ""}`} />
+              <span className="sm:hidden">{short}</span>
+              <span className="hidden sm:inline">{label}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
 
-      {/* Live TradingView Real-Time Ticker Feed */}
+      {/* Live TradingView ticker */}
       <TradingViewTickerTape dark={dark} />
 
-      {/* Forex Sub-navigation */}
-      <div id="forex-subnav" className="p-3 sm:p-4 rounded-3xl bg-panel border border-line shadow-sm">
-        {/* Section Tabs Switcher */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="grid grid-cols-3 gap-1 sm:gap-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-white/5 w-full md:w-auto border border-line">
-            <button
-              onClick={() => setActiveSubTab("news")}
-              className={`px-2 sm:px-5 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer ${activeSubTab === "news"? "bg-panel text-slate-900 dark:text-white shadow-sm border border-line"
-                : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                }`}
-            >
-              <Calendar className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
-              <span className="truncate sm:hidden">News</span>
-              <span className="hidden sm:inline">Economic News</span>
-            </button>
-
-            <button
-              onClick={() => setActiveSubTab("journal")}
-              className={`px-2 sm:px-5 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer ${activeSubTab === "journal"? "bg-panel text-slate-900 dark:text-white shadow-sm border border-line"
-                : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                }`}
-            >
-              <BookOpen className="w-3.5 h-3.5 text-[#1c9bda] shrink-0" />
-              <span className="truncate sm:hidden">Journal</span>
-              <span className="hidden sm:inline">Discipline Journal</span>
-            </button>
-
-            <button
-              onClick={() => setActiveSubTab("calculator")}
-              className={`px-2 sm:px-5 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer ${activeSubTab === "calculator"? "bg-panel text-slate-900 dark:text-white shadow-sm border border-line"
-                : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                }`}
-            >
-              <Calculator className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span className="truncate sm:hidden">Calculator</span>
-              <span className="hidden sm:inline">Profit Calculator</span>
-            </button>
-          </div>
-
-          <div className="flex items-center justify-center md:justify-end gap-2 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-semibold">
-            <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-            <span className="truncate">Calm Capital Institutional Execution Desk</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Active Tab View */}
+      {/* Active tab */}
       {activeSubTab === "news" ? (
         <ForexNewsTab dark={dark} />
       ) : activeSubTab === "calculator" ? (
-        <ForexCalculatorTab
-          dark={dark}
-          onNavigateJournal={() => setActiveSubTab("journal")}
-        />
+        <ForexCalculatorTab dark={dark} onNavigateJournal={() => setActiveSubTab("journal")} />
       ) : (
         <ForexJournalTab dark={dark} />
       )}
