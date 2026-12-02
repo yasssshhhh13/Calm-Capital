@@ -54,6 +54,8 @@ jobs:
           step "Scrape IPO data"      node scripts/scrape-ipo-data.mjs
           step "Discover new IPOs"    node scripts/discover-new-ipos.mjs
           step "Forex calendar"       node scripts/sync-forex-news.mjs
+          # Visible IPOs: re-check every hard fact against the offer document (validated).
+          step "IPO facts check"      node scripts/sync-visible-facts.mjs
 
       # Sanitize must succeed: it recomputes Upcoming/Open/Closed/Listed from IST dates.
       - name: Sanitize & sync

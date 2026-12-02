@@ -153,103 +153,28 @@ export function fixUpcomingIssueSizes() {
     } catch { /* ignore */ }
   }
 
+  // DRHP figures above are DRAFT numbers ("up to ₹X Cr"); the final issue is
+  // fixed in the RHP and often differs (e.g. Encube: DRHP ₹3,000 Cr, RHP
+  // ₹2,830.79 Cr). They may only FILL an empty value for an IPO still at the
+  // draft stage — never overwrite, never change status, never claim "verified".
+  // Live values come from scripts/sync-visible-facts.mjs.
+  const DRAFT_NOTE = "Draft prospectus (DRHP) estimate; final size is set in the RHP";
   for (const ipo of ipos) {
-    const verified = VERIFIED_UPCOMING_DATA[ipo.id];
-    if (verified) {
-      ipo.issueSize = verified.issueSize;
-      ipo.freshIssue = verified.freshIssue;
-      ipo.ofs = verified.ofs;
-      if (verified.status) {
-        ipo.status = verified.status;
-        ipo.listedAt = null;
-        ipo.currentPrice = null;
-      }
-      if (verified.faceValue) {
-        ipo.faceValue = verified.faceValue;
-      }
-
+    const draft = VERIFIED_UPCOMING_DATA[ipo.id];
+    const draftStage = ipo.priceMax == null && ipo.open == null;
+    if (draft && draftStage && ipo.issueSize == null) {
+      ipo.issueSize = draft.issueSize;
+      if (ipo.freshIssue == null) ipo.freshIssue = draft.freshIssue;
+      if (ipo.ofs == null) ipo.ofs = draft.ofs;
       if (!ipo.verification) ipo.verification = {};
-      ipo.verification.issueSize = {
-        status: 'verified',
-        value: verified.issueSize,
-        sources: ['drhp', 'prospectus'],
-        updatedAt: now
-      };
-      if (verified.freshIssue != null) {
-        ipo.verification.freshIssue = {
-          status: 'verified',
-          value: verified.freshIssue,
-          sources: ['drhp', 'prospectus'],
-          updatedAt: now
-        };
-      }
-      if (verified.ofs != null) {
-        ipo.verification.ofs = {
-          status: 'verified',
-          value: verified.ofs,
-          sources: ['drhp', 'prospectus'],
-          updatedAt: now
-        };
-      }
-
-      // Sync into live overlay if present
-      if (liveData && liveData.ipos && liveData.ipos[ipo.id]) {
-        const patch = liveData.ipos[ipo.id];
-        if (verified.status === 'Upcoming') {
-          delete patch.listedAt;
-          delete patch.currentPrice;
-        }
-        if (!patch.verification) patch.verification = {};
-        patch.verification.issueSize = {
-          status: 'verified',
-          value: verified.issueSize,
-          sources: ['drhp', 'prospectus'],
-          updatedAt: now
-        };
-        patch.verification.freshIssue = {
-          status: 'verified',
-          value: verified.freshIssue,
-          sources: ['drhp', 'prospectus'],
-          updatedAt: now
-        };
-        patch.verification.ofs = {
-          status: 'verified',
-          value: verified.ofs,
-          sources: ['drhp', 'prospectus'],
-          updatedAt: now
-        };
-        if (verified.faceValue != null) {
-          patch.verification.faceValue = {
-            status: 'verified',
-            value: verified.faceValue,
-            sources: ['rhp', 'prospectus'],
-            updatedAt: now
-          };
-        }
-      }
-
+      ipo.verification.issueSize = { status: "unverified", value: draft.issueSize, sources: ["drhp"], note: DRAFT_NOTE, updatedAt: now };
       updatedCount++;
-    } else {
-      // General component balancing across all IPOs
-      if (ipo.issueSize != null) {
-        if (ipo.freshIssue != null && (ipo.ofs == null || ipo.ofs === 0) && ipo.issueSize > ipo.freshIssue) {
-          ipo.ofs = parseFloat((ipo.issueSize - ipo.freshIssue).toFixed(2));
-          updatedCount++;
-        } else if (ipo.ofs != null && (ipo.freshIssue == null || ipo.freshIssue === 0) && ipo.issueSize > ipo.ofs) {
-          ipo.freshIssue = parseFloat((ipo.issueSize - ipo.ofs).toFixed(2));
-          updatedCount++;
-        }
-      } else if ((ipo.status || '').toLowerCase() === 'upcoming' && ipo.freshIssue != null) {
-        ipo.issueSize = Number(ipo.freshIssue) + Number(ipo.ofs || 0);
-        if (!ipo.verification) ipo.verification = {};
-        ipo.verification.issueSize = {
-          status: 'verified',
-          value: ipo.issueSize,
-          sources: ['drhp'],
-          updatedAt: now
-        };
-        updatedCount++;
-      }
+      continue;
+    }
+    // Component balancing only when the parts are missing (never invent a split).
+    if (ipo.issueSize != null) {
+      if (ipo.freshIssue == null && ipo.ofs === 0) { ipo.freshIssue = ipo.issueSize; updatedCount++; }
+      else if (ipo.ofs == null && ipo.freshIssue === 0) { ipo.ofs = ipo.issueSize; updatedCount++; }
     }
   }
 
@@ -262,7 +187,7 @@ export function fixUpcomingIssueSizes() {
     fs.writeFileSync(LIVE_DATA_PATH, JSON.stringify(liveData, null, 2) + '\n', 'utf8');
   }
 
-  console.log(`Successfully verified and updated issue sizes for ${updatedCount} IPOs.`);
+  console.log(`Draft issue-size fill-ins / balancing: ${updatedCount}`);
   return true;
 }
 

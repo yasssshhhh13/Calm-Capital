@@ -222,8 +222,13 @@ async function enrichListingPrices(iposBase) {
 
     if (symbols.length === 0) continue;
 
+    // Listing price = the OPEN of the listing day only. (This used to take the
+    // first open in the last 5 trading days, so the "listing price" drifted daily.)
+    const listingSourced = ipo.verification?.listedAt?.status === "sourced";
+    const listStart = ipo.listing ? Math.floor(new Date(ipo.listing + "T00:00:00+05:30").getTime() / 1000) : null;
     for (const sym of symbols) {
       const url = `https://query1.finance.yahoo.com/v8/finance/chart/${sym}?interval=1d&range=5d`;
+      const listingUrl = listStart ? `https://query1.finance.yahoo.com/v8/finance/chart/${sym}?interval=1d&period1=${listStart}&period2=${listStart + 86400}` : null;
       try {
         const res = await fetch(url);
         if (res.status === 200) {
@@ -231,8 +236,18 @@ async function enrichListingPrices(iposBase) {
           const meta = json.chart?.result?.[0]?.meta;
           const quote = json.chart?.result?.[0]?.indicators?.quote?.[0];
           if (meta && quote) {
-            const openPrices = quote.open || [];
-            const listingPrice = openPrices.find(p => p != null && p > 0);
+            let listingPrice = null;
+            if (listingUrl && !listingSourced) {
+              try {
+                const lr = await fetch(listingUrl);
+                const lj = lr.status === 200 ? await lr.json() : null;
+                const lres = lj?.chart?.result?.[0];
+                const ts = lres?.timestamp?.[0];
+                const op = lres?.indicators?.quote?.[0]?.open?.[0];
+                // Only accept a candle that is really the listing day (IST).
+                if (ts && op > 0 && new Date((ts + 19800) * 1000).toISOString().slice(0, 10) === ipo.listing) listingPrice = Math.round(op * 100) / 100;
+              } catch { /* keep existing */ }
+            }
             const currentPrice = meta.regularMarketPrice;
 
             if (listingPrice && ipo.listedAt !== listingPrice) {

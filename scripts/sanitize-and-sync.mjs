@@ -170,15 +170,17 @@ export function sanitizeAndSync() {
       }
     }
 
-    // Unmask verified/valid issue sizes from stuck pending state
+    // A value we hold but nobody has confirmed is "unverified" — never stamp it
+    // "verified" without a source (this used to label DRHP placeholders verified).
     if (ipo.issueSize != null && ipo.verification?.issueSize?.status === "pending") {
-      ipo.verification.issueSize = {
-        status: "verified",
-        value: ipo.issueSize,
-        sources: ["drhp", "prospectus"],
-        updatedAt: new Date().toISOString()
-      };
+      ipo.verification.issueSize = { status: "unverified", value: ipo.issueSize, sources: [], updatedAt: new Date().toISOString() };
       verificationFixes++;
+    }
+    for (const [field, v] of Object.entries(ipo.verification || {})) {
+      if (v && v.status === "verified" && Array.isArray(v.sources) && v.sources.join("+") === "drhp+prospectus") {
+        ipo.verification[field] = { ...v, status: "unverified", sources: [] };
+        verificationFixes++;
+      }
     }
   }
 

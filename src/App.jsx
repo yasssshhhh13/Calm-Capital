@@ -685,6 +685,14 @@ function VerifyMark({ ipo, field }) {
       </span>
     );
   }
+  if (v.status === "sourced") {
+    const titleText = `From the offer document (RHP)${v.note ? ` — ${v.note}` : ""}`;
+    return (
+      <span title={titleText} className="inline-flex items-center align-middle ml-1 text-brand">
+        <ShieldCheck size={12} />
+      </span>
+    );
+  }
   if (v.status === "conflict") {
     const visibleCandidates = Object.entries(v.candidates || {})
       .map(([val, srcs]) => {
