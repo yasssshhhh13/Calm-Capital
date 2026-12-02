@@ -452,19 +452,21 @@ export default function ForexNewsTab({ dark }) {
       </div>
 
       {/* Economic Calendar Event List / Table */}
-      <div className="rounded-3xl bg-panel border border-line shadow-sm overflow-hidden">
-        <div className="p-4 md:p-5 border-b border-line flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Globe className="w-4 h-4 text-[#1c9bda]" />
-            <span className="text-xs font-semibold text-slate-800 dark:text-white">
-              Economic Calendar Releases ({filteredEvents.length})
-            </span>
+      <div className="rounded-2xl bg-panel border border-line overflow-hidden">
+        <div className="px-4 md:px-5 py-3 border-b border-line flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Globe className="w-4 h-4 text-brand" />
+            <span className="text-sm font-semibold text-ink">Economic calendar</span>
+            <span className="text-xs text-subtle font-mono">{filteredEvents.length}</span>
           </div>
-          {lastRefreshed && (
-            <span className="text-[11px] text-slate-400">
-              Synced: {lastRefreshed.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-            </span>
-          )}
+          <span className="text-[11px] text-subtle text-right">
+            Times in {Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, " ")}
+            {lastRefreshed && <> · synced {lastRefreshed.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</>}
+          </span>
+        </div>
+        <div className="hidden md:grid grid-cols-[88px_96px_88px_1fr_170px_32px] items-center gap-3 px-5 py-2 border-b border-line bg-panel-2/60 text-[11px] font-medium text-muted">
+          <span>Time</span><span>Currency</span><span>Impact</span><span>Event</span>
+          <span className="grid grid-cols-2 text-right"><span>Forecast</span><span>Previous</span></span><span />
         </div>
 
         {loading && events.length === 0 ? (
@@ -490,7 +492,7 @@ export default function ForexNewsTab({ dark }) {
             </button>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-white/5">
+          <div className="divide-y divide-line">
             {filteredEvents.map((ev, idx) => {
               const { dateStr, timeStr } = formatEventDate(ev.date);
               const relStatus = getRelativeStatus(ev.date);
@@ -501,73 +503,47 @@ export default function ForexNewsTab({ dark }) {
               return (
                 <div
                   key={idx}
-                  className={`p-4 md:p-5 transition-colors hover:bg-slate-50/80 dark:hover:bg-white/[0.02] ${ev.impact === "High" ? "border-l-4 border-l-rose-500" : ""
-                    }`}
+                  className={`px-4 md:px-5 py-2.5 transition-colors hover:bg-panel-2/60 ${ev.impact === "High" ? "shadow-[inset_2px_0_0_rgb(var(--cc-down))]" : ""}`}
                 >
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    {/* Left: Time & Currency */}
-                    <div className="flex items-center gap-3.5">
-                      <div className="w-20 shrink-0 text-left">
-                        <p className="text-xs font-black font-mono text-slate-900 dark:text-white">
-                          {timeStr}
-                        </p>
-                        <p className="text-[10px] font-semibold text-slate-400">
-                          {dateStr}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/10">
-                        <span className="text-base">{curCfg.flag}</span>
-                        <span className="text-xs font-black font-mono text-slate-900 dark:text-white">
-                          {ev.country}
-                        </span>
-                      </div>
-
-                      {/* Impact Pill */}
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border flex items-center gap-1.5 ${impactCfg.badge}`}
-                      >
-                        <span className={`w-1.5 h-1.5 rounded-full ${impactCfg.dot}`} />
-                        {ev.impact}
-                      </span>
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setExpandedId(isExpanded ? null : idx)}
+                    onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setExpandedId(isExpanded ? null : idx)}
+                    className="grid grid-cols-[1fr_auto] md:grid-cols-[88px_96px_88px_1fr_170px_32px] items-center gap-x-3 gap-y-1 cursor-pointer"
+                  >
+                    <div className="flex items-baseline gap-2 md:block">
+                      <p className="text-xs font-mono font-semibold text-ink">{timeStr}</p>
+                      <p className="text-[11px] text-subtle">{dateStr}</p>
                     </div>
 
-                    {/* Middle: Event Title */}
-                    <div className="flex-1 md:px-4">
-                      <p className="text-xs md:text-sm font-bold text-slate-850 dark:text-white">
+                    <div className="hidden md:flex items-center gap-1.5">
+                      <span className="text-sm leading-none">{curCfg.flag}</span>
+                      <span className="text-xs font-mono font-semibold text-ink">{ev.country}</span>
+                    </div>
+
+                    <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-muted">
+                      <span className={`w-1.5 h-1.5 rounded-full ${impactCfg.dot}`} />
+                      {ev.impact}
+                    </span>
+
+                    <div className="col-span-2 md:col-span-1 order-3 md:order-none min-w-0">
+                      <p className="text-[13px] font-medium text-ink truncate" title={ev.title}>
+                        <span className="md:hidden text-xs font-mono text-muted mr-1.5">{curCfg.flag} {ev.country}</span>
+                        <span className={`md:hidden inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle ${impactCfg.dot}`} />
                         {ev.title}
                       </p>
-                      {relStatus && (
-                        <span className="text-[10px] font-mono font-bold text-slate-400">
-                          {relStatus}
-                        </span>
-                      )}
+                      {relStatus && <p className="text-[11px] text-subtle mt-0.5">{relStatus}</p>}
                     </div>
 
-                    {/* Right: Actual vs Forecast vs Previous */}
-                    <div className="flex items-center gap-4 shrink-0">
-                      <div className="grid grid-cols-2 gap-3 text-right">
-                        <div>
-                          <p className="text-[11px] text-slate-400 font-semibold">Forecast</p>
-                          <p className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">
-                            {ev.forecast || "--"}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-[11px] text-slate-400 font-semibold">Previous</p>
-                          <p className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400">
-                            {ev.previous || "--"}
-                          </p>
-                        </div>
-                      </div>
-
-                      <button
-                        onClick={() => setExpandedId(isExpanded ? null : idx)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-all"
-                      >
-                        {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                      </button>
+                    <div className="order-2 md:order-none grid grid-cols-2 gap-3 text-right text-xs font-mono">
+                      <span className="text-ink" title="Forecast">{ev.forecast || "—"}</span>
+                      <span className="text-muted" title="Previous">{ev.previous || "—"}</span>
                     </div>
+
+                    <span className="hidden md:flex justify-end text-subtle">
+                      {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    </span>
                   </div>
 
                   {/* Expandable Indicator Intel Details */}
