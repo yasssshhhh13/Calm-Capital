@@ -2,9 +2,10 @@ name: Update Live IPO Data
 
 on:
   schedule:
-    # Hourly. Minute 23 instead of :00 — GitHub heavily delays/drops jobs
-    # scheduled at the top of the hour, which left gaps of ~8h between runs.
-    - cron: "23 * * * *"
+    # Every 30 minutes, off the :00/:30 marks (GitHub delays/drops jobs scheduled
+    # at round times). GitHub may still skip scheduled runs under load, so an
+    # external scheduler also POSTs /api/refresh every 30 min (see api/refresh.js).
+    - cron: "7,37 * * * *"
   workflow_dispatch: {} # manual trigger from the Actions tab (also used by /api/refresh)
 
 permissions:

@@ -2,7 +2,8 @@ import { exec } from "child_process";
 import path from "path";
 import { rateLimit, clientIp } from "./_lib/rateLimit.js";
 
-// The hourly workflow already refreshes data; a manual trigger is only a nudge.
+// The workflow refreshes data every 30 min (GitHub cron + an external scheduler
+// POSTing here). A manual trigger is only a nudge.
 // Cap it so visitors cannot burn GitHub Actions minutes or hammer the PAT.
 const GLOBAL_COOLDOWN = { limit: 1, windowSec: 900 }; // 1 dispatch / 15 min, site-wide
 const PER_IP = { limit: 5, windowSec: 3600 };         // 5 attempts / hour / IP
@@ -23,7 +24,7 @@ export default async function handler(req, res) {
   const ipGate = await rateLimit(`refresh:ip:${clientIp(req)}`, PER_IP);
   if (!ipGate.ok) {
     res.setHeader("Retry-After", String(PER_IP.windowSec));
-    return res.status(429).json({ error: "Too many refresh requests. Data also updates automatically every hour." });
+    return res.status(429).json({ error: "Too many refresh requests. Data also updates automatically every 30 minutes." });
   }
   const globalGate = await rateLimit("refresh:global", GLOBAL_COOLDOWN);
   if (!globalGate.ok) {
@@ -77,7 +78,7 @@ export default async function handler(req, res) {
       }
     } else {
       // Vercel environment but missing token or repository information
-      return res.status(503).json({ error: "Manual refresh is not configured. Data updates automatically every hour." });
+      return res.status(503).json({ error: "Manual refresh is not configured. Data updates automatically every 30 minutes." });
     }
   }
 
