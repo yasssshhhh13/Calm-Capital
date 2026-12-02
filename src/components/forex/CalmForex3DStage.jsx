@@ -160,7 +160,7 @@ const DesktopKinetic3DOrbit = memo(function DesktopKinetic3DOrbit({ selectedCurr
 
       {/* Center Core Node */}
       <div className="relative z-20 w-28 h-28 rounded-full bg-slate-900/95 text-white border border-teal-500/40 flex flex-col items-center justify-center text-center p-2 shadow-xl shadow-teal-500/10">
-        <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-teal-400">
+        <span className="text-[11px] font-mono font-bold text-teal-400">
           LIVE FEED
         </span>
         <span className="text-xs font-black font-mono text-white mt-0.5">
@@ -222,7 +222,7 @@ function MobileCurrencyMatrix({ selectedCurrency, onSelectCurrency, currencies =
   return (
     <div className="w-full space-y-3 pt-2">
       <div className="flex items-center justify-between text-xs pb-1 border-b border-line">
-        <span className="font-bold text-slate-400 uppercase tracking-wider text-[10px] flex items-center gap-1.5">
+        <span className="font-bold text-slate-400 text-[11px] flex items-center gap-1.5">
           <Activity size={12} className="text-teal-500" />
           Live Currency &amp; Commodity Feeds
         </span>
@@ -374,7 +374,7 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
         <div className="lg:col-span-7 space-y-4 sm:space-y-5">
 
           <div className="flex items-center gap-2.5">
-            <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20 flex items-center gap-1.5 shadow-sm">
+            <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20 flex items-center gap-1.5 shadow-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" />
               Institutional Macro Desk
             </span>
@@ -399,7 +399,7 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
           {/* Calm Institutional Metric Ribbons */}
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1">
             <div className="p-3 sm:p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-line shadow-sm">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block truncate">
+              <span className="text-[11px] font-bold text-slate-400 block truncate">
                 Macro Regime
               </span>
               <span className="text-sm sm:text-base font-black font-mono text-emerald-600 dark:text-emerald-400 block mt-0.5 truncate">
@@ -409,7 +409,7 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
             </div>
 
             <div className="p-3 sm:p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-line shadow-sm">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block truncate">
+              <span className="text-[11px] font-bold text-slate-400 block truncate">
                 Capital Floor
               </span>
               <span className="text-sm sm:text-base font-black font-mono text-[#1c9bda] block mt-0.5 truncate">
@@ -419,7 +419,7 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
             </div>
 
             <div className="p-3 sm:p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-line shadow-sm">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block truncate">
+              <span className="text-[11px] font-bold text-slate-400 block truncate">
                 Target R:R
               </span>
               <span className="text-sm sm:text-base font-black font-mono text-slate-900 dark:text-white block mt-0.5 truncate">
@@ -483,7 +483,7 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
           <div className="mt-3 w-full max-w-[340px] p-3.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-line shadow-lg flex flex-col gap-1.5 text-xs">
             <div className="flex items-center justify-between">
               <div className="min-w-0 flex-1">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block truncate">
+                <span className="text-[11px] font-bold text-slate-400 block truncate">
                   {selectedCurrency.name} • {selectedCurrency.session}
                 </span>
                 <span className="font-mono font-black text-slate-900 dark:text-white text-base">

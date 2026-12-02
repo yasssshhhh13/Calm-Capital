@@ -87,7 +87,7 @@ function SearchableInstrumentSelector({ selectedId, onSelect, label = "Trading A
   return (
     <div className="space-y-1.5 relative" ref={dropdownRef}>
       <div className="flex items-center justify-between">
-        <label className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
+        <label className="text-xs font-semibold text-slate-800 dark:text-slate-200">
           {label}
         </label>
         <span className="text-[10px] font-mono font-bold text-[#1c9bda]">Search &amp; Filter</span>
@@ -116,7 +116,7 @@ function SearchableInstrumentSelector({ selectedId, onSelect, label = "Trading A
               })()}
             </span>
           </span>
-          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20 shrink-0">
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20 shrink-0">
             {selectedItem.category}
           </span>
         </div>
@@ -187,7 +187,7 @@ function SearchableInstrumentSelector({ selectedId, onSelect, label = "Trading A
                         <span className="font-mono font-black text-xs text-slate-900 dark:text-white">
                           {item.symbol}
                         </span>
-                        <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-200/60 dark:bg-white/10 text-slate-600 dark:text-slate-400">
+                        <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-200/60 dark:bg-white/10 text-slate-600 dark:text-slate-400">
                           {item.category}
                         </span>
                       </div>
@@ -426,7 +426,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20 flex items-center gap-1.5">
+              <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20 flex items-center gap-1.5">
                 <Calculator className="w-3.5 h-3.5" />
                 <span>Feature #3 • Institutional Quantitative Engine</span>
               </span>
@@ -488,7 +488,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
           <div className="lg:col-span-7 p-6 sm:p-7 rounded-3xl bg-panel border border-line shadow-sm space-y-6">
             
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-white flex items-center gap-2">
+              <span className="text-xs font-semibold text-slate-800 dark:text-white flex items-center gap-2">
                 <Calculator className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                 <span>Trade Parameters</span>
               </span>
@@ -536,7 +536,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
                     }`}
                   >
                     <ArrowDownRight className="w-3.5 h-3.5" />
-                    <span>SELL</span>
+                    <span>Sell</span>
                   </button>
                 </div>
               </div>
@@ -649,7 +649,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                  <label className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                     Open Price (Entry)
                   </label>
                   <div className="flex items-center gap-2">
@@ -773,7 +773,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
               }`} />
 
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <span className="text-[10px] font-black uppercase tracking-widest text-teal-400 flex items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-teal-400 flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Calculated Net P&amp;L</span>
                 </span>
@@ -785,15 +785,15 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
               {/* Main Net Profit Number */}
               <div className="py-3 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 block">
+                  <span className="text-[11px] font-semibold text-slate-400 block">
                     Net Profit / Loss
                   </span>
                   {profitResults.isProfit ? (
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                       Profitable Trade
                     </span>
                   ) : (
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30">
                       Loss Scenario
                     </span>
                   )}
@@ -811,7 +811,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
               {/* Breakdown Grid */}
               <div className="grid grid-cols-2 gap-3 pt-3 border-t border-white/10">
                 <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">
+                  <span className="text-[11px] text-slate-400 font-bold block">
                     Pips Movement
                   </span>
                   <span className={`text-base font-black font-mono block mt-0.5 ${
@@ -822,7 +822,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
                 </div>
 
                 <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">
+                  <span className="text-[11px] text-slate-400 font-bold block">
                     Pip Value
                   </span>
                   <span className="text-base font-black font-mono text-slate-200 block mt-0.5">
@@ -848,7 +848,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
                 <button
                   type="button"
                   onClick={onNavigateJournal}
-                  className="w-full mt-4 py-3 rounded-xl bg-brand hover:bg-brand/90 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-teal-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
+                  className="w-full mt-4 py-3 rounded-xl bg-brand hover:bg-brand/90 text-white font-semibold text-xs shadow-lg shadow-teal-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
                 >
                   <BookOpen className="w-4 h-4" />
                   <span>Log Setup to Trading Journal</span>
@@ -887,7 +887,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
           <div className="lg:col-span-7 p-6 sm:p-7 rounded-3xl bg-panel border border-line shadow-sm space-y-6">
             
             <div className="flex items-center justify-between border-b border-line pb-3">
-              <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-white flex items-center gap-2">
+              <span className="text-xs font-semibold text-slate-800 dark:text-white flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-[#1c9bda]" />
                 <span>Position Sizing &amp; Capital Protection</span>
               </span>
@@ -1113,7 +1113,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
             <div className="p-6 sm:p-7 rounded-3xl bg-slate-900 dark:bg-[#071324] border border-[#1c9bda]/30 text-white shadow-xl space-y-5 relative overflow-hidden">
               
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#1c9bda] flex items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-[#1c9bda] flex items-center gap-1.5">
                   <Sliders className="w-3.5 h-3.5" />
                   <span>Recommended Position Size</span>
                 </span>
@@ -1124,7 +1124,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
 
               {/* Exact Lots Output Hero */}
               <div className="py-2 space-y-1">
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 block">
+                <span className="text-[11px] font-semibold text-slate-400 block">
                   Enter This Exact Lot Size:
                 </span>
                 <div className="flex items-baseline gap-2">
@@ -1141,7 +1141,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
               {/* Risk vs Reward Metrics */}
               <div className="grid grid-cols-2 gap-3 pt-3 border-t border-white/10">
                 <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">
+                  <span className="text-[11px] text-slate-400 font-bold block">
                     Dollar Risk at SL
                   </span>
                   <span className="text-base font-black font-mono text-rose-400 block mt-0.5">
@@ -1153,7 +1153,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
                 </div>
 
                 <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">
+                  <span className="text-[11px] text-slate-400 font-bold block">
                     Projected Gain at TP
                   </span>
                   <span className="text-base font-black font-mono text-emerald-400 block mt-0.5">
@@ -1192,7 +1192,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
                 <button
                   type="button"
                   onClick={onNavigateJournal}
-                  className="w-full mt-3 py-3 rounded-xl bg-brand hover:bg-brand/90 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-teal-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
+                  className="w-full mt-3 py-3 rounded-xl bg-brand hover:bg-brand/90 text-white font-semibold text-xs shadow-lg shadow-teal-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
                 >
                   <BookOpen className="w-4 h-4" />
                   <span>Execute in Discipline Journal</span>

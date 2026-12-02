@@ -60,7 +60,7 @@ export default function TradingViewTickerTape({ dark }) {
       <div className="flex items-center justify-between px-3 py-1.5 border-b border-line bg-slate-50/60 dark:bg-white/[0.02]">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="text-[10px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">
+          <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
             Live Streaming Institutional Market Feed
           </span>
         </div>

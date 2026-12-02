@@ -100,7 +100,7 @@ export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
                 <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight leading-tight">
                   Calm Capital
                 </h2>
-                <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                   Institutional SSO
                 </span>
               </div>
@@ -138,7 +138,7 @@ export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
 
             {/* Success Headlines */}
             <div className="space-y-2 relative z-10">
-              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-sm">
+              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-sm">
                 <Sparkles size={12} className="animate-spin text-[#1c9bda]" />
                 <span>Authentication Confirmed</span>
               </div>

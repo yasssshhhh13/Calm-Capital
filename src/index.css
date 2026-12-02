@@ -993,3 +993,19 @@ main table td, main table th { border-color: rgb(var(--cc-line)) !important; }
    browser doesn't paint an opaque white backdrop behind transparent widgets. */
 .tradingview-widget-container,
 .tradingview-widget-container iframe { color-scheme: light; }
+
+/* ═══ Loading skeleton ═══ */
+.cc-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.cc-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(var(--cc-ink) / 0.045), transparent);
+  animation: cc-shimmer 1.3s ease-in-out infinite;
+}
+@keyframes cc-shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .cc-shimmer::after { animation: none; } }

@@ -922,7 +922,7 @@ export default function ForexJournalTab({ dark }) {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5 min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20">
                 Journal
               </span>
               {isLoggedIn ? (
@@ -936,7 +936,7 @@ export default function ForexJournalTab({ dark }) {
                   </span>
                 </span>
               ) : (
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                   Sign in to sync
                 </span>
               )}
@@ -1026,7 +1026,7 @@ export default function ForexJournalTab({ dark }) {
       {!isLoggedIn && (
         <div className="relative rounded-3xl p-6 md:p-8 overflow-hidden border border-teal-500/30 bg-gradient-to-br from-white via-slate-50 to-teal-50/20 dark:from-panel dark:via-[#0E1A33] dark:to-[#071324] shadow-xl text-center space-y-6">
           <div className="max-w-xl mx-auto space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 text-xs font-black uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 text-xs font-semibold">
               <Lock className="w-3.5 h-3.5 text-teal-500" />
               <span>Private Encrypted Trading Desk</span>
             </div>
@@ -1107,7 +1107,7 @@ export default function ForexJournalTab({ dark }) {
       {/* Account Switcher Bar & Real Capital Config */}
       <div className="p-3 sm:p-4 rounded-2xl bg-panel border border-line shadow-sm flex flex-col sm:flex-row sm:items-center gap-3">
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <span className="hidden sm:flex text-[11px] font-black uppercase tracking-wider text-slate-400 items-center gap-1.5 shrink-0">
+          <span className="hidden sm:flex text-[11px] font-semibold text-slate-400 items-center gap-1.5 shrink-0">
             <Shield className="w-3.5 h-3.5 text-teal-500" />
             Account
           </span>
@@ -1372,7 +1372,7 @@ export default function ForexJournalTab({ dark }) {
         {/* Trade History Log Table */}
         <div className="rounded-3xl bg-panel border border-line shadow-sm overflow-hidden">
           <div className="p-4 md:p-5 border-b border-line flex items-center justify-between">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
+            <span className="text-xs font-semibold text-slate-900 dark:text-white">
               Journal Entries ({filteredTrades.length})
             </span>
             <span className="text-[11px] text-slate-400">
@@ -1407,7 +1407,7 @@ export default function ForexJournalTab({ dark }) {
             <div className="overflow-x-auto scrollbar-thin">
               <table className="w-full text-left border-collapse text-xs min-w-[1020px]">
                 <thead>
-                  <tr className="border-b border-line bg-slate-50/50 dark:bg-white/[0.02] text-[10px] font-black uppercase tracking-wider text-slate-400 whitespace-nowrap">
+                  <tr className="border-b border-line bg-slate-50/50 dark:bg-white/[0.02] text-[11px] font-semibold text-slate-400 whitespace-nowrap">
                     <th className="p-3.5 min-w-[130px]">Date &amp; Pair</th>
                     <th className="p-3.5 min-w-[155px]">Type &amp; Session</th>
                     <th className="p-3.5 min-w-[200px]">Strategy</th>
@@ -1442,8 +1442,7 @@ export default function ForexJournalTab({ dark }) {
                         <td className="p-3.5 whitespace-nowrap">
                           <div className="flex items-center gap-1.5">
                             <span
-                              className={`px-2 py-0.5 rounded-md text-[10px] font-black font-mono uppercase ${t.type === "LONG"
-                                ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/30"
+                              className={`px-2 py-0.5 rounded-md text-[11px] font-semibold font-mono ${t.type === "LONG"? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/30"
                                 : "bg-rose-500/10 text-rose-500 border border-rose-500/30"
                                 }`}
                             >
@@ -1469,7 +1468,7 @@ export default function ForexJournalTab({ dark }) {
                         <td className="p-3.5 whitespace-nowrap">
                           <div className="flex flex-col items-center justify-center gap-1 min-w-[190px]">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-[9px] uppercase font-black text-slate-400">Entry</span>
+                              <span className="text-[11px] font-semibold text-slate-400">Entry</span>
                               <span className="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 font-black font-mono text-slate-900 dark:text-white text-xs border border-slate-200/60 dark:border-white/10 tracking-tight">
                                 {t.entryPrice}
                               </span>
@@ -1494,9 +1493,8 @@ export default function ForexJournalTab({ dark }) {
 
                         <td className="p-3.5 text-center whitespace-nowrap">
                           <span
-                            className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${isWin
-                              ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                              : isLoss
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${isWin
+                              ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400": isLoss
                                 ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
                                 : "bg-slate-400/15 text-slate-500"
                               }`}
@@ -1717,7 +1715,7 @@ export default function ForexJournalTab({ dark }) {
           <form id="cc-trade-form" onSubmit={handleSaveTrade} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold text-slate-400 mb-1">
                   Account
                 </label>
                 <select
@@ -1734,7 +1732,7 @@ export default function ForexJournalTab({ dark }) {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold text-slate-400 mb-1">
                   Pair
                 </label>
                 <select
@@ -1757,7 +1755,7 @@ export default function ForexJournalTab({ dark }) {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold text-slate-400 mb-1">
                   Direction
                 </label>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -1787,7 +1785,7 @@ export default function ForexJournalTab({ dark }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold text-slate-400 mb-1">
                   Session
                 </label>
                 <select
@@ -1802,7 +1800,7 @@ export default function ForexJournalTab({ dark }) {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold text-slate-400 mb-1">
                   Strategy &amp; Setup
                 </label>
                 <select
@@ -1821,7 +1819,7 @@ export default function ForexJournalTab({ dark }) {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <label className="block text-[11px] font-bold text-slate-400">
                     Entry Price
                   </label>
                   {journalLiveRates[form.pair] && (
@@ -1846,7 +1844,7 @@ export default function ForexJournalTab({ dark }) {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-rose-500 mb-1">
+                <label className="block text-[11px] font-bold text-rose-500 mb-1">
                   Stop Loss (SL)
                 </label>
                 <input
@@ -1860,7 +1858,7 @@ export default function ForexJournalTab({ dark }) {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-emerald-500 mb-1">
+                <label className="block text-[11px] font-bold text-emerald-500 mb-1">
                   Take Profit (TP)
                 </label>
                 <input
@@ -1921,7 +1919,7 @@ export default function ForexJournalTab({ dark }) {
             {/* PnL and Pips */}
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold text-slate-400 mb-1">
                   Lot Size
                 </label>
                 <input
@@ -1934,7 +1932,7 @@ export default function ForexJournalTab({ dark }) {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label className="block text-[11px] font-bold text-slate-400 mb-1">
                   Outcome
                 </label>
                 <select
@@ -1943,14 +1941,14 @@ export default function ForexJournalTab({ dark }) {
                   className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-line text-xs font-bold text-slate-900 dark:text-white"
                 >
                   <option value="WIN">WIN</option>
-                  <option value="LOSS">LOSS</option>
-                  <option value="BREAKEVEN">BREAKEVEN</option>
+                  <option value="LOSS">Loss</option>
+                  <option value="BREAKEVEN">Breakeven</option>
                 </select>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <label className="block text-[11px] font-bold text-slate-400">
                     Realized P&amp;L ($)
                   </label>
                   {manualPnlOverride && (
@@ -1972,7 +1970,7 @@ export default function ForexJournalTab({ dark }) {
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <label className="block text-[11px] font-bold text-slate-400">
                     Net Pips
                   </label>
                   {manualPnlOverride && (
@@ -1994,7 +1992,7 @@ export default function ForexJournalTab({ dark }) {
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+              <label className="block text-[11px] font-bold text-slate-400 mb-1">
                 Psychology / Emotional Discipline Tag
               </label>
               <select
@@ -2009,7 +2007,7 @@ export default function ForexJournalTab({ dark }) {
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+              <label className="block text-[11px] font-bold text-slate-400 mb-1">
                 Trade Notes &amp; Confluence
               </label>
               <textarea
@@ -2072,7 +2070,7 @@ export default function ForexJournalTab({ dark }) {
     <form id="cc-account-form" onSubmit={handleSaveAccount} className="space-y-5">
       {/* Account Label */}
       <div>
-        <label htmlFor="cc-acc-name" className="block text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
+        <label htmlFor="cc-acc-name" className="block text-[11px] font-semibold text-slate-400 mb-1.5">
           Account name / broker
         </label>
         <input
@@ -2089,7 +2087,7 @@ export default function ForexJournalTab({ dark }) {
 
       {/* Capital Amount */}
       <div>
-        <label htmlFor="cc-acc-balance" className="block text-[11px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400 mb-1.5">
+        <label htmlFor="cc-acc-balance" className="block text-[11px] font-semibold text-teal-600 dark:text-teal-400 mb-1.5">
           Starting capital (USD)
         </label>
         <div className="relative">
@@ -2112,7 +2110,7 @@ export default function ForexJournalTab({ dark }) {
 
         {/* Fast Preset Chips */}
         <div className="mt-3">
-          <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Quick presets</span>
+          <span className="block text-[11px] font-bold text-slate-400 mb-1.5">Quick presets</span>
           <div className="grid grid-cols-4 gap-1.5">
             {[500, 1000, 2500, 5000, 10000, 25000, 50000, 100000].map((amt) => (
               <button
@@ -2133,7 +2131,7 @@ export default function ForexJournalTab({ dark }) {
 
       {/* Account Category */}
       <div>
-        <span className="block text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
+        <span className="block text-[11px] font-semibold text-slate-400 mb-1.5">
           Account type
         </span>
         <div className="grid grid-cols-2 gap-2">

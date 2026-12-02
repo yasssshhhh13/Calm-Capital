@@ -83,7 +83,7 @@ export default function IpoSpatial3DDeck({ ipos = [], dark, onSelectIpo }) {
       <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#1c9bda]/15 text-[#1c9bda] border border-[#1c9bda]/30 flex items-center gap-1">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#1c9bda]/15 text-[#1c9bda] border border-[#1c9bda]/30 flex items-center gap-1">
               <Sparkles className="w-3 h-3" />
               Spatial 3D IPO Deck
             </span>
@@ -150,18 +150,16 @@ export default function IpoSpatial3DDeck({ ipos = [], dark, onSelectIpo }) {
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                        ipo.type === "Mainboard"
-                          ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                        ipo.type === "Mainboard"? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
                           : "bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20"
                       }`}
                     >
                       {ipo.type || "Mainboard"}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                        ipo.status === "Open"
-                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 animate-pulse"
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                        ipo.status === "Open"? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 animate-pulse"
                           : ipo.status === "Upcoming"
                           ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30"
                           : "bg-slate-400/15 text-slate-600 dark:text-slate-400"
@@ -183,7 +181,7 @@ export default function IpoSpatial3DDeck({ ipos = [], dark, onSelectIpo }) {
                 {/* Card Middle: GMP & Issue Size Highlight */}
                 <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.03] border border-line space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[10px] font-bold uppercase text-slate-400">Current Market Demand</span>
+                    <span className="text-[11px] font-bold text-slate-400">Current Market Demand</span>
                     <span
                       className={`font-black font-mono text-sm flex items-center gap-1 ${
                         isPositiveGmp ? "text-emerald-500" : "text-slate-400"
@@ -195,7 +193,7 @@ export default function IpoSpatial3DDeck({ ipos = [], dark, onSelectIpo }) {
                   </div>
 
                   <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-200/50 dark:border-white/5">
-                    <span className="text-[10px] font-bold uppercase text-slate-400">Issue Size</span>
+                    <span className="text-[11px] font-bold text-slate-400">Issue Size</span>
                     <span className="font-bold font-mono text-slate-800 dark:text-slate-200 text-xs">
                       {ipo.issueSize ? `₹${ipo.issueSize} Cr` : "TBD"}
                     </span>

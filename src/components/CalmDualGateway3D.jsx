@@ -87,7 +87,7 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
 
       {/* Header Banner */}
       <div className="relative z-10 flex flex-col items-center text-center mb-6 md:mb-8 space-y-2">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-brand/10 text-teal-600 dark:text-teal-300 border border-teal-500/30 shadow-sm">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-brand/10 text-teal-600 dark:text-teal-300 border border-teal-500/30 shadow-sm">
           <Sparkles className="w-3.5 h-3.5 animate-pulse text-[#1c9bda]" />
           <span>Calm Capital Dual-Market Intelligence Gateway</span>
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
@@ -123,7 +123,7 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
           <div className="relative z-10 space-y-4">
             {/* Top pill & status */}
             <div className="flex items-center justify-between">
-              <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 shadow-sm">
+              <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 shadow-sm">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
                 <span>🇮🇳 Primary Markets Desk</span>
               </span>
@@ -187,7 +187,7 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
             {/* Enter CTA */}
             <button
               type="button"
-              className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
+              className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
             >
               <span>Explore Indian IPO Desk</span>
               <ArrowRight className="w-4 h-4" />
@@ -215,7 +215,7 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
           <div className="relative z-10 space-y-4">
             {/* Top pill & status */}
             <div className="flex items-center justify-between">
-              <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-[#1c9bda]/20 text-[#1c9bda] dark:text-[#52b1e4] border border-[#1c9bda]/40 flex items-center gap-1.5 shadow-sm">
+              <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-[#1c9bda]/20 text-[#1c9bda] dark:text-[#52b1e4] border border-[#1c9bda]/40 flex items-center gap-1.5 shadow-sm">
                 <span className="w-2 h-2 rounded-full bg-[#1c9bda] animate-ping" />
                 <span>🌐 Global Currency Desk</span>
               </span>
@@ -279,7 +279,7 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
             {/* Enter CTA */}
             <button
               type="button"
-              className="w-full py-3 rounded-xl bg-brand hover:bg-brand/90 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-[#1c9bda]/25 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
+              className="w-full py-3 rounded-xl bg-brand hover:bg-brand/90 text-white font-semibold text-xs shadow-lg shadow-[#1c9bda]/25 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
             >
               <span>Launch Forex Desk (3 Desks)</span>
               <ArrowRight className="w-4 h-4" />

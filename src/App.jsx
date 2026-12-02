@@ -31,7 +31,9 @@ import DocFinancials from "./components/ipo/DocFinancials.jsx";
 const initialIpoData = [];
 import { useAuth } from "./auth.jsx";
 import AuthModal from "./components/AuthModal.jsx";
-import ForexSection from "./components/forex/ForexSection.jsx";
+// Forex desk (news, journal, calculators) loads on demand to keep the IPO pages fast.
+const loadForex = () => import("./components/forex/ForexSection.jsx");
+const ForexSection = React.lazy(loadForex);
 import { Card3DTilt } from "./components/3d/index.js";
 import CalmDualGateway3D from "./components/CalmDualGateway3D.jsx";
 import CalmIpoBullBackdrop from "./components/animations/CalmIpoBullBackdrop.jsx";
@@ -170,7 +172,7 @@ export function calculateCalmCapitalScore(ipo) {
     } else {
       finReason = `Low Margin (${patMargin.toFixed(1)}%) / ROE (${roe}%)`;
     }
-  } else if (ipo.fin && ipo.fin.pat <= 0) {
+  } else if (ipo.fin && ipo.fin.pat != null && ipo.fin.pat <= 0) {
     finReason = "Loss-making (Negative PAT)";
   } else {
     finReason = "Financials pending verification";
@@ -189,6 +191,7 @@ export function calculateCalmCapitalScore(ipo) {
       gmpPct: Math.round(gmpPct * 10) / 10,
       finPassed,
       finReason,
+      finPending: finReason === "Financials pending verification",
       peVal: peVal ? Math.round(peVal * 10) / 10 : null,
       qibPassed,
       qibVal: Math.round(qibVal * 10) / 10,
@@ -263,7 +266,7 @@ const CalmCapitalScoreCard = React.memo(function CalmCapitalScoreCard({ ipo, dar
             <ShieldCheck size={18} />
           </div>
           <div>
-            <h4 className="text-xs font-black uppercase tracking-wider text-slate-850 dark:text-white flex items-center gap-1.5">
+            <h4 className="text-xs font-semibold text-slate-850 dark:text-white flex items-center gap-1.5">
               CalmCapital Score
             </h4>
             <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
@@ -274,7 +277,7 @@ const CalmCapitalScoreCard = React.memo(function CalmCapitalScoreCard({ ipo, dar
 
         <div className="flex items-center gap-2">
           <span
-            className="text-[9px] font-extrabold uppercase px-2.5 py-1 rounded-full border tracking-wide"
+            className="text-[11px] font-semibold px-2.5 py-1 rounded-full border"
             style={{ background: theme.badgeBg, color: theme.badgeText, borderColor: theme.border }}
           >
             {theme.label}
@@ -292,7 +295,7 @@ const CalmCapitalScoreCard = React.memo(function CalmCapitalScoreCard({ ipo, dar
         <div className={`p-2 rounded-xl border flex flex-col items-center justify-center text-center ${
           breakdown.gmpPassed ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400" : "bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/5 text-slate-400"
         }`}>
-          <span className="font-extrabold uppercase text-[9px] text-slate-500 dark:text-slate-400">1. Market Demand (33.3%)</span>
+          <span className="font-semibold text-[11px] text-slate-500 dark:text-slate-400">1. Market Demand (33.3%)</span>
           <span className="font-mono font-bold text-[11px] mt-0.5 flex items-center gap-1">
             {breakdown.gmpPassed ? <CheckCircle size={10} className="text-emerald-500" /> : <X size={10} className="text-slate-400" />}
             {breakdown.gmpPct > 0 ? `+${breakdown.gmpPct}%` : "Low"}
@@ -303,10 +306,10 @@ const CalmCapitalScoreCard = React.memo(function CalmCapitalScoreCard({ ipo, dar
         <div className={`p-2 rounded-xl border flex flex-col items-center justify-center text-center ${
           breakdown.finPassed ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400" : "bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/5 text-slate-400"
         }`}>
-          <span className="font-extrabold uppercase text-[9px] text-slate-500 dark:text-slate-400">2. Fin & P/E (33.3%)</span>
+          <span className="font-semibold text-[11px] text-slate-500 dark:text-slate-400">2. Fin & P/E (33.3%)</span>
           <span className="font-mono font-bold text-[11px] mt-0.5 flex items-center gap-1 truncate max-w-full">
             {breakdown.finPassed ? <CheckCircle size={10} className="text-emerald-500 shrink-0" /> : <X size={10} className="text-slate-400 shrink-0" />}
-            {breakdown.finPassed ? (breakdown.peVal ? `${breakdown.peVal}x` : "Pass") : "Fair"}
+            {breakdown.finPassed ? (breakdown.peVal ? `${breakdown.peVal}x` : "Pass") : breakdown.finPending ? "Pending" : breakdown.peVal ? `${breakdown.peVal}x` : "Weak"}
           </span>
         </div>
 
@@ -314,7 +317,7 @@ const CalmCapitalScoreCard = React.memo(function CalmCapitalScoreCard({ ipo, dar
         <div className={`p-2 rounded-xl border flex flex-col items-center justify-center text-center ${
           breakdown.qibPassed ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400" : !finalReady ? "bg-blue-500/10 border-blue-500/20 text-blue-600 dark:text-blue-400" : "bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/5 text-slate-400"
         }`}>
-          <span className="font-extrabold uppercase text-[9px] text-slate-500 dark:text-slate-400">3. QIB (33.3%)</span>
+          <span className="font-semibold text-[11px] text-slate-500 dark:text-slate-400">3. QIB (33.3%)</span>
           <span className="font-mono font-bold text-[11px] mt-0.5 flex items-center gap-1">
             {breakdown.qibPassed ? <CheckCircle size={10} className="text-emerald-500" /> : !finalReady ? <Clock size={10} className="text-blue-500 animate-pulse" /> : <X size={10} className="text-slate-400" />}
             {breakdown.qibVal > 0 ? `${breakdown.qibVal}×` : !finalReady ? "3 PM Live" : "Low"}
@@ -489,7 +492,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-6">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-brand/10 text-[#1c9bda] dark:text-[#52b1e4] border border-[#1c9bda]/30 shadow-sm">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-semibold bg-brand/10 text-[#1c9bda] dark:text-[#52b1e4] border border-[#1c9bda]/30 shadow-sm">
             <ShieldCheck size={13} className="text-[#1c9bda]" />
             3-Parameter Quantitative Engine
           </div>
@@ -521,7 +524,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
             </span>
           </div>
           <div className="space-y-1">
-            <h4 className="text-xs font-black text-emerald-950 dark:text-emerald-200 uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="text-xs font-semibold text-emerald-950 dark:text-emerald-200 flex items-center gap-1.5">
               <TrendingUp size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
               1. Market Demand Momentum (≥ 20%)
             </h4>
@@ -542,7 +545,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
             </span>
           </div>
           <div className="space-y-1">
-            <h4 className="text-xs font-black text-blue-950 dark:text-blue-200 uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="text-xs font-semibold text-blue-950 dark:text-blue-200 flex items-center gap-1.5">
               <BarChart3 size={14} className="text-[#1c9bda] dark:text-[#52b1e4] shrink-0" />
               2. Financials &amp; Fair Valuation
             </h4>
@@ -563,7 +566,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
             </span>
           </div>
           <div className="space-y-1">
-            <h4 className="text-xs font-black text-purple-950 dark:text-purple-200 uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="text-xs font-semibold text-purple-950 dark:text-purple-200 flex items-center gap-1.5">
               <Building2 size={14} className="text-purple-600 dark:text-purple-400 shrink-0" />
               3. QIB Support (≥ 50X)
             </h4>
@@ -703,9 +706,8 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {/* Market Type Badge */}
-                      <span className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-md border font-mono ${
-                        ipo.type === "SME" 
-                          ? "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30" 
+                      <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-md border font-mono ${
+                        ipo.type === "SME"? "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30" 
                           : "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/30"
                       }`}>
                         {ipo.type}
@@ -745,7 +747,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
                       ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-500/40 text-emerald-900 dark:text-emerald-200" 
                       : "bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/5 text-slate-500"
                   }`}>
-                    <span className="font-extrabold uppercase text-[8px] text-slate-600 dark:text-slate-300 block">1. Market Demand (33.3%)</span>
+                    <span className="font-semibold text-[11px] text-slate-600 dark:text-slate-300 block">1. Market Demand (33.3%)</span>
                     <span className="font-mono font-black text-[11px] mt-0.5 flex items-center gap-0.5">
                       {breakdown.gmpPassed ? <CheckCircle size={10} className="text-emerald-600 dark:text-emerald-400" /> : <X size={10} className="text-slate-400" />}
                       {breakdown.gmpPct > 0 ? `+${breakdown.gmpPct}%` : "Low"}
@@ -758,10 +760,10 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
                       ? "bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-500/40 text-blue-900 dark:text-blue-200" 
                       : "bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/5 text-slate-500"
                   }`}>
-                    <span className="font-extrabold uppercase text-[8px] text-slate-600 dark:text-slate-300 block">2. Fin & P/E</span>
+                    <span className="font-semibold text-[11px] text-slate-600 dark:text-slate-300 block">2. Fin & P/E</span>
                     <span className="font-mono font-black text-[11px] mt-0.5 flex items-center gap-0.5 truncate max-w-full">
                       {breakdown.finPassed ? <CheckCircle size={10} className="text-blue-600 dark:text-blue-400 shrink-0" /> : <X size={10} className="text-slate-400 shrink-0" />}
-                      {breakdown.finPassed ? (breakdown.peVal ? `${breakdown.peVal}x` : "Pass") : "Fair"}
+                      {breakdown.finPassed ? (breakdown.peVal ? `${breakdown.peVal}x` : "Pass") : breakdown.finPending ? "Pending" : breakdown.peVal ? `${breakdown.peVal}x` : "Weak"}
                     </span>
                   </div>
 
@@ -773,7 +775,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
                       ? "bg-sky-50 dark:bg-sky-950/40 border-sky-300 dark:border-sky-500/40 text-sky-900 dark:text-sky-200" 
                       : "bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/5 text-slate-500"
                   }`}>
-                    <span className="font-extrabold uppercase text-[8px] text-slate-600 dark:text-slate-300 block">3. QIB (33.3%)</span>
+                    <span className="font-semibold text-[11px] text-slate-600 dark:text-slate-300 block">3. QIB (33.3%)</span>
                     <span className="font-mono font-black text-[11px] mt-0.5 flex items-center gap-0.5">
                       {breakdown.qibPassed ? <CheckCircle size={10} className="text-purple-600 dark:text-purple-400" /> : !finalReady ? <Clock size={10} className="text-sky-600 animate-pulse" /> : <X size={10} className="text-slate-400" />}
                       {breakdown.qibVal > 0 ? `${breakdown.qibVal}×` : !finalReady ? "3 PM Live" : "Low"}
@@ -796,7 +798,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
 
                 {/* Card Footer */}
                 <div className="flex items-center justify-between pt-2.5 border-t border-line text-xs">
-                  <span className={`text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-lg border ${badgeTheme.bg} ${badgeTheme.text} ${badgeTheme.border}`}>
+                  <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg border ${badgeTheme.bg} ${badgeTheme.text} ${badgeTheme.border}`}>
                     {badgeTheme.label}
                   </span>
                   <span className="text-xs font-extrabold text-[#1C9BDA] group-hover:translate-x-1 transition-transform flex items-center gap-0.5">
@@ -2408,6 +2410,18 @@ function sortedCalcIpos() {
   return sorted;
 }
 
+function SectionSkeleton() {
+  return (
+    <div className="space-y-4" aria-busy="true" aria-label="Loading">
+      <div className="h-40 rounded-2xl bg-panel border border-line cc-shimmer" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[0, 1, 2, 3].map((i) => <div key={i} className="h-20 rounded-2xl bg-panel border border-line cc-shimmer" />)}
+      </div>
+      <div className="h-72 rounded-2xl bg-panel border border-line cc-shimmer" />
+    </div>
+  );
+}
+
 const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
   const allIpos = useMemo(() => {
     return sortedCalcIpos();
@@ -2432,26 +2446,6 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
     Closed:   { bg: "rgba(148,163,184,0.10)", color: "#64748b", dot: "bg-slate-400" },
     Listed:   { bg: "rgba(28,155,218,0.10)", color: BRAND.blue, dot: "bg-blue-400" },
   };
-
-  if (!ipo) {
-    return (
-      <div className="bg-panel border border-slate-200 dark:border-white/5 rounded-3xl p-12 text-center shadow-sm">
-        <CalcIcon size={48} className="mx-auto mb-4 text-slate-300 dark:text-slate-700" />
-        <h2 className="text-lg font-bold text-slate-800 dark:text-white mb-2">Calculator Unavailable</h2>
-        <p className="text-slate-500 text-sm max-w-sm mx-auto">
-          No IPO database records are loaded. Please try reloading or check your connection.
-        </p>
-      </div>
-    );
-  }
-
-  const p = price(ipo);
-  const shares = (ipo.lot || 0) * lots;
-  const inv = p * shares;
-  const estListingValue = (ipo.estListing || p) * shares;
-  const profit = estListingValue - inv;
-  const roi = inv ? (profit / inv) * 100 : 0;
-  const breakeven = p;
 
   const deferredSearch = useDeferredValue(search);
 
@@ -2479,6 +2473,27 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
     })).filter((g) => g.items.length > 0);
   }, [filtered, listOpen]);
 
+  if (!ipo) {
+    return (
+      <div className="bg-panel border border-slate-200 dark:border-white/5 rounded-3xl p-12 text-center shadow-sm">
+        <CalcIcon size={48} className="mx-auto mb-4 text-slate-300 dark:text-slate-700" />
+        <h2 className="text-lg font-bold text-slate-800 dark:text-white mb-2">Calculator Unavailable</h2>
+        <p className="text-slate-500 text-sm max-w-sm mx-auto">
+          No IPO database records are loaded. Please try reloading or check your connection.
+        </p>
+      </div>
+    );
+  }
+
+  const p = price(ipo);
+  const shares = (ipo.lot || 0) * lots;
+  const inv = p * shares;
+  const estListingValue = (ipo.estListing || p) * shares;
+  const profit = estListingValue - inv;
+  const roi = inv ? (profit / inv) * 100 : 0;
+  const breakeven = p;
+
+
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-2.5">
@@ -2498,7 +2513,7 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
           {/* IPO Selector */}
           <div>
             <div className="flex justify-between items-center mb-3">
-              <p className="text-[10px] uppercase tracking-wider text-slate-450 dark:text-slate-500 font-bold">Select IPO</p>
+              <p className="text-[11px] text-slate-450 dark:text-slate-500 font-bold">Select IPO</p>
               {onOpen && (
                 <button
                   onClick={() => onOpen(ipo)}
@@ -2524,9 +2539,8 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <span className="w-1.5 h-1.5 rounded-full" style={{ background: statusColors[ipo.status]?.color || "#64748b" }}></span>
                   <span className="text-[10px] font-semibold mr-1" style={{ color: statusColors[ipo.status]?.color || "#64748b" }}>{ipo.status}</span>
-                  <span className={`text-[9px] uppercase tracking-wide font-extrabold px-2 py-0.5 rounded-full ${
-                    ipo.type === "SME"
-                      ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20"
+                  <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                    ipo.type === "SME"? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20"
                       : "bg-amber-500/10 text-amber-600 dark:text-amber-450 border border-amber-500/20"
                   }`}>
                     {ipo.type}
@@ -2587,7 +2601,7 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
                       {!calcFilter && (
                         <div className="px-3 py-1.5">
                           <span
-                            className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full"
+                            className="text-[11px] font-bold px-2 py-0.5 rounded-full"
                             style={{ background: statusColors[group.status]?.bg, color: statusColors[group.status]?.color }}
                           >
                             {group.status}
@@ -2609,9 +2623,8 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">{i.company}</p>
                             <div className="flex items-center gap-1.5 mt-0.5">
-                              <span className={`text-[8px] uppercase tracking-wide font-extrabold px-1.5 py-0.2 rounded-full ${
-                                i.type === "SME"
-                                  ? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20"
+                              <span className={`text-[11px] font-semibold px-1.5 py-0.2 rounded-full ${
+                                i.type === "SME"? "bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20"
                                   : "bg-amber-500/10 text-amber-600 dark:text-amber-450 border border-amber-500/20"
                               }`}>
                                 {i.type}
@@ -2654,7 +2667,7 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
 
           {/* Lot counter */}
           <div className="border-t border-slate-150 dark:border-slate-800 pt-4">
-            <p className="text-[10px] uppercase tracking-wider text-slate-450 dark:text-slate-500 font-bold mb-3">Number of Lots</p>
+            <p className="text-[11px] text-slate-450 dark:text-slate-500 font-bold mb-3">Number of Lots</p>
             <div className="flex items-center gap-4">
               <button 
                 onClick={() => setLots((l) => Math.max(1, l - 1))} 
@@ -2678,7 +2691,7 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
         {/* ── Result Card ── */}
         <div className="bg-panel border border-slate-200 dark:border-white/5 rounded-3xl p-6 shadow-sm dark:shadow-xl flex flex-col justify-between min-h-[340px]">
           <div className="space-y-4">
-            <p className="text-[10px] uppercase tracking-wider text-slate-450 dark:text-slate-500 font-bold mb-1">Result</p>
+            <p className="text-[11px] text-slate-450 dark:text-slate-500 font-bold mb-1">Result</p>
             {[
               ["Shares allotted", shares.toLocaleString("en-IN")],
               ["Investment amount", rupee(inv)],
@@ -3062,7 +3075,7 @@ const ListedIPOCard = React.memo(function ListedIPOCard({ ipo, onOpen, watchlist
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="font-bold text-slate-850 dark:text-white text-[15px] leading-snug">{ipo.company}</h3>
               <span
-                className="text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full font-bold text-white"
+                className="text-[11px] px-2 py-0.5 rounded-full font-bold text-white"
                 style={{ background: ipo.type === "Mainboard" ? BRAND.blue : "#8b5cf6" }}
               >
                 {ipo.type}
@@ -3254,7 +3267,7 @@ const IPODetail = React.memo(function IPODetail({ ipo, onClose, watchlist, dark,
               <X size={16} />
             </button>
           </div>
-          <span className="text-[10px] font-bold uppercase px-3 py-1 rounded-full" style={{ background: "rgba(28,155,218,0.12)", color: BRAND.blue }}>
+          <span className="text-[11px] font-bold px-3 py-1 rounded-full" style={{ background: "rgba(28,155,218,0.12)", color: BRAND.blue }}>
             IPO Summary Preview
           </span>
         </div>
@@ -3268,7 +3281,7 @@ const IPODetail = React.memo(function IPODetail({ ipo, onClose, watchlist, dark,
                 {ipo.company}
               </h2>
               <span
-                className="text-[9px] font-bold uppercase px-2.5 py-0.5 rounded-full tracking-wider border shrink-0"
+                className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border shrink-0"
                 style={
                   ipo.type === "Mainboard"
                     ? { background: "rgba(245,158,11,0.15)", color: "#f59e0b", borderColor: "rgba(245,158,11,0.25)" }
@@ -3278,7 +3291,7 @@ const IPODetail = React.memo(function IPODetail({ ipo, onClose, watchlist, dark,
                 {ipo.type === "Mainboard" ? "MAINBOARD" : "SME"}
               </span>
               <span
-                className="text-[9px] font-bold uppercase px-2.5 py-0.5 rounded-full tracking-wider border shrink-0"
+                className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border shrink-0"
                 style={
                   isOpen
                     ? { background: "rgba(16,185,129,0.15)", color: "#10b981", borderColor: "rgba(16,185,129,0.25)" }
@@ -3322,7 +3335,7 @@ const IPODetail = React.memo(function IPODetail({ ipo, onClose, watchlist, dark,
           <div className="px-6 py-2">
             <div className="rounded-xl border p-3.5 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.07] border-emerald-500/20 dark:border-emerald-500/10 flex items-center justify-between">
               <div>
-                <p className="text-[9px] uppercase font-black tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                   <Sparkles size={10} /> MARKET DEMAND TODAY
                 </p>
                 <div className="flex items-baseline gap-1.5 mt-1">
@@ -3408,11 +3421,11 @@ const AllocationDonut = React.memo(function AllocationDonut({ data }) {
       </PieChart>
       {/* Centre label */}
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-        <span className="text-[9px] font-black uppercase tracking-widest leading-tight text-center" style={{ color: activeIdx !== null ? data[activeIdx]?.color : undefined }} >
+        <span className="text-[11px] font-semibold leading-tight text-center" style={{ color: activeIdx !== null ? data[activeIdx]?.color : undefined }} >
           {activeIdx !== null ? (
             <>{data[activeIdx]?.pct}<br/>{data[activeIdx]?.short}</>
           ) : (
-            <>IPO<br/>QUOTA</>
+            <>IPO<br/>Quota</>
           )}
         </span>
       </div>
@@ -3746,7 +3759,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
 
           {/* Section: About the Company */}
           <div>
-            <h3 className="text-[10px] font-black uppercase tracking-wider text-slate-455 dark:text-slate-500 mb-2 flex items-center gap-1.5">
+            <h3 className="text-[11px] font-semibold text-slate-455 dark:text-slate-500 mb-2 flex items-center gap-1.5">
               <Building2 size={11} /> About the Company
             </h3>
             <div className="text-[13px] leading-relaxed text-slate-655 dark:text-slate-350 space-y-2">
@@ -3776,17 +3789,17 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
           {/* Sector + Exchange tags */}
           <div className="flex flex-wrap gap-2">
             {ipo.sector && ipo.sector !== "General" && (
-              <span className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full tracking-wide" style={{ background: "rgba(28,155,218,0.1)", color: "#1c9bda" }}>
+              <span className="text-[11px] font-bold px-2.5 py-1 rounded-full" style={{ background: "rgba(28,155,218,0.1)", color: "#1c9bda" }}>
                 {ipo.sector}
               </span>
             )}
             {ipo.type && (
-              <span className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full tracking-wide" style={{ background: ipo.type === "Mainboard" ? "rgba(245,158,11,0.12)" : "rgba(139,92,246,0.12)", color: ipo.type === "Mainboard" ? "#f59e0b" : "#a78bfa" }}>
+              <span className="text-[11px] font-bold px-2.5 py-1 rounded-full" style={{ background: ipo.type === "Mainboard" ? "rgba(245,158,11,0.12)" : "rgba(139,92,246,0.12)", color: ipo.type === "Mainboard" ? "#f59e0b" : "#a78bfa" }}>
                 {ipo.type}
               </span>
             )}
             {ipo.exchange && (
-              <span className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full tracking-wide bg-slate-100 dark:bg-white/[0.05] text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/[0.05] text-slate-500 dark:text-slate-400">
                 {ipo.exchange}
               </span>
             )}
@@ -3795,7 +3808,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
           {/* Business Highlights from strengths array */}
           {ipo.strengths && ipo.strengths.length > 0 && (
             <div>
-              <h4 className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2.5 flex items-center gap-1.5">
+              <h4 className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mb-2.5 flex items-center gap-1.5">
                 <CheckCircle size={11} /> Business Highlights
               </h4>
               <ul className="space-y-1.5">
@@ -3812,7 +3825,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
           {/* Key Risks */}
           {ipo.risks && ipo.risks.length > 0 && (
             <div>
-              <h4 className="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-2.5 flex items-center gap-1.5">
+              <h4 className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 mb-2.5 flex items-center gap-1.5">
                 <AlertTriangle size={11} /> Key Risks
               </h4>
               <ul className="space-y-1.5">
@@ -3829,7 +3842,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
           {/* IPO & Business Context */}
           {(ipo.freshIssue || ipo.ofs || ipo.issueSize) && (
             <div className="rounded-xl border border-line bg-slate-50/50 dark:bg-white/[0.01] p-3.5 space-y-2">
-              <h4 className="text-[10px] font-black uppercase tracking-wider text-[#1c9bda] mb-1 flex items-center gap-1.5">
+              <h4 className="text-[11px] font-semibold text-[#1c9bda] mb-1 flex items-center gap-1.5">
                 <Sparkles size={11} /> IPO & Business Context
               </h4>
               <div className="grid grid-cols-2 gap-2 text-[11px]">
@@ -3876,8 +3889,8 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
               IPO Schedule &amp; Important Dates
             </h3>
             {status && (
-              <span className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${
-                isOpen ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20" :
+              <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                isOpen ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20":
                 isUpcoming ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20" :
                 isClosed ? "bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20" :
                 "bg-[#1c9bda]/10 text-[#1c9bda] border border-[#1c9bda]/20"
@@ -3928,7 +3941,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
                         "text-slate-600 dark:text-slate-400"
                       }`}>{m.label}</span>
                       {isActiveStage && (
-                        <span className="shrink-0 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#1c9bda] text-white">Active</span>
+                        <span className="shrink-0 text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#1c9bda] text-white">Active</span>
                       )}
                       {isCompleted && (
                         <span className="shrink-0 text-[9px] font-bold text-emerald-500 dark:text-emerald-400">✓ Done</span>
@@ -3956,7 +3969,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
             Category Subscription Status
           </h3>
           {isOpen && biddingDay && (
-            <span className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-[#1c9bda]/10 text-[#1c9bda] border border-[#1c9bda]/20 flex items-center gap-1.5">
+            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#1c9bda]/10 text-[#1c9bda] border border-[#1c9bda]/20 flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-[#1c9bda] animate-ping"></span>
               Bidding Day {biddingDay} Active
             </span>
@@ -4082,8 +4095,8 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
             return (
               <div className="space-y-3 p-4 bg-slate-50/50 dark:bg-white/[0.01] rounded-2xl border border-line">
                 <div className="flex justify-between items-center border-b pb-1.5" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
-                  <span className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">{label} Growth</span>
-                  <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">Values in Cr</span>
+                  <span className="text-xs font-bold text-slate-800 dark:text-white">{label} Growth</span>
+                  <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500">Values in Cr</span>
                 </div>
                 
                 <div className="space-y-2.5">
@@ -4146,23 +4159,23 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
                   {/* Financial summary Cards */}
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                     <div className="bg-slate-50/50 dark:bg-white/[0.01] rounded-2xl p-3 border border-line">
-                      <span className="text-slate-400 dark:text-slate-500 block text-[10px] font-bold uppercase tracking-wider">Revenue</span>
+                      <span className="text-slate-400 dark:text-slate-500 block text-[11px] font-bold">Revenue</span>
                       <span className="font-mono font-black text-sm text-slate-800 dark:text-white mt-1 block">{cr(ipo.fin.revenue)}</span>
                     </div>
                     <div className="bg-slate-50/50 dark:bg-white/[0.01] rounded-2xl p-3 border border-line">
-                      <span className="text-slate-400 dark:text-slate-500 block text-[10px] font-bold uppercase tracking-wider">Profit (PAT)</span>
+                      <span className="text-slate-400 dark:text-slate-500 block text-[11px] font-bold">Profit (PAT)</span>
                       <span className="font-mono font-black text-sm text-slate-800 dark:text-white mt-1 block">{cr(ipo.fin.pat)}</span>
                     </div>
                     <div className="bg-slate-50/50 dark:bg-white/[0.01] rounded-2xl p-3 border border-line">
-                      <span className="text-slate-400 dark:text-slate-500 block text-[10px] font-bold uppercase tracking-wider">EBITDA</span>
+                      <span className="text-slate-400 dark:text-slate-500 block text-[11px] font-bold">EBITDA</span>
                       <span className="font-mono font-black text-sm text-slate-800 dark:text-white mt-1 block">{ipo.fin.ebitda ? cr(ipo.fin.ebitda) : "—"}</span>
                     </div>
                     <div className="bg-slate-50/50 dark:bg-white/[0.01] rounded-2xl p-3 border border-line">
-                      <span className="text-slate-400 dark:text-slate-500 block text-[10px] font-bold uppercase tracking-wider">Net Worth</span>
+                      <span className="text-slate-400 dark:text-slate-500 block text-[11px] font-bold">Net Worth</span>
                       <span className="font-mono font-black text-sm text-slate-800 dark:text-white mt-1 block">{cr(ipo.fin.netWorth)}</span>
                     </div>
                     <div className="bg-slate-50/50 dark:bg-white/[0.01] rounded-2xl p-3 border border-line">
-                      <span className="text-slate-400 dark:text-slate-500 block text-[10px] font-bold uppercase tracking-wider">Borrowings</span>
+                      <span className="text-slate-400 dark:text-slate-500 block text-[11px] font-bold">Borrowings</span>
                       <span className="font-mono font-black text-sm text-slate-800 dark:text-white mt-1 block">{cr(ipo.fin.debt)}</span>
                     </div>
                   </div>
@@ -4210,7 +4223,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
                         </button>
 
                         <div className="border-b pb-4 mb-4" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
-                          <h3 className="text-base font-bold text-slate-850 dark:text-white uppercase tracking-wider">{displayIpoName(ipo)} Detailed Financials</h3>
+                          <h3 className="text-base font-bold text-slate-850 dark:text-white">{displayIpoName(ipo)} Detailed Financials</h3>
                           <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">Audit status: verified against SEBI RHP filings</p>
                         </div>
 
@@ -4324,12 +4337,12 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
                 }}
               >
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-slate-400 dark:text-slate-500 uppercase tracking-wider text-[9px] font-bold">Prospectus Trace:</span>
+                  <span className="text-slate-400 dark:text-slate-500 text-[11px] font-bold">Prospectus Trace:</span>
                   <a href={ipo.finMeta.sourceUrl} target="_blank" rel="noreferrer" className="underline font-bold" style={{ color: BRAND.blue }}>
                     Official {ipo.finMeta.sourceDoc} Filing (Pg. {ipo.finMeta.pageNum || "N/A"})
                   </a>
                 </div>
-                <div className="flex gap-3 font-mono text-[9px] uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                <div className="flex gap-3 font-mono text-[11px] text-slate-400 dark:text-slate-500">
                   <span>{ipo.finMeta.fy}</span>
                   <span>•</span>
                   <span>Filing Date: {ipo.finMeta.filingDate || "N/A"}</span>
@@ -4375,7 +4388,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
 
         {/* Quotas — Premium Donut Chart + Legend */}
         <div className="pt-3 border-t border-line">
-          <span className="text-slate-400 dark:text-slate-500 block text-[10px] font-bold uppercase tracking-wider mb-4">SEBI Share Allocation Reservations</span>
+          <span className="text-slate-400 dark:text-slate-500 block text-[11px] font-bold mb-4">SEBI Share Allocation Reservations</span>
 
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
 
@@ -4494,7 +4507,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
 
       {/* ── 11. Risk Warning Disclaimer ── */}
       <div className="bg-amber-50/60 dark:bg-amber-900/10 border border-amber-200/60 dark:border-amber-700/20 rounded-3xl px-6 py-6 md:px-8 md:py-7">
-        <p className="font-bold mb-3 uppercase tracking-wider text-amber-700 dark:text-amber-400 flex items-center gap-2" style={{ fontSize: "13px" }}>
+        <p className="font-bold mb-3 text-amber-700 dark:text-amber-400 flex items-center gap-2" style={{ fontSize: "13px" }}>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
           Calm Capital Risk Warning & SEBI Disclaimer
         </p>
@@ -4508,7 +4521,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
 
 function SectionLabel({ icon: Icon, children }) {
   return (
-    <p className="text-xs uppercase tracking-wide text-slate-400 mb-2 flex items-center gap-1.5">
+    <p className="text-xs text-slate-400 mb-2 flex items-center gap-1.5">
       {Icon && <Icon size={13} />} {children}
     </p>
   );
@@ -4655,13 +4668,13 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
         <td className={`py-3 px-4 text-xs font-mono font-bold w-1/3 text-center ${highlightA ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "text-slate-800 dark:text-slate-200"}`}>
           <div className="flex items-center justify-center gap-1">
             <span>{valA}</span>
-            {highlightA && <span className="text-[9px] px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-extrabold uppercase">Higher</span>}
+            {highlightA && <span className="text-[11px] px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-semibold">Higher</span>}
           </div>
         </td>
         <td className={`py-3 px-4 text-xs font-mono font-bold w-1/3 text-center ${highlightB ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "text-slate-800 dark:text-slate-200"}`}>
           <div className="flex items-center justify-center gap-1">
             <span>{valB}</span>
-            {highlightB && <span className="text-[9px] px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-extrabold uppercase">Higher</span>}
+            {highlightB && <span className="text-[11px] px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-semibold">Higher</span>}
           </div>
         </td>
       </tr>
@@ -4676,7 +4689,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               {Icon && <Icon size={14} className="text-[#1c9bda]" />}
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#0B1F33] dark:text-white">{title}</span>
+              <span className="text-xs font-semibold text-[#0B1F33] dark:text-white">{title}</span>
             </div>
             {subtitle && (
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1c9bda]/10 text-[#1c9bda] border border-[#1c9bda]/20">
@@ -4750,7 +4763,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
         {/* IPO 1 Card */}
         <div className="md:col-span-5 bg-panel border border-slate-200 dark:border-white/5 rounded-3xl p-5 shadow-sm space-y-3 relative">
           <div className="flex justify-between items-center">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-450 dark:text-slate-500">SELECT IPO 1</span>
+            <span className="text-[11px] font-bold text-slate-450 dark:text-slate-500">Select IPO 1</span>
             {ipo1 && onOpen && (
               <button onClick={() => onOpen(ipo1)} className="text-[10px] text-[#1c9bda] hover:underline font-bold flex items-center gap-1 cursor-pointer bg-transparent border-0">
                 Details <ExternalLink size={10} />
@@ -4768,7 +4781,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-slate-800 dark:text-white truncate">{ipo1.company}</p>
                   <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                    <span className="text-[9px] uppercase tracking-wide font-extrabold px-2 py-0.2 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                    <span className="text-[11px] font-semibold px-2 py-0.2 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                       {ipo1.type}
                     </span>
                     <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{getComputedStatus(ipo1)}</span>
@@ -4801,7 +4814,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
         {/* IPO 2 Card */}
         <div className="md:col-span-5 bg-panel border border-slate-200 dark:border-white/5 rounded-3xl p-5 shadow-sm space-y-3 relative">
           <div className="flex justify-between items-center">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-450 dark:text-slate-500">SELECT IPO 2</span>
+            <span className="text-[11px] font-bold text-slate-450 dark:text-slate-500">Select IPO 2</span>
             {ipo2 && onOpen && (
               <button onClick={() => onOpen(ipo2)} className="text-[10px] text-[#1c9bda] hover:underline font-bold flex items-center gap-1 cursor-pointer bg-transparent border-0">
                 Details <ExternalLink size={10} />
@@ -4819,7 +4832,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-slate-800 dark:text-white truncate">{ipo2.company}</p>
                   <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                    <span className="text-[9px] uppercase tracking-wide font-extrabold px-2 py-0.2 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                    <span className="text-[11px] font-semibold px-2 py-0.2 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                       {ipo2.type}
                     </span>
                     <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{getComputedStatus(ipo2)}</span>
@@ -4844,7 +4857,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-panel border border-line rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl space-y-4 p-5 max-h-[85vh] flex flex-col">
             <div className="flex justify-between items-center pb-2 border-b border-line">
-              <h3 className="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">Select IPO 1 ({market})</h3>
+              <h3 className="text-sm font-bold text-slate-800 dark:text-white">Select IPO 1 ({market})</h3>
               <button onClick={() => setModalOpen1(false)} className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer bg-transparent border-0">
                 <X size={18} />
               </button>
@@ -4891,7 +4904,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-panel border border-line rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl space-y-4 p-5 max-h-[85vh] flex flex-col">
             <div className="flex justify-between items-center pb-2 border-b border-line">
-              <h3 className="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider">Select IPO 2 ({market})</h3>
+              <h3 className="text-sm font-bold text-slate-800 dark:text-white">Select IPO 2 ({market})</h3>
               <button onClick={() => setModalOpen2(false)} className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer bg-transparent border-0">
                 <X size={18} />
               </button>
@@ -4939,7 +4952,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
         <div className="bg-panel border border-slate-200 dark:border-white/5 rounded-3xl overflow-hidden shadow-sm dark:shadow-xl">
           {/* Header Card Summary */}
           <div className="grid grid-cols-3 border-b border-line bg-slate-50/50 dark:bg-white/[0.02] p-4 items-center">
-            <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               Metric Comparison
             </div>
 
@@ -4948,10 +4961,10 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
               <CompanyAvatar name={ipo1.company} logoUrl={ipo1.logoUrl} size={44} website={ipo1.website} />
               <p className="text-xs font-bold text-slate-800 dark:text-white leading-tight">{ipo1.company}</p>
               <div className="flex items-center gap-1 flex-wrap justify-center">
-                <span className="text-[9px] uppercase tracking-wide font-extrabold px-1.5 py-0.2 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                <span className="text-[11px] font-semibold px-1.5 py-0.2 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                   {ipo1.type}
                 </span>
-                <span className="text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400">{getComputedStatus(ipo1)}</span>
+                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{getComputedStatus(ipo1)}</span>
               </div>
             </div>
 
@@ -4960,10 +4973,10 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
               <CompanyAvatar name={ipo2.company} logoUrl={ipo2.logoUrl} size={44} website={ipo2.website} />
               <p className="text-xs font-bold text-slate-800 dark:text-white leading-tight">{ipo2.company}</p>
               <div className="flex items-center gap-1 flex-wrap justify-center">
-                <span className="text-[9px] uppercase tracking-wide font-extrabold px-1.5 py-0.2 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                <span className="text-[11px] font-semibold px-1.5 py-0.2 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                   {ipo2.type}
                 </span>
-                <span className="text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400">{getComputedStatus(ipo2)}</span>
+                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{getComputedStatus(ipo2)}</span>
               </div>
             </div>
           </div>
@@ -5240,7 +5253,7 @@ function SubscriptionDetailsList({ ipo, dark }) {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </div>
-        <p className="text-slate-500 dark:text-slate-400 font-semibold text-xs tracking-wide uppercase">Subscription Metrics</p>
+        <p className="text-slate-500 dark:text-slate-400 font-semibold text-xs">Subscription Metrics</p>
         <p className="text-slate-400 dark:text-slate-500 text-xs mt-1.5 font-medium">
           Subscription data will be available once the IPO opens for bidding.
         </p>
@@ -5251,7 +5264,7 @@ function SubscriptionDetailsList({ ipo, dark }) {
   if (!ipo.sub) {
     return (
       <div className="bg-slate-50/50 dark:bg-white/[0.015] rounded-3xl p-6 border border-line shadow-inner text-sm text-center py-8">
-        <p className="text-slate-500 dark:text-slate-400 font-semibold text-xs tracking-wide uppercase">Subscription Metrics</p>
+        <p className="text-slate-500 dark:text-slate-400 font-semibold text-xs">Subscription Metrics</p>
         <p className="text-slate-400 dark:text-slate-500 text-xs mt-1.5 font-medium italic">
           Subscription data not available yet.
         </p>
@@ -5272,7 +5285,7 @@ function SubscriptionDetailsList({ ipo, dark }) {
       // For Overall, QIB, NII: show share subscription only
       return (
         <div key={label} className="flex justify-between items-center py-2.5 border-b border-line last:border-0">
-          <span className="text-slate-500 dark:text-slate-400 font-semibold text-xs tracking-wide uppercase">{label}</span>
+          <span className="text-slate-500 dark:text-slate-400 font-semibold text-xs">{label}</span>
           <span className="font-mono font-bold text-slate-855 dark:text-white text-sm">{formatSub(sharesSub)}</span>
         </div>
       );
@@ -5304,9 +5317,9 @@ function SubscriptionDetailsList({ ipo, dark }) {
     if (!hasShares && !hasApps) {
       return (
         <div key={label} className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-2.5 border-b border-line last:border-0 gap-1">
-          <span className="text-slate-500 dark:text-slate-400 font-semibold text-xs tracking-wide uppercase">{label}</span>
+          <span className="text-slate-500 dark:text-slate-400 font-semibold text-xs">{label}</span>
           <div className="flex flex-wrap items-center sm:justify-end gap-2 text-right">
-            <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 uppercase tracking-wider">
+            <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">
               Pending
             </span>
             <span className="text-[11px] text-slate-400 dark:text-slate-550 font-medium italic">
@@ -5319,7 +5332,7 @@ function SubscriptionDetailsList({ ipo, dark }) {
 
     return (
       <div key={label} className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-2.5 border-b border-line last:border-0 gap-1">
-        <span className="text-slate-500 dark:text-slate-400 font-semibold text-xs tracking-wide uppercase">{label}</span>
+        <span className="text-slate-500 dark:text-slate-400 font-semibold text-xs">{label}</span>
         <div className="flex flex-wrap items-center sm:justify-end gap-1.5 text-right">
           {hasShares && (
             <span className="font-mono font-bold text-slate-855 dark:text-white text-sm">
@@ -5337,7 +5350,7 @@ function SubscriptionDetailsList({ ipo, dark }) {
             </>
           )}
           {!showFinalOdds && (
-            <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 uppercase tracking-wider">
+            <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
               Live
             </span>
           )}
@@ -5397,7 +5410,7 @@ function SubscriptionDetailsList({ ipo, dark }) {
       : "text-slate-700 dark:text-slate-200";
     lines.push(
       <div key="Market Demand" className="flex justify-between items-center py-2.5 border-b border-line last:border-0">
-        <span className="text-slate-600 dark:text-slate-300 font-bold text-xs tracking-wide uppercase">Market Demand</span>
+        <span className="text-slate-600 dark:text-slate-300 font-bold text-xs">Market Demand</span>
         <span className={`font-mono font-black text-[15px] tabular-nums flex items-center gap-1.5 ${gmpTone}`}>
           <span>{isPos ? "+" : ""}{isNeg ? "-" : ""}{isNeg ? rupee(Math.abs(gmpVal)) : rupee(gmpVal)}</span>
           {gmpPct != null && (
@@ -5415,7 +5428,7 @@ function SubscriptionDetailsList({ ipo, dark }) {
   if (estListing !== undefined && estListing !== null) {
     lines.push(
       <div key="EstListing" className="flex justify-between items-center py-2.5 border-b border-line last:border-0">
-        <span className="text-slate-500 dark:text-slate-400 font-semibold text-xs tracking-wide uppercase font-semibold">Estimated Listing Price</span>
+        <span className="text-slate-500 dark:text-slate-400 font-semibold text-xs font-semibold">Estimated Listing Price</span>
         <span className="font-mono font-bold text-slate-850 dark:text-white text-sm">{rupee(estListing)}</span>
       </div>
     );
@@ -5867,7 +5880,7 @@ function FamilyPanManagerModal({ isOpen, onClose, familyPans, dark }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Relationship / Tag</label>
+                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Relationship / Tag</label>
                 <select
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
@@ -5886,7 +5899,7 @@ function FamilyPanManagerModal({ isOpen, onClose, familyPans, dark }) {
 
               {label === "Custom" && (
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Custom Label</label>
+                  <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Custom Label</label>
                   <input
                     type="text"
                     value={customLabel}
@@ -5898,7 +5911,7 @@ function FamilyPanManagerModal({ isOpen, onClose, familyPans, dark }) {
               )}
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Full Name (Optional)</label>
+                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Full Name (Optional)</label>
                 <input
                   type="text"
                   value={name}
@@ -5909,7 +5922,7 @@ function FamilyPanManagerModal({ isOpen, onClose, familyPans, dark }) {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">
+                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
                   PAN Number <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -5921,12 +5934,12 @@ function FamilyPanManagerModal({ isOpen, onClose, familyPans, dark }) {
                     setError("");
                   }}
                   placeholder="ABCDE1234F"
-                  className="w-full bg-panel border border-line rounded-xl px-3 py-2 text-xs font-mono font-bold tracking-wider text-slate-800 dark:text-white outline-none uppercase"
+                  className="w-full bg-panel border border-line rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-800 dark:text-white outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">
+                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
                   Demat / BOID (Optional)
                 </label>
                 <input
@@ -6217,7 +6230,7 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-lg font-bold text-slate-850 dark:text-white tracking-tight break-words" title={ipo.company}>{ipo.company}</h2>
-                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                   {ipo.type || "Mainboard"}
                 </span>
               </div>
@@ -6292,7 +6305,7 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
                         placeholder="Enter Code"
                         value={captchaAnswer}
                         onChange={(e) => setCaptchaAnswer(e.target.value)}
-                        className="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-panel text-xs font-mono font-bold tracking-widest uppercase w-36 focus:outline-none focus:border-[#1c9bda]"
+                        className="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-panel text-xs font-mono font-bold w-36 focus:outline-none focus:border-[#1c9bda]"
                         maxLength={6}
                       />
                       <span className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -6357,15 +6370,15 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
               {/* Quick Metrics Bar */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-line text-center">
-                  <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Applications Checked</span>
+                  <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 block">Applications Checked</span>
                   <span className="text-lg font-black text-slate-800 dark:text-white mt-0.5 block">{totalApplied}</span>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-emerald-500/5 dark:bg-emerald-500/10 border border-emerald-500/20 text-center">
-                  <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">Lots Allotted</span>
+                  <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 block">Lots Allotted</span>
                   <span className="text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5 block">{totalAllottedLots}</span>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/20 text-center">
-                  <span className="text-[10px] font-bold text-[#1c9bda] dark:text-[#52b1e4] uppercase tracking-wider block">Est. Listing Gain</span>
+                  <span className="text-[11px] font-bold text-[#1c9bda] dark:text-[#52b1e4] block">Est. Listing Gain</span>
                   <span className="text-lg font-black text-slate-800 dark:text-white mt-0.5 block">
                     {totalEstProfit > 0 ? `+${rupee(totalEstProfit)}` : "—"}
                   </span>
@@ -6464,27 +6477,27 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
                               </button>
 
                               {isAllotted && (
-                                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                                   ALLOTTED
                                 </span>
                               )}
                               {isNotAllotted && (
-                                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">
+                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">
                                   NOT ALLOTTED
                                 </span>
                               )}
                               {isNotAnnounced && (
-                                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                                   NOT ANNOUNCED YET
                                 </span>
                               )}
                               {isNotApplied && (
-                                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/30">
+                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/30">
                                   DID NOT APPLY
                                 </span>
                               )}
                               {isNotChecked && (
-                                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-400 border border-slate-300 dark:border-white/10">
+                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-400 border border-slate-300 dark:border-white/10">
                                   NOT CHECKED
                                 </span>
                               )}
@@ -6634,15 +6647,15 @@ const AllotmentCard = React.memo(function AllotmentCard({ ipo, onOpen, dark, tod
               {ipo.company}
             </h3>
             <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-              <span className="text-[9px] uppercase tracking-wide font-extrabold px-2 py-0.5 rounded-full" style={{ background: ss.bg, color: ss.color, border: `1px solid ${ss.border}` }}>
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ background: ss.bg, color: ss.color, border: `1px solid ${ss.border}` }}>
                 {status}
               </span>
               {ipo.type === "SME" ? (
-                <span className="text-[9px] uppercase tracking-wide font-extrabold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/25">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/25">
                   SME
                 </span>
               ) : (
-                <span className="text-[9px] uppercase tracking-wide font-extrabold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">
                   Mainboard
                 </span>
               )}
@@ -6741,7 +6754,7 @@ const AllotmentTab = React.memo(function AllotmentTab({ query, onOpen, watchlist
       result = result.filter(
         (ipo) =>
           ipo.company.toLowerCase().includes(q) ||
-          ipo.sector.toLowerCase().includes(q) ||
+          (ipo.sector || "").toLowerCase().includes(q) ||
           ipo.name.toLowerCase().includes(q)
       );
     }
@@ -7080,7 +7093,7 @@ const SubscriptionsTab = React.memo(function SubscriptionsTab({ dark, query, tic
                     <div className="min-w-0">
                       <p className="text-sm font-bold tracking-tight leading-snug text-slate-800 dark:text-white truncate">{ipo.company}</p>
                       <span
-                        className="text-[9px] font-bold uppercase px-2 py-0.5 rounded tracking-wider mt-1 inline-block"
+                        className="text-[11px] font-bold px-2 py-0.5 rounded mt-1 inline-block"
                         style={{
                           background: ipo.type === "Mainboard" ? "rgba(28,155,218,0.12)" : "rgba(139,92,246,0.12)",
                           color: ipo.type === "Mainboard" ? BRAND.blue : "#8b5cf6"
@@ -7180,7 +7193,7 @@ const FinancialsTab = React.memo(function FinancialsTab({ onOpen, dark, query, t
         border: dark ? "1px solid rgba(255,255,255,0.07)" : "1px solid rgba(0,0,0,0.05)"
       }}
     >
-      <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: dark ? "#64748b" : "#8EA1B7" }}>{label}</span>
+      <span className="text-[11px] font-semibold" style={{ color: dark ? "#64748b" : "#8EA1B7" }}>{label}</span>
       <span
         className="text-sm font-bold font-mono mt-1"
         style={{ color: isNA ? (dark ? "#475569" : "#8EA1B7") : (dark ? "#f1f5f9" : "#1e293b") }}
@@ -7253,7 +7266,7 @@ const FinancialsTab = React.memo(function FinancialsTab({ onOpen, dark, query, t
                 <div>
                   <p className="text-sm font-bold tracking-tight leading-snug" style={{ color: dark ? "#ffffff" : "#1e293b" }}>{ipo.company}</p>
                   <span
-                    className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded tracking-wider mt-0.5 inline-block"
+                    className="text-[11px] font-bold px-1.5 py-0.5 rounded mt-0.5 inline-block"
                     style={{
                       background: ipo.type === "Mainboard" ? "rgba(28,155,218,0.12)" : "rgba(139,92,246,0.12)",
                       color: ipo.type === "Mainboard" ? BRAND.blue : "#8b5cf6"
@@ -7281,7 +7294,7 @@ const FinancialsTab = React.memo(function FinancialsTab({ onOpen, dark, query, t
               {ipo.finMeta && (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="mt-2.5 p-2 rounded-xl border flex items-center justify-between text-[9px] font-mono tracking-wider uppercase"
+                  className="mt-2.5 p-2 rounded-xl border flex items-center justify-between text-[11px] font-mono"
                   style={{
                     background: dark ? "rgba(28,155,218,0.04)" : "rgba(28,155,218,0.02)",
                     borderColor: dark ? "rgba(28,155,218,0.1)" : "rgba(28,155,218,0.06)",
@@ -7399,7 +7412,7 @@ const DocumentsTab = React.memo(function DocumentsTab({ onOpen, query, tick }) {
             <div>
               <span className="text-sm text-slate-700 dark:text-slate-200 font-medium block leading-snug">{ipo.company}</span>
               <span
-                className="text-[9px] font-bold uppercase px-1 py-0.5 rounded tracking-wider mt-0.5 inline-block"
+                className="text-[11px] font-bold px-1 py-0.5 rounded mt-0.5 inline-block"
                 style={{
                   background: ipo.type === "Mainboard" ? "rgba(28,155,218,0.12)" : "rgba(139,92,246,0.12)",
                   color: ipo.type === "Mainboard" ? BRAND.blue : "#8b5cf6"
@@ -7598,7 +7611,7 @@ const DematTab = React.memo(function DematTab({ dark }) {
 
               {/* Key Features */}
               <div className="space-y-3 mb-6">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Key Benefits</p>
+                <p className="text-[11px] font-bold text-slate-400 dark:text-slate-500">Key Benefits</p>
                 <ul className="space-y-2">
                   {broker.features.map((feat) => (
                     <li key={feat} className="text-xs flex gap-2 text-slate-600 dark:text-slate-350">
@@ -7669,7 +7682,7 @@ const StatCard = React.memo(function StatCard({ icon: Icon, label, value, tint, 
         <div>
           <p className="text-3xl font-extrabold text-slate-850 dark:text-[#F8FAFC] font-mono tracking-tight leading-none">{value}</p>
           <p className="text-xs text-slate-500 dark:text-[#B8C5D6] mt-1.5 font-semibold tracking-wide">{label}</p>
-          {clickable && <p className="text-[9px] text-slate-400 dark:text-[#6F849C] mt-1 tracking-wider uppercase">View all →</p>}
+          {clickable && <p className="text-[11px] text-slate-400 dark:text-[#6F849C] mt-1">View all →</p>}
         </div>
         <div className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110" style={{ background: tint }}>
           <Icon size={18} color="#ffffff" strokeWidth={2.2} />
@@ -8170,6 +8183,14 @@ export default function App() {
     } catch { /* not set yet, or storage unavailable */ }
   }, []);
 
+  // Warm the lazily-loaded Forex desk once the browser is idle.
+  useEffect(() => {
+    const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 2500));
+    const cancel = window.cancelIdleCallback || clearTimeout;
+    const id = idle(() => { loadForex().catch(() => {}); });
+    return () => cancel(id);
+  }, []);
+
   const syncNow = useCallback(async (url) => {
     const target = url ?? dataUrl;
     if (!target) return;
@@ -8183,7 +8204,9 @@ export default function App() {
   // Real-time live sync: 60-sec auto-poll + instant re-sync on tab focus / visibility change
   useEffect(() => {
     if (dataUrl) syncNow(dataUrl);
-    const periodic = setInterval(() => { syncNow(); setTick((t) => t + 1); }, 60 * 1000);
+    // Statuses (Open → Closed at the cut-off, etc.) depend on the clock, so drop the
+    // cached list every minute even when the data itself has not changed.
+    const periodic = setInterval(() => { invalidateLiveIposCache(); syncNow(); setTick((t) => t + 1); }, 60 * 1000);
 
     const handleFocusOrVisible = () => {
       if (document.visibilityState === "visible") {
@@ -8192,7 +8215,11 @@ export default function App() {
           .then((res) => res.json())
           .then((data) => {
             if (Array.isArray(data) && data.length > 0) {
-              IPOS_BASE = data;
+              IPOS_BASE = data.map(ipo => ({
+                ...ipo,
+                company: cleanCompanyName(ipo.company || ipo.name),
+                name: cleanCompanyName(ipo.name || ipo.company)
+              }));
               invalidateLiveIposCache();
               setTick((t) => t + 1);
             }
@@ -8211,62 +8238,7 @@ export default function App() {
     };
   }, [dataUrl, syncNow]);
 
-  // Real-time ticking price simulation for listed IPOs
-  useEffect(() => {
-    // Populate baseline prices for any listed IPOs that have a currentPrice
-    const initPrices = () => {
-      const listed = getLiveIPOS().filter((i) => i.status === "Listed" && i.currentPrice);
-      listed.forEach((i) => {
-        if (!_realtimePrices[i.id]) {
-          _realtimePrices[i.id] = {
-            price: i.currentPrice,
-            prevPrice: i.currentPrice,
-            lastTick: null,
-            tickTime: 0
-          };
-        }
-      });
-    };
-
-    initPrices();
-
-    const interval = setInterval(() => {
-      initPrices(); // Ensure newly loaded live overlays also register baseline prices
-      const listed = getLiveIPOS().filter((i) => i.status === "Listed" && i.currentPrice);
-      if (listed.length === 0) return;
-
-      // Select 1 to 2 random listed companies to update their prices
-      const count = Math.floor(Math.random() * 2) + 1;
-      let didChange = false;
-
-      for (let j = 0; j < count; j++) {
-        const item = listed[Math.floor(Math.random() * listed.length)];
-        const data = _realtimePrices[item.id];
-        if (!data) continue;
-
-        // Fluctuates within [-0.25%, +0.25%] range
-        const pct = (Math.random() * 0.5 - 0.25) / 100;
-        const newPrice = Math.round((data.price * (1 + pct)) * 100) / 100;
-
-        if (newPrice !== data.price && newPrice > 0) {
-          _realtimePrices[item.id] = {
-            price: newPrice,
-            prevPrice: data.price,
-            lastTick: newPrice > data.price ? "up" : "down",
-            tickTime: Date.now()
-          };
-          didChange = true;
-          invalidateLiveIposCache();
-        }
-      }
-
-      if (didChange) {
-        setTick((t) => t + 1);
-      }
-    }, 4500); // Ticks every 4.5 seconds
-
-    return () => clearInterval(interval);
-  }, []);
+  // (Removed: simulated ±0.25% price ticks on listed IPOs — prices shown are the last scraped values.)
 
   const saveDataUrl = async (url) => {
     setDataUrl(url);
@@ -8393,13 +8365,13 @@ export default function App() {
           <img src="/logo.png" alt="Calm Capital Logo" className="w-16 h-16 object-contain rounded-2xl shadow-[0_0_30px_rgba(28,155,218,0.3)] animate-spin-slow" />
           <div className="space-y-1 animate-pulse">
             <h1 className="text-2xl font-bold tracking-tight">Calm Capital</h1>
-            <p className="text-xs font-semibold tracking-widest text-slate-400 uppercase">Designed by Discipline</p>
+            <p className="text-xs font-semibold text-slate-400">Designed by Discipline</p>
           </div>
           <div className="flex flex-col items-center space-y-2 pt-4">
             <div className="w-48 h-1 bg-slate-850 rounded-full overflow-hidden relative">
               <div className="absolute top-0 bottom-0 left-0 bg-blue-500 rounded-full animate-loading-bar" style={{ width: "30%" }}></div>
             </div>
-            <p className="text-[11px] font-medium text-slate-500 tracking-wider uppercase">Loading IPO Intelligence...</p>
+            <p className="text-[11px] font-medium text-slate-500">Loading IPO Intelligence...</p>
           </div>
         </div>
         <style>{`
@@ -8547,7 +8519,7 @@ export default function App() {
                 <img src="/logo.png" alt="Calm Capital Logo" className="w-9 h-9 object-contain rounded-xl" />
                 <div className="flex flex-col">
                   <p className="text-sm font-bold tracking-tight leading-tight" style={{ color: dark ? "#F8FAFC" : "#1e293b" }}>Calm Capital</p>
-                  <p className="text-[10px] font-semibold tracking-wider uppercase mt-0.5" style={{ color: dark ? "#8EA1B7" : "#64748b" }}>Designed by Discipline</p>
+                  <p className="text-[11px] font-semibold mt-0.5" style={{ color: dark ? "#8EA1B7" : "#64748b" }}>Designed by Discipline</p>
                 </div>
               </div>
               <button onClick={() => setSidebarOpen(false)} className="text-slate-400 hover:text-slate-600 transition-colors p-1 hover:bg-black/5 rounded-lg mt-0.5">
@@ -8587,9 +8559,9 @@ export default function App() {
             <nav className="mt-2 space-y-1 flex-1 overflow-y-auto">
               {mainSection === "ipos" ? (
                 <>
-                  <div className="px-3 pt-1 pb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-subtle flex items-center justify-between">
+                  <div className="px-3 pt-1 pb-2 text-[11px] font-semibold tracking-[0.08em] text-subtle flex items-center justify-between">
                     <span>IPO Intelligence (14)</span>
-                    <span className="text-[9px] font-mono text-emerald-500">LIVE</span>
+                    <span className="text-[9px] font-mono text-emerald-500">Live</span>
                   </div>
                   {IPO_NAV.map((n) => {
                     const isActive = tab === n.id && !selected;
@@ -8642,9 +8614,9 @@ export default function App() {
                 </>
               ) : (
                 <>
-                  <div className="px-3 pt-1 pb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-subtle flex items-center justify-between">
+                  <div className="px-3 pt-1 pb-2 text-[11px] font-semibold tracking-[0.08em] text-subtle flex items-center justify-between">
                     <span>Global Forex Desk (3)</span>
-                    <span className="text-[9px] font-mono text-teal-400">INSTITUTIONAL</span>
+                    <span className="text-[9px] font-mono text-teal-400">Institutional</span>
                   </div>
                   {FOREX_NAV.map((n) => {
                     const isActive = tab === "forex" && forexSubTab === n.id;
@@ -9112,7 +9084,7 @@ export default function App() {
                   <div className="relative z-10 grid md:grid-cols-12 gap-6 lg:gap-8 items-center">
                     {/* Left Column: Heading and Tagline */}
                     <div className="md:col-span-7 space-y-4 text-left">
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black tracking-wider uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 shadow-sm">
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 shadow-sm">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                         Designed by Discipline
                       </div>
@@ -9239,10 +9211,10 @@ export default function App() {
                             <div className="w-7 h-7 rounded-lg bg-teal-50 dark:bg-teal-500/10 flex items-center justify-center text-teal-600 dark:text-teal-400">
                               <TrendingUp size={15} />
                             </div>
-                            <h3 className="text-sm font-bold text-[#0B1F33] dark:text-white uppercase tracking-wide">
+                            <h3 className="text-sm font-bold text-[#0B1F33] dark:text-white">
                               LIVE MARKET DEMAND
                             </h3>
-                            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold tracking-wider uppercase">
+                            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
                               <span className="relative flex h-1.5 w-1.5">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
@@ -9577,7 +9549,7 @@ export default function App() {
                   
                   return (
                     <div className="rounded-2xl p-5 border border-slate-205 dark:border-white/5 bg-[#1c9bda]/5 dark:bg-[#1c9bda]/10 shadow-inner space-y-2">
-                      <div className="flex items-center gap-1.5 text-[#1c9bda] dark:text-[#52b1e4] text-[10px] font-bold uppercase tracking-wider">
+                      <div className="flex items-center gap-1.5 text-[#1c9bda] dark:text-[#52b1e4] text-[11px] font-bold">
                         <Sparkles size={12} /> Quick Answer
                       </div>
                       <h4 className="text-xs font-black text-slate-850 dark:text-white">
@@ -9919,6 +9891,7 @@ export default function App() {
             {tab === "watchlist" && <WatchlistTab watchlist={watchlist} onOpen={handleSelectIpo} dark={dark} query={query} />}
             {tab === "demat" && <DematTab dark={dark} />}
             {tab === "forex" && (
+              <React.Suspense fallback={<SectionSkeleton />}>
               <ForexSection
                 dark={dark}
                 initialSubTab={forexSubTab}
@@ -9927,6 +9900,7 @@ export default function App() {
                   try { localStorage.setItem("calmcapital-forex-subtab", st); } catch { /* ignore */ }
                 }}
               />
+              </React.Suspense>
             )}
             {AI_ASSISTANT_ENABLED && tab === "ai" && <div className="glass rounded-2xl p-5"><AssistantPane embedded tick={tick} /></div>}
             {tab === "about" && <AboutPage navigateToTab={navigateToTab} />}
@@ -10000,7 +9974,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
             <img src="/logo.png" alt="Calm Capital Logo" className="w-9 h-9 object-contain rounded-xl" />
             <div>
               <p className="text-base font-bold tracking-tight text-[#102A43] dark:text-white leading-tight">Calm Capital</p>
-              <p className="text-[10px] font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase mt-0.5">Designed by Discipline</p>
+              <p className="text-[11px] font-bold text-slate-400 dark:text-slate-500 mt-0.5">Designed by Discipline</p>
             </div>
           </div>
           <p className="leading-relaxed text-[#52667A] dark:text-slate-400 text-[15px]">
@@ -10045,7 +10019,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
 
         {/* Product Column */}
         <div className="col-span-2 space-y-3">
-          <h4 className="font-bold text-[#102A43] dark:text-white uppercase tracking-wider text-xs">Product</h4>
+          <h4 className="font-bold text-[#102A43] dark:text-white text-xs">Product</h4>
           <ul className="space-y-2.5 p-0 m-0 list-none text-[14px]">
             {[
               { label: "Open IPOs", tabId: "open" },
@@ -10065,7 +10039,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
 
         {/* Tools Column */}
         <div className="col-span-2 space-y-3">
-          <h4 className="font-bold text-[#102A43] dark:text-white uppercase tracking-wider text-xs">Tools</h4>
+          <h4 className="font-bold text-[#102A43] dark:text-white text-xs">Tools</h4>
           <ul className="space-y-2.5 p-0 m-0 list-none text-[14px]">
             {[
               { label: "Live Market Demand", tabId: "gmp" },
@@ -10086,7 +10060,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
 
         {/* Research Column */}
         <div className="col-span-2 space-y-3">
-          <h4 className="font-bold text-[#102A43] dark:text-white uppercase tracking-wider text-xs">Research</h4>
+          <h4 className="font-bold text-[#102A43] dark:text-white text-xs">Research</h4>
           <ul className="space-y-2.5 p-0 m-0 list-none text-[14px]">
             {[
               { label: "DRHP / RHP", tabId: "docs" },
@@ -10105,7 +10079,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
 
         {/* Information Column */}
         <div className="col-span-2 space-y-3">
-          <h4 className="font-bold text-[#102A43] dark:text-white uppercase tracking-wider text-xs">Information</h4>
+          <h4 className="font-bold text-[#102A43] dark:text-white text-xs">Information</h4>
           <ul className="space-y-2.5 p-0 m-0 list-none text-[14px]">
             {[
               { label: "About Calm Capital", tabId: "about" },
@@ -10126,7 +10100,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
 
       {/* Connect With Us */}
       <div className="mt-8 pt-6 border-t" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
-        <h4 className="font-bold text-[#102A43] dark:text-white uppercase tracking-wider text-xs mb-4">Connect With Us</h4>
+        <h4 className="font-bold text-[#102A43] dark:text-white text-xs mb-4">Connect With Us</h4>
         <div className="flex items-center gap-3">
           {/* Instagram */}
           <a
@@ -10166,7 +10140,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <h4 className="text-xs font-black uppercase tracking-wider text-[#102A43] dark:text-white">
+            <h4 className="text-xs font-semibold text-[#102A43] dark:text-white">
               Institutional Google Sign-In &amp; Privacy Framework
             </h4>
           </div>
@@ -10270,7 +10244,7 @@ function AboutPage({ navigateToTab }) {
     <div className="space-y-8 max-w-4xl mx-auto py-2">
       {/* Hero Banner */}
       <div className="relative rounded-3xl overflow-hidden glass border border-slate-205 dark:border-white/5 p-8 md:p-10 text-center space-y-4">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-[#1c9bda]/10 text-[#1c9bda] dark:bg-[#1c9bda]/20 dark:text-[#52b1e4] mx-auto">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#1c9bda]/10 text-[#1c9bda] dark:bg-[#1c9bda]/20 dark:text-[#52b1e4] mx-auto">
           Designed by Discipline
         </div>
         <h1 className="text-3xl md:text-4xl font-black text-slate-855 dark:text-white tracking-tight leading-tight">
@@ -10581,7 +10555,7 @@ function DisclaimerPage({ onBack }) {
       
       <div className="text-[15px] leading-relaxed text-slate-655 dark:text-slate-350 space-y-6">
         <div className="p-4 bg-amber-500/5 border border-amber-500/20 rounded-2xl">
-          <p className="font-bold text-amber-800 dark:text-amber-400 flex items-center gap-1.5 text-sm uppercase tracking-wide">
+          <p className="font-bold text-amber-800 dark:text-amber-400 flex items-center gap-1.5 text-sm">
             <AlertTriangle size={15} /> SEBI Regulatory Status Disclosure
           </p>
           <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-semibold">
@@ -10589,7 +10563,7 @@ function DisclaimerPage({ onBack }) {
           </p>
         </div>
         <div className="p-4 bg-blue-500/5 border border-blue-500/20 rounded-2xl">
-          <p className="font-bold text-blue-800 dark:text-blue-400 flex items-center gap-1.5 text-sm uppercase tracking-wide">
+          <p className="font-bold text-blue-800 dark:text-blue-400 flex items-center gap-1.5 text-sm">
             <Globe size={15} /> Global Forex &amp; Macro Regulatory Warning
           </p>
           <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-semibold">

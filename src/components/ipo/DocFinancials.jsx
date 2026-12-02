@@ -97,7 +97,7 @@ export default function DocFinancials({ ipo }) {
 
       {/* Latest full financial year */}
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
+        <p className="text-[11px] font-bold text-slate-400 dark:text-slate-500 mb-2">
           Latest full year · {latestLabel}
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -106,7 +106,7 @@ export default function DocFinancials({ ipo }) {
               key={c.label}
               className="bg-slate-50/50 dark:bg-white/[0.01] rounded-2xl p-3 border border-line"
             >
-              <span className="text-slate-400 dark:text-slate-500 block text-[10px] font-bold uppercase tracking-wider">
+              <span className="text-slate-400 dark:text-slate-500 block text-[11px] font-bold">
                 {c.label}
               </span>
               <span

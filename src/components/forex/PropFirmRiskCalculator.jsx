@@ -110,7 +110,7 @@ export default function PropFirmRiskCalculator({ onClose, dark }) {
 
       {/* Account Tier Presets (Starting from $5K) */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">
+        <span className="text-[11px] font-bold text-slate-400 mr-1">
           Account Tier:
         </span>
         {FUNDED_PRESETS.map((p) => (
@@ -133,7 +133,7 @@ export default function PropFirmRiskCalculator({ onClose, dark }) {
         
         {/* Instrument */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+          <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
             Instrument
           </label>
           <select
@@ -151,7 +151,7 @@ export default function PropFirmRiskCalculator({ onClose, dark }) {
 
         {/* Account Balance */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+          <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
             Account Balance ($)
           </label>
           <div className="relative">
@@ -168,7 +168,7 @@ export default function PropFirmRiskCalculator({ onClose, dark }) {
         {/* Risk Percentage */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400">
               Planned Risk %
             </label>
             <span className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded ${
@@ -209,7 +209,7 @@ export default function PropFirmRiskCalculator({ onClose, dark }) {
 
         {/* Stop Loss in Pips */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+          <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">
             Stop Loss (Pips)
           </label>
           <input
@@ -253,7 +253,7 @@ export default function PropFirmRiskCalculator({ onClose, dark }) {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-line">
         
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <span className="text-[11px] font-bold text-slate-400">
             Amount at Risk
           </span>
           <p className="text-xl font-black font-mono text-rose-500 mt-0.5">
@@ -263,7 +263,7 @@ export default function PropFirmRiskCalculator({ onClose, dark }) {
         </div>
 
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+          <span className="text-[11px] font-bold text-teal-600 dark:text-teal-400">
             Recommended Volume
           </span>
           <p className="text-2xl font-black font-mono text-teal-600 dark:text-teal-400 mt-0.5">
@@ -273,7 +273,7 @@ export default function PropFirmRiskCalculator({ onClose, dark }) {
         </div>
 
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <span className="text-[11px] font-bold text-slate-400">
             Pip Value
           </span>
           <p className="text-xl font-black font-mono text-slate-900 dark:text-white mt-0.5">
@@ -283,7 +283,7 @@ export default function PropFirmRiskCalculator({ onClose, dark }) {
         </div>
 
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-500">
+          <span className="text-[11px] font-bold text-emerald-500">
             Target Return ({targetRr}:1 R:R)
           </span>
           <p className="text-xl font-black font-mono text-emerald-500 mt-0.5">

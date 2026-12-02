@@ -261,7 +261,7 @@ export default function ForexNewsTab({ dark }) {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-3xl bg-panel border border-line shadow-sm">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
               Live Feed
             </span>
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -292,7 +292,7 @@ export default function ForexNewsTab({ dark }) {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         <div className="p-4 rounded-2xl bg-panel border border-line shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
               Total Releases
             </span>
             <Calendar className="w-4 h-4 text-slate-400" />
@@ -311,7 +311,7 @@ export default function ForexNewsTab({ dark }) {
             }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-rose-500 dark:text-rose-400 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-[11px] font-bold text-rose-500 dark:text-rose-400 flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
               High Impact
             </span>
@@ -331,7 +331,7 @@ export default function ForexNewsTab({ dark }) {
             }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-amber-500 dark:text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-[11px] font-bold text-amber-500 dark:text-amber-400 flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-amber-500" />
               Medium Impact
             </span>
@@ -351,7 +351,7 @@ export default function ForexNewsTab({ dark }) {
             }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-slate-400" />
               Low Impact
             </span>
@@ -367,7 +367,7 @@ export default function ForexNewsTab({ dark }) {
       {/* Currency Selector Pills */}
       <div className="p-4 rounded-2xl bg-panel border border-line shadow-sm space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
+          <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
             Filter by Currency
           </span>
           <span className="text-[11px] text-slate-400 font-semibold">
@@ -456,7 +456,7 @@ export default function ForexNewsTab({ dark }) {
         <div className="p-4 md:p-5 border-b border-line flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <Globe className="w-4 h-4 text-[#1c9bda]" />
-            <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-white">
+            <span className="text-xs font-semibold text-slate-800 dark:text-white">
               Economic Calendar Releases ({filteredEvents.length})
             </span>
           </div>
@@ -525,7 +525,7 @@ export default function ForexNewsTab({ dark }) {
 
                       {/* Impact Pill */}
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border flex items-center gap-1.5 ${impactCfg.badge}`}
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border flex items-center gap-1.5 ${impactCfg.badge}`}
                       >
                         <span className={`w-1.5 h-1.5 rounded-full ${impactCfg.dot}`} />
                         {ev.impact}
@@ -548,13 +548,13 @@ export default function ForexNewsTab({ dark }) {
                     <div className="flex items-center gap-4 shrink-0">
                       <div className="grid grid-cols-2 gap-3 text-right">
                         <div>
-                          <p className="text-[10px] text-slate-400 uppercase font-semibold">Forecast</p>
+                          <p className="text-[11px] text-slate-400 font-semibold">Forecast</p>
                           <p className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">
                             {ev.forecast || "--"}
                           </p>
                         </div>
                         <div>
-                          <p className="text-[10px] text-slate-400 uppercase font-semibold">Previous</p>
+                          <p className="text-[11px] text-slate-400 font-semibold">Previous</p>
                           <p className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400">
                             {ev.previous || "--"}
                           </p>
@@ -574,7 +574,7 @@ export default function ForexNewsTab({ dark }) {
                   {isExpanded && (
                     <div className="mt-3.5 pt-3.5 border-t border-line text-xs text-slate-600 dark:text-slate-300 grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50/50 dark:bg-white/[0.01] p-3 rounded-xl">
                       <div>
-                        <span className="text-[10px] font-bold text-slate-400 uppercase">Currency Pair Exposure</span>
+                        <span className="text-[11px] font-bold text-slate-400">Currency Pair Exposure</span>
                         <p className="font-semibold text-slate-900 dark:text-white mt-0.5">
                           {ev.country === "USD"
                             ? "EUR/USD, GBP/USD, USD/JPY, USD/CAD"
@@ -588,13 +588,13 @@ export default function ForexNewsTab({ dark }) {
                         </p>
                       </div>
                       <div>
-                        <span className="text-[10px] font-bold text-slate-400 uppercase">Macro Definition</span>
+                        <span className="text-[11px] font-bold text-slate-400">Macro Definition</span>
                         <p className="font-medium mt-0.5">
                           {ev.title} measures changes in underlying economic conditions and guides central bank rate expectations.
                         </p>
                       </div>
                       <div>
-                        <span className="text-[10px] font-bold text-slate-400 uppercase">Trading Guidance</span>
+                        <span className="text-[11px] font-bold text-slate-400">Trading Guidance</span>
                         <p className="font-medium text-amber-600 dark:text-amber-400 mt-0.5">
                           {ev.impact === "High"
                             ? "Expect wide spreads and slippage during release. Consider reducing position size or waiting 15m post-data."
