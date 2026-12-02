@@ -13,6 +13,7 @@ import {
 import PropFirmRiskCalculator from "./PropFirmRiskCalculator";
 import { mergeJournals, sameJournal } from "./journalSync.js";
 import ResponsiveModal from "../ui/ResponsiveModal.jsx";
+import JournalAnalytics, { PnlCalendar, money } from "./JournalAnalytics.jsx";
 import { useAuth } from "../../auth.jsx";
 import {
   saveUserForexJournal,
@@ -724,54 +725,6 @@ export default function ForexJournalTab({ dark }) {
     ? ((stats.totalPnl / activeAccountObj.startingBalance) * 100).toFixed(1)
     : "0.0";
 
-  // Equity Curve Data (Anchored to Real Deposited Capital)
-  const equityCurveData = useMemo(() => {
-    const baseBalance = activeAccountObj?.startingBalance || 0;
-    let runningEquity = baseBalance;
-    const sorted = [...accountTrades].sort((a, b) => new Date(a.date) - new Date(b.date));
-    return [
-      { trade: "Deposit", pnl: baseBalance, date: "" },
-      ...sorted.map((t, idx) => {
-        runningEquity += parseFloat(t.pnl) || 0;
-        return {
-          trade: `#${idx + 1} ${t.pair}`,
-          pnl: runningEquity,
-          date: t.date?.split("T")[0] || ""
-        };
-      })
-    ];
-  }, [accountTrades, activeAccountObj]);
-
-  // Monthly Calendar Heatmap Grid Generation (November 2026)
-  const calendarData = useMemo(() => {
-    const days = [];
-    for (let day = 1; day <= 30; day++) {
-      const dateStr = `2026-11-${String(day).padStart(2, "0")}`;
-      const dayTrades = accountTrades.filter((t) => t.date && t.date.startsWith(dateStr));
-      const dayPnl = dayTrades.reduce((acc, t) => acc + (parseFloat(t.pnl) || 0), 0);
-      days.push({
-        day,
-        dateStr,
-        trades: dayTrades,
-        count: dayTrades.length,
-        pnl: dayPnl,
-        status: dayTrades.length === 0 ? "NONE" : dayPnl > 0 ? "PROFIT" : dayPnl < 0 ? "LOSS" : "BREAKEVEN"
-      });
-    }
-    return days;
-  }, [accountTrades]);
-
-  // Session Breakdown
-  const sessionStats = useMemo(() => {
-    return SESSIONS.map((sess) => {
-      const sessTrades = accountTrades.filter((t) => t.session === sess);
-      const wins = sessTrades.filter((t) => t.status === "WIN").length;
-      const winRate = sessTrades.length > 0 ? Math.round((wins / sessTrades.length) * 100) : 0;
-      const pnl = sessTrades.reduce((acc, t) => acc + (parseFloat(t.pnl) || 0), 0);
-      return { session: sess, count: sessTrades.length, winRate, pnl };
-    });
-  }, [accountTrades]);
-
   // Filtered Trades for Table
   const filteredTrades = useMemo(() => {
     return accountTrades.filter((t) => {
@@ -783,7 +736,8 @@ export default function ForexJournalTab({ dark }) {
         const mPair = t.pair?.toLowerCase().includes(q);
         const mStrat = t.strategy?.toLowerCase().includes(q);
         const mNotes = t.notes?.toLowerCase().includes(q);
-        if (!mPair && !mStrat && !mNotes) return false;
+        const mDate = (t.date || "").startsWith(q);
+        if (!mPair && !mStrat && !mNotes && !mDate) return false;
       }
       return true;
     });
@@ -1248,13 +1202,14 @@ export default function ForexJournalTab({ dark }) {
         </button>
       </div>
 
-      {/* Primary Executive KPI Ribbon (With Real Account Capital & Live Equity) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-
-        <div className="p-4 rounded-2xl bg-panel border border-line shadow-sm relative group">
-          <div className="flex items-center justify-between">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Initial Capital</p>
-            {selectedAccount !== "ALL" && (
+      {/* KPI row */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px rounded-2xl bg-line border border-line overflow-hidden">
+        {[
+          {
+            label: "Starting balance",
+            value: money(activeAccountObj.startingBalance || 0),
+            sub: activeAccountObj.name,
+            action: selectedAccount !== "ALL" && (
               <button
                 type="button"
                 onClick={() => {
@@ -1264,169 +1219,57 @@ export default function ForexJournalTab({ dark }) {
                   setAccFormType(activeAccountObj.type || "Real / Live");
                   setAccountModalOpen(true);
                 }}
-                className="text-[10px] font-bold text-[#1c9bda] hover:underline cursor-pointer flex items-center gap-1"
-                title="Edit Starting Deposit"
+                className="text-[11px] font-medium text-brand hover:underline cursor-pointer flex items-center gap-1"
+                title="Edit starting balance"
               >
-                <Edit2 size={10} />
-                <span>Edit</span>
+                <Edit2 size={11} /> Edit
               </button>
-            )}
+            ),
+          },
+          {
+            label: "Equity",
+            value: money(liveEquity),
+            sub: <span className={stats.totalPnl > 0 ? "text-up" : stats.totalPnl < 0 ? "text-down" : ""}>{Number(growthRoiPct) > 0 ? "+" : ""}{String(growthRoiPct).replace("-", "−")}% return</span>,
+          },
+          {
+            label: "Net P&L",
+            value: <span className={stats.totalPnl > 0 ? "text-up" : stats.totalPnl < 0 ? "text-down" : ""}>{money(stats.totalPnl, { sign: true })}</span>,
+            sub: `${stats.totalPips > 0 ? "+" : ""}${(Math.round(stats.totalPips * 10) / 10).toLocaleString("en-US")} pips`.replace("-", "−"),
+          },
+          {
+            label: "Win rate",
+            value: `${stats.winRate}%`,
+            sub: `${stats.winCount}W · ${stats.lossCount}L · ${stats.beCount}BE`,
+          },
+          {
+            label: "Trades",
+            value: stats.total,
+            sub: `${stats.closedCount} closed · ${stats.total - stats.closedCount} open`,
+          },
+          {
+            label: "Profit factor",
+            value: stats.profitFactor === "MAX" ? "∞" : stats.profitFactor,
+            sub: `Avg planned R:R 1:${stats.avgRR}`,
+          },
+        ].map((k) => (
+          <div key={k.label} className="p-4 min-w-0 bg-panel">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs text-muted">{k.label}</p>
+              {k.action}
+            </div>
+            <p className="font-display text-xl sm:text-2xl font-semibold text-ink mt-1 tabular-nums truncate">{k.value}</p>
+            <p className="text-[11px] text-subtle mt-0.5 truncate">{k.sub}</p>
           </div>
-          <p className="text-2xl font-black font-mono mt-1 text-slate-900 dark:text-white">
-            ${(activeAccountObj.startingBalance || 0).toLocaleString()}
-          </p>
-          <span className="text-[10px] text-slate-400 font-mono">
-            {activeAccountObj.name}
-          </span>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-panel border border-teal-500/30 shadow-sm">
-          <p className="text-[10px] font-black text-teal-600 dark:text-teal-400 uppercase tracking-wider">Current Equity</p>
-          <p className="text-2xl font-black font-mono mt-1 text-slate-900 dark:text-white">
-            ${liveEquity.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-          </p>
-          <span className={`text-[10px] font-mono font-bold ${stats.totalPnl >= 0 ? "text-emerald-500" : "text-rose-500"}`}>
-            {growthRoiPct >= 0 ? "+" : ""}{growthRoiPct}% Net ROI
-          </span>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-panel border border-line shadow-sm">
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Net Realized P&amp;L</p>
-          <p
-            className={`text-2xl font-black font-mono mt-1 ${stats.totalPnl >= 0 ? "text-emerald-500" : "text-rose-500"
-              }`}
-          >
-            {stats.totalPnl >= 0 ? "+" : ""}${stats.totalPnl.toLocaleString()}
-          </p>
-          <span className="text-[10px] text-slate-400 font-mono">
-            {stats.totalPips >= 0 ? "+" : ""}{stats.totalPips} pips
-          </span>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-panel border border-line shadow-sm">
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Win Rate</p>
-          <p className="text-2xl font-black font-mono text-teal-600 dark:text-teal-400 mt-1">
-            {stats.winRate}%
-          </p>
-          <span className="text-[10px] text-slate-400">
-            {stats.winCount}W / {stats.lossCount}L / {stats.beCount}BE
-          </span>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-panel border border-line shadow-sm">
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Total Trades</p>
-          <p className="text-2xl font-black font-mono text-slate-900 dark:text-white mt-1">
-            {stats.total}
-          </p>
-          <span className="text-[10px] text-slate-400 font-mono">{stats.closedCount} Closed</span>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-panel border border-line shadow-sm">
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Profit Factor</p>
-          <p className="text-2xl font-black font-mono text-slate-900 dark:text-white mt-1">
-            {stats.profitFactor}
-          </p>
-          <span className="text-[10px] text-slate-400">Planned R:R 1 : {stats.avgRR}</span>
-        </div>
+        ))}
       </div>
 
-      {/* Cumulative Equity Growth Chart */}
-      <div className="p-6 rounded-3xl bg-panel border border-line shadow-sm space-y-4">
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-2">
-        <TrendingUp className="w-4 h-4 text-teal-500" />
-        <span className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
-          Cumulative Equity Growth Curve ($)
-        </span>
-      </div>
-      <span className="text-[11px] font-mono text-slate-400">
-        {accountTrades.length} Trades Executed
-      </span>
-    </div>
-
-    {accountTrades.length === 0 ? (
-      <div className="h-60 w-full rounded-2xl border border-dashed border-line flex flex-col items-center justify-center p-6 text-center space-y-3 bg-slate-50/50 dark:bg-white/[0.01]">
-        <div className="w-12 h-12 rounded-2xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-600 dark:text-teal-400">
-          <TrendingUp className="w-6 h-6" />
-        </div>
-        <div className="space-y-1">
-          <h4 className="text-sm font-black text-slate-900 dark:text-white">
-            No Trades Logged Yet
-          </h4>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
-            Starting Capital: <strong>${(activeAccountObj?.startingBalance || 0).toLocaleString()} USD</strong>. Your real performance curve will automatically graph here as you log executions.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={handleOpenAddModal}
-          className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm border-0"
-        >
-          <PlusCircle className="w-3.5 h-3.5 text-teal-400 dark:text-teal-600" />
-          <span>+ Log First Trade</span>
-        </button>
-      </div>
-    ) : (
-      <div className="h-60 w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={equityCurveData}>
-            <defs>
-              <linearGradient id="calmEquityGlow" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#14b8a6" stopOpacity={0.35} />
-                <stop offset="95%" stopColor="#14b8a6" stopOpacity={0.0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke={dark ? "#ffffff10" : "#00000010"} />
-            <XAxis dataKey="trade" stroke={dark ? "#64748b" : "#94a3b8"} fontSize={10} />
-            <YAxis stroke={dark ? "#64748b" : "#94a3b8"} fontSize={10} tickFormatter={(v) => `$${v}`} />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: dark ? "#0F172A" : "#FFFFFF",
-                borderColor: dark ? "#334155" : "#E2E8F0",
-                borderRadius: "12px",
-                fontSize: "12px"
-              }}
-            />
-            <Area
-              type="monotone"
-              dataKey="pnl"
-              stroke="#14b8a6"
-              strokeWidth={3}
-              fillOpacity={1}
-              fill="url(#calmEquityGlow)"
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
-    )}
-  </div>
-
-  {/* Session Analytics Matrix */ }
-  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-    {sessionStats.map((s) => (
-      <div
-        key={s.session}
-        className="p-4 rounded-2xl bg-panel border border-line shadow-sm"
-      >
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-            {s.session}
-          </span>
-          <span className="text-[10px] font-mono font-bold text-slate-500">
-            {s.count} trades
-          </span>
-        </div>
-        <div className="mt-2 flex items-baseline justify-between">
-          <span className={`text-lg font-black font-mono ${s.pnl >= 0 ? "text-emerald-500" : "text-rose-500"}`}>
-            {s.pnl >= 0 ? "+" : ""}${s.pnl}
-          </span>
-          <span className="text-xs font-mono text-teal-600 dark:text-teal-400 font-bold">
-            {s.winRate}% Win
-          </span>
-        </div>
-      </div>
-    ))}
-  </div>
+      {/* Analytics: equity & drawdown, performance stats, breakdowns */}
+      <JournalAnalytics
+        trades={accountTrades}
+        startingBalance={activeAccountObj?.startingBalance || 0}
+        dark={dark}
+        onAddTrade={handleOpenAddModal}
+      />
 
   {/* View Switcher: Table vs Calendar Heatmap */ }
   <div className="flex items-center justify-between">
@@ -1456,70 +1299,19 @@ export default function ForexJournalTab({ dark }) {
     </span>
   </div>
 
-  {/* MONTHLY CALENDAR HEATMAP VIEW */ }
+  {/* MONTHLY P&L CALENDAR */ }
   {
     activeViewMode === "CALENDAR" && (
-      <div className="p-6 rounded-3xl bg-panel border border-line shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            <CalendarIcon className="w-4 h-4 text-teal-500" />
-            <span>November 2026 — Daily P&amp;L Grid</span>
-          </h3>
-          <span className="text-xs font-mono text-emerald-500 font-bold">
-            Month Total: +${stats.totalPnl.toLocaleString()}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-7 gap-2 text-center text-[10px] font-bold text-slate-400 uppercase tracking-wider pb-2 border-b border-line">
-          <div>Sun</div>
-          <div>Mon</div>
-          <div>Tue</div>
-          <div>Wed</div>
-          <div>Thu</div>
-          <div>Fri</div>
-          <div>Sat</div>
-        </div>
-
-        <div className="grid grid-cols-7 gap-2">
-          {calendarData.map((d) => (
-            <div
-              key={d.day}
-              className={`p-2.5 rounded-xl border min-h-[72px] flex flex-col justify-between transition-all ${d.status === "PROFIT"
-                ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 shadow-sm shadow-emerald-500/10"
-                : d.status === "LOSS"
-                  ? "bg-rose-500/10 border-rose-500/40 text-rose-600 dark:text-rose-400 shadow-sm shadow-rose-500/10"
-                  : d.status === "BREAKEVEN"
-                    ? "bg-slate-500/10 border-slate-400/40 text-slate-400"
-                    : "bg-slate-50/50 dark:bg-white/[0.02] border-line text-slate-400"
-                }`}
-            >
-              <div className="flex items-center justify-between text-[11px] font-bold">
-                <span>{d.day}</span>
-                {d.count > 0 && (
-                  <span className="text-[9px] px-1 rounded bg-black/10 dark:bg-white/10 font-mono">
-                    {d.count}t
-                  </span>
-                )}
-              </div>
-
-              {d.count > 0 ? (
-                <div className="mt-1 text-right">
-                  <span className="text-xs font-black font-mono block">
-                    {d.pnl >= 0 ? "+" : ""}${d.pnl}
-                  </span>
-                  <span className="text-[9px] opacity-75 font-sans block truncate">
-                    {d.trades[0]?.pair}
-                  </span>
-                </div>
-              ) : (
-                <div className="text-[10px] text-slate-300 dark:text-slate-600 text-center py-2">
-                  —
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
+      <PnlCalendar
+        trades={accountTrades}
+        onSelectDay={(day) => {
+          setFilterPair("ALL");
+          setFilterStatus("ALL");
+          setFilterSession("ALL");
+          setSearchQuery(day);
+          setActiveViewMode("TABLE");
+        }}
+      />
     )
   }
 
@@ -1536,7 +1328,7 @@ export default function ForexJournalTab({ dark }) {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by pair, strategy, notes..."
+              placeholder="Search pair, strategy, notes or date (YYYY-MM-DD)"
               className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-panel border border-line text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-teal-500 transition-all"
             />
           </div>
