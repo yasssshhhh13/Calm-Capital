@@ -56,8 +56,8 @@ export default function TradingViewTickerTape({ dark }) {
   }, [dark]);
 
   return (
-    <div className="w-full rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#071324] shadow-sm">
-      <div className="flex items-center justify-between px-3 py-1.5 border-b border-slate-100 dark:border-white/5 bg-slate-50/60 dark:bg-white/[0.02]">
+    <div className="w-full rounded-2xl overflow-hidden border border-line bg-panel shadow-sm">
+      <div className="flex items-center justify-between px-3 py-1.5 border-b border-line bg-slate-50/60 dark:bg-white/[0.02]">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           <span className="text-[10px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">

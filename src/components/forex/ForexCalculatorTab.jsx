@@ -140,7 +140,7 @@ function SearchableInstrumentSelector({ selectedId, onSelect, label = "Trading A
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search symbol or market (e.g. Gold, XAU, US30, EUR)..."
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#1c9bda]/40 placeholder:text-slate-400"
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-line text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#1c9bda]/40 placeholder:text-slate-400"
             />
           </div>
 
@@ -422,7 +422,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
     <div className="space-y-6">
       
       {/* 1. Header Banner & Mode Selector */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm relative overflow-hidden">
+      <div className="p-6 sm:p-8 rounded-3xl bg-panel border border-line shadow-sm relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
@@ -437,7 +437,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
 
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
               Forex Profit &amp;{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 via-[#1c9bda] to-blue-600 dark:from-teal-400 dark:via-cyan-300 dark:to-blue-400">
+              <span className="text-brand">
                 Position Size Calculator
               </span>
             </h2>
@@ -448,13 +448,13 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
           </div>
 
           {/* Clean 2-Way Tab Switcher (Actually toggles distinct calculators) */}
-          <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shrink-0 self-start md:self-auto">
+          <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-100 dark:bg-white/5 border border-line shrink-0 self-start md:self-auto">
             <button
               type="button"
               onClick={() => setActiveTab("profit")}
               className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === "profit"
-                  ? "bg-white dark:bg-panel text-slate-900 dark:text-white shadow-sm border border-slate-200/80 dark:border-white/10"
+                  ? "bg-panel text-slate-900 dark:text-white shadow-sm border border-line"
                   : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
               }`}
             >
@@ -467,7 +467,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
               onClick={() => setActiveTab("position_size")}
               className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
                 activeTab === "position_size"
-                  ? "bg-white dark:bg-panel text-slate-900 dark:text-white shadow-sm border border-slate-200/80 dark:border-white/10"
+                  ? "bg-panel text-slate-900 dark:text-white shadow-sm border border-line"
                   : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
               }`}
             >
@@ -485,9 +485,9 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-in fade-in duration-200">
           
           {/* LEFT: Input Form (Pair, Volume, Direction, Open, Close) */}
-          <div className="lg:col-span-7 p-6 sm:p-7 rounded-3xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm space-y-6">
+          <div className="lg:col-span-7 p-6 sm:p-7 rounded-3xl bg-panel border border-line shadow-sm space-y-6">
             
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/5 pb-3">
+            <div className="flex items-center justify-between border-b border-line pb-3">
               <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-white flex items-center gap-2">
                 <Calculator className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                 <span>Trade Parameters</span>
@@ -513,7 +513,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
                   Direction
                 </label>
-                <div className="flex items-center p-1 rounded-2xl bg-slate-100 dark:bg-[#071324] border border-slate-200/80 dark:border-white/10">
+                <div className="flex items-center p-1 rounded-2xl bg-slate-100 dark:bg-[#071324] border border-line">
                   <button
                     type="button"
                     onClick={() => handleToggleProfitDirection("BUY")}
@@ -598,7 +598,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
                     const next = Math.max(0.01, Number((current - step).toFixed(2)));
                     setProfitLots(String(next));
                   }}
-                  className="w-12 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-white font-black text-xl flex items-center justify-center border border-slate-200/80 dark:border-white/10 cursor-pointer select-none active:scale-95 transition-all shrink-0 shadow-xs"
+                  className="w-12 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-white font-black text-xl flex items-center justify-center border border-line cursor-pointer select-none active:scale-95 transition-all shrink-0 shadow-xs"
                   title="Decrease lots"
                 >
                   −
@@ -637,7 +637,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
                     const next = Number((current + step).toFixed(2));
                     setProfitLots(String(next));
                   }}
-                  className="w-12 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-white font-black text-xl flex items-center justify-center border border-slate-200/80 dark:border-white/10 cursor-pointer select-none active:scale-95 transition-all shrink-0 shadow-xs"
+                  className="w-12 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-white font-black text-xl flex items-center justify-center border border-line cursor-pointer select-none active:scale-95 transition-all shrink-0 shadow-xs"
                   title="Increase lots"
                 >
                   +
@@ -698,7 +698,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
                       setOpenPrice(String(inst.defaultPrice));
                     }
                   }}
-                  className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-[#071324] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40"
+                  className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-[#071324] border border-line text-slate-900 dark:text-white font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40"
                 />
                 <span className="text-[10px] text-slate-400 font-mono block">
                   Current Market Rate: {(liveRates && liveRates[inst.symbol]) || inst.defaultPrice}
@@ -725,7 +725,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
                       setClosePrice(String(inst.currentPrice));
                     }
                   }}
-                  className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-[#071324] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40"
+                  className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-[#071324] border border-line text-slate-900 dark:text-white font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40"
                 />
                 <span className={`text-[10px] font-mono block font-bold ${profitResults.isProfit ? "text-emerald-500" : "text-rose-500"}`}>
                   Move: {profitResults.isProfit ? "+" : ""}{profitResults.pipsMoved} pips ({profitResults.pointDiff} points)
@@ -734,7 +734,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
             </div>
 
             {/* Quick Price Bump Buttons */}
-            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-100 dark:border-white/5 flex items-center justify-between gap-2 flex-wrap text-xs">
+            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-line flex items-center justify-between gap-2 flex-wrap text-xs">
               <span className="text-slate-500 text-[11px] font-medium">Quick Close Adjust:</span>
               <div className="flex gap-1.5">
                 {[10, 25, 50, 100].map((p) => (
@@ -748,7 +748,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
                         String(Number((profitDirection === "BUY" ? base + move : base - move).toFixed(inst.pipDigits)))
                       );
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-300 font-mono text-[10px] font-bold hover:border-teal-500 transition-colors"
+                    className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 border border-line text-slate-700 dark:text-slate-300 font-mono text-[10px] font-bold hover:border-teal-500 transition-colors"
                   >
                     +{p} pips
                   </button>
@@ -848,7 +848,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
                 <button
                   type="button"
                   onClick={onNavigateJournal}
-                  className="w-full mt-4 py-3 rounded-xl bg-gradient-to-r from-teal-500 to-[#1c9bda] hover:brightness-110 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-teal-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
+                  className="w-full mt-4 py-3 rounded-xl bg-brand hover:bg-brand/90 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-teal-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
                 >
                   <BookOpen className="w-4 h-4" />
                   <span>Log Setup to Trading Journal</span>
@@ -859,12 +859,12 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
             </div>
 
             {/* Formula Explainer Card */}
-            <div className="p-5 rounded-3xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 text-xs text-slate-600 dark:text-slate-400 space-y-2">
+            <div className="p-5 rounded-3xl bg-panel border border-line text-xs text-slate-600 dark:text-slate-400 space-y-2">
               <span className="font-bold text-slate-800 dark:text-white flex items-center gap-1.5 text-xs">
                 <Info className="w-4 h-4 text-[#1c9bda]" />
                 <span>How Profit is Calculated:</span>
               </span>
-              <p className="text-[11px] leading-relaxed font-mono bg-slate-50 dark:bg-white/[0.03] p-2.5 rounded-xl border border-slate-100 dark:border-white/5">
+              <p className="text-[11px] leading-relaxed font-mono bg-slate-50 dark:bg-white/[0.03] p-2.5 rounded-xl border border-line">
                 Profit = (Close Price − Open Price) × Lots × Contract Size
               </p>
               <p className="text-[11px] text-slate-500 leading-relaxed">
@@ -884,9 +884,9 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-in fade-in duration-200">
           
           {/* LEFT: Position Sizing Input Form */}
-          <div className="lg:col-span-7 p-6 sm:p-7 rounded-3xl bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-sm space-y-6">
+          <div className="lg:col-span-7 p-6 sm:p-7 rounded-3xl bg-panel border border-line shadow-sm space-y-6">
             
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/5 pb-3">
+            <div className="flex items-center justify-between border-b border-line pb-3">
               <span className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-white flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-[#1c9bda]" />
                 <span>Position Sizing &amp; Capital Protection</span>
@@ -938,7 +938,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
                   onBlur={() => {
                     if (!posBalance || parseFloat(posBalance) <= 0) setPosBalance("10000");
                   }}
-                  className="w-full pl-8 pr-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-[#071324] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40"
+                  className="w-full pl-8 pr-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-[#071324] border border-line text-slate-900 dark:text-white font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40"
                   placeholder="Enter custom account balance..."
                 />
               </div>
@@ -982,7 +982,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
                       const val = parseFloat(e.target.value);
                       setPosRiskPercent(isNaN(val) ? 0.5 : Math.max(0.05, Math.min(100, Math.round(val * 100) / 100)));
                     }}
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#071324] border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-white font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40"
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#071324] border border-line text-slate-900 dark:text-white font-mono text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500/40"
                     placeholder="Enter custom risk %..."
                   />
                   <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-mono font-bold text-slate-400">%</span>
@@ -1192,7 +1192,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
                 <button
                   type="button"
                   onClick={onNavigateJournal}
-                  className="w-full mt-3 py-3 rounded-xl bg-gradient-to-r from-teal-500 to-[#1c9bda] hover:brightness-110 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-teal-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
+                  className="w-full mt-3 py-3 rounded-xl bg-brand hover:bg-brand/90 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-teal-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
                 >
                   <BookOpen className="w-4 h-4" />
                   <span>Execute in Discipline Journal</span>

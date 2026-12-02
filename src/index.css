@@ -255,13 +255,15 @@ html.dark aside nav a.text-\[\#1c9bda\] svg {
   color: var(--cc-blue-bright) !important;
 }
 
-html.dark aside button {
+/* Inactive sidebar buttons only — the active section pill (text-white) and the
+   active nav item (text-brand) keep their own colours. */
+html.dark aside button:not(.text-white):not(.text-brand) {
   color: var(--dm-text-3) !important;
 }
 
 /* ── Header ─────────────────────────────────────────────────────────────── */
 html.dark header {
-  background: rgba(13, 21, 36, 0.94) !important;
+  background: rgb(var(--cc-canvas) / 0.82) !important;
   border-bottom-color: var(--dm-border) !important;
 }
 
@@ -963,3 +965,31 @@ html.dark {
   *::-webkit-scrollbar-thumb:hover { background-color: rgb(var(--cc-subtle) / 0.5); }
   *::-webkit-scrollbar-track { background: transparent; }
 }
+
+/* ═══ Stage 3: calmer, broker-grade typography & surfaces ═══ */
+/* 900-weight "font-black" shouts; brokers use 600–700. */
+.font-black { font-weight: 700 !important; }
+.font-extrabold { font-weight: 700 !important; }
+/* Small-caps labels: a touch less letter-spacing reads more refined. */
+.tracking-wider { letter-spacing: 0.045em !important; }
+.tracking-widest { letter-spacing: 0.07em !important; }
+/* Pulsing only for tiny status dots, never for cards, badges or banners. */
+.animate-pulse:not(.rounded-full) { animation: none !important; }
+.animate-pulse.rounded-full:not([class*="w-1"]):not([class*="w-2"]):not([class*="h-1"]):not([class*="h-2"]) { animation: none !important; }
+
+/* Data tables: hairline rows, quiet headers, subtle row hover (Kite/TradingView). */
+main table { border-collapse: collapse; }
+main table thead th {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: rgb(var(--cc-subtle));
+}
+main table tbody tr { transition: background-color 0.12s ease; }
+main table tbody tr:hover { background-color: rgb(var(--cc-panel-2)); }
+main table td, main table th { border-color: rgb(var(--cc-line)) !important; }
+
+/* Third-party iframes (TradingView): keep their colour scheme matched so the
+   browser doesn't paint an opaque white backdrop behind transparent widgets. */
+.tradingview-widget-container,
+.tradingview-widget-container iframe { color-scheme: light; }

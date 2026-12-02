@@ -68,7 +68,7 @@ export default function ResponsiveModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
-        className={`w-full ${maxWidth} flex flex-col bg-white dark:bg-panel border border-slate-200/80 dark:border-white/10 shadow-2xl rounded-t-3xl sm:rounded-3xl cc-modal-panel`}
+        className={`w-full ${maxWidth} flex flex-col bg-panel border border-line shadow-2xl rounded-t-3xl sm:rounded-3xl cc-modal-panel`}
         style={{ maxHeight: Math.round(viewportH * (viewportH < 640 ? 0.94 : 0.9)) }}
       >
         {/* Grab handle (phones) */}
@@ -111,7 +111,7 @@ export default function ResponsiveModal({
         {/* Footer */}
         {footer && (
           <div
-            className="shrink-0 px-5 sm:px-7 pt-3 border-t border-slate-100 dark:border-white/10 bg-white dark:bg-panel rounded-b-none sm:rounded-b-3xl"
+            className="shrink-0 px-5 sm:px-7 pt-3 border-t border-slate-100 dark:border-white/10 bg-panel rounded-b-none sm:rounded-b-3xl"
             style={{ paddingBottom: "max(0.875rem, env(safe-area-inset-bottom))" }}
           >
             {footer}

@@ -85,14 +85,14 @@ export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
       onClick={handleSafeClose}
     >
       <div
-        className="bg-white dark:bg-canvas border border-slate-200 dark:border-white/10 rounded-3xl w-full max-w-md flex flex-col shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] overflow-hidden animate-in zoom-in-95 duration-200"
+        className="bg-white dark:bg-canvas border border-line rounded-3xl w-full max-w-md flex flex-col shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] overflow-hidden animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Premium Modal Header */}
-        <div className="p-6 pb-4 border-b border-slate-100 dark:border-white/5 flex items-center justify-between bg-gradient-to-b from-slate-50/50 dark:from-white/[0.02] to-transparent">
+        <div className="p-6 pb-4 border-b border-line flex items-center justify-between bg-gradient-to-b from-slate-50/50 dark:from-white/[0.02] to-transparent">
           <div className="flex items-center gap-3">
             <div className="relative">
-              <img src="/logo.png" alt="Calm Capital" className="w-10 h-10 object-contain rounded-2xl p-1 bg-white dark:bg-white/5 border border-slate-200/80 dark:border-white/10 shadow-sm" />
+              <img src="/logo.png" alt="Calm Capital" className="w-10 h-10 object-contain rounded-2xl p-1 bg-white dark:bg-white/5 border border-line shadow-sm" />
               <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-canvas" />
             </div>
             <div>
@@ -155,19 +155,19 @@ export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
 
             {/* Unlocked Capabilities */}
             <div className="space-y-2 max-w-sm mx-auto text-left relative z-10">
-              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 flex items-center gap-3 text-xs text-slate-700 dark:text-slate-300 font-semibold shadow-sm">
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-line flex items-center gap-3 text-xs text-slate-700 dark:text-slate-300 font-semibold shadow-sm">
                 <div className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
                   <Check size={13} strokeWidth={3} />
                 </div>
                 <span>Family PAN Vault synced to cloud</span>
               </div>
-              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 flex items-center gap-3 text-xs text-slate-700 dark:text-slate-300 font-semibold shadow-sm">
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-line flex items-center gap-3 text-xs text-slate-700 dark:text-slate-300 font-semibold shadow-sm">
                 <div className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
                   <Check size={13} strokeWidth={3} />
                 </div>
                 <span>Private Discipline Trading Journal activated</span>
               </div>
-              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 flex items-center gap-3 text-xs text-slate-700 dark:text-slate-300 font-semibold shadow-sm">
+              <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-line flex items-center gap-3 text-xs text-slate-700 dark:text-slate-300 font-semibold shadow-sm">
                 <div className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
                   <Check size={13} strokeWidth={3} />
                 </div>
@@ -180,7 +180,7 @@ export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
               <button
                 type="button"
                 onClick={handleSafeClose}
-                className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-[#1c9bda] text-white font-black text-xs shadow-xl shadow-teal-500/25 hover:opacity-95 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
+                className="w-full py-3.5 px-6 rounded-2xl bg-brand hover:bg-brand/90 text-white font-black text-xs shadow-xl shadow-teal-500/25 hover:opacity-95 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
               >
                 <span>Launch Your Trading Desk</span>
                 <ArrowRight size={14} />
@@ -209,7 +209,7 @@ export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
 
             {/* Hero Branding */}
             <div className="text-center space-y-2 py-1">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#1c9bda]/15 via-teal-500/15 to-emerald-500/15 border border-teal-500/30 flex items-center justify-center mx-auto shadow-sm">
+              <div className="w-14 h-14 rounded-2xl bg-brand/10 border border-teal-500/30 flex items-center justify-center mx-auto shadow-sm">
                 <svg className="w-7 h-7" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                   <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
@@ -289,7 +289,7 @@ export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
             )}
 
             {/* Institutional Trust & Feature Highlights */}
-            <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-white/5">
+            <div className="space-y-2.5 pt-2 border-t border-line">
               <div className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300">
                 <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
                 <span className="font-semibold">Unlocks Private Discipline Trading Journal &amp; Analytics</span>
@@ -307,7 +307,7 @@ export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
         )}
 
         {/* Transparent Terms & Privacy Policy Link */}
-        <div className="p-4 px-6 bg-slate-50 dark:bg-white/[0.02] border-t border-slate-100 dark:border-white/5 text-center">
+        <div className="p-4 px-6 bg-slate-50 dark:bg-white/[0.02] border-t border-line text-center">
           <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
             By continuing with Google, you agree to Calm Capital's{" "}
             <button

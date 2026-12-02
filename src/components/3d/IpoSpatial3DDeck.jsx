@@ -73,7 +73,7 @@ export default function IpoSpatial3DDeck({ ipos = [], dark, onSelectIpo }) {
       onMouseLeave={() => setIsHovered(false)}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      className="relative w-full rounded-3xl p-6 md:p-8 bg-gradient-to-b from-white/90 via-slate-50/70 to-white/90 dark:from-panel dark:via-[#070D18] dark:to-[#040812] border border-slate-200/80 dark:border-white/10 shadow-xl overflow-hidden select-none"
+      className="relative w-full rounded-3xl p-6 md:p-8 bg-gradient-to-b from-white/90 via-slate-50/70 to-white/90 dark:from-panel dark:via-[#070D18] dark:to-[#040812] border border-line shadow-xl overflow-hidden select-none"
     >
       {/* Background Ambient Glow & Grid */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-500/10 via-transparent to-transparent pointer-events-none" />
@@ -103,14 +103,14 @@ export default function IpoSpatial3DDeck({ ipos = [], dark, onSelectIpo }) {
         <div className="flex items-center gap-2">
           <button
             onClick={handlePrev}
-            className="w-9 h-9 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-white flex items-center justify-center hover:bg-slate-100 dark:hover:bg-white/10 transition-all cursor-pointer shadow-sm"
+            className="w-9 h-9 rounded-xl bg-white dark:bg-white/5 border border-line text-slate-700 dark:text-white flex items-center justify-center hover:bg-slate-100 dark:hover:bg-white/10 transition-all cursor-pointer shadow-sm"
             aria-label="Previous IPO"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             onClick={handleNext}
-            className="w-9 h-9 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-white flex items-center justify-center hover:bg-slate-100 dark:hover:bg-white/10 transition-all cursor-pointer shadow-sm"
+            className="w-9 h-9 rounded-xl bg-white dark:bg-white/5 border border-line text-slate-700 dark:text-white flex items-center justify-center hover:bg-slate-100 dark:hover:bg-white/10 transition-all cursor-pointer shadow-sm"
             aria-label="Next IPO"
           >
             <ChevronRight className="w-4 h-4" />
@@ -140,7 +140,7 @@ export default function IpoSpatial3DDeck({ ipos = [], dark, onSelectIpo }) {
                 className={`absolute inset-0 rounded-2xl p-5 border transition-all duration-300 flex flex-col justify-between cursor-pointer select-none [backface-visibility:hidden] ${
                   isCurrent
                     ? "bg-white/95 dark:bg-panel/95 border-[#1c9bda]/60 dark:border-[#38bdf8]/60 shadow-2xl shadow-[#1c9bda]/20 scale-102"
-                    : "bg-white/80 dark:bg-[#0B1524]/85 border-slate-200/80 dark:border-white/10 shadow-lg opacity-70 hover:opacity-95"
+                    : "bg-white/80 dark:bg-[#0B1524]/85 border-line shadow-lg opacity-70 hover:opacity-95"
                 } backdrop-blur-xl`}
                 style={{
                   transform: `rotateY(${cardAngle}deg) translateZ(${radius}px)`
@@ -181,7 +181,7 @@ export default function IpoSpatial3DDeck({ ipos = [], dark, onSelectIpo }) {
                 </div>
 
                 {/* Card Middle: GMP & Issue Size Highlight */}
-                <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.03] border border-slate-100 dark:border-white/5 space-y-1.5">
+                <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-white/[0.03] border border-line space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-[10px] font-bold uppercase text-slate-400">Current Market Demand</span>
                     <span

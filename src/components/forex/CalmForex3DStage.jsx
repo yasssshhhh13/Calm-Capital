@@ -151,7 +151,7 @@ const DesktopKinetic3DOrbit = memo(function DesktopKinetic3DOrbit({ selectedCurr
       {/* Middle Counter-Rotating Ring */}
       <div
         ref={innerRingRef}
-        className="absolute inset-6 rounded-full border border-slate-200 dark:border-white/10 pointer-events-none"
+        className="absolute inset-6 rounded-full border border-line pointer-events-none"
         style={{
           transform: "rotateX(62deg) rotateZ(0deg)",
           backfaceVisibility: "hidden"
@@ -221,7 +221,7 @@ const DesktopKinetic3DOrbit = memo(function DesktopKinetic3DOrbit({ selectedCurr
 function MobileCurrencyMatrix({ selectedCurrency, onSelectCurrency, currencies = INITIAL_TRADING_PAIRS }) {
   return (
     <div className="w-full space-y-3 pt-2">
-      <div className="flex items-center justify-between text-xs pb-1 border-b border-slate-100 dark:border-white/5">
+      <div className="flex items-center justify-between text-xs pb-1 border-b border-line">
         <span className="font-bold text-slate-400 uppercase tracking-wider text-[10px] flex items-center gap-1.5">
           <Activity size={12} className="text-teal-500" />
           Live Currency &amp; Commodity Feeds
@@ -241,7 +241,7 @@ function MobileCurrencyMatrix({ selectedCurrency, onSelectCurrency, currencies =
               onClick={() => onSelectCurrency(cur)}
               className={`p-2.5 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${isSelected
                 ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent shadow-md scale-102 ring-2 ring-teal-500/30"
-                : "bg-slate-50 dark:bg-white/[0.04] border-slate-200/80 dark:border-white/10 text-slate-700 dark:text-slate-200 active:scale-95"
+                : "bg-slate-50 dark:bg-white/[0.04] border-line text-slate-700 dark:text-slate-200 active:scale-95"
                 }`}
             >
               <span className="text-lg leading-none">{cur.flag}</span>
@@ -336,7 +336,7 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
   }, []);
 
   return (
-    <div className="relative w-full rounded-3xl overflow-hidden bg-white dark:bg-[#071324] border border-slate-200/80 dark:border-white/10 shadow-xl p-5 sm:p-8 lg:p-10 select-none transition-all">
+    <div className="relative w-full rounded-3xl overflow-hidden bg-white dark:bg-[#071324] border border-line shadow-xl p-5 sm:p-8 lg:p-10 select-none transition-all">
 
       {/* 1. REAL HD INTERBANK TRADING VIDEO BACKDROP (Auto-pauses offscreen) */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-3xl bg-[#06121f]">
@@ -386,7 +386,7 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
           <div className="space-y-2">
             <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.12]">
               Macro Intelligence &amp; <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 via-[#1c9bda] to-blue-600 dark:from-teal-400 dark:via-cyan-300 dark:to-blue-400">
+              <span className="text-brand">
                 Discipline-First Trading.
               </span>
             </h1>
@@ -398,7 +398,7 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
 
           {/* Calm Institutional Metric Ribbons */}
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1">
-            <div className="p-3 sm:p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 shadow-sm">
+            <div className="p-3 sm:p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-line shadow-sm">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block truncate">
                 Macro Regime
               </span>
@@ -408,7 +408,7 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
               <span className="text-[9px] sm:text-[10px] text-slate-500 truncate block">Low systemic panic</span>
             </div>
 
-            <div className="p-3 sm:p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 shadow-sm">
+            <div className="p-3 sm:p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-line shadow-sm">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block truncate">
                 Capital Floor
               </span>
@@ -418,7 +418,7 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
               <span className="text-[9px] sm:text-[10px] text-slate-500 truncate block">Drawdown guarded</span>
             </div>
 
-            <div className="p-3 sm:p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 shadow-sm">
+            <div className="p-3 sm:p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-line shadow-sm">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block truncate">
                 Target R:R
               </span>
@@ -443,7 +443,7 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
 
             <button
               onClick={() => onSelectTab("journal")}
-              className="px-2 sm:px-5 py-3 rounded-2xl bg-white dark:bg-white/5 hover:bg-slate-50 dark:hover:bg-white/10 text-slate-900 dark:text-white font-bold text-xs border border-slate-200/80 dark:border-white/10 transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-[0.99]"
+              className="px-2 sm:px-5 py-3 rounded-2xl bg-white dark:bg-white/5 hover:bg-slate-50 dark:hover:bg-white/10 text-slate-900 dark:text-white font-bold text-xs border border-line transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-[0.99]"
             >
               <BookOpen className="w-4 h-4 text-[#1c9bda] shrink-0" />
               <span className="truncate sm:hidden">Journal</span>
@@ -480,7 +480,7 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
           )}
 
           {/* Selected Node Quantitative Detail Card */}
-          <div className="mt-3 w-full max-w-[340px] p-3.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-white/10 shadow-lg flex flex-col gap-1.5 text-xs">
+          <div className="mt-3 w-full max-w-[340px] p-3.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-line shadow-lg flex flex-col gap-1.5 text-xs">
             <div className="flex items-center justify-between">
               <div className="min-w-0 flex-1">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block truncate">
@@ -499,7 +499,7 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
                 </span>
               </div>
             </div>
-            <p className="text-[9px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-white/5 pt-1.5 mt-0.5 leading-relaxed">
+            <p className="text-[9px] text-slate-500 dark:text-slate-400 border-t border-line pt-1.5 mt-0.5 leading-relaxed">
               {selectedCurrency.description}
             </p>
           </div>

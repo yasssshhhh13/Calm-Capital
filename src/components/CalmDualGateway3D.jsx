@@ -68,7 +68,7 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
   };
 
   return (
-    <div className="relative w-full rounded-3xl overflow-hidden p-4 sm:p-6 md:p-8 my-2 border border-slate-200/80 dark:border-white/10 shadow-2xl transition-all"
+    <div className="relative w-full rounded-3xl overflow-hidden p-4 sm:p-6 md:p-8 my-2 border border-line shadow-2xl transition-all"
       style={{
         background: dark
           ? "radial-gradient(ellipse at 50% 0%, #0d1e34 0%, #040914 100%)"
@@ -87,7 +87,7 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
 
       {/* Header Banner */}
       <div className="relative z-10 flex flex-col items-center text-center mb-6 md:mb-8 space-y-2">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-gradient-to-r from-teal-500/20 via-[#1c9bda]/20 to-emerald-500/20 text-teal-600 dark:text-teal-300 border border-teal-500/30 shadow-sm">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-brand/10 text-teal-600 dark:text-teal-300 border border-teal-500/30 shadow-sm">
           <Sparkles className="w-3.5 h-3.5 animate-pulse text-[#1c9bda]" />
           <span>Calm Capital Dual-Market Intelligence Gateway</span>
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
@@ -111,7 +111,7 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
           onClick={() => onSelectSection("ipos")}
           className={`relative group rounded-3xl p-5 sm:p-6 md:p-7 cursor-pointer transition-transform duration-200 border overflow-hidden ${activeSection === "ipos"
               ? "border-emerald-500/80 ring-2 ring-emerald-500/30 shadow-[0_0_35px_rgba(16,185,129,0.25)]"
-              : "border-slate-200/80 dark:border-white/10 hover:border-emerald-500/60 hover:shadow-[0_0_25px_rgba(16,185,129,0.15)]"
+              : "border-line hover:border-emerald-500/60 hover:shadow-[0_0_25px_rgba(16,185,129,0.15)]"
             }`}
           style={{
             background: dark ? "#071322" : "#ffffff"
@@ -187,7 +187,7 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
             {/* Enter CTA */}
             <button
               type="button"
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 hover:brightness-110 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
+              className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
             >
               <span>Explore Indian IPO Desk</span>
               <ArrowRight className="w-4 h-4" />
@@ -203,7 +203,7 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
           onClick={() => onSelectSection("forex")}
           className={`relative group rounded-3xl p-5 sm:p-6 md:p-7 cursor-pointer transition-transform duration-200 border overflow-hidden ${activeSection === "forex"
               ? "border-[#1c9bda]/80 ring-2 ring-[#1c9bda]/30 shadow-[0_0_35px_rgba(28,155,218,0.25)]"
-              : "border-slate-200/80 dark:border-white/10 hover:border-[#1c9bda]/60 hover:shadow-[0_0_25px_rgba(28,155,218,0.15)]"
+              : "border-line hover:border-[#1c9bda]/60 hover:shadow-[0_0_25px_rgba(28,155,218,0.15)]"
             }`}
           style={{
             background: dark ? "#071322" : "#ffffff"
@@ -279,7 +279,7 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
             {/* Enter CTA */}
             <button
               type="button"
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#1c9bda] via-blue-600 to-[#1c9bda] hover:brightness-110 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-[#1c9bda]/25 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
+              className="w-full py-3 rounded-xl bg-brand hover:bg-brand/90 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-[#1c9bda]/25 transition-all flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99]"
             >
               <span>Launch Forex Desk (3 Desks)</span>
               <ArrowRight className="w-4 h-4" />
