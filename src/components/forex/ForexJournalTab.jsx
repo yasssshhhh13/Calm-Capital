@@ -11,6 +11,7 @@ import {
   CartesianGrid, AreaChart, Area
 } from "recharts";
 import PropFirmRiskCalculator from "./PropFirmRiskCalculator";
+import { mergeJournals, sameJournal } from "./journalSync.js";
 import ResponsiveModal from "../ui/ResponsiveModal.jsx";
 import { useAuth } from "../../auth.jsx";
 import {
@@ -140,13 +141,27 @@ const DEFAULT_USER_ACCOUNTS = [
   { id: "REAL_MAIN", name: "Personal Real Account", startingBalance: 2500, type: "Real / Live" }
 ];
 
-// Automatically wipe all legacy dummy trades and old sample accounts from localStorage on load
+// One-time removal of PRE-v7 sample/dummy journal data.
+//
+// This used to run on every page load and matched every journal key except
+// "v7_clean" — which deleted each user's real saved trades
+// (calm_capital_forex_trades_v7_<gmail>) and their cloud cache on every
+// refresh. Now it runs once per browser and never touches current-format keys.
+const LEGACY_PURGE_FLAG = "calm_capital_forex_legacy_purged_v8";
+function isCurrentJournalKey(k) {
+  return (
+    k.includes("_v7_") ||                         // trades/accounts v7 (per user + local)
+    k.startsWith("calm_capital_forex_meta_") ||   // sync metadata
+    /^calm_capital_forex_journal_[a-z0-9_-]+_[a-z]{2,}$/.test(k) // per-user cloud cache (alice_gmail_com)
+  );
+}
 function purgeLegacyDummyTrades() {
   try {
+    if (localStorage.getItem(LEGACY_PURGE_FLAG)) return;
     const keysToRemove = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (!k) continue;
+      if (!k || isCurrentJournalKey(k)) continue;
       if (
         k.includes("calm_capital_forex_journal") ||
         k.includes("calm_capital_forex_trades") ||
@@ -154,13 +169,12 @@ function purgeLegacyDummyTrades() {
         k.includes("forex_trades") ||
         k.includes("forex_accounts")
       ) {
-        if (!k.includes("v7_clean")) {
-          keysToRemove.push(k);
-        }
+        keysToRemove.push(k);
       }
     }
     keysToRemove.forEach((k) => localStorage.removeItem(k));
-  } catch { }
+    localStorage.setItem(LEGACY_PURGE_FLAG, "1");
+  } catch { /* ignore */ }
 }
 
 purgeLegacyDummyTrades();
@@ -300,49 +314,132 @@ export default function ForexJournalTab({ dark }) {
   const [cloudSyncStatus, setCloudSyncStatus] = useState("synced");
   const isInitialCloudLoadDone = useRef(false);
 
-  // 1. Initial Cloud Fetch & Real-Time Cross-Device Sync (keyed to user's Gmail)
+  // ── Loss-free sync (see journalSync.js) ─────────────────────────────────
+  // metaRef: when this copy last changed + deletion tombstones, per user.
+  const metaKey = userGmailKey ? `calm_capital_forex_meta_v1_${userGmailKey}` : "calm_capital_forex_meta_v1_local";
+  const readMeta = (key) => {
+    try {
+      const m = JSON.parse(localStorage.getItem(key) || "null");
+      if (m && typeof m === "object") return { updatedAt: m.updatedAt || 0, deletedTradeIds: m.deletedTradeIds || [], deletedAccountIds: m.deletedAccountIds || [] };
+    } catch { /* ignore */ }
+    return { updatedAt: 0, deletedTradeIds: [], deletedAccountIds: [] };
+  };
+  const metaRef = useRef(readMeta(metaKey));
+  const saveMeta = () => {
+    try { localStorage.setItem(metaKey, JSON.stringify(metaRef.current)); } catch { /* ignore */ }
+  };
+  // Mark a local edit (only user actions call this, never remote merges).
+  const touchJournal = (extra = {}) => {
+    const m = metaRef.current;
+    metaRef.current = {
+      ...m,
+      updatedAt: Date.now(),
+      deletedTradeIds: [...m.deletedTradeIds, ...(extra.deletedTradeIds || [])].slice(-1000),
+      deletedAccountIds: [...m.deletedAccountIds, ...(extra.deletedAccountIds || [])].slice(-1000),
+    };
+    saveMeta();
+  };
+
+  // Always-current copies for async callbacks (load / poll / push).
+  const tradesRef = useRef(trades);
+  const accountsRef = useRef(accounts);
+  const rulesRef = useRef(checklistRules);
+  tradesRef.current = trades;
+  accountsRef.current = accounts;
+  rulesRef.current = checklistRules;
+
+  // Which user's storage the in-memory state belongs to. If the signed-in
+  // account changes, load that account's journal instead of writing the
+  // current one into it.
+  // stateKey lives in React state so it changes in the SAME render as the
+  // trades/accounts it describes — persistence can never pair one account's
+  // storage key with another account's (or an empty) list.
+  const [stateKey, setStateKey] = useState(storageKey);
+  const loadedKeyRef = useRef(storageKey);
+  loadedKeyRef.current = stateKey;
+  useEffect(() => {
+    if (stateKey === storageKey) return;
+    isInitialCloudLoadDone.current = false;
+    let nextTrades = [];
+    let nextAccounts = DEFAULT_USER_ACCOUNTS;
+    try {
+      const t = localStorage.getItem(storageKey);
+      if (t) nextTrades = sanitizeLoadedTrades(JSON.parse(t));
+      const a = localStorage.getItem(accountStorageKey);
+      if (a) nextAccounts = sanitizeLoadedAccounts(JSON.parse(a));
+    } catch { /* ignore */ }
+    metaRef.current = readMeta(metaKey);
+    setTrades(nextTrades);
+    setAccounts(nextAccounts);
+    setStateKey(storageKey); // batched with the two updates above
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey, accountStorageKey, metaKey, stateKey]);
+
+  const currentJournal = () => ({
+    trades: tradesRef.current,
+    accounts: accountsRef.current,
+    checklistRules: rulesRef.current,
+    ...metaRef.current,
+  });
+
+  // Merge a remote copy into what's on screen; never drops local work.
+  const applyRemote = (remote) => {
+    if (!remote) return false;
+    const local = currentJournal();
+    const merged = mergeJournals(local, {
+      ...remote,
+      trades: Array.isArray(remote.trades) ? sanitizeLoadedTrades(remote.trades) : [],
+      accounts: Array.isArray(remote.accounts) ? sanitizeLoadedAccounts(remote.accounts) : [],
+    });
+    metaRef.current = {
+      updatedAt: merged.updatedAt,
+      deletedTradeIds: merged.deletedTradeIds,
+      deletedAccountIds: merged.deletedAccountIds,
+    };
+    saveMeta();
+    if (sameJournal(merged, local)) return false;
+    setTrades(merged.trades);
+    if (merged.accounts?.length) setAccounts(merged.accounts);
+    if (Array.isArray(merged.checklistRules) && merged.checklistRules.length) setChecklistRules(merged.checklistRules);
+    return true;
+  };
+
+  const pushToCloud = () => {
+    if (!userGmailKey) return Promise.resolve(false);
+    setCloudSyncStatus("saving");
+    return saveUserForexJournal(userGmailKey, {
+      email: user?.email || userGmailKey,
+      ...currentJournal(),
+    }).then((ok) => {
+      setCloudSyncStatus(ok ? "synced" : "offline");
+      return ok;
+    });
+  };
+
+  // 1. Initial cloud fetch (merge, never overwrite) + cross-device polling
   useEffect(() => {
     if (!userGmailKey) {
       isInitialCloudLoadDone.current = false;
       return;
     }
+    // Wait until this account's own journal is on screen before merging.
+    if (stateKey !== storageKey) return;
 
     let isMounted = true;
     let unsubscribe = null;
 
-    // Load from Firebase Firestore for this Gmail
     loadUserForexJournal(userGmailKey).then((cloudData) => {
       if (!isMounted) return;
+      applyRemote(cloudData);
       isInitialCloudLoadDone.current = true;
-      if (cloudData) {
-        if (Array.isArray(cloudData.trades)) {
-          const cleanTrades = sanitizeLoadedTrades(cloudData.trades);
-          setTrades(cleanTrades);
-          try { localStorage.setItem(storageKey, JSON.stringify(cleanTrades)); } catch { }
-        }
-        if (Array.isArray(cloudData.accounts) && cloudData.accounts.length > 0) {
-          const cleanAccounts = sanitizeLoadedAccounts(cloudData.accounts);
-          setAccounts(cleanAccounts);
-          try { localStorage.setItem(accountStorageKey, JSON.stringify(cleanAccounts)); } catch { }
-        }
-        if (Array.isArray(cloudData.checklistRules) && cloudData.checklistRules.length > 0) {
-          setChecklistRules(cloudData.checklistRules);
-        }
-      }
+      // Push the merged result so the cloud also has anything that was
+      // only local (e.g. a trade logged just before a refresh).
+      pushToCloud();
     });
 
-    // Real-time Firestore onSnapshot for multi-device sync
     subscribeUserForexJournal(userGmailKey, (liveData) => {
-      if (!isMounted || !liveData) return;
-      if (Array.isArray(liveData.trades)) {
-        setTrades(sanitizeLoadedTrades(liveData.trades));
-      }
-      if (Array.isArray(liveData.accounts) && liveData.accounts.length > 0) {
-        setAccounts(sanitizeLoadedAccounts(liveData.accounts));
-      }
-      if (Array.isArray(liveData.checklistRules)) {
-        setChecklistRules(liveData.checklistRules);
-      }
+      if (!isMounted || !liveData || !isInitialCloudLoadDone.current) return;
+      applyRemote(liveData);
     }).then((unsub) => {
       unsubscribe = unsub;
     });
@@ -351,36 +448,42 @@ export default function ForexJournalTab({ dark }) {
       isMounted = false;
       if (typeof unsubscribe === "function") unsubscribe();
     };
-  }, [userGmailKey, storageKey, accountStorageKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userGmailKey, storageKey, accountStorageKey, stateKey]);
 
-  // 2. Persist trades & accounts locally and push to Firebase Firestore across all devices
+  // 2. Persist locally right away; push to the cloud shortly after (debounced).
   useEffect(() => {
+    if (stateKey !== storageKey) return; // state belongs to another account
     try {
       localStorage.setItem(storageKey, JSON.stringify(trades));
-    } catch { }
+      localStorage.setItem(accountStorageKey, JSON.stringify(accounts));
+    } catch { /* ignore */ }
+    saveMeta();
 
-    if (!userGmailKey) return;
+    // Until the first cloud load has been merged, don't push (it could carry
+    // stale data); the load handler pushes the merged result itself.
+    if (!userGmailKey || !isInitialCloudLoadDone.current) return;
 
     setCloudSyncStatus("saving");
-    const timer = setTimeout(() => {
-      saveUserForexJournal(userGmailKey, {
-        email: user?.email || userGmailKey,
-        trades,
-        accounts,
-        checklistRules
-      }).then((ok) => {
-        setCloudSyncStatus(ok ? "synced" : "offline");
-      });
-    }, 500);
-
+    const timer = setTimeout(pushToCloud, 400);
     return () => clearTimeout(timer);
-  }, [trades, accounts, checklistRules, userGmailKey, storageKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trades, accounts, checklistRules, userGmailKey, storageKey, stateKey]);
 
+  // Last-chance local save if the tab is closed/refreshed mid-debounce.
   useEffect(() => {
-    try {
-      localStorage.setItem(accountStorageKey, JSON.stringify(accounts));
-    } catch { }
-  }, [accounts, accountStorageKey]);
+    const flush = () => {
+      if (loadedKeyRef.current !== storageKey) return;
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(tradesRef.current));
+        localStorage.setItem(accountStorageKey, JSON.stringify(accountsRef.current));
+      } catch { /* ignore */ }
+      saveMeta();
+    };
+    window.addEventListener("pagehide", flush);
+    return () => window.removeEventListener("pagehide", flush);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey, accountStorageKey, metaKey]);
 
   // Account Setup & Capital Management Modal State
   const [accountModalOpen, setAccountModalOpen] = useState(false);
@@ -396,22 +499,25 @@ export default function ForexJournalTab({ dark }) {
     const cleanName = accFormName.trim() || "My Trading Account";
 
     if (editingAccount) {
-      setAccounts(prev => prev.map(a => a.id === editingAccount.id ? { ...a, name: cleanName, startingBalance: bal, type: accFormType } : a));
+      setAccounts(prev => prev.map(a => a.id === editingAccount.id ? { ...a, name: cleanName, startingBalance: bal, type: accFormType, updatedAt: Date.now() } : a));
     } else {
       const newAcc = {
         id: "acc_" + Date.now(),
         name: cleanName,
         startingBalance: bal,
-        type: accFormType
+        type: accFormType,
+        updatedAt: Date.now()
       };
       setAccounts(prev => [newAcc, ...prev]);
       setSelectedAccount(newAcc.id);
     }
+    touchJournal();
     setAccountModalOpen(false);
   };
 
   const handleDeleteAccount = (accId) => {
     if (accounts.length <= 1) return;
+    touchJournal({ deletedAccountIds: [accId] });
     setAccounts(prev => prev.filter(a => a.id !== accId));
     if (selectedAccount === accId) setSelectedAccount("ALL");
   };
@@ -439,6 +545,7 @@ export default function ForexJournalTab({ dark }) {
   }, [checklistRules.length]);
 
   const saveCustomRules = (newRules) => {
+    touchJournal();
     setChecklistRules(newRules);
     try {
       localStorage.setItem("calmcapital_forex_checklist_rules", JSON.stringify(newRules));
@@ -503,14 +610,6 @@ export default function ForexJournalTab({ dark }) {
     };
   }, []);
 
-  // Sync to LocalStorage (User isolated)
-  useEffect(() => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(trades));
-    } catch (e) {
-      console.error("Failed to save trades to localStorage:", e);
-    }
-  }, [trades, storageKey]);
 
   // Account-Filtered Trades
   const accountTrades = useMemo(() => {
@@ -796,9 +895,11 @@ export default function ForexJournalTab({ dark }) {
       pips: parsedPips,
       psychology: form.psychology,
       notes: form.notes,
-      chartUrl: form.chartUrl
+      chartUrl: form.chartUrl,
+      updatedAt: Date.now()
     };
 
+    touchJournal();
     if (editingTradeId) {
       setTrades((prev) => prev.map((t) => (t.id === editingTradeId ? newTrade : t)));
     } else {
@@ -825,13 +926,16 @@ export default function ForexJournalTab({ dark }) {
         ...t,
         pnl: auto.pnl,
         pips: auto.pips,
-        rrRatio: auto.riskReward || t.rrRatio || 2.0
+        rrRatio: auto.riskReward || t.rrRatio || 2.0,
+        updatedAt: Date.now()
       };
     }));
+    touchJournal();
   };
 
   const handleDeleteTrade = (id) => {
     if (confirm("Delete this journal entry?")) {
+      touchJournal({ deletedTradeIds: [id] });
       setTrades((prev) => prev.filter((t) => t.id !== id));
     }
   };
@@ -936,16 +1040,8 @@ export default function ForexJournalTab({ dark }) {
                 type="button"
                 onClick={() => {
                   if (window.confirm("Clear all trades and reset your journal to 0?")) {
+                    touchJournal({ deletedTradeIds: trades.map((t) => t.id) });
                     setTrades([]);
-                    try { localStorage.setItem(storageKey, JSON.stringify([])); } catch { }
-                    if (userGmailKey) {
-                      saveUserForexJournal(userGmailKey, {
-                        email: user?.email || userGmailKey,
-                        trades: [],
-                        accounts,
-                        checklistRules
-                      });
-                    }
                   }
                 }}
                 className="col-span-3 md:col-auto h-9 md:h-10 px-3 rounded-xl text-rose-500 hover:bg-rose-500/10 md:border md:border-rose-500/20 text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer"
