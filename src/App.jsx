@@ -216,129 +216,87 @@ export function isFinalScoreReady(ipo) {
   return now >= closeDeadline;
 }
 
-const CalmCapitalScoreCard = React.memo(function CalmCapitalScoreCard({ ipo, dark }) {
+// ── CalmCapital Score presentation (shared by the score page and IPO detail) ──
+function scoreTone(score, finalReady) {
+  if (!finalReady) return { text: "text-brand", soft: "bg-brand/10 text-brand", stroke: "var(--cc-brand)", label: "Provisional" };
+  if (score >= 80) return { text: "text-up", soft: "bg-up/10 text-up", stroke: "var(--cc-up)", label: "Strong" };
+  if (score >= 50) return { text: "text-warn", soft: "bg-warn/10 text-warn", stroke: "var(--cc-warn)", label: "Moderate" };
+  return { text: "text-down", soft: "bg-down/10 text-down", stroke: "var(--cc-down)", label: "High risk" };
+}
+
+function ScoreRing({ score, tone, size = 52 }) {
+  const r = (size - 6) / 2;
+  const c = 2 * Math.PI * r;
+  const pct = Math.max(0, Math.min(100, score || 0));
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }} aria-label={`Score ${pct}%`}>
+      <svg width={size} height={size} className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth="4" style={{ stroke: "rgb(var(--cc-line))" }} />
+        <circle
+          cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth="4" strokeLinecap="round"
+          strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)}
+          style={{ stroke: `rgb(${tone.stroke})`, transition: "stroke-dashoffset 600ms ease" }}
+        />
+      </svg>
+      <span className={`absolute inset-0 flex items-center justify-center font-mono text-[13px] font-semibold ${tone.text}`}>{pct}</span>
+    </div>
+  );
+}
+
+function ScoreParams({ breakdown, finalReady }) {
+  const items = [
+    {
+      label: "Demand",
+      state: breakdown.gmpPassed ? "pass" : "fail",
+      value: breakdown.gmpPct > 0 ? `+${breakdown.gmpPct}%` : "Low",
+    },
+    {
+      label: "Fin & P/E",
+      state: breakdown.finPassed ? "pass" : breakdown.finPending ? "pending" : "fail",
+      value: breakdown.finPassed ? (breakdown.peVal ? `${breakdown.peVal}x` : "Pass") : breakdown.finPending ? "Pending" : breakdown.peVal ? `${breakdown.peVal}x` : "Weak",
+    },
+    {
+      label: "QIB",
+      state: breakdown.qibPassed ? "pass" : !finalReady ? "pending" : "fail",
+      value: breakdown.qibVal > 0 ? `${breakdown.qibVal}×` : !finalReady ? "3 PM" : "Low",
+    },
+  ];
+  return (
+    <div className="grid grid-cols-3 gap-px rounded-xl bg-line border border-line overflow-hidden">
+      {items.map((it) => (
+        <div key={it.label} className="bg-panel px-2.5 py-2 min-w-0" title={it.label}>
+          <p className="text-[11px] text-muted truncate">{it.label}</p>
+          <p className="mt-0.5 flex items-center gap-1 font-mono text-xs font-semibold text-ink truncate">
+            {it.state === "pass" ? <CheckCircle size={11} className="text-up shrink-0" />
+              : it.state === "pending" ? <Clock size={11} className="text-brand shrink-0" />
+              : <X size={11} className="text-subtle shrink-0" />}
+            {it.value}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const CalmCapitalScoreCard = React.memo(function CalmCapitalScoreCard({ ipo }) {
   const { score, breakdown } = calculateCalmCapitalScore(ipo);
   const finalReady = isFinalScoreReady(ipo);
-
-  const theme = !finalReady
-    ? {
-        bg: dark ? "rgba(28,155,218,0.08)" : "rgba(28,155,218,0.05)",
-        border: "rgba(28,155,218,0.25)",
-        badgeBg: "rgba(28,155,218,0.15)",
-        badgeText: "#1c9bda",
-        label: "PROVISIONAL RATING",
-      }
-    : score >= 80
-    ? {
-        bg: dark ? "rgba(16,185,129,0.08)" : "rgba(16,185,129,0.06)",
-        border: "rgba(16,185,129,0.25)",
-        badgeBg: "rgba(16,185,129,0.15)",
-        badgeText: "#10b981",
-        label: "STRONG CONVICTION",
-      }
-    : score >= 50
-    ? {
-        bg: dark ? "rgba(245,158,11,0.08)" : "rgba(245,158,11,0.06)",
-        border: "rgba(245,158,11,0.25)",
-        badgeBg: "rgba(245,158,11,0.15)",
-        badgeText: "#f59e0b",
-        label: "MODERATE RATING",
-      }
-    : {
-        bg: dark ? "rgba(239,68,68,0.08)" : "rgba(239,68,68,0.05)",
-        border: "rgba(239,68,68,0.2)",
-        badgeBg: "rgba(239,68,68,0.12)",
-        badgeText: "#ef4444",
-        label: "CAUTIOUS / HIGH RISK",
-      };
-
+  const tone = scoreTone(score, finalReady);
   return (
-    <div
-      className="mx-6 my-3 rounded-2xl p-4 border transition-all shadow-sm space-y-3"
-      style={{ background: theme.bg, borderColor: theme.border }}
-    >
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div
-            className="w-8 h-8 rounded-xl flex items-center justify-center border shrink-0"
-            style={{ background: theme.badgeBg, borderColor: theme.border, color: theme.badgeText }}
-          >
-            <ShieldCheck size={18} />
-          </div>
-          <div>
-            <h4 className="text-xs font-semibold text-slate-850 dark:text-white flex items-center gap-1.5">
-              CalmCapital Score
-            </h4>
-            <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
-              3-Parameter Quantitative Rating
-            </p>
-          </div>
+    <div className="mx-6 my-3 rounded-2xl p-4 border border-line bg-panel space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h4 className="text-sm font-semibold text-ink">CalmCapital Score</h4>
+          <p className="text-[11px] text-muted mt-0.5">
+            {finalReady ? "Final rating" : "Provisional · final after QIB bids, last day 3:00 PM IST"}
+          </p>
         </div>
-
-        <div className="flex items-center gap-2">
-          <span
-            className="text-[11px] font-semibold px-2.5 py-1 rounded-full border"
-            style={{ background: theme.badgeBg, color: theme.badgeText, borderColor: theme.border }}
-          >
-            {theme.label}
-          </span>
-          <div className="flex items-baseline font-mono font-black text-xl text-slate-850 dark:text-white">
-            <span style={{ color: theme.badgeText }}>{score}</span>
-            <span className="text-xs text-slate-400 font-bold ml-0.5">%</span>
-          </div>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <span className={`text-[11px] font-medium px-2 py-0.5 rounded-md ${tone.soft}`}>{tone.label}</span>
+          <ScoreRing score={score} tone={tone} size={46} />
         </div>
       </div>
-
-      {/* 3 Parameter Status Row */}
-      <div className="grid grid-cols-3 gap-2 text-[10px] pt-1">
-        {/* Param 1: GMP */}
-        <div className={`p-2 rounded-xl border flex flex-col items-center justify-center text-center ${
-          breakdown.gmpPassed ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400" : "bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/5 text-slate-400"
-        }`}>
-          <span className="font-semibold text-[11px] text-slate-500 dark:text-slate-400">1. Market Demand (33.3%)</span>
-          <span className="font-mono font-bold text-[11px] mt-0.5 flex items-center gap-1">
-            {breakdown.gmpPassed ? <CheckCircle size={10} className="text-emerald-500" /> : <X size={10} className="text-slate-400" />}
-            {breakdown.gmpPct > 0 ? `+${breakdown.gmpPct}%` : "Low"}
-          </span>
-        </div>
-
-        {/* Param 2: Financials & PE */}
-        <div className={`p-2 rounded-xl border flex flex-col items-center justify-center text-center ${
-          breakdown.finPassed ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400" : "bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/5 text-slate-400"
-        }`}>
-          <span className="font-semibold text-[11px] text-slate-500 dark:text-slate-400">2. Fin & P/E (33.3%)</span>
-          <span className="font-mono font-bold text-[11px] mt-0.5 flex items-center gap-1 truncate max-w-full">
-            {breakdown.finPassed ? <CheckCircle size={10} className="text-emerald-500 shrink-0" /> : <X size={10} className="text-slate-400 shrink-0" />}
-            {breakdown.finPassed ? (breakdown.peVal ? `${breakdown.peVal}x` : "Pass") : breakdown.finPending ? "Pending" : breakdown.peVal ? `${breakdown.peVal}x` : "Weak"}
-          </span>
-        </div>
-
-        {/* Param 3: QIB */}
-        <div className={`p-2 rounded-xl border flex flex-col items-center justify-center text-center ${
-          breakdown.qibPassed ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400" : !finalReady ? "bg-blue-500/10 border-blue-500/20 text-blue-600 dark:text-blue-400" : "bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/5 text-slate-400"
-        }`}>
-          <span className="font-semibold text-[11px] text-slate-500 dark:text-slate-400">3. QIB (33.3%)</span>
-          <span className="font-mono font-bold text-[11px] mt-0.5 flex items-center gap-1">
-            {breakdown.qibPassed ? <CheckCircle size={10} className="text-emerald-500" /> : !finalReady ? <Clock size={10} className="text-blue-500 animate-pulse" /> : <X size={10} className="text-slate-400" />}
-            {breakdown.qibVal > 0 ? `${breakdown.qibVal}×` : !finalReady ? "3 PM Live" : "Low"}
-          </span>
-        </div>
-      </div>
-
-      {!finalReady ? (
-        <div className="pt-2 border-t border-blue-500/10 flex items-center justify-between text-[10px] font-medium text-[#1c9bda] dark:text-[#52b1e4]">
-          <span className="flex items-center gap-1.5 font-bold">
-            <Clock size={12} className="shrink-0 animate-pulse" />
-            Provisional Score
-          </span>
-          <span className="text-[10px] text-slate-400">Final Analysis Live on Last Offer Day by 3:00 PM</span>
-        </div>
-      ) : (
-        <div className="pt-2 border-t border-emerald-500/10 flex items-center gap-1.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-          <CheckCircle size={12} className="shrink-0 text-emerald-500" />
-          <span>Final Analysis Verified</span>
-        </div>
-      )}
+      <ScoreParams breakdown={breakdown} finalReady={finalReady} />
     </div>
   );
 });
@@ -488,107 +446,57 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
   }, [allScored, marketFilter, statusFilter, tierFilter, deferredSearchTerm]);
 
   return (
-    <div className="rounded-3xl border p-6 md:p-8 space-y-6 transition-all shadow-xl bg-white dark:bg-[#0B1724]/90 border-line">
+    <div className="rounded-2xl border p-5 md:p-7 space-y-6 bg-panel border-line">
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-6">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-semibold bg-brand/10 text-[#1c9bda] dark:text-[#52b1e4] border border-[#1c9bda]/30 shadow-sm">
-            <ShieldCheck size={13} className="text-[#1c9bda]" />
-            3-Parameter Quantitative Engine
-          </div>
-          <h2 className="text-xl md:text-2xl font-black text-[#0B1F33] dark:text-white tracking-tight flex items-center gap-2">
+          <h2 className="font-display text-xl md:text-2xl font-semibold text-ink tracking-tight flex items-center gap-2">
             CalmCapital Score
           </h2>
-          <p className="text-xs text-slate-600 dark:text-slate-350 max-w-2xl leading-relaxed font-medium">
-            Quantitative rating engine evaluating every IPO out of 100% using 3 strict parameters. Institutional QIB bidding analysis is finalized live on the final offer day by 3:00 PM IST.
+          <p className="text-sm text-muted max-w-2xl leading-relaxed">
+            Every IPO is rated out of 100 on three equally weighted tests. Ratings stay provisional until QIB bids are in, on the last offer day by 3:00 PM IST.
           </p>
         </div>
 
         <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
-          <span className="text-xs font-black text-[#0B1F33] dark:text-white font-mono px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-white/10 border border-slate-250 dark:border-white/10 shadow-sm">
-            {scoredIpos.length} Rated IPOs
+          <span className="text-xs font-medium text-muted px-3 py-1.5 rounded-lg bg-panel-2 border border-line">
+            <span className="font-mono font-semibold text-ink">{scoredIpos.length}</span> rated IPOs
           </span>
         </div>
       </div>
 
-      {/* 3 Parameter Explainer Cards - Roomy & Responsive */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4.5">
-        {/* Parameter 1 */}
-        <div className="p-5 rounded-2xl border bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200/80 dark:border-emerald-500/30 flex flex-col justify-between space-y-3 hover:border-emerald-500/50 transition-all shadow-sm min-h-[145px] sm:min-h-[155px]">
-          <div className="flex items-center justify-between">
-            <div className="w-7 h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-black text-xs font-mono shadow-md shadow-emerald-500/20">
-              1
+      {/* The three tests */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-px rounded-xl bg-line border border-line overflow-hidden">
+        {[
+          { n: 1, icon: TrendingUp, title: "Market demand ≥ 20%", body: "Market demand at least 20% above the top of the price band." },
+          { n: 2, icon: BarChart3, title: "Financials & valuation", body: "Profitable, with ROE ≥ 12% or margin ≥ 8%, and P/E ≤ 45x." },
+          { n: 3, icon: Building2, title: "QIB demand ≥ 50x", body: "Qualified institutions bid at least 50x. Final by 3:00 PM IST, last offer day." },
+        ].map((t) => (
+          <div key={t.n} className="bg-panel p-4 flex gap-3">
+            <span className="w-6 h-6 rounded-md bg-brand/10 text-brand text-xs font-semibold flex items-center justify-center shrink-0">{t.n}</span>
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-ink flex items-center gap-1.5">
+                {t.title}
+                <span className="text-[11px] font-normal text-subtle">· 33.3%</span>
+              </p>
+              <p className="text-xs text-muted mt-0.5 leading-relaxed">{t.body}</p>
             </div>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-              33.3% Weight
-            </span>
           </div>
-          <div className="space-y-1">
-            <h4 className="text-xs font-semibold text-emerald-950 dark:text-emerald-200 flex items-center gap-1.5">
-              <TrendingUp size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-              1. Market Demand Momentum (≥ 20%)
-            </h4>
-            <p className="text-[11px] text-slate-600 dark:text-slate-350 leading-relaxed font-medium">
-              Market Demand must be at least 20% above the upper end of the price band, indicating strong investor interest.
-            </p>
-          </div>
-        </div>
-
-        {/* Parameter 2 */}
-        <div className="p-5 rounded-2xl border bg-blue-50/50 dark:bg-blue-950/20 border-blue-200/80 dark:border-blue-500/30 flex flex-col justify-between space-y-3 hover:border-blue-500/50 transition-all shadow-sm min-h-[145px] sm:min-h-[155px]">
-          <div className="flex items-center justify-between">
-            <div className="w-7 h-7 rounded-lg bg-[#1c9bda] text-white flex items-center justify-center font-black text-xs font-mono shadow-md shadow-[#1c9bda]/20">
-              2
-            </div>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#1c9bda]/15 text-[#1c9bda] dark:text-[#52b1e4] border border-[#1c9bda]/30">
-              33.3% Weight
-            </span>
-          </div>
-          <div className="space-y-1">
-            <h4 className="text-xs font-semibold text-blue-950 dark:text-blue-200 flex items-center gap-1.5">
-              <BarChart3 size={14} className="text-[#1c9bda] dark:text-[#52b1e4] shrink-0" />
-              2. Financials &amp; Fair Valuation
-            </h4>
-            <p className="text-[11px] text-slate-600 dark:text-slate-350 leading-relaxed font-medium">
-              Positive PAT profit with strong ROE (≥ 12%) or margins (≥ 8%), and fair P/E valuation (≤ 45x).
-            </p>
-          </div>
-        </div>
-
-        {/* Parameter 3 */}
-        <div className="p-5 rounded-2xl border bg-purple-50/50 dark:bg-purple-950/20 border-purple-200/80 dark:border-purple-500/30 flex flex-col justify-between space-y-3 hover:border-purple-500/50 transition-all shadow-sm min-h-[145px] sm:min-h-[155px]">
-          <div className="flex items-center justify-between">
-            <div className="w-7 h-7 rounded-lg bg-purple-600 text-white flex items-center justify-center font-black text-xs font-mono shadow-md shadow-purple-500/20">
-              3
-            </div>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30">
-              33.3% Weight
-            </span>
-          </div>
-          <div className="space-y-1">
-            <h4 className="text-xs font-semibold text-purple-950 dark:text-purple-200 flex items-center gap-1.5">
-              <Building2 size={14} className="text-purple-600 dark:text-purple-400 shrink-0" />
-              3. QIB Support (≥ 50X)
-            </h4>
-            <p className="text-[11px] text-slate-600 dark:text-slate-350 leading-relaxed font-medium">
-              Institutional QIB subscription reaching 50X+. <span className="text-[#1c9bda] dark:text-[#52b1e4] font-bold">Final analysis updates live by 3:00 PM IST on last offer day.</span>
-            </p>
-          </div>
-        </div>
+        ))}
       </div>
 
       {/* Filter Controls Bar - Vibrant Color Coding */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Market selector */}
-          <div className="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800/80 border border-slate-300/60 dark:border-white/10 shadow-inner">
+          <div className="inline-flex p-1 rounded-xl bg-panel-2 border border-line">
             {["All", "Mainboard", "SME"].map(m => (
               <button
                 key={m}
                 onClick={() => setMarketFilter(m)}
-                className={`px-3.5 py-1 text-xs font-extrabold rounded-lg transition-all border-0 cursor-pointer ${
+                className={`px-3.5 py-1 text-xs font-medium rounded-lg transition-colors border-0 cursor-pointer ${
                   marketFilter === m
-                    ? "bg-[#0B1F33] dark:bg-[#1C9BDA] text-white shadow-md shadow-[#1C9BDA]/20"
+                    ? "bg-panel text-ink shadow-card ring-1 ring-line"
                     : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
@@ -598,7 +506,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
           </div>
 
           {/* Status selector */}
-          <div className="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800/80 border border-slate-300/60 dark:border-white/10 shadow-inner overflow-x-auto max-w-full whitespace-nowrap no-scrollbar">
+          <div className="inline-flex p-1 rounded-xl bg-panel-2 border border-line overflow-x-auto max-w-full whitespace-nowrap no-scrollbar">
             {[
               { id: "All", label: "All" },
               { id: "Open", label: "Open" },
@@ -609,9 +517,9 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
               <button
                 key={s.id}
                 onClick={() => setStatusFilter(s.id)}
-                className={`px-3 py-1 text-xs font-extrabold rounded-lg transition-all border-0 cursor-pointer shrink-0 ${
+                className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors border-0 cursor-pointer shrink-0 ${
                   statusFilter === s.id
-                    ? "bg-[#0B1F33] dark:bg-[#1C9BDA] text-white shadow-md shadow-[#1C9BDA]/20"
+                    ? "bg-panel text-ink shadow-card ring-1 ring-line"
                     : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
@@ -621,7 +529,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
           </div>
 
           {/* Tier filter - Scrollable on mobile to prevent right overflow */}
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800/80 border border-slate-300/60 dark:border-white/10 shadow-inner overflow-x-auto max-w-full whitespace-nowrap no-scrollbar">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-panel-2 border border-line overflow-x-auto max-w-full whitespace-nowrap no-scrollbar">
             {[
               { id: "All", label: "All Ratings", activeStyle: "bg-[#0B1F33] dark:bg-[#1C9BDA] text-white shadow-md" },
               { id: "Strong", label: "Strong (80%+)", activeStyle: "bg-emerald-600 text-white shadow-md shadow-emerald-500/20" },
@@ -632,7 +540,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
               <button
                 key={t.id}
                 onClick={() => setTierFilter(t.id)}
-                className={`px-3 py-1 text-xs font-extrabold rounded-lg transition-all border-0 cursor-pointer shrink-0 ${
+                className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors border-0 cursor-pointer shrink-0 ${
                   tierFilter === t.id
                     ? t.activeStyle
                     : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
@@ -649,10 +557,10 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#1c9bda]" />
           <input
             type="text"
-            placeholder="Search company or sector..."
+            placeholder="Search company or sector"
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-8 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-slate-900/60 border border-slate-300/70 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#1C9BDA] shadow-sm"
+            className="w-full pl-9 pr-8 py-2 rounded-xl text-xs bg-panel border border-line text-ink placeholder:text-subtle focus:outline-none focus:border-brand"
           />
           {searchTerm && (
             <button
@@ -678,134 +586,45 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
           {scoredIpos.map(({ ipo, score, breakdown, finalReady }) => {
             const status = getComputedStatus(ipo);
 
-            // Dynamic Score Theme
-            const gaugeStyle = !finalReady
-              ? "bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/25 border-sky-400/40"
-              : score >= 80
-              ? "bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/25 border-emerald-400/40"
-              : score >= 50
-              ? "bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/25 border-amber-400/40"
-              : "bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-md shadow-rose-500/25 border-rose-400/40";
-
-            const badgeTheme = !finalReady
-              ? { bg: "bg-sky-100 dark:bg-sky-950/70", text: "text-sky-800 dark:text-sky-300", border: "border-sky-300 dark:border-sky-500/40", label: "PROVISIONAL RATING" }
-              : score >= 80
-              ? { bg: "bg-emerald-100 dark:bg-emerald-950/70", text: "text-emerald-800 dark:text-emerald-300", border: "border-emerald-300 dark:border-emerald-500/40", label: "STRONG CONVICTION" }
-              : score >= 50
-              ? { bg: "bg-amber-100 dark:bg-amber-950/70", text: "text-amber-800 dark:text-amber-300", border: "border-amber-300 dark:border-amber-500/40", label: "MODERATE RATING" }
-              : { bg: "bg-rose-100 dark:bg-rose-950/70", text: "text-rose-800 dark:text-rose-300", border: "border-rose-300 dark:border-rose-500/40", label: "CAUTIOUS / HIGH RISK" };
+            const tone = scoreTone(score, finalReady);
+            const statusTone = {
+              Open: "bg-up/10 text-up",
+              Upcoming: "bg-brand/10 text-brand",
+              Closed: "bg-warn/10 text-warn",
+              Listed: "bg-panel-2 text-muted",
+            }[status] || "bg-panel-2 text-muted";
 
             return (
-              <div
+              <button
+                type="button"
                 key={ipo.id}
                 onClick={() => onOpen(ipo, "modal")}
-                className="p-5 rounded-2xl border transition-all duration-300 hover:shadow-xl hover:shadow-[#1c9bda]/10 hover:-translate-y-1 cursor-pointer bg-white dark:bg-[#121F30] border-line flex flex-col justify-between space-y-4 group relative overflow-hidden"
+                className="group text-left p-4 sm:p-5 rounded-2xl border border-line bg-panel flex flex-col gap-4 cursor-pointer transition-[box-shadow,border-color] duration-200 hover:shadow-card-hover hover:border-subtle/40"
               >
-                {/* Header */}
-                <div className="flex items-start justify-between gap-3">
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      {/* Market Type Badge */}
-                      <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-md border font-mono ${
-                        ipo.type === "SME"? "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30" 
-                          : "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/30"
-                      }`}>
-                        {ipo.type}
-                      </span>
-                      {/* Status Badge */}
-                      <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-md border ${
-                        status === "Open" ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/40" :
-                        status === "Upcoming" ? "bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border-sky-300 dark:border-sky-500/40" :
-                        status === "Listed" ? "bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-300 dark:border-purple-500/40" :
-                        "bg-slate-150 dark:bg-white/10 text-slate-700 dark:text-slate-300 border-slate-250 dark:border-white/10"
-                      }`}>
-                        {status}
-                      </span>
-                    </div>
-
-                    <h3 className="text-base font-extrabold text-[#0B1F33] dark:text-white truncate group-hover:text-[#1C9BDA] transition-colors mt-1">
-                      {ipo.name}
-                    </h3>
-                    <p className="text-[11px] font-bold text-[#1c9bda] dark:text-[#52b1e4] truncate flex items-center gap-1">
-                      <span>•</span> {ipo.sector || "General"}
-                    </p>
-                  </div>
-
-                  {/* Score Gauge Badge */}
-                  <div className="shrink-0 flex flex-col items-center">
-                    <div className={`min-w-[58px] h-10 px-3 py-1.5 rounded-2xl flex items-center justify-center font-mono font-black text-sm border shadow-md tracking-tight shrink-0 ${gaugeStyle}`}>
-                      {score}%
+                <div className="flex items-start justify-between gap-3 w-full">
+                  <div className="min-w-0">
+                    <h3 className="text-[15px] font-semibold text-ink truncate group-hover:text-brand transition-colors">{ipo.name}</h3>
+                    <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
+                      <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded ${statusTone}`}>{status}</span>
+                      <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-panel-2 text-muted">{ipo.type}</span>
+                      <span className="text-xs text-subtle truncate">{ipo.sector || "General"}</span>
                     </div>
                   </div>
+                  <ScoreRing score={score} tone={tone} />
                 </div>
 
-                {/* 3 Parameter Status Cards - Rich Color Contrast */}
-                <div className="grid grid-cols-3 gap-2 text-[10px]">
-                  {/* Param 1: GMP */}
-                  <div className={`p-2 rounded-xl border flex flex-col items-center justify-center text-center transition-all ${
-                    breakdown.gmpPassed 
-                      ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-500/40 text-emerald-900 dark:text-emerald-200" 
-                      : "bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/5 text-slate-500"
-                  }`}>
-                    <span className="font-semibold text-[11px] text-slate-600 dark:text-slate-300 block">1. Market Demand (33.3%)</span>
-                    <span className="font-mono font-black text-[11px] mt-0.5 flex items-center gap-0.5">
-                      {breakdown.gmpPassed ? <CheckCircle size={10} className="text-emerald-600 dark:text-emerald-400" /> : <X size={10} className="text-slate-400" />}
-                      {breakdown.gmpPct > 0 ? `+${breakdown.gmpPct}%` : "Low"}
-                    </span>
-                  </div>
+                <ScoreParams breakdown={breakdown} finalReady={finalReady} />
 
-                  {/* Param 2: Financials & PE */}
-                  <div className={`p-2 rounded-xl border flex flex-col items-center justify-center text-center transition-all ${
-                    breakdown.finPassed 
-                      ? "bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-500/40 text-blue-900 dark:text-blue-200" 
-                      : "bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/5 text-slate-500"
-                  }`}>
-                    <span className="font-semibold text-[11px] text-slate-600 dark:text-slate-300 block">2. Fin & P/E</span>
-                    <span className="font-mono font-black text-[11px] mt-0.5 flex items-center gap-0.5 truncate max-w-full">
-                      {breakdown.finPassed ? <CheckCircle size={10} className="text-blue-600 dark:text-blue-400 shrink-0" /> : <X size={10} className="text-slate-400 shrink-0" />}
-                      {breakdown.finPassed ? (breakdown.peVal ? `${breakdown.peVal}x` : "Pass") : breakdown.finPending ? "Pending" : breakdown.peVal ? `${breakdown.peVal}x` : "Weak"}
-                    </span>
-                  </div>
-
-                  {/* Param 3: QIB */}
-                  <div className={`p-2 rounded-xl border flex flex-col items-center justify-center text-center transition-all ${
-                    breakdown.qibPassed 
-                      ? "bg-purple-50 dark:bg-purple-950/40 border-purple-300 dark:border-purple-500/40 text-purple-900 dark:text-purple-200" 
-                      : !finalReady 
-                      ? "bg-sky-50 dark:bg-sky-950/40 border-sky-300 dark:border-sky-500/40 text-sky-900 dark:text-sky-200" 
-                      : "bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/5 text-slate-500"
-                  }`}>
-                    <span className="font-semibold text-[11px] text-slate-600 dark:text-slate-300 block">3. QIB (33.3%)</span>
-                    <span className="font-mono font-black text-[11px] mt-0.5 flex items-center gap-0.5">
-                      {breakdown.qibPassed ? <CheckCircle size={10} className="text-purple-600 dark:text-purple-400" /> : !finalReady ? <Clock size={10} className="text-sky-600 animate-pulse" /> : <X size={10} className="text-slate-400" />}
-                      {breakdown.qibVal > 0 ? `${breakdown.qibVal}×` : !finalReady ? "3 PM Live" : "Low"}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Timeline Note Banner */}
-                {!finalReady ? (
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#1c9bda] dark:text-[#52b1e4] bg-sky-50 dark:bg-sky-950/40 px-3 py-1.5 rounded-xl border border-sky-200 dark:border-sky-500/30">
-                    <Clock size={12} className="shrink-0 animate-pulse text-[#1c9bda]" />
-                    <span className="truncate">Final Analysis Live on Last Day by 3:00 PM</span>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-500/30">
-                    <CheckCircle size={12} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
-                    <span>Final Analysis Verified</span>
-                  </div>
-                )}
-
-                {/* Card Footer */}
-                <div className="flex items-center justify-between pt-2.5 border-t border-line text-xs">
-                  <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg border ${badgeTheme.bg} ${badgeTheme.text} ${badgeTheme.border}`}>
-                    {badgeTheme.label}
+                <div className="flex items-center justify-between pt-3 border-t border-line text-xs w-full mt-auto">
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    <span className={`text-[11px] font-medium px-2 py-0.5 rounded-md ${tone.soft}`}>{tone.label}</span>
+                    <span className="text-[11px] text-subtle truncate">{finalReady ? "Final" : "Final by 3 PM, last day"}</span>
                   </span>
-                  <span className="text-xs font-extrabold text-[#1C9BDA] group-hover:translate-x-1 transition-transform flex items-center gap-0.5">
-                    Analyze <ChevronRight size={13} />
+                  <span className="text-xs font-medium text-brand flex items-center gap-0.5 shrink-0">
+                    Analyse <ChevronRight size={13} />
                   </span>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
