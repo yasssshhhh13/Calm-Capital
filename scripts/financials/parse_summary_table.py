@@ -35,7 +35,7 @@ HEADING_RE = re.compile(
     r"|restated\s+statement\s+of\s+assets\s+and\s+liabilities", re.I)
 TOC_RE = re.compile(r"\.{5,}|…{2,}")
 UNIT_RE = re.compile(
-    r"(?:₹|rs\.?|inr|rupees)\s*\.?\s*(?:in\s+)?(lakhs?|lacs?|millions?|mn|crores?|cr\.?|billions?|bn)\b"
+    r"(?:₹|rs\.?|inr|rupees)\s*[.'’‘`]?\s*(?:in\s+)?(lakhs?|lacs?|millions?|mn|crores?|cr\.?|billions?|bn)\b"
     r"|\bin\s+(lakhs?|lacs?|millions?|mn|crores?|billions?)\b", re.I)
 UNIT_TO_CRORE = {"lakh": 0.01, "lac": 0.01, "million": 0.1, "mn": 0.1, "crore": 1.0, "cr": 1.0,
                  "billion": 100.0, "bn": 100.0}

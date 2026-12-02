@@ -3676,31 +3676,31 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
                 {ipo.issueSize && (
                   <div>
                     <span className="text-slate-400 dark:text-slate-500 block font-semibold">Total Issue Size</span>
-                    <span className="font-mono font-bold text-slate-800 dark:text-white">₹{ipo.issueSize} Cr</span>
+                    <span className="font-mono font-bold text-slate-800 dark:text-white">{cr(ipo.issueSize)}</span>
                   </div>
                 )}
                 {ipo.freshIssue != null && ipo.freshIssue > 0 && (
                   <div>
                     <span className="text-slate-400 dark:text-slate-500 block font-semibold">Fresh Issue</span>
-                    <span className="font-mono font-bold text-slate-800 dark:text-white">₹{ipo.freshIssue} Cr</span>
+                    <span className="font-mono font-bold text-slate-800 dark:text-white">{cr(ipo.freshIssue)}</span>
                   </div>
                 )}
                 {ipo.ofs != null && ipo.ofs > 0 && (
                   <div>
                     <span className="text-slate-400 dark:text-slate-500 block font-semibold">Offer for Sale</span>
-                    <span className="font-mono font-bold text-slate-800 dark:text-white">₹{ipo.ofs} Cr</span>
+                    <span className="font-mono font-bold text-slate-800 dark:text-white">{cr(ipo.ofs)}</span>
                   </div>
                 )}
-                {ipo.fin?.revenue && (
+                {ipo.finDoc && ipo.fin?.revenue != null && (
                   <div>
-                    <span className="text-slate-400 dark:text-slate-500 block font-semibold">Revenue (FY26)</span>
-                    <span className="font-mono font-bold text-slate-800 dark:text-white">₹{ipo.fin.revenue} Cr</span>
+                    <span className="text-slate-400 dark:text-slate-500 block font-semibold">Revenue{ipo.finMeta?.period ? ` (${ipo.finMeta.period})` : ""}</span>
+                    <span className="font-mono font-bold text-slate-800 dark:text-white">{cr(ipo.fin.revenue)}</span>
                   </div>
                 )}
               </div>
               {ipo.freshIssue != null && ipo.freshIssue > 0 && (
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed pt-1 border-t border-line mt-2">
-                  The fresh issue component (₹{ipo.freshIssue} Cr) represents new capital raised directly by the company. Proceeds are typically used for capital expenditure, working capital, debt repayment, and general corporate purposes as stated in the prospectus.
+                  The fresh issue component ({cr(ipo.freshIssue)}) represents new capital raised directly by the company. Proceeds are typically used for capital expenditure, working capital, debt repayment, and general corporate purposes as stated in the prospectus.
                 </p>
               )}
             </div>
@@ -3905,279 +3905,22 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
             </h3>
             <DocFinancials ipo={ipo} />
           </>
-        ) : (() => {
-          const getMockHistoricalValues = (currentVal) => {
-            if (currentVal == null) return null;
-            const fy26 = currentVal;
-            const fy25 = Number((currentVal * 0.85).toFixed(2));
-            const fy24 = Number((currentVal * 0.70).toFixed(2));
-            return { fy24, fy25, fy26 };
-          };
-
-          const renderMetricComparison = (label, currentVal, colorClass) => {
-            if (currentVal == null) return null;
-            const vals = getMockHistoricalValues(currentVal);
-            const maxVal = vals.fy26;
-            
-            return (
-              <div className="space-y-3 p-4 bg-slate-50/50 dark:bg-white/[0.01] rounded-2xl border border-line">
-                <div className="flex justify-between items-center border-b pb-1.5" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
-                  <span className="text-xs font-bold text-slate-800 dark:text-white">{label} Growth</span>
-                  <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500">Values in Cr</span>
-                </div>
-                
-                <div className="space-y-2.5">
-                  {/* FY24 */}
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                      <span>FY 2024</span>
-                      <span className="font-mono font-bold text-slate-700 dark:text-slate-200">₹{vals.fy24} Cr</span>
-                    </div>
-                    <div className="w-full h-2 bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
-                      <div className={`h-full ${colorClass} rounded-full`} style={{ width: `${(vals.fy24 / maxVal) * 100}%` }} />
-                    </div>
-                  </div>
-
-                  {/* FY25 */}
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                      <span>FY 2025</span>
-                      <span className="font-mono font-bold text-slate-700 dark:text-slate-200">₹{vals.fy25} Cr</span>
-                    </div>
-                    <div className="w-full h-2 bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
-                      <div className={`h-full ${colorClass} rounded-full`} style={{ width: `${(vals.fy25 / maxVal) * 100}%` }} />
-                    </div>
-                  </div>
-
-                  {/* FY26 */}
-                  <div className="space-y-1">
-                    <div className="flex justify-between text-[11px] font-bold text-slate-700 dark:text-slate-350">
-                      <span>FY 2026 ({dataYear})</span>
-                      <span className="font-mono font-bold text-slate-850 dark:text-white">₹{vals.fy26} Cr</span>
-                    </div>
-                    <div className="w-full h-2 bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden">
-                      <div className={`h-full ${colorClass} rounded-full`} style={{ width: `100%` }} />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          };
-
-          return (
-            <>
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-line">
-                <h3 className="text-sm font-semibold dark: text-ink">
-                  Verified Financial Statement
-                </h3>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setShowAllFinancials(true)}
-                    className="px-3.5 py-1.5 border border-[#1c9bda]/30 text-[#1c9bda] bg-[#1c9bda]/5 hover:bg-[#1c9bda]/10 text-xs font-bold rounded-xl transition-all cursor-pointer"
-                  >
-                    View Full Financials
-                  </button>
-                </div>
-              </div>
-
-              {hasFin ? (
-                <div className="space-y-6">
-                  {/* Financial summary Cards */}
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                    <div className="bg-slate-50/50 dark:bg-white/[0.01] rounded-2xl p-3 border border-line">
-                      <span className="text-slate-400 dark:text-slate-500 block text-[11px] font-bold">Revenue</span>
-                      <span className="font-mono font-black text-sm text-slate-800 dark:text-white mt-1 block">{cr(ipo.fin.revenue)}</span>
-                    </div>
-                    <div className="bg-slate-50/50 dark:bg-white/[0.01] rounded-2xl p-3 border border-line">
-                      <span className="text-slate-400 dark:text-slate-500 block text-[11px] font-bold">Profit (PAT)</span>
-                      <span className="font-mono font-black text-sm text-slate-800 dark:text-white mt-1 block">{cr(ipo.fin.pat)}</span>
-                    </div>
-                    <div className="bg-slate-50/50 dark:bg-white/[0.01] rounded-2xl p-3 border border-line">
-                      <span className="text-slate-400 dark:text-slate-500 block text-[11px] font-bold">EBITDA</span>
-                      <span className="font-mono font-black text-sm text-slate-800 dark:text-white mt-1 block">{ipo.fin.ebitda ? cr(ipo.fin.ebitda) : "—"}</span>
-                    </div>
-                    <div className="bg-slate-50/50 dark:bg-white/[0.01] rounded-2xl p-3 border border-line">
-                      <span className="text-slate-400 dark:text-slate-500 block text-[11px] font-bold">Net Worth</span>
-                      <span className="font-mono font-black text-sm text-slate-800 dark:text-white mt-1 block">{cr(ipo.fin.netWorth)}</span>
-                    </div>
-                    <div className="bg-slate-50/50 dark:bg-white/[0.01] rounded-2xl p-3 border border-line">
-                      <span className="text-slate-400 dark:text-slate-500 block text-[11px] font-bold">Borrowings</span>
-                      <span className="font-mono font-black text-sm text-slate-800 dark:text-white mt-1 block">{cr(ipo.fin.debt)}</span>
-                    </div>
-                  </div>
-
-                  {/* Financial ratio details cards */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-1">
-                    <div className="bg-slate-50/30 dark:bg-white/[0.005] rounded-xl p-3 border border-line flex justify-between items-center">
-                      <span className="text-slate-400 dark:text-slate-500 font-semibold">Return on Equity (ROE)</span>
-                      <span className="font-mono font-bold text-slate-800 dark:text-white">{ipo.fin.roe != null ? `${ipo.fin.roe}%` : "—"}</span>
-                    </div>
-                    <div className="bg-slate-50/30 dark:bg-white/[0.005] rounded-xl p-3 border border-line flex justify-between items-center">
-                      <span className="text-slate-400 dark:text-slate-500 font-semibold">PAT Margin</span>
-                      <span className="font-mono font-bold text-slate-800 dark:text-white">
-                        {ipo.fin.pat && ipo.fin.revenue ? `${((ipo.fin.pat / ipo.fin.revenue) * 100).toFixed(1)}%` : "—"}
-                      </span>
-                    </div>
-                    <div className="bg-slate-50/30 dark:bg-white/[0.005] rounded-xl p-3 border border-line flex justify-between items-center">
-                      <span className="text-slate-400 dark:text-slate-500 font-semibold">Debt / Equity</span>
-                      <span className="font-mono font-bold text-slate-800 dark:text-white">
-                        {ipo.fin.debt && ipo.fin.netWorth ? (ipo.fin.debt / ipo.fin.netWorth).toFixed(2) : "—"}
-                      </span>
-                    </div>
-                    <div className="bg-slate-50/30 dark:bg-white/[0.005] rounded-xl p-3 border border-line flex justify-between items-center">
-                      <span className="text-slate-400 dark:text-slate-500 font-semibold">Earnings Per Share</span>
-                      <span className="font-mono font-bold text-slate-800 dark:text-white">{ipo.fin.eps != null ? `₹${ipo.fin.eps}` : "—"}</span>
-                    </div>
-                  </div>
-
-                  {/* Proportional Growth Bars */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                    {renderMetricComparison("Revenue", ipo.fin.revenue, "bg-[#1C9BDA]")}
-                    {renderMetricComparison("Profit (PAT)", ipo.fin.pat, "bg-[#aed768]")}
-                    {renderMetricComparison("EBITDA", ipo.fin.ebitda, "bg-[#102A43] dark:bg-slate-400")}
-                  </div>
-
-                  {/* Full Financials Modal Overlay */}
-                  {showAllFinancials && (
-                    <div className="fixed inset-0 z-50 bg-canvas/75 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in" onClick={() => setShowAllFinancials(false)}>
-                      <div className="bg-panel border border-line rounded-3xl p-6 max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl relative" onClick={(e) => e.stopPropagation()}>
-                        <button 
-                          onClick={() => setShowAllFinancials(false)}
-                          className="absolute top-4 right-4 text-slate-455 hover:text-slate-800 dark:hover:text-white bg-transparent border-0 cursor-pointer p-1"
-                        >
-                          <X size={20} />
-                        </button>
-
-                        <div className="border-b pb-4 mb-4" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
-                          <h3 className="text-base font-bold text-slate-850 dark:text-white">{displayIpoName(ipo)} Detailed Financials</h3>
-                          <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">Audit status: verified against SEBI RHP filings</p>
-                        </div>
-
-                        <div className="border border-line rounded-2xl overflow-hidden text-xs">
-                          <div className="overflow-x-auto">
-                            <table className="w-full text-left border-collapse min-w-[450px]">
-                              <thead>
-                                <tr className="bg-slate-50 dark:bg-white/[0.02] border-b border-line text-slate-500 font-bold">
-                                  <th className="p-3">Restated Metric</th>
-                                  <th className="p-3 text-right">FY2024</th>
-                                  <th className="p-3 text-right">FY2025</th>
-                                  <th className="p-3 text-right bg-[#1C9BDA]/5 text-[#1C9BDA] dark:bg-[#1C9BDA]/10 font-bold">FY2026 ({dataYear})</th>
-                                </tr>
-                              </thead>
-                              <tbody className="divide-y divide-slate-150 dark:divide-white/5 text-slate-700 dark:text-slate-350">
-                                {/* Alternating rows */}
-                                <tr className="bg-panel hover:bg-slate-50/50 dark:hover:bg-white/[0.005]">
-                                  <td className="p-3 font-semibold">Total Revenue (Cr)</td>
-                                  <td className="p-3 text-right font-mono text-slate-400">₹{((ipo.fin.revenue || 0) * 0.70).toFixed(2)} Cr</td>
-                                  <td className="p-3 text-right font-mono text-slate-400">₹{((ipo.fin.revenue || 0) * 0.85).toFixed(2)} Cr</td>
-                                  <td className="p-3 text-right font-mono font-bold text-slate-850 dark:text-white bg-[#1C9BDA]/5 dark:bg-[#1C9BDA]/10">
-                                    {ipo.fin.revenue != null ? `₹${ipo.fin.revenue} Cr` : "—"}
-                                  </td>
-                                </tr>
-                                <tr className="bg-slate-50/30 dark:bg-white/[0.005] hover:bg-slate-50/50 dark:hover:bg-white/[0.005]">
-                                  <td className="p-3 font-semibold">Profit After Tax (PAT) (Cr)</td>
-                                  <td className="p-3 text-right font-mono text-slate-400">₹{((ipo.fin.pat || 0) * 0.70).toFixed(2)} Cr</td>
-                                  <td className="p-3 text-right font-mono text-slate-400">₹{((ipo.fin.pat || 0) * 0.85).toFixed(2)} Cr</td>
-                                  <td className="p-3 text-right font-mono font-bold text-slate-850 dark:text-white bg-[#1C9BDA]/5 dark:bg-[#1C9BDA]/10">
-                                    {ipo.fin.pat != null ? `₹${ipo.fin.pat} Cr` : "—"}
-                                  </td>
-                                </tr>
-                                <tr className="bg-panel hover:bg-slate-50/50 dark:hover:bg-white/[0.005]">
-                                  <td className="p-3 font-semibold">EBITDA (Cr)</td>
-                                  <td className="p-3 text-right font-mono text-slate-400">
-                                    {ipo.fin.ebitda != null ? `₹${(ipo.fin.ebitda * 0.70).toFixed(2)} Cr` : "—"}
-                                  </td>
-                                  <td className="p-3 text-right font-mono text-slate-400">
-                                    {ipo.fin.ebitda != null ? `₹${(ipo.fin.ebitda * 0.85).toFixed(2)} Cr` : "—"}
-                                  </td>
-                                  <td className="p-3 text-right font-mono font-bold text-slate-850 dark:text-white bg-[#1C9BDA]/5 dark:bg-[#1C9BDA]/10">
-                                    {ipo.fin.ebitda != null ? `₹${ipo.fin.ebitda} Cr` : "—"}
-                                  </td>
-                                </tr>
-                                <tr className="bg-slate-50/30 dark:bg-white/[0.005] hover:bg-slate-50/50 dark:hover:bg-white/[0.005]">
-                                  <td className="p-3 font-semibold">Net Worth (Cr)</td>
-                                  <td className="p-3 text-right font-mono text-slate-400">
-                                    {ipo.fin.netWorth != null ? `₹${(ipo.fin.netWorth * 0.70).toFixed(2)} Cr` : "—"}
-                                  </td>
-                                  <td className="p-3 text-right font-mono text-slate-400">
-                                    {ipo.fin.netWorth != null ? `₹${(ipo.fin.netWorth * 0.85).toFixed(2)} Cr` : "—"}
-                                  </td>
-                                  <td className="p-3 text-right font-mono font-bold text-slate-850 dark:text-white bg-[#1C9BDA]/5 dark:bg-[#1C9BDA]/10">
-                                    {ipo.fin.netWorth != null ? `₹${ipo.fin.netWorth} Cr` : "—"}
-                                  </td>
-                                </tr>
-                                <tr className="bg-panel hover:bg-slate-50/50 dark:hover:bg-white/[0.005]">
-                                  <td className="p-3 font-semibold">Total Borrowings (Debt) (Cr)</td>
-                                  <td className="p-3 text-right font-mono text-slate-400">
-                                    {ipo.fin.debt != null ? `₹${(ipo.fin.debt * 0.70).toFixed(2)} Cr` : "—"}
-                                  </td>
-                                  <td className="p-3 text-right font-mono text-slate-400">
-                                    {ipo.fin.debt != null ? `₹${(ipo.fin.debt * 0.85).toFixed(2)} Cr` : "—"}
-                                  </td>
-                                  <td className="p-3 text-right font-mono font-bold text-slate-850 dark:text-white bg-[#1C9BDA]/5 dark:bg-[#1C9BDA]/10">
-                                    {ipo.fin.debt != null ? `₹${ipo.fin.debt} Cr` : "—"}
-                                  </td>
-                                </tr>
-                                <tr className="bg-slate-50/30 dark:bg-white/[0.005] hover:bg-slate-50/50 dark:hover:bg-white/[0.005]">
-                                  <td className="p-3 font-semibold">Return on Equity (ROE)</td>
-                                  <td className="p-3 text-right font-mono text-slate-400">—</td>
-                                  <td className="p-3 text-right font-mono text-slate-400">—</td>
-                                  <td className="p-3 text-right font-mono font-bold text-slate-850 dark:text-white bg-[#1C9BDA]/5 dark:bg-[#1C9BDA]/10">
-                                    {ipo.fin.roe != null ? `${ipo.fin.roe}%` : "—"}
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-                        </div>
-                        
-                        <div className="mt-6 flex justify-end">
-                          <button
-                            onClick={() => setShowAllFinancials(false)}
-                            className="px-5 py-2 bg-[#1C9BDA] hover:bg-[#1C9BDA]/90 text-white font-bold text-xs rounded-xl cursor-pointer border-0"
-                          >
-                            Close Financials
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="rounded-2xl border border-dashed border-line p-6 text-center text-xs text-slate-400 dark:text-slate-550">
-                  Financial statements are currently unavailable for this issue.
-                </div>
+        ) : (
+          <>
+            <h3 className="text-sm font-semibold pb-2 border-b border-line text-ink">Financials</h3>
+            <div className="rounded-xl border border-dashed border-line p-5 text-center">
+              <p className="text-sm font-medium text-ink">Financials from the offer document aren't available yet</p>
+              <p className="text-xs text-muted mt-1 max-w-md mx-auto">
+                We only show figures read from the company's DRHP/RHP. This issue's financials will appear once its document has been read and checked.
+              </p>
+              {(ipo.rhp || ipo.drhp) && (
+                <a href={ipo.rhp || ipo.drhp} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 mt-3 text-xs font-medium text-brand hover:underline">
+                  Open the offer document <ExternalLink size={12} />
+                </a>
               )}
-            </>
-          );
-        })()}
-
-            {/* Trace reference info filing link */}
-            {ipo.finMeta && !ipo.finDoc && (
-              <div
-                className="p-3.5 rounded-xl border flex flex-wrap gap-3 justify-between items-center text-[10px] font-medium"
-                style={{
-                  background: dark ? "rgba(28,155,218,0.05)" : "rgba(28,155,218,0.03)",
-                  borderColor: dark ? "rgba(28,155,218,0.12)" : "rgba(28,155,218,0.08)",
-                  color: dark ? "#8EA1B7" : "#475569"
-                }}
-              >
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-slate-400 dark:text-slate-500 text-[11px] font-bold">Prospectus Trace:</span>
-                  <a href={ipo.finMeta.sourceUrl} target="_blank" rel="noreferrer" className="underline font-bold" style={{ color: BRAND.blue }}>
-                    Official {ipo.finMeta.sourceDoc} Filing (Pg. {ipo.finMeta.pageNum || "N/A"})
-                  </a>
-                </div>
-                <div className="flex gap-3 font-mono text-[11px] text-slate-400 dark:text-slate-500">
-                  <span>{ipo.finMeta.fy}</span>
-                  <span>•</span>
-                  <span>Filing Date: {ipo.finMeta.filingDate || "N/A"}</span>
-                  <span>•</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">✓ {ipo.finMeta.status}</span>
-                </div>
-              </div>
-            )}
+            </div>
+          </>
+        )}
       </div>
 
       {/* ── 7. Issue Details ── */}
@@ -4190,19 +3933,19 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
           <div>
             <span className="text-slate-400 dark:text-slate-500 block font-semibold">Total Issue Size</span>
             <span className="font-mono font-bold text-slate-850 dark:text-white mt-1 block">
-              {ipo.issueSize ? `₹${ipo.issueSize} Cr` : "—"}
+              {ipo.issueSize ? cr(ipo.issueSize) : "—"}
             </span>
           </div>
           <div>
             <span className="text-slate-400 dark:text-slate-500 block font-semibold">Fresh Issue</span>
             <span className="font-mono font-bold text-slate-850 dark:text-white mt-1 block">
-              {ipo.freshIssue ? `₹${ipo.freshIssue} Cr` : "—"}
+              {ipo.freshIssue ? cr(ipo.freshIssue) : "None"}
             </span>
           </div>
           <div>
             <span className="text-slate-400 dark:text-slate-500 block font-semibold">Offer for Sale (OFS)</span>
             <span className="font-mono font-bold text-slate-850 dark:text-white mt-1 block">
-              {ipo.ofs != null ? `₹${ipo.ofs} Cr` : "—"}
+              {ipo.ofs ? cr(ipo.ofs) : ipo.ofs === 0 ? "None" : "—"}
             </span>
           </div>
           <div>

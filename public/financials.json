@@ -944,6 +944,63 @@
       },
       "status": "verified"
     },
+    "shree-balajee-tapes-packaging": {
+      "source": {
+        "docType": "DRHP",
+        "title": "Shree Balajee Tapes & Packaging DRHP",
+        "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_24082026122957_DraftProspectus.zip",
+        "pageUrl": "https://www.investorgain.com/ipo/shree-balajee-tapes-packaging-ipo/2386/",
+        "filedDate": "2026-08-21",
+        "exchange": "NSE Emerge"
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "lakhs",
+      "heading": "(table on page 40)",
+      "periods": [
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "totalIncome": [
+          14.17,
+          11.62,
+          8.29
+        ],
+        "pat": [
+          2.8,
+          1.29,
+          0.79
+        ]
+      },
+      "labels": {
+        "totalIncome": "Total Income",
+        "pat": "Net Profit for the period"
+      },
+      "latestFullYear": 0,
+      "nameVerified": true,
+      "extractedAt": "2026-12-02T10:41:14.475Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
     "shree-siddhivinayak-greentech-industries": {
       "source": {
         "docType": "Prospectus",
@@ -1568,5 +1625,5 @@
       "status": "verified"
     }
   },
-  "generatedAt": "2026-12-02T09:19:39.296Z"
+  "generatedAt": "2026-12-02T10:41:14.502Z"
 }

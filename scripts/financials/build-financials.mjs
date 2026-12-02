@@ -58,6 +58,20 @@ function nameMatches(ipoName, text) {
 }
 
 // ---------------------------------------------------------------- download
+function pdfFromZip(zipBuf) {
+  const script = [
+    "import io, sys, zipfile",
+    "z = zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()))",
+    "pdfs = [i for i in z.infolist() if i.filename.lower().endswith('.pdf') and i.file_size > 0]",
+    "if not pdfs: sys.exit(3)",
+    "key = lambda i: (any(k in i.filename.lower() for k in ('prospectus', 'drhp', 'rhp')), i.file_size)",
+    "sys.stdout.buffer.write(z.read(max(pdfs, key=key)))",
+  ].join("\n");
+  const r = spawnSync(PYTHON, ["-I", "-c", script], { input: zipBuf, maxBuffer: MAX_PDF_BYTES * 2, timeout: 120000 });
+  if (r.status !== 0 || !r.stdout?.length) throw new Error("zip had no readable PDF");
+  return Buffer.from(r.stdout);
+}
+
 async function download(url, dest) {
   if (fs.existsSync(dest) && fs.statSync(dest).size > 1000) return dest;
   for (let attempt = 1; attempt <= 3; attempt++) {
@@ -66,7 +80,10 @@ async function download(url, dest) {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const len = Number(res.headers.get("content-length") || 0);
       if (len > MAX_PDF_BYTES) throw new Error(`too large (${len} bytes)`);
-      const buf = Buffer.from(await res.arrayBuffer());
+      let buf = Buffer.from(await res.arrayBuffer());
+      // Some exchanges publish the offer document as a ZIP: take the main PDF
+      // inside (prefer a name containing prospectus/DRHP/RHP, else the largest).
+      if (buf.subarray(0, 2).toString() === "PK") buf = pdfFromZip(buf);
       if (buf.subarray(0, 5).toString() !== "%PDF-") throw new Error("not a PDF");
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.writeFileSync(dest, buf);
