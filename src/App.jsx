@@ -4409,14 +4409,14 @@ function getCompareRetailIssueSize(ipo) {
   return cr(ipo.issueSize * pct);
 }
 
-const CompareTab = React.memo(function CompareTab({ onOpen }) {
+const CompareTab = React.memo(function CompareTab({ onOpen, tick }) {
   const [market, setMarket] = useState("Mainboard");
   const [search1, setSearch1] = useState("");
   const [search2, setSearch2] = useState("");
   const [modalOpen1, setModalOpen1] = useState(false);
   const [modalOpen2, setModalOpen2] = useState(false);
 
-  const eligibleList = useMemo(() => getEligibleCompareIPOS(market), [market]);
+  const eligibleList = useMemo(() => getEligibleCompareIPOS(market), [market, tick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [selectedIds, setSelectedIds] = useState(() => {
     const list = getEligibleCompareIPOS("Mainboard");
@@ -4520,6 +4520,17 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
       </tr>
     );
   };
+
+  if (!ipo1 || !ipo2) {
+    return (
+      <div className="rounded-2xl bg-panel border border-line p-10 text-center">
+        <ArrowLeftRight size={28} className="mx-auto mb-3 text-subtle" />
+        <p className="text-sm font-semibold text-ink">Nothing to compare yet</p>
+        <p className="text-xs text-muted mt-1">IPO data is still loading, or there are not enough {market} IPOs to compare.</p>
+        <button type="button" onClick={() => setMarketType(market === "Mainboard" ? "SME" : "Mainboard")} className="mt-4 h-9 px-4 rounded-lg bg-panel-2 border border-line text-xs font-medium text-ink hover:bg-panel cursor-pointer">Try {market === "Mainboard" ? "SME" : "Mainboard"}</button>
+      </div>
+    );
+  }
 
   // Metrics extractors for IPO 1 and IPO 2
   const gmpVal1 = ipo1?.gmp;
@@ -9678,7 +9689,7 @@ export default function App() {
             })()}
 
             {tab === "gmp" && <GMPTab tick={tick} onOpen={handleSelectIpo} query={query} />}
-            {tab === "compare" && <CompareTab onOpen={handleSelectIpo} />}
+            {tab === "compare" && <CompareTab onOpen={handleSelectIpo} tick={tick} />}
             {tab === "subscriptions" && <SubscriptionsTab dark={dark} query={query} tick={tick} />}
             {tab === "financials" && <FinancialsTab onOpen={handleSelectIpo} dark={dark} query={query} tick={tick} />}
             {tab === "docs" && <DocumentsTab onOpen={handleSelectIpo} query={query} tick={tick} />}
