@@ -8,7 +8,7 @@ import {
   Calendar, Building2, ChevronRight, Sparkles, Search, Bell, RefreshCw,
   Sun, Moon, Menu, Bookmark, BookmarkCheck, Calculator as CalcIcon,
   LayoutGrid, Activity, PieChart as PieIcon, BarChart3, Landmark,
-  ExternalLink, Clock, ArrowUpRight, ArrowDownRight, ArrowRight,
+  ExternalLink, Clock, ArrowUpRight, ArrowDownRight, ArrowLeft, ArrowRight,
   Home, CircleDollarSign, ChevronsLeft, PlusCircle, Award, CheckCircle, Inbox,
   ShieldCheck, AlertTriangle, HelpCircle, ArrowLeftRight, GitCompare,
   Copy, Check, Users, CreditCard, Eye, EyeOff, Trash2, Edit2, Loader2,
@@ -2867,278 +2867,150 @@ const CompanyAvatar = React.memo(function CompanyAvatar({ name = "", logoUrl = n
 const IPOCard = React.memo(function IPOCard({ ipo, onOpen, watchlist, dark }) {
   const watched = watchlist.ids.includes(ipo.id);
   const isListed = ipo.status === "Listed";
-  const isClosed = ipo.status === "Closed";
   const isOpen = ipo.status === "Open";
-  
-  // Status badge style
-  const statusStyle = {
-    Open:     { bg: "rgba(16,185,129,0.12)", color: "#10b981", border: "rgba(16,185,129,0.25)" },
-    Closed:   { bg: "rgba(148,163,184,0.10)", color: "#64748b", border: "rgba(148,163,184,0.2)" },
-    Upcoming: { bg: "rgba(240,162,2,0.12)",  color: "#d97706", border: "rgba(240,162,2,0.25)" },
-    Listed:   { bg: "rgba(28,155,218,0.10)", color: BRAND.blue, border: "rgba(28,155,218,0.2)" },
-  };
-  const ss = statusStyle[ipo.status] || statusStyle.Closed;
 
-  // Custom formats for left vertical accent bar, border highlights, and shadow glow
-  const formatStyle = {
-    Open: {
-      bar: "bg-gradient-to-b from-[#10b981] to-[#059669]",
-      border: "rgba(16,185,129,0.35)",
-      shadow: "0 0 0 1px rgba(16,185,129,0.12), 0 4px 16px -4px rgba(16,185,129,0.15)"
-    },
-    Upcoming: {
-      bar: "bg-gradient-to-b from-[#f0a202] to-[#d97706]",
-      border: "rgba(240,162,2,0.35)",
-      shadow: "0 0 0 1px rgba(240,162,2,0.12), 0 4px 16px -4px rgba(240,162,2,0.15)"
-    },
-    Closed: {
-      bar: "bg-gradient-to-b from-[#64748b] to-[#475569]",
-      border: "rgba(148,163,184,0.35)",
-      shadow: "0 0 0 1px rgba(148,163,184,0.12), 0 4px 16px -4px rgba(148,163,184,0.15)"
-    },
-    Listed: {
-      bar: "bg-gradient-to-b from-[#1c9bda] to-[#0a66c2]",
-      border: "rgba(28,155,218,0.35)",
-      shadow: "0 0 0 1px rgba(28,155,218,0.12), 0 4px 16px -4px rgba(28,155,218,0.15)"
-    }
-  };
-  const fs = formatStyle[ipo.status] || formatStyle.Closed;
+  const statusTone = {
+    Open: "bg-up/10 text-up",
+    Upcoming: "bg-brand/10 text-brand",
+    Closed: "bg-warn/10 text-warn",
+    Listed: "bg-panel-2 text-muted",
+  }[ipo.status] || "bg-panel-2 text-muted";
+
+  const gmpVal = ipo.gmp;
+  const hasGmp = gmpVal != null;
+  const gmpPct = hasGmp && ipo.priceMax ? (gmpVal / ipo.priceMax) * 100 : null;
+  const gmpTone = !hasGmp || gmpVal === 0 ? "text-muted" : gmpVal > 0 ? "text-up" : "text-down";
+  const gmpSign = hasGmp && gmpVal > 0 ? "+" : hasGmp && gmpVal < 0 ? "−" : "";
+
+  const listGain = isListed && ipo.listedAt ? listingGainPct(ipo) : null;
+  const listPnl = isListed && ipo.listedAt ? listingProfitLossPerLot(ipo) : null;
+  const listTone = listGain == null || listGain === 0 ? "text-muted" : listGain > 0 ? "text-up" : "text-down";
+  const listSign = listGain > 0 ? "+" : listGain < 0 ? "−" : "";
+
+  const metric = (label, field, value) => (
+    <div className="min-w-0">
+      <p className="text-[11px] text-muted flex items-center">{label}{field && <VerifyMark ipo={ipo} field={field} />}</p>
+      <p className="font-mono text-[13px] font-semibold text-ink mt-0.5 truncate">
+        {field && isPending(ipo, field) ? <span className="text-xs italic font-normal text-subtle">Pending</span> : value}
+      </p>
+    </div>
+  );
 
   return (
-    <Card3DTilt className="h-full" maxTilt={6} scale={1.015}>
-      <div
-        className="card-3d-luxury bg-panel border rounded-2xl overflow-hidden relative group transition-all h-full flex flex-col justify-between"
-        style={{ borderColor: fs.border, boxShadow: fs.shadow, contentVisibility: "auto", containIntrinsicSize: "1px 260px" }}
-      >
-        {/* Stretch link for SEO + open details (bookmark sits above this) */}
+    <div
+      className="bg-panel border border-line rounded-2xl relative group h-full flex flex-col transition-[box-shadow,border-color] duration-200 hover:shadow-card-hover hover:border-subtle/40"
+      style={{ contentVisibility: "auto", containIntrinsicSize: "1px 250px" }}
+    >
+      {/* Stretch link for SEO + open details (bookmark sits above this) */}
       <a
         href={ipoPath(ipo.id)}
         aria-label={`View ${ipo.company} IPO details`}
-        className="absolute inset-0 z-0"
+        className="absolute inset-0 z-0 rounded-2xl"
         onClick={(e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
           e.preventDefault();
           onOpen(ipo);
         }}
       />
-      {/* Left accent vertical indicator bar */}
-      <div className={`absolute left-0 top-0 bottom-0 w-1 z-[1] ${fs.bar} pointer-events-none`} />
 
-      <div className="p-5 relative z-[1] pointer-events-none">
-        {/* Row 1: Company Logo, Name, Sector and Bookmark */}
+      <div className="p-4 sm:p-5 relative z-[1] pointer-events-none flex flex-col gap-4 h-full">
+        {/* Name, badges, sector, bookmark */}
         <div className="flex items-start justify-between gap-3 min-w-0">
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <CompanyAvatar name={ipo.company} logoUrl={ipo.logoUrl} size={42} website={ipo.website} />
+            <CompanyAvatar name={ipo.company} logoUrl={ipo.logoUrl} size={40} website={ipo.website} />
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-bold text-slate-800 dark:text-white text-[15px] leading-tight truncate" title={ipo.company}>{ipo.company}</h3>
-                <span className="text-[9px] uppercase tracking-wide font-extrabold px-2 py-0.5 rounded-full" style={{ background: ss.bg, color: ss.color, border: `1px solid ${ss.border}` }}>
+              <h3 className="font-semibold text-ink text-[15px] leading-snug truncate group-hover:text-brand transition-colors" title={ipo.company}>{ipo.company}</h3>
+              <div className="flex items-center gap-1.5 flex-wrap mt-1">
+                <span className={`inline-flex items-center gap-1 text-[11px] font-medium px-1.5 py-0.5 rounded ${statusTone}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full bg-current ${isOpen ? "animate-pulse" : "opacity-70"}`} />
                   {ipo.status}
                 </span>
                 {ipo.type === "SME" && (
-                  <span className="text-[9px] uppercase tracking-wide font-extrabold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/25">
-                    SME
-                  </span>
+                  <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-600 dark:text-violet-400">SME</span>
                 )}
                 <CalmCapitalScoreBadge ipo={ipo} />
+                <span className="text-xs text-subtle truncate">{ipo.sector}</span>
               </div>
-              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 truncate">{ipo.sector}</p>
             </div>
           </div>
-
           <button
             type="button"
+            aria-label={watched ? "Remove from watchlist" : "Add to watchlist"}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
               watchlist.toggle(ipo.id);
             }}
-            className="pointer-events-auto relative z-[2] text-slate-300 dark:text-slate-600 hover:text-amber-500 dark:hover:text-amber-400 transition-colors cursor-pointer"
+            className="pointer-events-auto relative z-[2] -mr-1 -mt-1 w-8 h-8 flex items-center justify-center rounded-lg text-subtle hover:text-ink hover:bg-panel-2 transition-colors cursor-pointer"
           >
-            {watched ? <BookmarkCheck size={18} style={{ color: BRAND.blue }} /> : <Bookmark size={18} />}
+            {watched ? <BookmarkCheck size={17} className="text-brand" /> : <Bookmark size={17} />}
           </button>
         </div>
 
-        {/* Listing gain for listed — shows listing price, % and ₹ P&L per lot */}
-        {isListed && ipo.listedAt && (() => {
-          const gain = listingGainPct(ipo);
-          const pnl = listingProfitLossPerLot(ipo);
-          const up = gain > 0;
-          const down = gain < 0;
-          const color = up ? "#0f9d68" : down ? "#e11d48" : "#64748b";
-          const sign = up ? "+" : "";
-          return (
-            <div className="flex items-center gap-1.5 mt-3 flex-wrap">
-              {up && <ArrowUpRight size={13} style={{ color }} />}
-              {down && <ArrowDownRight size={13} style={{ color }} />}
-              <span className="text-sm font-bold font-mono" style={{ color }}>
-                Listed @ ₹{formatDecimal(ipo.listedAt)} · {sign}{gain.toFixed(1)}%
-              </span>
-              {pnl != null && ipo.lot > 0 && (
-                <span className="text-xs font-semibold font-mono" style={{ color }}>
-                  ({sign}{rupee(pnl)}/lot)
-                </span>
+        {/* Headline number: listing result (listed) or Market Demand */}
+        {isListed && ipo.listedAt ? (
+          <div className="flex items-baseline justify-between gap-3 rounded-xl bg-panel-2 px-3 py-2.5">
+            <span className="text-xs text-muted">Listed at ₹{formatDecimal(ipo.listedAt)}</span>
+            <span className={`font-mono text-[15px] font-semibold whitespace-nowrap ${listTone}`}>
+              {listSign}{Math.abs(listGain).toFixed(1)}%
+              {listPnl != null && ipo.lot > 0 && (
+                <span className="text-xs font-medium ml-1.5">({listSign}{rupee(Math.abs(listPnl))}/lot)</span>
               )}
-            </div>
-          );
-        })()}
-
-        {/* Divider */}
-        <div className="mt-3 mb-3 border-t border-line" />
-
-        {/* ── GMP Row ── */}
-        {(() => {
-          const gmpVal = ipo.gmp;
-          const hasGmp = gmpVal != null;
-          const gmpPct = hasGmp && ipo.priceMax ? (gmpVal / ipo.priceMax) * 100 : null;
-          const isPos = hasGmp && gmpVal > 0;
-          const isNeg = hasGmp && gmpVal < 0;
-          const gmpTone = isPos
-            ? "text-emerald-800 dark:text-emerald-300"
-            : isNeg
-            ? "text-rose-700 dark:text-rose-300"
-            : "text-slate-700 dark:text-slate-205";
-          const gmpBgClass = isPos
-            ? "bg-emerald-500/[0.12] dark:bg-emerald-400/20"
-            : isNeg
-            ? "bg-rose-500/[0.12] dark:bg-rose-400/20"
-            : "bg-slate-500/10 dark:bg-slate-400/10";
-
-          return (
-            <div
-              className={`flex items-center justify-between rounded-xl px-3 py-2.5 mb-3 ${gmpBgClass}`}
-            >
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Market Demand</span>
-              {hasGmp ? (
-                <span className={`font-mono font-black text-[15px] leading-none flex items-center gap-1.5 tabular-nums ${gmpTone}`}>
-                  {isPos && <ArrowUpRight size={14} strokeWidth={2.75} />}
-                  {isNeg && <ArrowDownRight size={14} strokeWidth={2.75} />}
-                  <span>{isPos ? "+" : ""}{isNeg ? "-" : ""}{isNeg ? `₹${Math.abs(gmpVal)}` : `₹${gmpVal}`}</span>
-                  <span className="text-sm font-black">
-                    ({isPos ? "+" : ""}{gmpPct != null ? gmpPct.toFixed(2) : "0.00"}%)
-                  </span>
-                </span>
-              ) : (
-                <span className="font-mono text-sm font-semibold text-slate-550 dark:text-slate-400">N/A</span>
-              )}
-            </div>
-          );
-        })()}
-
-        {/* Price / Lot / Issue size grid + profit */}
-        <div className="flex items-end justify-between gap-2">
-          <div className="grid grid-cols-3 gap-4 text-xs flex-1">
-            <div>
-              <p className="text-slate-500 dark:text-slate-400 mb-0.5 flex items-center">Price<VerifyMark ipo={ipo} field="priceMax" /></p>
-              <p className="font-mono font-bold text-slate-800 dark:text-slate-100">{isPending(ipo, "priceMax") ? <span className="text-[11px] italic font-medium text-slate-400">Pending</span> : formatPriceBand(ipo.priceMin, ipo.priceMax)}</p>
-            </div>
-            <div>
-              <p className="text-slate-500 dark:text-slate-400 mb-0.5 flex items-center">Lot<VerifyMark ipo={ipo} field="lot" /></p>
-              <p className="font-mono font-bold text-slate-800 dark:text-slate-100">{isPending(ipo, "lot") ? <span className="text-[11px] italic font-medium text-slate-400">Pending</span> : (ipo.lot || "-")}</p>
-            </div>
-            <div>
-              <p className="text-slate-500 dark:text-slate-400 mb-0.5 flex items-center">Issue size<VerifyMark ipo={ipo} field="issueSize" /></p>
-              <p className="font-mono font-bold text-slate-800 dark:text-slate-100">{isPending(ipo, "issueSize") ? <span className="text-[11px] italic font-medium text-slate-400">Pending</span> : (ipo.issueSize ? `₹${Number(ipo.issueSize).toLocaleString("en-IN")} Cr` : "-")}</p>
-            </div>
+            </span>
           </div>
+        ) : (
+          <div className="flex items-baseline justify-between gap-3 rounded-xl bg-panel-2 px-3 py-2.5">
+            <span className="text-xs text-muted">Market demand</span>
+            {hasGmp ? (
+              <span className={`font-mono text-[15px] font-semibold whitespace-nowrap ${gmpTone}`}>
+                {gmpSign}₹{Math.abs(gmpVal)}
+                <span className="text-xs font-medium ml-1.5">({gmpSign}{gmpPct != null ? Math.abs(gmpPct).toFixed(2) : "0.00"}%)</span>
+              </span>
+            ) : (
+              <span className="font-mono text-sm text-subtle">—</span>
+            )}
+          </div>
+        )}
 
-          {/* Est. profit pill — only for non-listed IPOs with GMP */}
-          {!isListed && ipo.lot > 0 && ipo.gmp > 0 && (
-            <div className="rounded-xl px-3 py-2 text-right shrink-0" style={{ background: "#0f9d68" }}>
-              <p className="text-[10px] text-emerald-100 font-semibold leading-none mb-1">Est. profit / lot</p>
-              <p className="font-mono font-bold text-white text-sm">+{rupee(profitPerLot(ipo))}</p>
-            </div>
-          )}
-
-          {/* Listed: show P&L per lot */}
-          {isListed && ipo.listedAt && (() => {
-            const gain = listingGainPct(ipo);
-            const pnl = listingProfitLossPerLot(ipo);
-            let bg, textClass, prefix = "";
-            if (gain > 0) {
-              bg = "rgba(16,185,129,0.12)";
-              textClass = "text-profit";
-              prefix = "+";
-            } else if (gain < 0) {
-              bg = "rgba(225,29,72,0.10)";
-              textClass = "text-loss";
-            } else {
-              bg = dark ? "rgba(148,163,184,0.15)" : "rgba(148,163,184,0.12)";
-              textClass = "text-slate-500 dark:text-slate-400";
-            }
-            const tData = _realtimePrices[ipo.id];
-            const isFreshTick = tData && (Date.now() - tData.tickTime < 1200);
-            const animClass = isFreshTick ? (tData.lastTick === "up" ? "animate-tick-up" : "animate-tick-down") : "";
-            return (
-              <div className={`rounded-xl px-3 py-2 text-right shrink-0 transition-all ${animClass}`} style={{ background: bg }}>
-                <p className={`text-[10px] font-semibold leading-none mb-1 ${textClass}`}>P&L / lot</p>
-                <p className={`font-mono font-bold text-sm ${textClass}`}>
-                  {prefix}{rupee(pnl)}
-                </p>
-              </div>
-            );
-          })()}
+        {/* Key metrics */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3">
+          {metric("Price", "priceMax", formatPriceBand(ipo.priceMin, ipo.priceMax))}
+          {metric("Lot", "lot", ipo.lot || "—")}
+          {metric("Issue size", "issueSize", ipo.issueSize ? `₹${Number(ipo.issueSize).toLocaleString("en-IN")} Cr` : "—")}
+          {isListed
+            ? metric("Current return", null,
+              ipo.currentPrice && currentReturnPct(ipo) != null
+                ? <span className={currentReturnPct(ipo) > 0 ? "text-up" : currentReturnPct(ipo) < 0 ? "text-down" : ""}>{currentReturnPct(ipo).toFixed(1)}%</span>
+                : "—")
+            : metric("Est. profit / lot", null,
+              ipo.lot > 0 && ipo.gmp > 0
+                ? <span className="text-up">+{rupee(profitPerLot(ipo))}</span>
+                : "—")}
         </div>
 
-        {/* Since listing row */}
-        {isListed && ipo.currentPrice && (() => {
-          const ret = currentReturnPct(ipo);
-          let color = "#64748b";
-          if (ret > 0) color = "#0f9d68";
-          else if (ret < 0) color = "#e11d48";
-          
-          return (
-            <div className="flex items-center justify-between mt-2 text-[11px]">
-              <span className="text-slate-400">Current Return</span>
-              <span className="font-mono flex items-center gap-0.5" style={{ color }}>
-                {ret > 0 ? <ArrowUpRight size={12} /> : ret < 0 ? <ArrowDownRight size={12} /> : null}
-                {ret?.toFixed(1)}%
-              </span>
-            </div>
-          );
-        })()}
-
-        {/* Premium IPO Timeline (4-steps) */}
-        <div className="mt-4 pt-3 border-t border-line">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {/* Timeline */}
+        <div className="mt-auto pt-3 border-t border-line">
+          <div className="grid grid-cols-4 gap-2">
             {[
-              { label: "Opens", date: ipo.open, bg: "bg-emerald-500/10 dark:bg-emerald-500/20", text: "text-emerald-600 dark:text-emerald-400" },
-              { label: "Closes", date: ipo.close, bg: "bg-rose-500/10 dark:bg-rose-500/20", text: "text-rose-600 dark:text-rose-400" },
-              { label: "Allotment", date: ipo.allotment, bg: "bg-amber-500/10 dark:bg-amber-500/20", text: "text-amber-600 dark:text-amber-400" },
-              { label: "Listing", date: ipo.listing, bg: "bg-blue-500/10 dark:bg-blue-500/20", text: "text-blue-600 dark:text-blue-400" }
-            ].map(({ label, date, bg, text }) => (
-              <div 
-                key={label} 
-                className="rounded-xl p-2 flex items-center gap-2 border border-slate-100 dark:border-white/[0.03] bg-slate-500/[0.025] dark:bg-white/[0.015]"
-              >
-                <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${bg} ${text} shrink-0`}>
-                  <Calendar size={12} />
-                </div>
-                <div className="flex flex-col min-w-0">
-                  <span className="text-[9px] uppercase font-bold text-slate-400 dark:text-slate-550 leading-none mb-0.5">{label}</span>
-                  <span className="text-[10px] font-bold text-slate-700 dark:text-slate-200 truncate leading-tight">
-                    {date ? formatDate(date) : "To Be Announced"}
-                  </span>
-                </div>
+              ["Opens", ipo.open],
+              ["Closes", ipo.close],
+              ["Allotment", ipo.allotment],
+              ["Listing", ipo.listing],
+            ].map(([label, date]) => (
+              <div key={label} className="min-w-0">
+                <p className="text-[10px] text-subtle leading-none">{label}</p>
+                <p className="text-[11px] sm:text-xs font-medium text-ink mt-1 truncate">{date ? formatDate(date) : "TBA"}</p>
               </div>
             ))}
           </div>
-
-          {/* Action Row */}
-          <div className="flex items-center justify-between mt-3 text-[11px]">
-            <span className="text-slate-400 dark:text-slate-550">
-              {ipo.status === "Listed" && ipo.listing && (
-                <span className="font-semibold text-slate-500 dark:text-slate-400">Listed on {formatDate(ipo.listing)}</span>
-              )}
-            </span>
-            <span className="flex items-center gap-0.5 font-bold" style={{ color: BRAND.blue }}>
-              View details <ChevronRight size={12} />
+          <div className="flex items-center justify-end mt-3">
+            <span className="flex items-center gap-0.5 text-xs font-medium text-brand">
+              View details <ChevronRight size={13} />
             </span>
           </div>
         </div>
       </div>
     </div>
-  </Card3DTilt>
   );
 }, (prev, next) => {
   return prev.ipo === next.ipo &&
@@ -3146,6 +3018,7 @@ const IPOCard = React.memo(function IPOCard({ ipo, onOpen, watchlist, dark }) {
          prev.onOpen === next.onOpen &&
          prev.watchlist.ids.includes(prev.ipo.id) === next.watchlist.ids.includes(next.ipo.id);
 });
+
 
 /* =====================================================================
    LISTED IPO CARD — specialized card matching reference image
@@ -3668,190 +3541,152 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
 
   return (
     <div className="space-y-6 animate-fade-in pb-12">
-      {/* ── Breadcrumb CTA navigation bar ── */}
-      <div className="flex items-center justify-between pb-2 border-b border-line">
+      {/* ── Breadcrumb ── */}
+      <div className="flex items-center justify-between">
         <button
           onClick={onClose}
-          className="flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer border-0 bg-transparent"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink transition-colors cursor-pointer border-0 bg-transparent px-0"
         >
-          ← Back to Dashboard
+          <ArrowLeft size={15} /> IPOs
         </button>
+        <button
+          onClick={() => watchlist.toggle(ipo.id)}
+          className={`h-9 px-3.5 rounded-lg border flex items-center gap-1.5 text-sm font-medium cursor-pointer transition-colors ${watched
+            ? "border-brand/40 bg-brand/10 text-brand"
+            : "border-line bg-panel text-muted hover:text-ink hover:border-subtle/50"
+            }`}
+        >
+          {watched ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}
+          <span>{watched ? "Watchlisted" : "Watchlist"}</span>
+        </button>
+      </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => watchlist.toggle(ipo.id)}
-            className="px-4 py-1.5 rounded-xl border flex items-center gap-1.5 text-xs font-semibold cursor-pointer transition-colors"
-            style={{
-              background: dark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.03)",
-              borderColor: dark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.08)",
-              color: watched ? BRAND.blue : (dark ? "#8EA1B7" : "#475569")
-            }}
+      {/* ── Header ── */}
+      <div className="flex items-start gap-4">
+        <CompanyAvatar name={ipo.company} logoUrl={ipo.logoUrl} size={56} website={ipo.website} />
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[22px] sm:text-[28px] font-semibold tracking-tight text-ink leading-tight">
+            {ipo.company}
+          </h1>
+          <div className="flex items-center gap-2 flex-wrap mt-2">
+            <span
+              className={`text-xs font-medium px-2 py-0.5 rounded-md ${ipo.type === "Mainboard"
+                ? "bg-brand/10 text-brand"
+                : "bg-violet-500/10 text-violet-600 dark:text-violet-400"
+                }`}
+            >
+              {ipo.type === "Mainboard" ? "Mainboard" : "SME"}
+            </span>
+            <span
+              className={`inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-md ${isOpen || (!isUpcoming && !isClosed)
+                ? "bg-up/10 text-up"
+                : isUpcoming
+                  ? "bg-brand/10 text-brand"
+                  : "bg-warn/10 text-warn"
+                }`}
+            >
+              <span className={`w-1.5 h-1.5 rounded-full ${isOpen ? "bg-up animate-pulse" : "bg-current opacity-70"}`} />
+              {status}
+            </span>
+            <span className="text-sm text-muted">
+              {ipo.sector}
+              <span className="mx-1.5 text-subtle">·</span>
+              {ipo.exchange || "BSE, NSE"}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Key numbers: one stat strip (Kite / Groww style) ── */}
+      <div className="bg-panel border border-line rounded-2xl grid grid-cols-2 md:grid-cols-4 divide-line [&>*]:border-line md:divide-x">
+        {[
+          { label: "Price band", value: formatPriceBand(ipo.priceMin, ipo.priceMax) },
+          { label: "Lot size", value: ipo.lot ? `${ipo.lot} shares` : "—" },
+          { label: "Min. investment", value: minInvestment ? rupee(minInvestment) : "—" },
+          { label: "Cut-off price", value: cutoffPrice ? `₹${cutoffPrice}` : "—" },
+        ].map((s, i) => (
+          <div
+            key={s.label}
+            className={`px-4 py-3.5 sm:px-5 sm:py-4 ${i < 2 ? "border-b md:border-b-0" : ""} ${i % 2 === 0 ? "border-r md:border-r-0" : ""}`}
           >
-            {watched ? <BookmarkCheck size={14} /> : <Bookmark size={14} />}
-            {watched ? "Saved to Watchlist" : "Save to Watchlist"}
-          </button>
-        </div>
-      </div>
-      {/* ── 1. Top Premium Header Info Section ── */}
-      <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
-        <div className="flex items-start gap-4">
-          <CompanyAvatar name={ipo.company} logoUrl={ipo.logoUrl} size={64} website={ipo.website} />
-          <div className="min-w-0">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-2xl md:text-3xl font-black tracking-tight text-slate-850 dark:text-white leading-tight">
-                {ipo.company}
-              </h1>
-              <span
-                className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full tracking-wider border shrink-0"
-                style={
-                  ipo.type === "Mainboard"
-                    ? { background: "rgba(28,155,218,0.12)", color: "#1C9BDA", borderColor: "rgba(28,155,218,0.25)" }
-                    : { background: "rgba(139,92,246,0.12)", color: "#a78bfa", borderColor: "rgba(139,92,246,0.25)" }
-                }
-              >
-                {ipo.type === "Mainboard" ? "MAINBOARD" : "SME"}
-              </span>
-              <span
-                className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full tracking-wider border shrink-0"
-                style={
-                  isOpen
-                    ? { background: "rgba(22,163,74,0.12)", color: "#16A34A", borderColor: "rgba(22,163,74,0.25)" }
-                    : isUpcoming
-                    ? { background: "rgba(28,155,218,0.12)", color: "#1C9BDA", borderColor: "rgba(28,155,218,0.25)" }
-                    : isClosed
-                    ? { background: "rgba(245,158,11,0.12)", color: "#d97706", borderColor: "rgba(245,158,11,0.25)" }
-                    : { background: "rgba(22,163,74,0.12)", color: "#16A34A", borderColor: "rgba(22,163,74,0.25)" }
-                }
-              >
-                {status}
-              </span>
-            </div>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 font-semibold">
-              Industry Sector: {ipo.sector} · Registered Exchange: {ipo.exchange || "BSE, NSE"}
-            </p>
+            <span className="block text-xs text-muted">{s.label}</span>
+            <span className="block mt-1 font-mono text-lg sm:text-xl font-semibold text-ink whitespace-nowrap">{s.value}</span>
           </div>
-        </div>
-      </div>
-
-      {/* ── 2. Top Info Grid ── */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-panel border border-line border-t-[3px] border-t-[#1C9BDA] rounded-2xl p-4 flex items-start justify-between">
-          <div>
-            <span className="text-slate-455 dark:text-slate-500 block text-[11px] font-bold uppercase tracking-wider">Price Band</span>
-            <span className="font-mono font-black text-xl text-slate-850 dark:text-white mt-1.5 block">
-              {formatPriceBand(ipo.priceMin, ipo.priceMax)}
-            </span>
-          </div>
-          <div className="w-7 h-7 rounded-lg bg-[#1C9BDA]/10 text-[#1C9BDA] flex items-center justify-center shrink-0">
-            <CircleDollarSign size={15} />
-          </div>
-        </div>
-        <div className="bg-panel border border-line border-t-[3px] border-t-[#aed768] rounded-2xl p-4 flex items-start justify-between">
-          <div>
-            <span className="text-slate-455 dark:text-slate-500 block text-[11px] font-bold uppercase tracking-wider">Lot Size</span>
-            <span className="font-mono font-black text-xl text-slate-850 dark:text-white mt-1.5 block">
-              {ipo.lot ? `${ipo.lot} Shares` : "—"}
-            </span>
-          </div>
-          <div className="w-7 h-7 rounded-lg bg-[#aed768]/15 text-emerald-600 flex items-center justify-center shrink-0">
-            <LayoutGrid size={15} />
-          </div>
-        </div>
-        <div className="bg-panel border border-line border-t-[3px] border-t-[#1C9BDA] rounded-2xl p-4 flex items-start justify-between">
-          <div>
-            <span className="text-slate-455 dark:text-slate-500 block text-[11px] font-bold uppercase tracking-wider">Minimum Investment</span>
-            <span className="font-mono font-black text-xl text-slate-850 dark:text-white mt-1.5 block">
-              {minInvestment ? rupee(minInvestment) : "—"}
-            </span>
-          </div>
-          <div className="w-7 h-7 rounded-lg bg-[#1C9BDA]/10 text-[#1C9BDA] flex items-center justify-center shrink-0">
-            <Landmark size={15} />
-          </div>
-        </div>
-        <div className="bg-panel border border-line border-t-[3px] border-t-[#aed768] rounded-2xl p-4 flex items-start justify-between">
-          <div>
-            <span className="text-slate-455 dark:text-slate-500 block text-[11px] font-bold uppercase tracking-wider">Cut-off Price</span>
-            <span className="font-mono font-black text-xl text-slate-850 dark:text-white mt-1.5 block">
-              {cutoffPrice ? `₹${cutoffPrice}` : "—"}
-            </span>
-          </div>
-          <div className="w-7 h-7 rounded-lg bg-[#aed768]/15 text-emerald-600 flex items-center justify-center shrink-0">
-            <Activity size={15} />
-          </div>
-        </div>
+        ))}
       </div>
 
       {/* ── 3. GMP & Overview Row ── */}
       <div className="grid md:grid-cols-12 gap-6">
-        {/* GMP Card and details */}
-        <div className="md:col-span-6 bg-panel border border-line rounded-3xl p-6 space-y-4">
-          <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider flex items-center gap-1.5 border-b pb-2" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
-            <CircleDollarSign size={14} className="text-[#1c9bda]" /> Market Demand (Today)
+        {/* Market Demand card */}
+        <div className="md:col-span-6 bg-panel border border-line rounded-2xl p-5 sm:p-6 space-y-4">
+          <h3 className="text-sm font-semibold text-ink flex items-center gap-2 pb-3 border-b border-line">
+            <CircleDollarSign size={16} className="text-brand" /> Market demand today
           </h3>
 
-          {ipo.gmp != null ? (
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Demand Premium:</span>
-                <span className="text-2xl font-black font-mono text-[#102A43] dark:text-white">
-                  {ipo.gmp >= 0 ? "+" : "-"}₹{Math.abs(ipo.gmp)}
-                </span>
-                <span className={`text-xs font-bold px-2 py-0.5 rounded-md font-mono ${ipo.gmp >= 0 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300"}`}>
-                  {gainPct(ipo).toFixed(2)}% Est. listing return
-                </span>
-              </div>
-
-              {/* Visual GMP flow layout */}
-              <div className="border border-line rounded-2xl p-3 bg-slate-50/50 dark:bg-white/[0.01] flex items-center justify-between text-center relative gap-2 mt-2">
-                <div className="flex-1">
-                  <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase block tracking-wider">Issue Price</span>
-                  <span className="font-mono font-bold text-[14px] text-slate-700 dark:text-white mt-1 block">₹{cutoffPrice}</span>
-                </div>
-                <div className="text-slate-350 dark:text-slate-750 font-bold select-none">→</div>
-                <div className="flex-1 bg-[#1C9BDA]/5 dark:bg-[#1C9BDA]/10 py-1.5 px-2 rounded-xl border border-[#1C9BDA]/10">
-                  <span className="text-[9px] font-bold text-[#1C9BDA] uppercase block tracking-wider">Demand Premium</span>
-                  <span className="font-mono font-black text-sm text-emerald-600 dark:text-emerald-400 mt-0.5 block">+{ipo.gmp}</span>
-                </div>
-                <div className="text-slate-350 dark:text-slate-750 font-bold select-none">→</div>
-                <div className="flex-1">
-                  <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase block tracking-wider">Est. Listing</span>
-                  <span className="font-mono font-black text-[14px] text-slate-800 dark:text-white mt-1 block">₹{cutoffPrice + ipo.gmp}</span>
-                </div>
-              </div>
-
-              {/* Progress bar strength indicator */}
-              <div className="space-y-1.5 pt-1">
-                <div className="flex justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                  <span>DEMAND STRENGTH</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-mono">+{gainPct(ipo).toFixed(2)}%</span>
-                </div>
-                <div className="w-full h-2 bg-slate-100 dark:bg-white/5 rounded-full overflow-hidden relative">
-                  <div className="absolute top-0 bottom-0 left-0 bg-emerald-500 rounded-full transition-all duration-500" style={{ width: `${Math.min(Math.max(gainPct(ipo), 0), 100)}%` }} />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 text-xs pt-1 border-t border-line">
+          {ipo.gmp != null ? (() => {
+            const gmpUp = ipo.gmp >= 0;
+            const sign = gmpUp ? "+" : "−";
+            const pct = gainPct(ipo);
+            return (
+              <div className="space-y-4">
                 <div>
-                  <span className="text-slate-400 dark:text-slate-500 block font-semibold">Estimated Listing Price</span>
-                  <span className="font-mono font-bold text-slate-800 dark:text-white mt-0.5 block">{rupee(cutoffPrice + ipo.gmp)}</span>
+                  <span className="block text-xs text-muted">Demand premium</span>
+                  <div className="mt-1 flex items-baseline gap-2.5 flex-wrap">
+                    <span className={`font-mono text-[28px] leading-none font-semibold whitespace-nowrap ${gmpUp ? "text-ink" : "text-down"}`}>
+                      {sign}₹{Math.abs(ipo.gmp)}
+                    </span>
+                    <span className={`font-mono text-sm font-semibold px-2 py-0.5 rounded-md whitespace-nowrap ${gmpUp ? "bg-up/10 text-up" : "bg-down/10 text-down"}`}>
+                      {sign}{Math.abs(pct).toFixed(2)}% est. listing
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-slate-400 dark:text-slate-500 block font-semibold">Estimated Gain / Lot</span>
-                  <span className="font-mono font-bold text-slate-800 dark:text-white mt-0.5 block">{ipo.lot ? rupee(ipo.gmp * ipo.lot) : "—"}</span>
-                </div>
-                <div>
-                  <span className="text-slate-400 dark:text-slate-500 block font-semibold">Premium over Upper Band</span>
-                  <span className="font-mono font-semibold text-slate-800 dark:text-white mt-0.5 block">{gainPct(ipo).toFixed(2)}%</span>
-                </div>
-              </div>
 
-              <p className="text-[10px] text-slate-400 dark:text-slate-500 leading-tight italic">
-                Market Demand is an unofficial, indicative estimate of investor interest before listing. It is not an exchange price and can change quickly.
-              </p>
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-dashed border-line p-6 text-center text-xs text-slate-400 dark:text-slate-500">
-              Market Demand estimates are currently unavailable or not applicable for this status.
+                {/* Issue price → premium → est. listing */}
+                <div className="grid grid-cols-3 rounded-xl border border-line divide-x divide-line text-center">
+                  <div className="py-2.5 px-1">
+                    <span className="block text-[11px] text-muted">Issue price</span>
+                    <span className="block font-mono text-sm font-semibold text-ink mt-0.5">₹{cutoffPrice}</span>
+                  </div>
+                  <div className="py-2.5 px-1 bg-panel-2">
+                    <span className="block text-[11px] text-muted">Premium</span>
+                    <span className={`block font-mono text-sm font-semibold mt-0.5 ${gmpUp ? "text-up" : "text-down"}`}>{sign}₹{Math.abs(ipo.gmp)}</span>
+                  </div>
+                  <div className="py-2.5 px-1">
+                    <span className="block text-[11px] text-muted">Est. listing</span>
+                    <span className="block font-mono text-sm font-semibold text-ink mt-0.5">₹{cutoffPrice + ipo.gmp}</span>
+                  </div>
+                </div>
+
+                {/* Strength bar */}
+                <div className="space-y-1.5">
+                  <div className="flex justify-between text-xs text-muted">
+                    <span>Demand strength</span>
+                    <span className={`font-mono font-semibold ${gmpUp ? "text-up" : "text-down"}`}>{sign}{Math.abs(pct).toFixed(2)}%</span>
+                  </div>
+                  <div className="w-full h-1.5 bg-panel-2 rounded-full overflow-hidden">
+                    <div className={`h-full rounded-full transition-all duration-500 ${gmpUp ? "bg-up" : "bg-down"}`} style={{ width: `${Math.min(Math.abs(pct), 100)}%` }} />
+                  </div>
+                </div>
+
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm pt-3 border-t border-line">
+                  <div>
+                    <dt className="text-xs text-muted">Est. listing price</dt>
+                    <dd className="font-mono font-semibold text-ink mt-0.5">{rupee(cutoffPrice + ipo.gmp)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted">Est. gain / lot</dt>
+                    <dd className={`font-mono font-semibold mt-0.5 ${gmpUp ? "text-ink" : "text-down"}`}>{ipo.lot ? rupee(ipo.gmp * ipo.lot) : "—"}</dd>
+                  </div>
+                </dl>
+
+                <p className="text-[11px] text-subtle leading-relaxed">
+                  Market Demand is an unofficial, indicative estimate of investor interest before listing. It is not an exchange price and can change quickly.
+                </p>
+              </div>
+            );
+          })() : (
+            <div className="rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">
+              Market Demand isn't available for this IPO yet.
             </div>
           )}
         </div>
@@ -3859,7 +3694,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
         {/* At a Glance Summary Card */}
         <div className="md:col-span-6 bg-panel border border-line rounded-3xl p-6 flex flex-col justify-between">
           <div className="space-y-4">
-            <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider border-b pb-2" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
+            <h3 className="text-sm font-semibold dark: border-b pb-2 text-ink" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
               {displayIpoName(ipo)} IPO At a Glance
             </h3>
 
@@ -4036,7 +3871,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
         {/* IPO Timeline Events */}
         <div className="bg-panel border border-line rounded-3xl p-6 flex flex-col gap-4">
           <div className="flex items-center justify-between border-b pb-2.5" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
-            <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider flex items-center gap-1.5">
+            <h3 className="text-sm font-semibold dark: flex items-center gap-1.5 text-ink">
               <Calendar size={13} className="text-[#1c9bda]" />
               IPO Schedule &amp; Important Dates
             </h3>
@@ -4116,7 +3951,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
             {/* ── 5. Subscription Tracker ── */}
       <div className="bg-panel border border-line rounded-3xl p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider flex items-center gap-2">
+          <h3 className="text-sm font-semibold dark: flex items-center gap-2 text-ink">
             <LayoutGrid size={14} className="text-[#1c9bda]" />
             Category Subscription Status
           </h3>
@@ -4225,7 +4060,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
       <div className="bg-panel border border-line rounded-3xl p-4 sm:p-6 space-y-4">
         {ipo.finDoc ? (
           <>
-            <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider pb-2 border-b border-line">
+            <h3 className="text-sm font-semibold dark: pb-2 border-b border-line text-ink">
               Financials from the offer document
             </h3>
             <DocFinancials ipo={ipo} />
@@ -4292,7 +4127,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
           return (
             <>
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-line">
-                <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider">
+                <h3 className="text-sm font-semibold dark: text-ink">
                   Verified Financial Statement
                 </h3>
 
@@ -4507,7 +4342,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
 
       {/* ── 7. Issue Details ── */}
       <div className="bg-panel border border-line rounded-3xl p-6 space-y-4">
-        <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider">
+        <h3 className="text-sm font-semibold dark: text-ink">
           IPO Structure & Issue Details
         </h3>
 
@@ -4581,7 +4416,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
       </div>
       {/* ── 9. Documents (DRHP/RHP) ── */}
       <div className="bg-panel border border-line rounded-3xl p-6 space-y-4">
-        <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider border-b pb-2" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
+        <h3 className="text-sm font-semibold dark: border-b pb-2 text-ink" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
           Official Filings & Documents
         </h3>
 
@@ -4629,7 +4464,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
       {/* ── 10. FAQs Section ── */}
       {faqs.length > 0 && (
         <div className="bg-panel border border-line rounded-3xl p-6 space-y-4">
-          <h3 className="text-xs font-bold uppercase text-slate-455 dark:text-slate-500 tracking-wider">
+          <h3 className="text-sm font-semibold dark: text-ink">
             Frequently Asked Questions (FAQs)
           </h3>
 
@@ -6021,7 +5856,7 @@ function FamilyPanManagerModal({ isOpen, onClose, familyPans, dark }) {
 
           {/* Add / Edit Form */}
           <form onSubmit={handleSave} className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-line space-y-4">
-            <h3 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider flex items-center justify-between">
+            <h3 className="text-sm font-semibold flex items-center justify-between text-ink">
               <span>{editingId ? "Edit Family Member PAN" : "+ Add Family Member PAN"}</span>
               {editingId && (
                 <button type="button" onClick={cancelEdit} className="text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer border-0 bg-transparent">
@@ -6120,7 +5955,7 @@ function FamilyPanManagerModal({ isOpen, onClose, familyPans, dark }) {
           {/* Current Saved Profiles */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold text-slate-850 dark:text-white uppercase tracking-wider">
+              <h3 className="text-sm font-semibold text-ink">
                 Saved Family Profiles ({familyPans.pans.length})
               </h3>
               {familyPans.pans.length > 0 && (
@@ -6540,7 +6375,7 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
               {/* Family Members Allotment Results List */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-slate-850 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+                  <h3 className="text-sm font-semibold flex items-center gap-1.5 text-ink">
                     <Users size={14} className="text-[#1c9bda]" />
                     Family Members ({pansList.length})
                   </h3>
@@ -9523,7 +9358,7 @@ export default function App() {
                   
                   return (
                     <div className="rounded-2xl p-5 border border-slate-205 dark:border-white/5 bg-panel shadow-sm space-y-4">
-                      <h3 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                      <h3 className="text-sm font-semibold flex items-center gap-2 text-ink">
                         <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         Today's IPO Activity
                       </h3>
@@ -9580,7 +9415,7 @@ export default function App() {
 
                 {/* 5. IPO Journey / Timeline */}
                 <div className="rounded-2xl p-5 border border-slate-205 dark:border-white/5 bg-panel shadow-sm space-y-4">
-                  <h3 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">
+                  <h3 className="text-sm font-semibold text-ink">
                     IPO Journey
                   </h3>
                   <div className="relative flex flex-col md:flex-row justify-between items-start md:items-center gap-4 md:gap-2">
@@ -9671,7 +9506,7 @@ export default function App() {
 
                 {/* 7. Recent IPO Activity Announcements */}
                 <div className="rounded-2xl p-5 border border-slate-205 dark:border-white/5 bg-panel shadow-sm space-y-4">
-                  <h3 className="text-xs font-bold text-slate-850 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                  <h3 className="text-sm font-semibold flex items-center gap-2 text-ink">
                     <Bell size={14} className="text-[#1c9bda]" />
                     Recent IPO Activity
                   </h3>
@@ -9701,7 +9536,7 @@ export default function App() {
 
                 {/* 8. Quick Access Tools */}
                 <div className="space-y-4">
-                  <h3 className="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">
+                  <h3 className="text-sm font-semibold text-ink">
                     Quick Access Tools
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
