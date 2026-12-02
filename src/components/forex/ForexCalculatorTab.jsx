@@ -625,7 +625,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
                     className="w-full h-12 px-4 rounded-2xl bg-slate-50 dark:bg-[#071324] border border-slate-200/90 dark:border-white/10 text-slate-900 dark:text-white font-mono text-base font-black text-center focus:outline-none focus:ring-2 focus:ring-teal-500/40 shadow-inner"
                   />
                   <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold text-slate-400 pointer-events-none hidden sm:inline">
-                    LOTS
+                    Lots
                   </span>
                 </div>
 

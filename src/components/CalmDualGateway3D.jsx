@@ -149,13 +149,13 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
               <div className="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-3 py-1.5 bg-slate-950/80 border-b border-emerald-500/30">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-[10px] font-mono font-black text-emerald-400 tracking-wider">
-                    LIVE PRIMARY MARKET &amp; EQUITY EXCHANGES
+                  <span className="text-[11px] font-medium text-emerald-400">
+                    Primary market
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                    PRIMARY DESK
+                  <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                    Primary desk
                   </span>
                   <span className="text-[10px] font-mono text-slate-400">
                     BSE • NSE
@@ -176,11 +176,11 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
             <div className="grid grid-cols-2 gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
               <div className="p-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 flex items-center gap-2">
                 <Activity className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span className="truncate">Live Market Demand &amp; Valuations</span>
+                <span className="leading-snug">Market demand &amp; valuation</span>
               </div>
               <div className="p-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-teal-400 shrink-0" />
-                <span className="truncate">Multi-PAN Allotment (14 Desks)</span>
+                <span className="leading-snug">Multi-PAN allotment</span>
               </div>
             </div>
 
@@ -241,13 +241,13 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
               <div className="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-3 py-1.5 bg-slate-950/80 border-b border-[#1c9bda]/30">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-[#1c9bda] animate-pulse" />
-                  <span className="text-[10px] font-mono font-black text-[#52b1e4] tracking-wider">
-                    INTERBANK ORDER FLOW &amp; TERMINALS
+                  <span className="text-[11px] font-medium text-[#52b1e4]">
+                    Interbank FX
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-[#1c9bda]/20 text-[#52b1e4] border border-[#1c9bda]/40">
-                    GLOBAL MACRO
+                  <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#1c9bda]/20 text-[#52b1e4] border border-[#1c9bda]/40">
+                    Global macro
                   </span>
                   <span className="text-[10px] font-mono text-slate-400">
                     NY • LDN • TKO
@@ -268,11 +268,11 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
             <div className="grid grid-cols-2 gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
               <div className="p-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-rose-400 shrink-0" />
-                <span className="truncate">High-Impact News Calendar</span>
+                <span className="leading-snug">Economic calendar</span>
               </div>
               <div className="p-2 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-[#1c9bda] shrink-0" />
-                <span className="truncate">Discipline Journal ($5K-$200K)</span>
+                <span className="leading-snug">Trading journal</span>
               </div>
             </div>
 

@@ -1767,7 +1767,7 @@ export default function ForexJournalTab({ dark }) {
                       : "bg-slate-100 dark:bg-white/5 text-slate-500"
                       }`}
                   >
-                    LONG
+                    Long
                   </button>
                   <button
                     type="button"
@@ -1777,7 +1777,7 @@ export default function ForexJournalTab({ dark }) {
                       : "bg-slate-100 dark:bg-white/5 text-slate-500"
                       }`}
                   >
-                    SHORT
+                    Short
                   </button>
                 </div>
               </div>

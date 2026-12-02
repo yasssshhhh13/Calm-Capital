@@ -161,7 +161,7 @@ const DesktopKinetic3DOrbit = memo(function DesktopKinetic3DOrbit({ selectedCurr
       {/* Center Core Node */}
       <div className="relative z-20 w-28 h-28 rounded-full bg-slate-900/95 text-white border border-teal-500/40 flex flex-col items-center justify-center text-center p-2 shadow-xl shadow-teal-500/10">
         <span className="text-[11px] font-mono font-bold text-teal-400">
-          LIVE FEED
+          Live feed
         </span>
         <span className="text-xs font-black font-mono text-white mt-0.5">
           {selectedCurrency.code}
@@ -495,7 +495,7 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
                   {selectedCurrency.change}
                 </span>
                 <span className="text-[9px] text-slate-400 block mt-0.5 font-mono">
-                  LIVE INTERBANK
+                  Live interbank
                 </span>
               </div>
             </div>

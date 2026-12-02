@@ -3288,7 +3288,7 @@ const IPODetail = React.memo(function IPODetail({ ipo, onClose, watchlist, dark,
                     : { background: "rgba(139,92,246,0.15)", color: "#a78bfa", borderColor: "rgba(139,92,246,0.25)" }
                 }
               >
-                {ipo.type === "Mainboard" ? "MAINBOARD" : "SME"}
+                {ipo.type === "Mainboard" ? "Mainboard" : "SME"}
               </span>
               <span
                 className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border shrink-0"
@@ -4734,23 +4734,23 @@ const CompareTab = React.memo(function CompareTab({ onOpen }) {
         </div>
 
         {/* Mainboard | SME Segmented Control */}
-        <div className="bg-slate-100 dark:bg-white/5 p-0.5 rounded-xl flex items-center border border-slate-200 dark:border-white/5 self-start sm:self-auto">
+        <div className="bg-panel-2 p-0.5 rounded-xl flex items-center border border-line self-start sm:self-auto">
           <button
             onClick={() => setMarketType("Mainboard")}
             className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
               market === "Mainboard"
-                ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                : "text-slate-500 dark:text-slate-400 hover:text-slate-850 dark:hover:text-slate-200 bg-transparent"
+                ? "bg-panel text-ink shadow-card ring-1 ring-line"
+                : "text-muted hover:text-ink bg-transparent"
             }`}
           >
-            MAINBOARD
+            Mainboard
           </button>
           <button
             onClick={() => setMarketType("SME")}
             className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
               market === "SME"
-                ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                : "text-slate-500 dark:text-slate-400 hover:text-slate-850 dark:hover:text-slate-200 bg-transparent"
+                ? "bg-panel text-ink shadow-card ring-1 ring-line"
+                : "text-muted hover:text-ink bg-transparent"
             }`}
           >
             SME
@@ -6478,27 +6478,27 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
 
                               {isAllotted && (
                                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                                  ALLOTTED
+                                  Allotted
                                 </span>
                               )}
                               {isNotAllotted && (
                                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">
-                                  NOT ALLOTTED
+                                  Not allotted
                                 </span>
                               )}
                               {isNotAnnounced && (
                                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                                  NOT ANNOUNCED YET
+                                  Not announced yet
                                 </span>
                               )}
                               {isNotApplied && (
                                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/30">
-                                  DID NOT APPLY
+                                  Did not apply
                                 </span>
                               )}
                               {isNotChecked && (
                                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-400 border border-slate-300 dark:border-white/10">
-                                  NOT CHECKED
+                                  Not checked
                                 </span>
                               )}
                             </div>
@@ -7043,13 +7043,13 @@ const SubscriptionsTab = React.memo(function SubscriptionsTab({ dark, query, tic
         </div>
 
         {/* Mainboard | SME Toggle */}
-        <div className="bg-slate-100 dark:bg-white/5 p-0.5 rounded-xl flex items-center border border-slate-200 dark:border-white/5 self-start sm:self-auto">
+        <div className="bg-panel-2 p-0.5 rounded-xl flex items-center border border-line self-start sm:self-auto">
           <button
             onClick={() => handleFilterChange("Mainboard")}
             className={`px-3.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
               filterType === "Mainboard"
-                ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                : "text-slate-500 dark:text-slate-400 hover:text-slate-850 dark:hover:text-slate-200 bg-transparent"
+                ? "bg-panel text-ink shadow-card ring-1 ring-line"
+                : "text-muted hover:text-ink bg-transparent"
             }`}
           >
             Mainboard ({mainboardCount})
@@ -7058,8 +7058,8 @@ const SubscriptionsTab = React.memo(function SubscriptionsTab({ dark, query, tic
             onClick={() => handleFilterChange("SME")}
             className={`px-3.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
               filterType === "SME"
-                ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                : "text-slate-500 dark:text-slate-400 hover:text-slate-850 dark:hover:text-slate-200 bg-transparent"
+                ? "bg-panel text-ink shadow-card ring-1 ring-line"
+                : "text-muted hover:text-ink bg-transparent"
             }`}
           >
             SME ({smeCount})
@@ -7216,13 +7216,13 @@ const FinancialsTab = React.memo(function FinancialsTab({ onOpen, dark, query, t
         </div>
 
         {/* Mainboard | SME Toggle */}
-        <div className="bg-slate-100 dark:bg-white/5 p-0.5 rounded-xl flex items-center border border-slate-200 dark:border-white/5 self-start sm:self-auto">
+        <div className="bg-panel-2 p-0.5 rounded-xl flex items-center border border-line self-start sm:self-auto">
           <button
             onClick={() => handleFilterChange("Mainboard")}
             className={`px-3.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
               filterType === "Mainboard"
-                ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                : "text-slate-500 dark:text-slate-400 hover:text-slate-850 dark:hover:text-slate-200 bg-transparent"
+                ? "bg-panel text-ink shadow-card ring-1 ring-line"
+                : "text-muted hover:text-ink bg-transparent"
             }`}
           >
             Mainboard ({mainboardCount})
@@ -7231,8 +7231,8 @@ const FinancialsTab = React.memo(function FinancialsTab({ onOpen, dark, query, t
             onClick={() => handleFilterChange("SME")}
             className={`px-3.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
               filterType === "SME"
-                ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                : "text-slate-500 dark:text-slate-400 hover:text-slate-850 dark:hover:text-slate-200 bg-transparent"
+                ? "bg-panel text-ink shadow-card ring-1 ring-line"
+                : "text-muted hover:text-ink bg-transparent"
             }`}
           >
             SME ({smeCount})
@@ -7376,13 +7376,13 @@ const DocumentsTab = React.memo(function DocumentsTab({ onOpen, query, tick }) {
         </div>
 
         {/* Mainboard | SME Toggle */}
-        <div className="bg-slate-100 dark:bg-white/5 p-0.5 rounded-xl flex items-center border border-slate-200 dark:border-white/5 self-start sm:self-auto">
+        <div className="bg-panel-2 p-0.5 rounded-xl flex items-center border border-line self-start sm:self-auto">
           <button
             onClick={() => handleFilterChange("Mainboard")}
             className={`px-3.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
               filterType === "Mainboard"
-                ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                : "text-slate-500 dark:text-slate-400 hover:text-slate-850 dark:hover:text-slate-200 bg-transparent"
+                ? "bg-panel text-ink shadow-card ring-1 ring-line"
+                : "text-muted hover:text-ink bg-transparent"
             }`}
           >
             Mainboard ({mainboardCount})
@@ -7391,8 +7391,8 @@ const DocumentsTab = React.memo(function DocumentsTab({ onOpen, query, tick }) {
             onClick={() => handleFilterChange("SME")}
             className={`px-3.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
               filterType === "SME"
-                ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                : "text-slate-500 dark:text-slate-400 hover:text-slate-850 dark:hover:text-slate-200 bg-transparent"
+                ? "bg-panel text-ink shadow-card ring-1 ring-line"
+                : "text-muted hover:text-ink bg-transparent"
             }`}
           >
             SME ({smeCount})
@@ -7649,46 +7649,22 @@ const DematTab = React.memo(function DematTab({ dark }) {
 /* =====================================================================
    STAT CARD
 ===================================================================== */
-const StatCard = React.memo(function StatCard({ icon: Icon, label, value, tint, onClick, className = "" }) {
+const StatCard = React.memo(function StatCard({ icon: Icon, label, value, onClick, className = "" }) {
   const clickable = typeof onClick === "function";
-  const labelLower = label.toLowerCase();
-  
-  let cardClass = "";
-  
-  if (labelLower.includes("open")) {
-    cardClass = "bg-[#F0FDF4] dark:bg-emerald-950/10 border-emerald-100 dark:border-emerald-800/10 border-t-2 border-t-emerald-500";
-  } else if (labelLower.includes("upcoming")) {
-    cardClass = "bg-[#F0FDFA] dark:bg-teal-950/10 border-teal-100 dark:border-teal-800/10 border-t-2 border-t-teal-500";
-  } else if (labelLower.includes("closed")) {
-    cardClass = "bg-[#FFFBEB] dark:bg-amber-950/10 border-amber-100 dark:border-amber-800/10 border-t-2 border-t-amber-500";
-  } else if (labelLower.includes("listed")) {
-    cardClass = "bg-[#FAF5FF] dark:bg-purple-950/10 border-purple-100 dark:border-purple-800/10 border-t-2 border-t-purple-500";
-  } else if (labelLower.includes("score") || labelLower.includes("calmcapital")) {
-    cardClass = "bg-[#F0F9FF] dark:bg-sky-950/10 border-sky-100 dark:border-sky-800/10 border-t-2 border-t-[#1c9bda]";
-  } else {
-    cardClass = "bg-panel border border-slate-150 dark:border-[#26364A]";
-  }
-
   return (
-    <Card3DTilt className={className} maxTilt={7} scale={1.02}>
-      <div
-        onClick={onClick}
-        role={clickable ? "button" : undefined}
-        tabIndex={clickable ? 0 : undefined}
-        onKeyDown={clickable ? (e) => (e.key === "Enter" || e.key === " ") && onClick() : undefined}
-        className={`border p-4 flex items-center justify-between rounded-2xl shadow-sm transition-all duration-200 ${cardClass}
-          ${clickable ? "cursor-pointer hover:shadow-md active:scale-[0.98]" : ""}`}
-      >
-        <div>
-          <p className="text-3xl font-extrabold text-slate-850 dark:text-[#F8FAFC] font-mono tracking-tight leading-none">{value}</p>
-          <p className="text-xs text-slate-500 dark:text-[#B8C5D6] mt-1.5 font-semibold tracking-wide">{label}</p>
-          {clickable && <p className="text-[11px] text-slate-400 dark:text-[#6F849C] mt-1">View all →</p>}
-        </div>
-        <div className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110" style={{ background: tint }}>
-          <Icon size={18} color="#ffffff" strokeWidth={2.2} />
-        </div>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!clickable}
+      className={`group bg-panel p-4 text-left transition-colors hover:bg-panel-2 disabled:cursor-default ${clickable ? "cursor-pointer" : ""} ${className}`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs text-muted">{label}</p>
+        <Icon size={15} className="text-subtle group-hover:text-brand transition-colors" />
       </div>
-    </Card3DTilt>
+      <p className="font-display text-2xl font-semibold text-ink mt-1.5 tabular-nums leading-none">{value}</p>
+      {clickable && <p className="text-[11px] text-subtle group-hover:text-brand mt-2 transition-colors">View all →</p>}
+    </button>
   );
 });
 
@@ -8535,7 +8511,7 @@ export default function App() {
                   onClick={() => handleSwitchSection("ipos", tab === "forex" ? "overview" : tab)}
                   className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center justify-center gap-1 cursor-pointer border-0 ${
                     mainSection === "ipos"
-                      ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-xs font-black"
+                      ? "bg-panel text-ink shadow-card ring-1 ring-line font-semibold"
                       : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                   }`}
                 >
@@ -8999,7 +8975,7 @@ export default function App() {
                                 onClick={() => setSearchStatusFilter(st)}
                                 className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
                                   searchStatusFilter === st
-                                    ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
+                                    ? "bg-panel text-ink shadow-card ring-1 ring-line"
                                     : "bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10"
                                 }`}
                               >
@@ -9125,11 +9101,11 @@ export default function App() {
                           <div className="flex items-center gap-2">
                             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
                             <span className="text-[10px] font-mono font-black text-emerald-400 tracking-wider">
-                              LIVE BSE/NSE ORDERFLOW
+                              Live BSE/NSE orderflow
                             </span>
                           </div>
                           <span className="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                            INSTITUTIONAL RADAR
+                            Institutional radar
                           </span>
                         </div>
 
@@ -9146,12 +9122,12 @@ export default function App() {
                 </div>
 
                 {/* 2. IPO Market Snapshot */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-px rounded-2xl bg-line border border-line overflow-hidden">
                   <StatCard icon={ArrowUpRight} label="Open IPOs" value={counts.Open} tint={BRAND.blue} onClick={() => navigateToTab("open")} />
                   <StatCard icon={Calendar} label="Upcoming IPOs" value={counts.Upcoming} tint={BRAND.blue} onClick={() => navigateToTab("upcoming")} />
                   <StatCard icon={Clock} label="Closed IPOs" value={counts.Closed} tint={BRAND.blue} onClick={() => navigateToTab("closed")} />
                   <StatCard icon={LayoutGrid} label="Listed IPOs" value={counts.Listed} tint={BRAND.blue} onClick={() => navigateToTab("listed")} />
-                  <StatCard icon={ShieldCheck} label="CalmCapital Score" value="3-Factor" tint={BRAND.blue} className="col-span-2 sm:col-span-1" onClick={() => navigateToTab("score")} />
+                  <StatCard icon={ShieldCheck} label="CalmCapital Score" value="3 factors" className="col-span-2 sm:col-span-1" onClick={() => navigateToTab("score")} />
                 </div>
 
                 {/* 3. LIVE GMP STATUS SECTION (Immediately below status boxes) */}
@@ -9212,35 +9188,35 @@ export default function App() {
                               <TrendingUp size={15} />
                             </div>
                             <h3 className="text-sm font-bold text-[#0B1F33] dark:text-white">
-                              LIVE MARKET DEMAND
+                              Live market demand
                             </h3>
                             <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
                               <span className="relative flex h-1.5 w-1.5">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
                               </span>
-                              LIVE
+                              Live
                             </div>
                           </div>
 
-                          {/* MAINBOARD | SME Tabs Segmented Control */}
-                          <div className="bg-slate-100 dark:bg-white/5 p-0.5 rounded-xl flex items-center border border-slate-200 dark:border-white/5">
+                          {/* Mainboard | SME segmented control */}
+                          <div className="bg-panel-2 p-0.5 rounded-lg flex items-center border border-line">
                             <button
                               onClick={() => setGmpMarket("Mainboard")}
-                              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
+                              className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer border-0 ${
                                 gmpMarket === "Mainboard"
-                                  ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                                  : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 bg-transparent"
+                                  ? "bg-panel text-ink shadow-card"
+                                  : "text-muted hover:text-ink bg-transparent"
                               }`}
                             >
-                              MAINBOARD
+                              Mainboard
                             </button>
                             <button
                               onClick={() => setGmpMarket("SME")}
-                              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
+                              className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer border-0 ${
                                 gmpMarket === "SME"
-                                  ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                                  : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 bg-transparent"
+                                  ? "bg-panel text-ink shadow-card"
+                                  : "text-muted hover:text-ink bg-transparent"
                               }`}
                             >
                               SME
@@ -9250,9 +9226,9 @@ export default function App() {
 
                         <button
                           onClick={() => navigateToTab("gmp")}
-                          className="text-xs font-bold text-[#0F766E] dark:text-[#14B8A6] hover:underline flex items-center gap-1 cursor-pointer border-0 bg-transparent self-end sm:self-auto"
+                          className="text-xs font-medium text-brand hover:underline flex items-center gap-1 cursor-pointer border-0 bg-transparent self-end sm:self-auto"
                         >
-                          View All Market Demand Trends <ChevronRight size={13} />
+                          View all market demand <ChevronRight size={13} />
                         </button>
                       </div>
 
@@ -9511,7 +9487,7 @@ export default function App() {
                   <h3 className="text-sm font-semibold text-ink">
                     Quick Access Tools
                   </h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3">
                     {[
                       { label: "Live Market Demand", icon: TrendingUp, tabId: "gmp" },
                       { label: "Market Demand Trends", icon: BarChart3, tabId: "gmp" },
@@ -9525,12 +9501,12 @@ export default function App() {
                       <button
                         key={tool.label}
                         onClick={() => navigateToTab(tool.tabId)}
-                        className="p-4 rounded-2xl glass border border-slate-205 dark:border-white/5 flex flex-col items-center justify-center text-center hover:scale-[1.02] cursor-pointer hover:shadow-md transition-all space-y-2 bg-transparent"
+                        className="group p-4 rounded-2xl bg-panel border border-line flex flex-col items-center justify-center text-center cursor-pointer hover:border-brand/40 hover:shadow-card-hover transition-[box-shadow,border-color] space-y-2"
                       >
-                        <div className="w-8 h-8 rounded-xl bg-[#1c9bda]/10 text-[#1c9bda] dark:bg-[#1c9bda]/20 dark:text-[#52b1e4] flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-lg bg-brand/10 text-brand flex items-center justify-center">
                           <tool.icon size={16} />
                         </div>
-                        <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200">{tool.label}</span>
+                        <span className="text-xs font-medium text-ink">{tool.label}</span>
                       </button>
                     ))}
                   </div>
@@ -9590,13 +9566,13 @@ export default function App() {
                     </div>
                     
                     {/* Mainboard | SME Toggle */}
-                    <div className="bg-slate-100 dark:bg-white/5 p-0.5 rounded-xl flex items-center border border-slate-200 dark:border-white/5 self-start sm:self-auto">
+                    <div className="bg-panel-2 p-0.5 rounded-xl flex items-center border border-line self-start sm:self-auto">
                       <button
                         onClick={() => setOpenType("Mainboard")}
                         className={`px-3.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
                           openType === "Mainboard"
-                            ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                            : "text-slate-500 dark:text-slate-400 hover:text-slate-850 dark:hover:text-slate-200 bg-transparent"
+                            ? "bg-panel text-ink shadow-card ring-1 ring-line"
+                            : "text-muted hover:text-ink bg-transparent"
                         }`}
                       >
                         Mainboard ({openMainboardCount})
@@ -9605,8 +9581,8 @@ export default function App() {
                         onClick={() => setOpenType("SME")}
                         className={`px-3.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
                           openType === "SME"
-                            ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                            : "text-slate-500 dark:text-slate-400 hover:text-slate-850 dark:hover:text-slate-200 bg-transparent"
+                            ? "bg-panel text-ink shadow-card ring-1 ring-line"
+                            : "text-muted hover:text-ink bg-transparent"
                         }`}
                       >
                         SME ({openSmeCount})
@@ -9665,13 +9641,13 @@ export default function App() {
                     </div>
                     
                     {/* Mainboard | SME Toggle */}
-                    <div className="bg-slate-100 dark:bg-white/5 p-0.5 rounded-xl flex items-center border border-slate-200 dark:border-white/5 self-start sm:self-auto">
+                    <div className="bg-panel-2 p-0.5 rounded-xl flex items-center border border-line self-start sm:self-auto">
                       <button
                         onClick={() => setClosedType("Mainboard")}
                         className={`px-3.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
                           closedType === "Mainboard"
-                            ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                            : "text-slate-500 dark:text-slate-400 hover:text-slate-850 dark:hover:text-slate-200 bg-transparent"
+                            ? "bg-panel text-ink shadow-card ring-1 ring-line"
+                            : "text-muted hover:text-ink bg-transparent"
                         }`}
                       >
                         Mainboard ({closedMainboardCount})
@@ -9680,8 +9656,8 @@ export default function App() {
                         onClick={() => setClosedType("SME")}
                         className={`px-3.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
                           closedType === "SME"
-                            ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                            : "text-slate-500 dark:text-slate-400 hover:text-slate-850 dark:hover:text-slate-200 bg-transparent"
+                            ? "bg-panel text-ink shadow-card ring-1 ring-line"
+                            : "text-muted hover:text-ink bg-transparent"
                         }`}
                       >
                         SME ({closedSmeCount})
@@ -9740,13 +9716,13 @@ export default function App() {
                     </div>
                     
                     {/* Mainboard | SME Toggle */}
-                    <div className="bg-slate-100 dark:bg-white/5 p-0.5 rounded-xl flex items-center border border-slate-200 dark:border-white/5 self-start sm:self-auto">
+                    <div className="bg-panel-2 p-0.5 rounded-xl flex items-center border border-line self-start sm:self-auto">
                       <button
                         onClick={() => setUpcomingType("Mainboard")}
                         className={`px-3.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
                           upcomingType === "Mainboard"
-                            ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                            : "text-slate-500 dark:text-slate-400 hover:text-slate-850 dark:hover:text-slate-200 bg-transparent"
+                            ? "bg-panel text-ink shadow-card ring-1 ring-line"
+                            : "text-muted hover:text-ink bg-transparent"
                         }`}
                       >
                         Mainboard ({upcomingMainboardCount})
@@ -9755,8 +9731,8 @@ export default function App() {
                         onClick={() => setUpcomingType("SME")}
                         className={`px-3.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
                           upcomingType === "SME"
-                            ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                            : "text-slate-500 dark:text-slate-400 hover:text-slate-850 dark:hover:text-slate-200 bg-transparent"
+                            ? "bg-panel text-ink shadow-card ring-1 ring-line"
+                            : "text-muted hover:text-ink bg-transparent"
                         }`}
                       >
                         SME ({upcomingSmeCount})
@@ -9829,13 +9805,13 @@ export default function App() {
                     </div>
                     
                     {/* Mainboard | SME Toggle */}
-                    <div className="bg-slate-100 dark:bg-white/5 p-0.5 rounded-xl flex items-center border border-slate-200 dark:border-white/5 self-start sm:self-auto">
+                    <div className="bg-panel-2 p-0.5 rounded-xl flex items-center border border-line self-start sm:self-auto">
                       <button
                         onClick={() => setListedType("Mainboard")}
                         className={`px-3.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
                           listedType === "Mainboard"
-                            ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                            : "text-slate-500 dark:text-slate-400 hover:text-slate-850 dark:hover:text-slate-200 bg-transparent"
+                            ? "bg-panel text-ink shadow-card ring-1 ring-line"
+                            : "text-muted hover:text-ink bg-transparent"
                         }`}
                       >
                         Mainboard ({listedMainboardCount})
@@ -9844,8 +9820,8 @@ export default function App() {
                         onClick={() => setListedType("SME")}
                         className={`px-3.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
                           listedType === "SME"
-                            ? "bg-[#0B1F33] dark:bg-teal-600 text-white shadow-sm"
-                            : "text-slate-500 dark:text-slate-400 hover:text-slate-850 dark:hover:text-slate-200 bg-transparent"
+                            ? "bg-panel text-ink shadow-card ring-1 ring-line"
+                            : "text-muted hover:text-ink bg-transparent"
                         }`}
                       >
                         SME ({listedSmeCount})
