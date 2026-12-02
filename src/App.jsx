@@ -9114,7 +9114,7 @@ export default function App() {
             )}
           </header>
 
-          <main ref={mainScrollRef} className="flex-1 overflow-y-auto px-5 py-5 max-w-5xl w-full mx-auto" style={{ overflowAnchor: "none" }}>
+          <main ref={mainScrollRef} className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 max-w-6xl 2xl:max-w-7xl w-full mx-auto" style={{ overflowAnchor: "none" }}>
             {selected && viewMode === "full" ? (
               <IpoErrorBoundary onBack={() => handleSelectIpo(null)}>
                 <IPODetailFullPage

@@ -10,7 +10,15 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 * {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+html {
+  /* Inter: slashed zero off, open digits; tabular figures where numbers align */
+  font-feature-settings: "cv11", "ss01", "ss03";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 button,
@@ -30,12 +38,19 @@ h3,
 h4,
 h5,
 h6 {
-  letter-spacing: -0.02em;
+  font-family: 'Inter Tight', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.022em;
 }
 
-.font-mono {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+/* Numbers: Inter with tabular (even-width) figures, like a broker terminal */
+.font-mono,
+td, th {
   font-variant-numeric: tabular-nums;
+}
+.font-mono {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  font-feature-settings: "tnum", "cv11";
+  letter-spacing: -0.01em;
 }
 
 /* ─── CSS Design Tokens ─────────────────────────────────────────────────── */
@@ -899,4 +914,52 @@ html.dark .glass-dock {
 }
 @media (prefers-reduced-motion: reduce) {
   .cc-modal-panel { animation: none; }
+}
+
+
+/* ═══ Semantic theme tokens (used by Tailwind: bg-canvas, bg-panel, text-ink…) ═══
+   Space-separated RGB so Tailwind opacity modifiers work (bg-panel/80). */
+:root {
+  --cc-canvas: 245 247 250;
+  --cc-panel: 255 255 255;
+  --cc-panel-2: 248 250 252;
+  --cc-line: 226 232 240;
+  --cc-ink: 11 18 32;
+  --cc-muted: 82 98 122;
+  --cc-subtle: 134 148 168;
+  --cc-brand: 28 155 218;
+  --cc-brand-soft: 232 244 251;
+  --cc-up: 5 150 105;
+  --cc-down: 220 38 38;
+  --cc-warn: 217 119 6;
+}
+html.dark {
+  --cc-canvas: 9 14 24;
+  --cc-panel: 16 23 36;
+  --cc-panel-2: 22 31 47;
+  --cc-line: 38 50 70;
+  --cc-ink: 236 241 248;
+  --cc-muted: 160 174 194;
+  --cc-subtle: 112 128 150;
+  --cc-brand: 56 176 234;
+  --cc-brand-soft: 14 40 58;
+  --cc-up: 22 199 132;
+  --cc-down: 240 80 80;
+  --cc-warn: 245 166 35;
+}
+
+/* ═══ Premium polish ═══ */
+::selection { background: rgb(var(--cc-brand) / 0.22); }
+:focus-visible {
+  outline: 2px solid rgb(var(--cc-brand) / 0.7);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+/* Slim, quiet scrollbars (desktop) */
+@media (hover: hover) {
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--cc-subtle) / 0.35) transparent; }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-thumb { background: rgb(var(--cc-subtle) / 0.3); border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
+  *::-webkit-scrollbar-thumb:hover { background-color: rgb(var(--cc-subtle) / 0.5); }
+  *::-webkit-scrollbar-track { background: transparent; }
 }

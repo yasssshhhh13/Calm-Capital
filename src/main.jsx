@@ -53,7 +53,7 @@ class GlobalErrorBoundary extends Component {
           justifyContent: "center",
           backgroundColor: "#0A1020",
           color: "#e2e8f0",
-          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+          fontFamily: "'Inter', system-ui, sans-serif",
           padding: "24px",
           textAlign: "center"
         }}>
