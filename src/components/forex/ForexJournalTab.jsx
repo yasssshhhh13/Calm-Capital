@@ -269,7 +269,7 @@ const DEFAULT_PRE_TRADE_RULES = [
 const PRE_TRADE_CHECKLIST_RULES = DEFAULT_PRE_TRADE_RULES;
 
 export default function ForexJournalTab({ dark }) {
-  const { user, isLoggedIn, openAuthModal, signInWithGoogle } = useAuth();
+  const { user, isLoggedIn, openAuthModal, signInWithGoogle, cloudLinked, cloudChecked } = useAuth();
   const userGmailKey = user ? (user.email || user.uid) : null;
   const storageKey = userGmailKey ? `calm_capital_forex_trades_v7_${userGmailKey}` : LOCAL_STORAGE_KEY;
   const accountStorageKey = userGmailKey ? `calm_capital_forex_accounts_v7_${userGmailKey}` : "calm_capital_forex_accounts_v7_clean";
@@ -425,6 +425,11 @@ export default function ForexJournalTab({ dark }) {
     }
     // Wait until this account's own journal is on screen before merging.
     if (stateKey !== storageKey) return;
+    // No live Google session → the cloud would refuse us; stay local and say so.
+    if (!cloudLinked) {
+      isInitialCloudLoadDone.current = false;
+      return;
+    }
 
     let isMounted = true;
     let unsubscribe = null;
@@ -450,7 +455,7 @@ export default function ForexJournalTab({ dark }) {
       if (typeof unsubscribe === "function") unsubscribe();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userGmailKey, storageKey, accountStorageKey, stateKey]);
+  }, [userGmailKey, storageKey, accountStorageKey, stateKey, cloudLinked]);
 
   // 2. Persist locally right away; push to the cloud shortly after (debounced).
   useEffect(() => {
@@ -463,13 +468,13 @@ export default function ForexJournalTab({ dark }) {
 
     // Until the first cloud load has been merged, don't push (it could carry
     // stale data); the load handler pushes the merged result itself.
-    if (!userGmailKey || !isInitialCloudLoadDone.current) return;
+    if (!userGmailKey || !cloudLinked || !isInitialCloudLoadDone.current) return;
 
     setCloudSyncStatus("saving");
     const timer = setTimeout(pushToCloud, 400);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trades, accounts, checklistRules, userGmailKey, storageKey, stateKey]);
+  }, [trades, accounts, checklistRules, userGmailKey, storageKey, stateKey, cloudLinked]);
 
   // Last-chance local save if the tab is closed/refreshed mid-debounce.
   useEffect(() => {
@@ -925,14 +930,34 @@ export default function ForexJournalTab({ dark }) {
               <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-brand/10 text-brand">
                 Journal
               </span>
-              {isLoggedIn ? (
+              {isLoggedIn && cloudChecked && !cloudLinked ? (
+                <button
+                  type="button"
+                  onClick={async () => { try { await signInWithGoogle(); } catch { openAuthModal("signin"); } }}
+                  className="max-w-full px-2 py-0.5 rounded-md text-[11px] font-medium bg-warn/10 text-warn hover:bg-warn/20 flex items-center gap-1.5 min-w-0 cursor-pointer"
+                  title="This device isn't connected to your Google account, so trades are only saved here."
+                >
+                  <AlertTriangle className="w-3 h-3 shrink-0" />
+                  <span className="truncate">Not syncing · tap to reconnect Google</span>
+                </button>
+              ) : isLoggedIn && cloudSyncStatus === "offline" ? (
+                <button
+                  type="button"
+                  onClick={() => pushToCloud()}
+                  className="max-w-full px-2 py-0.5 rounded-md text-[11px] font-medium bg-down/10 text-down hover:bg-down/20 flex items-center gap-1.5 min-w-0 cursor-pointer"
+                  title="The last save to the cloud failed. Your trades are safe on this device."
+                >
+                  <RefreshCw className="w-3 h-3 shrink-0" />
+                  <span className="truncate">Sync failed · retry</span>
+                </button>
+              ) : isLoggedIn ? (
                 <span
                   className="max-w-full px-2 py-0.5 rounded-md text-[11px] font-medium bg-up/10 text-up flex items-center gap-1.5 min-w-0"
                   title="Synced to your Google account across devices"
                 >
                   <Cloud className="w-3 h-3 shrink-0" />
                   <span className="truncate">
-                    {cloudSyncStatus === "saving" ? "Syncing…" : "Cloud sync"} · {user.name || user.email}
+                    {!cloudChecked ? "Connecting…" : cloudSyncStatus === "saving" ? "Syncing…" : "Synced"} · {user.email}
                   </span>
                 </span>
               ) : (

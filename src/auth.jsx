@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { signInWithFirebaseGoogle, signOutFirebase, getFirebaseIdToken } from "./firebase.js";
+import { signInWithFirebaseGoogle, signOutFirebase, getFirebaseIdToken, completeRedirectSignIn, onFirebaseAuthChange } from "./firebase.js";
 
 /**
  * Calm Capital - Google & Firebase Authentication Engine
@@ -271,19 +271,9 @@ export function AuthProvider({ children }) {
   /**
    * 1-Click Sign In with Google / Gmail (Firebase Powered + Strict Account Isolation)
    */
-  const signInWithGoogle = useCallback(async () => {
-    let googleUser = null;
-    try {
-      googleUser = await signInWithFirebaseGoogle();
-    } catch (fbErr) {
-      console.warn("Firebase Google login error:", fbErr?.message || fbErr);
-      throw fbErr;
-    }
-
-    if (!googleUser) {
-      return null;
-    }
-
+  // Turn a verified Firebase Google user into the app session (popup or redirect).
+  const finishGoogleAccount = useCallback(async (googleUser) => {
+    if (!googleUser) return null;
     const cleanEmail = (googleUser.email || "").toLowerCase();
     const cleanName = googleUser.displayName || cleanEmail.split("@")[0] || "Trader";
     const photoURL = googleUser.photoURL || "";
@@ -341,10 +331,45 @@ export function AuthProvider({ children }) {
     return account;
   }, []);
 
+  const signInWithGoogle = useCallback(async () => {
+    let googleUser = null;
+    try {
+      googleUser = await signInWithFirebaseGoogle();
+    } catch (fbErr) {
+      console.warn("Firebase Google login error:", fbErr?.message || fbErr);
+      throw fbErr;
+    }
+    return finishGoogleAccount(googleUser); // null while a redirect is in progress
+  }, [finishGoogleAccount]);
+
+  // True only when a live Firebase Google session matches the signed-in email.
+  // Without it nothing can reach the cloud (journal, PAN vault), so the UI must say so.
+  const [cloudLinked, setCloudLinked] = useState(false);
+  const [cloudChecked, setCloudChecked] = useState(false);
+  useEffect(() => {
+    const unsub = onFirebaseAuthChange((fbUser) => {
+      const email = (userRef.current?.email || "").toLowerCase();
+      setCloudLinked(!!fbUser && !!email && (fbUser.email || "").toLowerCase() === email);
+      setCloudChecked(true);
+    });
+    return () => unsub && unsub();
+  }, [user?.email]);
+
+  // Complete a redirect sign-in after the page comes back from Google.
+  useEffect(() => {
+    let flagged = false;
+    try { flagged = sessionStorage.getItem("cc_google_redirect") === "1"; sessionStorage.removeItem("cc_google_redirect"); } catch { /* ignore */ }
+    if (!flagged) return;
+    completeRedirectSignIn().then((fbUser) => { if (fbUser) finishGoogleAccount(fbUser); });
+  }, [finishGoogleAccount]);
+
   /**
-   * Direct Gmail Connect (In-Modal fallback + Strict Account Isolation)
+   * Direct Gmail Connect (REMOVED from the UI: it created a session with no
+   * Google proof, so nothing could sync). Kept only so old callers don't crash. (In-Modal fallback + Strict Account Isolation)
    */
   const signInWithGmailAddress = useCallback(async (inputEmail) => {
+    throw new Error("Please use “Continue with Google” — typed emails can't be verified or synced.");
+    // eslint-disable-next-line no-unreachable
     if (!inputEmail || typeof inputEmail !== "string" || !inputEmail.includes("@")) {
       throw new Error("Please enter a valid Gmail address (e.g. trader@gmail.com).");
     }
@@ -500,7 +525,9 @@ export function AuthProvider({ children }) {
     signOut,
     syncPansToAccount,
     syncAllotmentsToAccount,
-    refreshFromCloud
+    refreshFromCloud,
+    cloudLinked,
+    cloudChecked
   }), [
     user,
     authModalOpen,
@@ -514,7 +541,9 @@ export function AuthProvider({ children }) {
     signOut,
     syncPansToAccount,
     syncAllotmentsToAccount,
-    refreshFromCloud
+    refreshFromCloud,
+    cloudLinked,
+    cloudChecked
   ]);
 
   return (

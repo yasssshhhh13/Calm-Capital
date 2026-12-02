@@ -1,6 +1,9 @@
 // Firebase Authentication & Firestore Cloud Engine
 import { initializeApp, getApps } from "firebase/app";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut as fbSignOut } from "firebase/auth";
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+  onAuthStateChanged, signOut as fbSignOut
+} from "firebase/auth";
 
 function getFirebaseConfig() {
   return {
@@ -48,8 +51,35 @@ export async function signInWithFirebaseGoogle() {
     return result?.user || null;
   } catch (err) {
     console.warn("[Firebase Auth] Google popup error:", err?.code, err?.message);
+    // Phones and some browsers block popups: fall back to a full-page redirect.
+    // The page reloads and completeRedirectSignIn() finishes the sign-in.
+    if (err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment" || err?.code === "auth/cancelled-popup-request") {
+      try { sessionStorage.setItem("cc_google_redirect", "1"); } catch { /* ignore */ }
+      await signInWithRedirect(auth, googleProvider);
+      return null; // navigation in progress
+    }
     throw err;
   }
+}
+
+/** Finish a redirect-based Google sign-in (returns the Firebase user or null). */
+export async function completeRedirectSignIn() {
+  try {
+    const auth = getFirebaseAuth();
+    if (!auth) return null;
+    const result = await getRedirectResult(auth);
+    return result?.user || null;
+  } catch (err) {
+    console.warn("[Firebase Auth] Redirect sign-in error:", err?.code, err?.message);
+    return null;
+  }
+}
+
+/** Subscribe to Firebase auth changes; callback receives the user (or null). */
+export function onFirebaseAuthChange(callback) {
+  const auth = getFirebaseAuth();
+  if (!auth) { callback(null); return () => {}; }
+  return onAuthStateChanged(auth, callback);
 }
 
 /**

@@ -33,23 +33,23 @@ export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
           handleSafeClose();
         }, 2800);
       } else {
-        // Firebase keys not detected on this domain -> open in-modal direct Gmail form
-        setShowDirectInput(true);
+        // Redirecting to Google (popup was blocked) — the page will come back signed in.
+        setSuccessMsg("Opening Google sign-in…");
       }
     } catch (err) {
       console.warn("Google login popup returned error:", err);
       const code = err?.code || "";
       const msg = err?.message || "";
 
-      if (code === "auth/unauthorized-domain" || msg.includes("unauthorized domain") || msg.includes("auth/unauthorized-domain")) {
-        setUnauthDomainWarning(true);
-        setShowDirectInput(true);
-        setError("Domain 'calmcapital.space' pending authorization in Firebase. Enter your Gmail directly below to sign in.");
-      } else if (code === "auth/popup-closed-by-user") {
-        setError("Sign-in cancelled. Please click below to try again.");
+      const inApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|Snapchat|; wv\)/i.test(navigator.userAgent || "");
+      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+        setError("Sign-in was cancelled. Tap “Continue with Google” to try again.");
+      } else if (inApp || code === "auth/web-storage-unsupported" || code === "auth/operation-not-supported-in-this-environment") {
+        setError("Google sign-in doesn't work inside this app's built-in browser. Open calmcapital.space in Chrome or Safari and sign in there.");
+      } else if (code === "auth/network-request-failed") {
+        setError("No connection to Google. Check your internet and try again.");
       } else {
-        setShowDirectInput(true);
-        setError(msg || "Google single sign-on could not reach the server. Please enter your Gmail below to connect.");
+        setError("Google sign-in didn't complete. Please try again, or open the site in Chrome or Safari.");
       }
     } finally {
       setLoading(false);
@@ -244,49 +244,6 @@ export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
                 {loading ? "Connecting Google Account..." : "Continue with Google (Gmail)"}
               </span>
             </button>
-
-            {/* In-Modal Direct Gmail Input Form (Zero browser prompts) */}
-            {(showDirectInput || unauthDomainWarning) && (
-              <form onSubmit={handleDirectGmailSubmit} className="space-y-3 p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/10 animate-in fade-in slide-in-from-top-2 duration-200">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                    <Mail size={13} className="text-[#1c9bda]" />
-                    <span>Enter your Gmail address:</span>
-                  </span>
-                  <span className="text-[10px] text-slate-400 font-mono">100% Private</span>
-                </div>
-                <div className="flex gap-2">
-                  <input
-                    type="email"
-                    required
-                    value={directEmail}
-                    onChange={(e) => setDirectEmail(e.target.value)}
-                    placeholder="yourname@gmail.com"
-                    className="flex-1 px-3.5 py-2.5 rounded-xl text-xs bg-white dark:bg-[#071324] border border-slate-300 dark:border-white/15 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1c9bda]/40 font-medium"
-                  />
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs shadow-sm transition-all flex items-center gap-1.5 cursor-pointer border-0 active:scale-[0.98]"
-                  >
-                    <span>Connect</span>
-                    <ArrowRight size={13} />
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {!showDirectInput && !unauthDomainWarning && (
-              <div className="text-center">
-                <button
-                  type="button"
-                  onClick={() => setShowDirectInput(true)}
-                  className="text-[11px] text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer bg-transparent border-0 underline"
-                >
-                  Or enter Gmail address directly
-                </button>
-              </div>
-            )}
 
             {/* Institutional Trust & Feature Highlights */}
             <div className="space-y-2.5 pt-2 border-t border-line">
