@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import bundledNews from "../../../public/forex-news.json";
 import {
   Calendar, Clock, Filter, Search, AlertCircle, RefreshCw,
   TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, Globe,
@@ -40,9 +41,34 @@ const IMPACT_COLORS = {
   }
 };
 
+// ── Instant calendar: never show an empty "0 / Fetching…" screen ─────────
+// 1) This week's calendar ships inside the bundle (public/forex-news.json is
+//    refreshed hourly by the data workflow, and every deploy re-bundles it).
+// 2) The newest copy fetched is remembered in this browser.
+// 3) The live feed refreshes quietly in the background.
+const NEWS_CACHE_KEY = "calm_forex_news_cache_v1";
+const isEventList = (x) => Array.isArray(x) && x.length > 0 && x[0] && x[0].date;
+const latestDate = (list) => (isEventList(list) ? list.reduce((m, e) => (e.date > m ? e.date : m), "") : "");
+let _sessionNews = null; // survives switching tabs within the app
+
+function readCachedNews() {
+  let best = isEventList(bundledNews) ? bundledNews : null;
+  for (const cand of [_sessionNews, (() => {
+    try { return JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || "null")?.data; } catch { return null; }
+  })()]) {
+    if (isEventList(cand) && latestDate(cand) >= latestDate(best)) best = cand;
+  }
+  return best || [];
+}
+
+function rememberNews(data) {
+  _sessionNews = data;
+  try { localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify({ at: Date.now(), data })); } catch { /* ignore */ }
+}
+
 export default function ForexNewsTab({ dark }) {
-  const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [events, setEvents] = useState(readCachedNews);
+  const [loading, setLoading] = useState(false);
   const [selectedCurrency, setSelectedCurrency] = useState("ALL");
   const [selectedImpact, setSelectedImpact] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
@@ -51,8 +77,9 @@ export default function ForexNewsTab({ dark }) {
   const [activeDateFilter, setActiveDateFilter] = useState("TODAY"); // Defaults to TODAY per user requirement
 
   // Fetch Forex Factory Calendar Data (API proxy with local fallback)
-  const loadData = async () => {
-    setLoading(true);
+  const loadData = async ({ silent = true } = {}) => {
+    // Background refresh: keep showing current events, no spinner.
+    if (!silent || events.length === 0) setLoading(true);
     try {
       let data = null;
       // 1. Try serverless edge proxy (CORS-free, cached)
@@ -86,10 +113,12 @@ export default function ForexNewsTab({ dark }) {
         } catch (e) { /* ignore */ }
       }
 
-      if (Array.isArray(data)) {
+      // Only replace what's on screen with data that's at least as recent.
+      if (isEventList(data) && latestDate(data) >= latestDate(events)) {
         setEvents(data);
-        setLastRefreshed(new Date());
+        rememberNews(data);
       }
+      setLastRefreshed(new Date());
     } catch (err) {
       console.error("Failed to load Forex Factory calendar:", err);
     } finally {
@@ -99,6 +128,9 @@ export default function ForexNewsTab({ dark }) {
 
   useEffect(() => {
     loadData();
+    const id = setInterval(() => loadData(), 15 * 60 * 1000); // quiet refresh every 15 min
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Compute Summary Statistics
@@ -246,7 +278,7 @@ export default function ForexNewsTab({ dark }) {
 
         <div className="flex items-center gap-3">
           <button
-            onClick={loadData}
+            onClick={() => loadData({ silent: false })}
             disabled={loading}
             className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200/80 dark:border-white/10 transition-all flex items-center gap-2 cursor-pointer"
           >
@@ -435,7 +467,7 @@ export default function ForexNewsTab({ dark }) {
           )}
         </div>
 
-        {loading ? (
+        {loading && events.length === 0 ? (
           <div className="p-12 flex flex-col items-center justify-center space-y-3">
             <RefreshCw className="w-6 h-6 text-[#1c9bda] animate-spin" />
             <p className="text-xs font-semibold text-slate-400">Fetching macro economic calendar data...</p>
