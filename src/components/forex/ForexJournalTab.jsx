@@ -198,7 +198,7 @@ function sanitizeLoadedTrades(raw) {
       const pipsNum = parseFloat(t.pips);
       const entryNum = parseFloat(t.entryPrice);
       // If pnl or pips are missing or 0 but entry and SL/TP exist, auto-calculate
-      if ((isNaN(pnlNum) || pnlNum === 0 || isNaN(pipsNum) || pipsNum === 0) && entryNum > 0 && (t.takeProfit || t.stopLoss)) {
+      if (t.status !== "BREAKEVEN" && t.status !== "OPEN" && (isNaN(pnlNum) || pnlNum === 0 || isNaN(pipsNum) || pipsNum === 0) && entryNum > 0 && (t.takeProfit || t.stopLoss)) {
         const auto = calculateJournalTradeMetrics({
           pair: t.pair,
           type: t.type,
@@ -918,16 +918,16 @@ export default function ForexJournalTab({ dark }) {
     <div className="space-y-6">
 
       {/* Calm Capital Discipline Overview Banner */}
-      <div className="p-4 sm:p-6 rounded-3xl bg-panel border border-line shadow-sm space-y-4">
+      <div className="p-4 sm:p-6 rounded-2xl bg-panel border border-line space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5 min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20">
+              <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-brand/10 text-brand">
                 Journal
               </span>
               {isLoggedIn ? (
                 <span
-                  className="max-w-full px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5 min-w-0"
+                  className="max-w-full px-2 py-0.5 rounded-md text-[11px] font-medium bg-up/10 text-up flex items-center gap-1.5 min-w-0"
                   title="Synced to your Google account across devices"
                 >
                   <Cloud className="w-3 h-3 shrink-0" />
@@ -936,15 +936,15 @@ export default function ForexJournalTab({ dark }) {
                   </span>
                 </span>
               ) : (
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-warn/10 text-warn">
                   Sign in to sync
                 </span>
               )}
             </div>
-            <h2 className="text-xl md:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-              Forex Discipline Journal
+            <h2 className="font-display text-xl md:text-2xl font-semibold text-ink tracking-tight leading-tight">
+              Trading journal
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
               Log setups, auto-calculate risk-to-reward and P&amp;L, and review your discipline trade by trade.
             </p>
           </div>
@@ -954,38 +954,38 @@ export default function ForexJournalTab({ dark }) {
             <button
               type="button"
               onClick={handleOpenAddModal}
-              className="col-span-3 md:order-last h-11 md:h-10 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm md:text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+              className="col-span-3 md:order-last h-11 md:h-10 px-4 rounded-xl bg-brand hover:bg-brand/90 text-white text-sm md:text-xs font-semibold shadow-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <PlusCircle className="w-4 h-4 text-teal-400 dark:text-teal-600" />
-              <span>Log Trade</span>
+              <PlusCircle className="w-4 h-4" />
+              <span>Log trade</span>
             </button>
 
             <button
               type="button"
               onClick={() => setShowCalculator(!showCalculator)}
               aria-pressed={showCalculator}
-              className="h-10 px-2 sm:px-3.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-teal-400 border border-teal-500/30 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className={`h-10 px-2 sm:px-3.5 rounded-xl bg-panel hover:bg-panel-2 text-ink border border-line text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${showCalculator ? "ring-1 ring-brand/40 text-brand" : ""}`}
             >
-              <Zap className="w-3.5 h-3.5 shrink-0" />
-              <span className="sm:hidden">{showCalculator ? "Hide" : "Lot Size"}</span>
-              <span className="hidden sm:inline">{showCalculator ? "Hide Calculator" : "Position Sizing"}</span>
+              <Zap className="w-3.5 h-3.5 shrink-0 text-muted" />
+              <span className="sm:hidden">{showCalculator ? "Hide" : "Lot size"}</span>
+              <span className="hidden sm:inline">{showCalculator ? "Hide calculator" : "Position sizing"}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setShowChecklistModal(true)}
-              className="h-10 px-2 sm:px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-line text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="h-10 px-2 sm:px-3.5 rounded-xl bg-panel hover:bg-panel-2 text-ink border border-line text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              <Brain className="w-3.5 h-3.5 shrink-0 text-purple-500" />
+              <Brain className="w-3.5 h-3.5 shrink-0 text-muted" />
               <span>Checklist</span>
             </button>
 
             <button
               type="button"
               onClick={handleExportCSV}
-              className="h-10 px-2 sm:px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 text-xs font-bold border border-line transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="h-10 px-2 sm:px-3.5 rounded-xl bg-panel hover:bg-panel-2 text-ink border border-line text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              <Download className="w-3.5 h-3.5 shrink-0" />
+              <Download className="w-3.5 h-3.5 shrink-0 text-muted" />
               <span>Export</span>
             </button>
 
@@ -998,11 +998,11 @@ export default function ForexJournalTab({ dark }) {
                     setTrades([]);
                   }
                 }}
-                className="col-span-3 md:col-auto h-9 md:h-10 px-3 rounded-xl text-rose-500 hover:bg-rose-500/10 md:border md:border-rose-500/20 text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer"
-                title="Reset all trades to zero"
+                className="col-span-3 md:col-auto h-9 md:h-10 px-3 rounded-xl text-muted hover:text-down hover:bg-down/10 text-xs font-medium transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                title="Delete all trades"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>Reset Trades</span>
+                <span>Reset</span>
               </button>
             )}
           </div>
@@ -1010,7 +1010,7 @@ export default function ForexJournalTab({ dark }) {
 
         {/* AI Psychology Active Circuit Breaker Notice */}
         {stats.isTiltRisk && (
-          <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs flex items-center gap-3 text-rose-600 dark:text-rose-400 animate-pulse">
+          <div className="p-3.5 rounded-xl bg-down/10 border border-down/25 text-xs flex items-center gap-3 text-down">
             <AlertTriangle className="w-5 h-5 shrink-0" />
             <div className="flex-1">
               <strong>Capital Preservation Alert: Consecutive Loss Pattern Detected.</strong>
@@ -1398,149 +1398,114 @@ export default function ForexJournalTab({ dark }) {
               </div>
               <button
                 onClick={handleOpenAddModal}
-                className="px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold cursor-pointer transition-all hover:bg-slate-800"
+                className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand/90 text-white text-xs font-semibold cursor-pointer transition-colors"
               >
-                + Log Your First Trade
+                Log your first trade
               </button>
             </div>
           ) : (
             <div className="overflow-x-auto scrollbar-thin">
-              <table className="w-full text-left border-collapse text-xs min-w-[1020px]">
+              <table className="w-full text-left border-collapse text-xs min-w-[900px]">
                 <thead>
-                  <tr className="border-b border-line bg-slate-50/50 dark:bg-white/[0.02] text-[11px] font-semibold text-slate-400 whitespace-nowrap">
-                    <th className="p-3.5 min-w-[130px]">Date &amp; Pair</th>
-                    <th className="p-3.5 min-w-[155px]">Type &amp; Session</th>
-                    <th className="p-3.5 min-w-[200px]">Strategy</th>
-                    <th className="p-3.5 text-center min-w-[210px]">Entry / SL / TP</th>
-                    <th className="p-3.5 text-center min-w-[110px]">R:R Ratio</th>
-                    <th className="p-3.5 text-center min-w-[90px]">Status</th>
-                    <th className="p-3.5 text-right min-w-[110px]">Net P&amp;L</th>
-                    <th className="p-3.5 min-w-[140px]">Discipline</th>
-                    <th className="p-3.5 text-center min-w-[80px]">Actions</th>
+                  <tr className="border-b border-line bg-panel-2/60 text-[11px] font-medium text-muted whitespace-nowrap">
+                    <th className="px-4 py-2.5">Pair &amp; date</th>
+                    <th className="px-3 py-2.5">Side &amp; session</th>
+                    <th className="px-3 py-2.5">Setup</th>
+                    <th className="px-3 py-2.5 text-right">Entry</th>
+                    <th className="px-3 py-2.5 text-right">SL / TP</th>
+                    <th className="px-3 py-2.5 text-right">R:R</th>
+                    <th className="px-3 py-2.5">Result</th>
+                    <th className="px-3 py-2.5 text-right">Net P&amp;L</th>
+                    <th className="px-3 py-2.5">Mindset</th>
+                    <th className="px-3 py-2.5 text-right"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                <tbody>
                   {filteredTrades.map((t) => {
-                    const isWin = t.status === "WIN";
-                    const isLoss = t.status === "LOSS";
                     const pnlNum = parseFloat(t.pnl) || 0;
+                    const pipsNum = parseFloat(t.pips) || 0;
+                    const resultTone = {
+                      WIN: "bg-up/10 text-up",
+                      LOSS: "bg-down/10 text-down",
+                      BREAKEVEN: "bg-panel-2 text-muted",
+                      OPEN: "bg-brand/10 text-brand",
+                    }[t.status] || "bg-panel-2 text-muted";
+                    const resultLabel = { WIN: "Win", LOSS: "Loss", BREAKEVEN: "Breakeven", OPEN: "Open" }[t.status] || t.status;
+                    const isLong = (t.type || "").toUpperCase() === "LONG" || (t.type || "").toUpperCase() === "BUY";
 
                     return (
-                      <tr
-                        key={t.id}
-                        className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors"
-                      >
-                        <td className="p-3.5 whitespace-nowrap">
-                          <span className="font-black text-slate-900 dark:text-white font-mono block">
-                            {t.pair}
+                      <tr key={t.id} className="group border-b border-line last:border-0 hover:bg-panel-2/60 transition-colors">
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <span className="font-semibold text-ink block">{t.pair}</span>
+                          <span className="text-[11px] text-subtle block font-mono mt-0.5">{t.date?.replace("T", " ")}</span>
+                        </td>
+
+                        <td className="px-3 py-3 whitespace-nowrap">
+                          <span className={`inline-flex items-center gap-1 font-medium ${isLong ? "text-up" : "text-down"}`}>
+                            {isLong ? <ArrowUpRight className="w-3.5 h-3.5" /> : <ArrowDownRight className="w-3.5 h-3.5" />}
+                            {isLong ? "Long" : "Short"}
                           </span>
-                          <span className="text-[10px] text-slate-400 block font-mono">
-                            {t.date?.replace("T", " ")}
+                          <span className="text-[11px] text-muted block mt-0.5">{t.session}</span>
+                        </td>
+
+                        <td className="px-3 py-3">
+                          <span className="font-medium text-ink block truncate max-w-[200px]" title={t.strategy}>{t.strategy}</span>
+                          {t.notes && <span className="text-[11px] text-subtle block truncate max-w-[200px]" title={t.notes}>{t.notes}</span>}
+                        </td>
+
+                        <td className="px-3 py-3 text-right whitespace-nowrap">
+                          <span className="font-mono text-ink">{t.entryPrice || "—"}</span>
+                        </td>
+
+                        <td className="px-3 py-3 text-right whitespace-nowrap">
+                          <span className="font-mono text-down block">{t.stopLoss || "—"}</span>
+                          <span className="font-mono text-up block mt-0.5">{t.takeProfit || "—"}</span>
+                        </td>
+
+                        <td className="px-3 py-3 text-right whitespace-nowrap">
+                          <span className="font-mono text-ink">{t.rrRatio ? `1:${Number(t.rrRatio).toFixed(2).replace(/\.?0+$/, "")}` : "—"}</span>
+                        </td>
+
+                        <td className="px-3 py-3 whitespace-nowrap">
+                          <span className={`px-2 py-0.5 rounded-md text-[11px] font-medium ${resultTone}`}>{resultLabel}</span>
+                        </td>
+
+                        <td className="px-3 py-3 text-right whitespace-nowrap">
+                          <span className={`font-mono text-[13px] font-semibold block ${pnlNum > 0 ? "text-up" : pnlNum < 0 ? "text-down" : "text-muted"}`}>
+                            {money(pnlNum, { sign: true })}
                           </span>
-                        </td>
-
-                        <td className="p-3.5 whitespace-nowrap">
-                          <div className="flex items-center gap-1.5">
-                            <span
-                              className={`px-2 py-0.5 rounded-md text-[11px] font-semibold font-mono ${t.type === "LONG"? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/30"
-                                : "bg-rose-500/10 text-rose-500 border border-rose-500/30"
-                                }`}
-                            >
-                              {t.type}
-                            </span>
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300">
-                              {t.session}
-                            </span>
-                          </div>
-                        </td>
-
-                        <td className="p-3.5">
-                          <span className="font-bold text-slate-800 dark:text-slate-200 block truncate max-w-[240px]">
-                            {t.strategy}
-                          </span>
-                          {t.notes && (
-                            <span className="text-[10px] text-slate-400 line-clamp-1 max-w-[240px]">
-                              {t.notes}
-                            </span>
-                          )}
-                        </td>
-
-                        <td className="p-3.5 whitespace-nowrap">
-                          <div className="flex flex-col items-center justify-center gap-1 min-w-[190px]">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[11px] font-semibold text-slate-400">Entry</span>
-                              <span className="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 font-black font-mono text-slate-900 dark:text-white text-xs border border-slate-200/60 dark:border-white/10 tracking-tight">
-                                {t.entryPrice}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono">
-                              <span className="px-2 py-0.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold border border-rose-500/20 whitespace-nowrap">
-                                SL: {t.stopLoss}
-                              </span>
-                              <span className="text-slate-300 dark:text-white/20">|</span>
-                              <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/20 whitespace-nowrap">
-                                TP: {t.takeProfit}
-                              </span>
-                            </div>
-                          </div>
-                        </td>
-
-                        <td className="p-3.5 text-center whitespace-nowrap">
-                          <span className="inline-flex items-center justify-center px-3 py-1 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 font-mono font-black text-xs shadow-xs">
-                            1 : {t.rrRatio || "—"}
+                          <span className="text-[11px] font-mono text-subtle block mt-0.5">
+                            {pipsNum > 0 ? "+" : pipsNum < 0 ? "−" : ""}{Math.abs(pipsNum)} pips
                           </span>
                         </td>
 
-                        <td className="p-3.5 text-center whitespace-nowrap">
-                          <span
-                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${isWin
-                              ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400": isLoss
-                                ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
-                                : "bg-slate-400/15 text-slate-500"
-                              }`}
-                          >
-                            {t.status}
-                          </span>
+                        <td className="px-3 py-3 whitespace-nowrap">
+                          <span className="text-[11px] text-muted">{t.psychology}</span>
                         </td>
 
-                        <td className="p-3.5 text-right whitespace-nowrap">
-                          <span
-                            className={`font-black font-mono text-sm block ${pnlNum >= 0 ? "text-emerald-500" : "text-rose-500"
-                              }`}
-                          >
-                            {pnlNum >= 0 ? "+" : ""}${pnlNum.toLocaleString()}
-                          </span>
-                          <span className="text-[10px] font-mono text-slate-400 block">
-                            {t.pips >= 0 ? "+" : ""}{t.pips} pips
-                          </span>
-                        </td>
-
-                        <td className="p-3.5 whitespace-nowrap">
-                          <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1">
-                            {t.psychology}
-                          </span>
-                        </td>
-
-                        <td className="p-3.5 text-center whitespace-nowrap">
-                          <div className="flex items-center justify-center gap-1">
+                        <td className="px-3 py-3 text-right whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-0.5 opacity-70 group-hover:opacity-100 transition-opacity">
                             <button
                               onClick={() => handleRecalculateTrade(t.id)}
-                              className="p-1.5 rounded-lg hover:bg-teal-500/10 text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer"
-                              title="Auto-Recalculate Net Pips & P&L"
+                              className="p-1.5 rounded-lg text-subtle hover:text-brand hover:bg-brand/10 transition-colors cursor-pointer"
+                              title="Recalculate pips and P&L from prices"
+                              aria-label="Recalculate"
                             >
                               <RefreshCw className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => handleOpenEditModal(t)}
-                              className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
-                              title="Edit Journal Entry"
+                              className="p-1.5 rounded-lg text-subtle hover:text-ink hover:bg-panel-2 transition-colors cursor-pointer"
+                              title="Edit trade"
+                              aria-label="Edit"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => handleDeleteTrade(t.id)}
-                              className="p-1.5 rounded-lg hover:bg-rose-500/10 text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
-                              title="Delete Entry"
+                              className="p-1.5 rounded-lg text-subtle hover:text-down hover:bg-down/10 transition-colors cursor-pointer"
+                              title="Delete trade"
+                              aria-label="Delete"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
