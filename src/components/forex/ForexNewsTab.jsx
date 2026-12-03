@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import bundledNews from "../../../public/forex-news.json";
+import { forexNewsReady, getPrefetchedForexNews } from "../../forexNewsPrefetch.js";
 import {
   Calendar, Clock, Filter, Search, AlertCircle, RefreshCw,
   TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, Globe,
@@ -52,7 +52,8 @@ const latestDate = (list) => (isEventList(list) ? list.reduce((m, e) => (e.date 
 let _sessionNews = null; // survives switching tabs within the app
 
 function readCachedNews() {
-  let best = isEventList(bundledNews) ? bundledNews : null;
+  const pre = getPrefetchedForexNews(); // fetched at site start-up (src/forexNewsPrefetch.js)
+  let best = isEventList(pre) ? pre : null;
   for (const cand of [_sessionNews, (() => {
     try { return JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || "null")?.data; } catch { return null; }
   })()]) {
@@ -68,7 +69,21 @@ function rememberNews(data) {
 
 export default function ForexNewsTab({ dark }) {
   const [events, setEvents] = useState(readCachedNews);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(() => readCachedNews().length === 0);
+
+  // First visit in this browser and the start-up fetch hasn't landed yet:
+  // use it the moment it arrives.
+  useEffect(() => {
+    if (events.length) return;
+    let alive = true;
+    forexNewsReady.then((d) => {
+      if (!alive || !isEventList(d)) return;
+      setEvents((prev) => (prev.length ? prev : d));
+      setLoading(false);
+    });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [selectedCurrency, setSelectedCurrency] = useState("ALL");
   const [selectedImpact, setSelectedImpact] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");

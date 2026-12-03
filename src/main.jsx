@@ -4,6 +4,7 @@ import App from "./App.jsx";
 import "./index.css";
 import { initAnalytics } from "./analytics.js";
 import { AuthProvider } from "./auth.jsx";
+import { isStaleBuildError, reloadForNewVersion } from "./staleBuild.js";
 
 // Wipe legacy non-Google local storage authentication keys
 try {
@@ -39,6 +40,8 @@ class GlobalErrorBoundary extends Component {
 
   componentDidCatch(error, errorInfo) {
     console.error("[GlobalErrorBoundary] App crashed:", error, errorInfo);
+    // Site was updated while this tab was open: load the new version.
+    if (isStaleBuildError(error)) reloadForNewVersion();
   }
 
   render() {

@@ -31,10 +31,14 @@ import DocFinancials from "./components/ipo/DocFinancials.jsx";
 
 const initialIpoData = [];
 import { useAuth } from "./auth.jsx";
+import { importWithReload, isStaleBuildError, reloadForNewVersion } from "./staleBuild.js";
+import "./forexNewsPrefetch.js"; // start fetching the economic calendar at start-up
 import AuthModal from "./components/AuthModal.jsx";
 // Forex desk (news, journal, calculators) loads on demand to keep the IPO pages fast.
 const loadForex = () => import("./components/forex/ForexSection.jsx");
-const ForexSection = React.lazy(loadForex);
+// If the site was updated while this tab was open, the old chunk no longer
+// exists: reload into the new version instead of showing an error.
+const ForexSection = React.lazy(importWithReload(loadForex));
 import { Card3DTilt } from "./components/3d/index.js";
 import CalmDualGateway3D from "./components/CalmDualGateway3D.jsx";
 import CalmIpoBullBackdrop from "./components/animations/CalmIpoBullBackdrop.jsx";
@@ -9788,6 +9792,7 @@ class IpoErrorBoundary extends Component {
 
   componentDidCatch(error, errorInfo) {
     console.error("[IpoErrorBoundary] Caught error:", error, errorInfo);
+    if (isStaleBuildError(error)) reloadForNewVersion();
   }
 
   render() {
