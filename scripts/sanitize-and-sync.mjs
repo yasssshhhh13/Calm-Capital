@@ -85,6 +85,29 @@ export function sanitizeAndSync() {
       ipo.about = ipo.about.replace(/\s*(?:BSE\s+SME|NSE\s+SME|NSE\s+Emerge|BSE|NSE|SME|IPO)?\s*C?ALLOTT?ED\b/gi, "");
     }
 
+    // 0b. Self-heal impossible data instead of letting one bad record block the
+    // whole refresh: an inverted price band is swapped; a later timetable date
+    // that falls before an earlier one is dropped (shown as TBA until a source
+    // supplies the right one).
+    if (ipo.priceMin != null && ipo.priceMax != null && Number(ipo.priceMin) > Number(ipo.priceMax)) {
+      [ipo.priceMin, ipo.priceMax] = [ipo.priceMax, ipo.priceMin];
+      console.log(`[HEAL] "${ipo.name}" price band was inverted — swapped`);
+    }
+    {
+      const order = ["open", "close", "allotment", "refund", "demat", "listing"];
+      let prev = null;
+      for (const k of order) {
+        const v = ipo[k];
+        if (!v) continue;
+        if (prev && v < prev) {
+          console.log(`[HEAL] "${ipo.name}" ${k} ${v} is before an earlier stage (${prev}) — cleared`);
+          ipo[k] = null;
+          continue;
+        }
+        prev = v;
+      }
+    }
+
     // 1. Status Sync
     const expectedStatus = computeLiveStatus(ipo);
     if (ipo.status !== expectedStatus) {

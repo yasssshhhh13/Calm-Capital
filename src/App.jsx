@@ -2072,155 +2072,6 @@ function useWatchlist() {
 }
 
 /* =====================================================================
-   AI ASSISTANT (Claude via artifact API proxy)
-===================================================================== */
-function buildSystemPrompt() {
-  const rows = getLiveIPOS().map((i) =>
-    `${i.name} (${i.type}, ${i.status}): price ${formatPriceBand(i.priceMin, i.priceMax)}, lot ${i.lot}, Market Demand ₹${i.gmp} (${gainPct(i).toFixed(1)}%), ` +
-    `est. profit/lot ₹${profitPerLot(i)}, issue ₹${i.issueSize} Cr, open ${i.open} close ${i.close} listing ${i.listing}, sector ${i.sector}` +
-    `${i.fin ? `, revenue ${cr(i.fin.revenue)}, PAT ${cr(i.fin.pat)}, ROE ${i.fin.roe}%, P/E ${i.fin.pe}x` : ""}` +
-    `${i.sub ? `, subscription ${i.sub.overall}x overall` : ""}` +
-    `${i.currentPrice ? `, currently trading ₹${i.currentPrice} (${currentReturnPct(i)?.toFixed(1)}% since listing)` : ""}.`
-  ).join("\n");
-  return `You are an IPO intelligence assistant for Indian stock market IPOs. Data as of ${formatDataAsOf()}. ` +
-    `Answer using ONLY this dataset — be concise, use ₹ figures, use markdown tables when comparing multiple IPOs, ` +
-    `and clearly note this is not investment advice when giving any recommendation or listing prediction.\n\nDATA:\n${rows}`;
-}
-
-async function askClaude(messages) {
-  const res = await fetch("/api/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ max_tokens: 800, system: buildSystemPrompt(), messages }),
-  });
-  let data;
-  try {
-    data = await res.json();
-  } catch {
-    throw new Error(`Server returned an unreadable response (HTTP ${res.status}). The /api/chat function may not be deployed correctly.`);
-  }
-  if (!res.ok) throw new Error(data?.error || `Assistant request failed (HTTP ${res.status})`);
-  return (data.content || []).map((b) => b.text || "").join("\n").trim() || "Sorry, I couldn't generate a response just now.";
-}
-
-// Generates 3-4 short, contextually relevant follow-up questions based on how
-// the conversation has gone so far, so suggestions never disappear after the
-// first click — they evolve with the conversation instead.
-async function getFollowUpQuestions(conversation) {
-  const transcript = conversation.slice(-6).map((m) => `${m.role}: ${m.content}`).join("\n");
-  try {
-    const res = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        max_tokens: 200,
-        system: buildSystemPrompt() +
-          "\n\nBased on the conversation so far, suggest 3-4 short, specific follow-up questions the user might ask next about these IPOs. " +
-          "Respond with ONLY a JSON array of strings, nothing else — no markdown, no code fences, no preamble.",
-        messages: [{ role: "user", content: `Conversation so far:\n${transcript}\n\nSuggest the follow-up questions now.` }],
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data?.error || "Suggestion request failed");
-    const text = (data.content || []).map((b) => b.text || "").join("").trim();
-    const cleaned = text.replace(/^```(json)?/i, "").replace(/```$/, "").trim();
-    const parsed = JSON.parse(cleaned);
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed.slice(0, 4).filter((q) => typeof q === "string");
-  } catch { /* fall through to default set below */ }
-  return DEFAULT_SUGGESTED_Q;
-}
-
-const DEFAULT_SUGGESTED_Q = [
-  "Which open IPO has the best estimated listing profit?",
-  "Compare Knack Packaging and IC Electricals financials",
-  "Which SME IPOs are undersubscribed?",
-  "What are the risks of Kusumgar?",
-];
-
-function AssistantPane({ embedded, tick }) {
-  const [messages, setMessages] = useState([
-    { role: "assistant", content: `Hi! Ask me about any IPO — Market Demand, subscription, financials, or estimated listing profit.` },
-  ]);
-  const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [suggestions, setSuggestions] = useState(DEFAULT_SUGGESTED_Q);
-  const [suggestLoading, setSuggestLoading] = useState(false);
-  const endRef = useRef(null);
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, loading]);
-
-  const send = async (overrideText) => {
-    const text = (overrideText ?? input).trim();
-    if (!text || loading) return;
-    const next = [...messages, { role: "user", content: text }];
-    setMessages(next);
-    setInput("");
-    setLoading(true);
-    try {
-      const reply = await askClaude(next.map((m) => ({ role: m.role, content: m.content })));
-      const withReply = [...next, { role: "assistant", content: reply }];
-      setMessages(withReply);
-      // Refresh suggestions in the background so they're ready right after
-      // the answer lands, without blocking the visible reply.
-      setSuggestLoading(true);
-      getFollowUpQuestions(withReply)
-        .then(setSuggestions)
-        .finally(() => setSuggestLoading(false));
-    } catch (err) {
-      // Log message only — never dump response bodies that could contain secrets.
-      console.error("Assistant error:", err?.message || "Unknown error");
-      const msg = err?.message || "Unknown error";
-      setMessages((m) => [...m, { role: "assistant", content: `⚠️ Couldn't reach the assistant: ${msg}\n\nIf you're the site owner: check that ANTHROPIC_API_KEY is set in Vercel → Settings → Environment Variables, that you redeployed after adding it, and that your Anthropic account has billing/credits enabled at console.anthropic.com.` }]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className={`flex flex-col ${embedded ? "h-[70vh]" : "h-full"}`}>
-      <div className="flex-1 overflow-y-auto px-1 py-2 space-y-3">
-        {messages.map((m, i) => (
-          <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-            <div
-              className="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap"
-              style={m.role === "user"
-                ? { background: `${BRAND.blue}18`, color: "#0b4a6b" }
-                : { background: "rgba(255,255,255,0.7)", color: "#334155", border: "1px solid rgba(0,0,0,0.05)" }}
-            >
-              {m.content}
-            </div>
-          </div>
-        ))}
-        {loading && <div className="text-sm text-slate-400 px-2">Thinking…</div>}
-        <div ref={endRef} />
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 py-2">
-        {suggestLoading && <span className="text-[11px] text-slate-400 px-1">Updating suggestions…</span>}
-        {!suggestLoading && suggestions.map((q) => (
-          <button key={q} onClick={() => send(q)} disabled={loading}
-            className="text-xs bg-white/70 border border-black/5 rounded-full px-3 py-1.5 text-slate-600 hover:border-black/10 disabled:opacity-50">
-            {q}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex gap-2 pt-2">
-        <input
-          value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()}
-          placeholder="Ask about any IPO…"
-          className="flex-1 bg-white/80 border border-black/10 rounded-xl px-3 py-2 text-base md:text-sm text-slate-700 placeholder:text-slate-400 outline-none"
-          style={{ borderColor: "rgba(0,0,0,0.08)" }}
-        />
-        <button onClick={() => send()} disabled={loading} className="rounded-xl px-3.5 flex items-center justify-center text-white disabled:opacity-50"
-          style={{ background: BRAND.blue }}>
-          <Send size={16} />
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/* =====================================================================
    IPO PROFIT / LOSS CALCULATOR
 ===================================================================== */
 const STATUS_ORDER = ["Open", "Upcoming", "Closed", "Listed"];
@@ -3304,7 +3155,7 @@ const IPODetail = React.memo(function IPODetail({ ipo, onClose, watchlist, dark,
             <div className="rounded-xl border p-3.5 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.07] border-emerald-500/20 dark:border-emerald-500/10 flex items-center justify-between">
               <div>
                 <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                  <Sparkles size={10} /> MARKET DEMAND TODAY
+                  <Sparkles size={10} /> Market demand today
                 </p>
                 <div className="flex items-baseline gap-1.5 mt-1">
                   <span className="text-lg font-black font-mono text-slate-850 dark:text-white">
@@ -7449,10 +7300,8 @@ const StatCard = React.memo(function StatCard({ icon: Icon, label, value, onClic
 // Single switch to turn the AI Assistant back on once Anthropic billing/
 // credits are set up (or a different provider is wired in) — no other code
 // needs to change, this just hides its nav entry and header shortcut.
-const AI_ASSISTANT_ENABLED = false;
 
 const IPO_NAV = [
-  { id: "ai", label: "AI Assistant", icon: Sparkles },
   { id: "overview", label: "Overview", icon: Home },
   { id: "score", label: "CalmCapital Score", icon: ShieldCheck },
   { id: "gmp", label: "Market Demand Trends", icon: TrendingUp },
@@ -7468,7 +7317,7 @@ const IPO_NAV = [
   { id: "docs", label: "DRHP / RHP", icon: FileText },
   { id: "watchlist", label: "Watchlist", icon: Bookmark },
   { id: "demat", label: "Open Demat Account", icon: Landmark },
-].filter((n) => n.id !== "ai" || AI_ASSISTANT_ENABLED);
+];
 
 const FOREX_NAV = [
   { id: "news", label: "Economic News & Calendar", icon: Calendar },
@@ -8545,16 +8394,6 @@ export default function App() {
                   <Search size={14} />
                 </button>
 
-                <div className="hidden xl:flex items-center">
-                  <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-205 dark:border-[#34465C] bg-[#FFFFFF]/60 dark:bg-panel/80 text-[#0B1F33] dark:text-[#C9D6E5] shadow-sm cursor-default">
-                    <span className="relative flex h-1.5 w-1.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
-                    </span>
-                    <span className="text-[11px] font-semibold tracking-tight">Live Prices</span>
-                  </div>
-                </div>
-
                 <button disabled={refreshing} onClick={refresh} className="hidden lg:flex w-9 h-9 rounded-xl border border-slate-200 dark:border-[#34465C] bg-[#FFFFFF]/60 dark:bg-panel/80 hover:border-slate-300 dark:hover:border-[#14B8A6] items-center justify-center text-slate-500 dark:text-[#C9D6E5] hover:text-[#0B1F33] dark:hover:text-white shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all relative cursor-pointer border-0">
                   <RefreshCw size={14} className={refreshing ? "animate-spin text-[#14B8A6]" : ""} />
                 </button>
@@ -8874,13 +8713,13 @@ export default function App() {
                         {/* Terminal Top Bar */}
                         <div className="flex items-center justify-between px-3.5 py-2 bg-slate-950 border-b border-emerald-500/30">
                           <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                            <span className="text-[10px] font-mono font-black text-emerald-400 tracking-wider">
-                              Live BSE/NSE orderflow
+                            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                            <span className="text-[11px] font-medium text-emerald-300 tabular-nums">
+                              {counts.Open} open · {counts.Upcoming} upcoming
                             </span>
                           </div>
-                          <span className="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                            Institutional radar
+                          <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                            Today
                           </span>
                         </div>
 
@@ -9653,7 +9492,6 @@ export default function App() {
               />
               </React.Suspense>
             )}
-            {AI_ASSISTANT_ENABLED && tab === "ai" && <div className="glass rounded-2xl p-5"><AssistantPane embedded tick={tick} /></div>}
             {tab === "about" && <AboutPage navigateToTab={navigateToTab} />}
             {tab === "privacy" && <PrivacyPage onBack={() => navigateToTab("overview")} />}
             {tab === "terms" && <TermsPage onBack={() => navigateToTab("overview")} />}

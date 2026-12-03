@@ -1819,7 +1819,7 @@ export default function ForexJournalTab({ dark }) {
                       className="text-[9px] font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 hover:bg-emerald-500/20 cursor-pointer active:scale-95"
                       title="Click to paste live market price"
                     >
-                      Live: {journalLiveRates[form.pair]}
+                      Ref: {journalLiveRates[form.pair]}
                     </button>
                   )}
                 </div>

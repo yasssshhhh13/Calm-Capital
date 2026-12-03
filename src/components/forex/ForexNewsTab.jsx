@@ -276,16 +276,6 @@ export default function ForexNewsTab({ dark }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => loadData({ silent: false })}
-            disabled={loading}
-            className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold border border-line transition-all flex items-center gap-2 cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#1c9bda]" : ""}`} />
-            <span>{loading ? "Refreshing..." : "Refresh Calendar"}</span>
-          </button>
-        </div>
       </div>
 
       {/* KPI Impact Metrics Ribbon */}

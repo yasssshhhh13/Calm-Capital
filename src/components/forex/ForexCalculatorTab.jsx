@@ -106,7 +106,7 @@ function SearchableInstrumentSelector({ selectedId, onSelect, label = "Trading A
           <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20 flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             <span>
-              Live:{" "}
+              Ref:{" "}
               {(() => {
                 const val = (liveRates && liveRates[selectedItem.symbol]) || selectedItem.defaultPrice;
                 if (selectedItem.quoteCurrency === "USD" && (selectedItem.category === "Metals" || selectedItem.category === "Crypto" || selectedItem.category === "Indices" || selectedItem.category === "Energy")) {
@@ -208,7 +208,7 @@ function SearchableInstrumentSelector({ selectedId, onSelect, label = "Trading A
                           })()}
                         </span>
                         <span className="text-[9px] font-bold text-slate-400 block">
-                          {liveRates && liveRates[item.symbol] ? "Live Spot" : "Market Rate"}
+                          {liveRates && liveRates[item.symbol] ? "Ref. rate" : "Default"}
                         </span>
                       </div>
                       {isSelected && <Check size={14} className="text-teal-500 shrink-0" />}
@@ -544,7 +544,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
               {/* TradingView Live Quote Link */}
               <div className="sm:col-span-12 flex items-center justify-between text-[11px] px-1">
                 <span className="text-slate-500 dark:text-slate-400 font-mono">
-                  Live Rate: <strong className="text-emerald-600 dark:text-emerald-400">{(liveRates && liveRates[inst.symbol]) || inst.defaultPrice}</strong>
+                  Ref. rate: <strong className="text-emerald-600 dark:text-emerald-400">{(liveRates && liveRates[inst.symbol]) || inst.defaultPrice}</strong>
                 </span>
                 <a
                   href={`https://www.tradingview.com/symbols/${inst.tvSymbol || inst.id}/`}
@@ -668,7 +668,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
                       title="Click to apply live real-time rate"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      <span>Live Sync: {(liveRates && liveRates[inst.symbol]) || inst.defaultPrice}</span>
+                      <span>Ref. rate: {(liveRates && liveRates[inst.symbol]) || inst.defaultPrice}</span>
                     </button>
                     <a
                       href={`https://www.tradingview.com/symbols/${inst.tvSymbol || inst.id}/`}
@@ -1041,7 +1041,7 @@ export default function ForexCalculatorTab({ dark, onNavigateJournal }) {
               {/* TradingView Live Quote Link */}
               <div className="sm:col-span-12 flex items-center justify-between text-[11px] px-1">
                 <span className="text-slate-500 dark:text-slate-400 font-mono">
-                  Live Rate: <strong className="text-emerald-600 dark:text-emerald-400">{(liveRates && liveRates[inst.symbol]) || inst.defaultPrice}</strong>
+                  Ref. rate: <strong className="text-emerald-600 dark:text-emerald-400">{(liveRates && liveRates[inst.symbol]) || inst.defaultPrice}</strong>
                 </span>
                 <a
                   href={`https://www.tradingview.com/symbols/${inst.tvSymbol || inst.id}/`}

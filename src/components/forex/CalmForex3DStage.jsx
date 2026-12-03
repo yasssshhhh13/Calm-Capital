@@ -161,16 +161,13 @@ const DesktopKinetic3DOrbit = memo(function DesktopKinetic3DOrbit({ selectedCurr
       {/* Center Core Node */}
       <div className="relative z-20 w-28 h-28 rounded-full bg-slate-900/95 text-white border border-teal-500/40 flex flex-col items-center justify-center text-center p-2 shadow-xl shadow-teal-500/10">
         <span className="text-[11px] font-mono font-bold text-teal-400">
-          Live feed
+          Ref. rates
         </span>
         <span className="text-xs font-black font-mono text-white mt-0.5">
           {selectedCurrency.code}
         </span>
         <span className="text-[11px] font-mono font-bold text-teal-300">
           {selectedCurrency.rate}
-        </span>
-        <span className="text-[9px] font-mono text-emerald-400 mt-0.5">
-          {selectedCurrency.change}
         </span>
       </div>
 
@@ -400,12 +397,12 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1">
             <div className="p-3 sm:p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-line shadow-sm">
               <span className="text-[11px] font-bold text-slate-400 block truncate">
-                Macro Regime
+                Risk per trade
               </span>
               <span className="text-sm sm:text-base font-black font-mono text-emerald-600 dark:text-emerald-400 block mt-0.5 truncate">
-                Calm · 14.8
+                Max 1%
               </span>
-              <span className="text-[9px] sm:text-[10px] text-slate-500 truncate block">Low systemic panic</span>
+              <span className="text-[9px] sm:text-[10px] text-slate-500 truncate block">Of account equity</span>
             </div>
 
             <div className="p-3 sm:p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-line shadow-sm">
@@ -491,11 +488,8 @@ export default function CalmMacro3DStage({ onSelectTab, dark }) {
                 </span>
               </div>
               <div className="text-right shrink-0">
-                <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                  {selectedCurrency.change}
-                </span>
                 <span className="text-[9px] text-slate-400 block mt-0.5 font-mono">
-                  Live interbank
+                  Daily reference rate
                 </span>
               </div>
             </div>

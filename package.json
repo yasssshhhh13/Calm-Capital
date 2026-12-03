@@ -12,19 +12,16 @@
     "sanitize": "node scripts/sanitize-and-sync.mjs",
     "audit": "node scripts/monthly-system-audit.mjs",
     "seo:generate": "node scripts/generate-seo.mjs",
-    "validate:drhp": "node scripts/validate-drhp.mjs",
-    "migrate:json": "node scripts/migrate-to-json.js"
+    "validate:drhp": "node scripts/validate-drhp.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.115.0",
     "firebase": "^11.10.0",
     "jose": "^5.9.6",
     "lucide-react": "^0.383.0",
     "nodemailer": "^10.6.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "recharts": "^2.15.4",
-    "three": "^0.187.0"
+    "recharts": "^2.15.4"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",

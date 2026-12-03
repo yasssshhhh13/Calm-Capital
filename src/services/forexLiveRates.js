@@ -42,7 +42,9 @@ export async function fetchLiveForexRates() {
     return cachedRates;
   }
 
-  const liveRates = { ...FALLBACK_RATES };
+  // Only values actually fetched are returned — never stale hard-coded prices
+  // presented as current. (FALLBACK_RATES is kept for reference only.)
+  const liveRates = {};
 
   // 1. Fetch live G10 + Emerging FX rates from Open Exchange Rates (Free, CORS-enabled, Global)
   try {
@@ -118,6 +120,9 @@ export async function fetchLiveForexRates() {
       // expected in restricted environments
     }
   }
+
+  // Every source failed: keep the last good values instead of wiping them.
+  if (Object.keys(liveRates).length === 0 && cachedRates) return cachedRates;
 
   // Self-referencing rates property so both `data['EUR/USD']` and `data.rates['EUR/USD']` work
   Object.defineProperty(liveRates, "rates", {
