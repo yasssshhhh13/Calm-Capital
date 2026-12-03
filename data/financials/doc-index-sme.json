@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T05:22:22.305Z",
+  "generatedAt": "2026-12-03T05:50:06.798Z",
   "items": {
     "q-t-foods": {
       "docType": "Prospectus",
@@ -350,6 +350,30 @@
           "url": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_25082026234956_ACOL_DRHP.pdf"
         }
       ]
+    },
+    "cloud-interiors": {
+      "docType": "RHP",
+      "exchange": "BSE SME",
+      "title": "Cloud Interiors RHP",
+      "pageUrl": "https://www.chittorgarh.com/ipo/cloud-interiors-ipo/3146/",
+      "pdfUrl": "https://cloudinteriors.in/Offer%20Documents/RHP_Cloud_01.12.2026.pdf",
+      "filedDate": "2026-12-01",
+      "nameVerified": true,
+      "note": "",
+      "format": "pdf",
+      "host": "cloudinteriors.in",
+      "source": "Chittorgarh",
+      "numPages": 329,
+      "alternates": [
+        {
+          "docType": "RHP",
+          "url": "https://cloudinteriors.in/Offer%20Documents/RHP_Cloud_01.12.2026.pdf"
+        },
+        {
+          "docType": "DRHP",
+          "url": "https://www.bsesme.com/download/377422/SME_IPO%20InPrinciple/DRHPandDRAFTABRIDGEDCLOUDINTERIORS11062026_20260611202804.zip"
+        }
+      ]
     }
   },
   "unmatched": [
@@ -357,11 +381,6 @@
       "id": "mother-agri-food",
       "name": "Mother Agri Food Limited",
       "reason": "all candidate documents failed: DRHP pdf download failed (fetch failed): https://www.bsesme.com/download/300703/SME_IPO%20InPrinciple/DRHP_MAFL_BSE_18122025_Final_20251218214528.pdf"
-    },
-    {
-      "id": "cloud-interiors",
-      "name": "Cloud Interiors Limited",
-      "reason": "all candidate documents failed: DRHP zip download failed (fetch failed): https://www.bsesme.com/download/377422/SME_IPO%20InPrinciple/DRHPandDRAFTABRIDGEDCLOUDINTERIORS11062026_20260611202804.zip"
     }
   ]
 }

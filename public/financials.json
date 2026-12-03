@@ -92,7 +92,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-03T05:23:59.185Z"
+      "extractedAt": "2026-12-03T05:51:07.199Z"
     },
     "airpro-technology": {
       "source": {
@@ -165,6 +165,21 @@
         "warnings": []
       },
       "status": "verified"
+    },
+    "cloud-interiors": {
+      "source": {
+        "docType": "RHP",
+        "pdfUrl": "https://cloudinteriors.in/Offer%20Documents/RHP_Cloud_01.12.2026.pdf",
+        "pageUrl": "https://www.chittorgarh.com/ipo/cloud-interiors-ipo/3146/"
+      },
+      "status": "needs-review",
+      "checks": {
+        "failed": [
+          "summary table not found"
+        ],
+        "warnings": []
+      },
+      "extractedAt": "2026-12-03T05:51:43.949Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2018,7 +2033,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-03T05:23:08.459Z",
+      "extractedAt": "2026-12-03T05:50:34.446Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -2028,5 +2043,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-03T05:23:59.185Z"
+  "generatedAt": "2026-12-03T05:51:43.949Z"
 }
