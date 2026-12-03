@@ -92,7 +92,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-03T07:20:50.937Z"
+      "extractedAt": "2026-12-03T07:52:52.741Z"
     },
     "airpro-technology": {
       "source": {
@@ -179,7 +179,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-03T07:21:43.830Z"
+      "extractedAt": "2026-12-03T07:53:25.398Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -1505,17 +1505,23 @@
     },
     "shree-balajee-tapes-packaging": {
       "source": {
-        "docType": "DRHP",
-        "title": "Shree Balajee Tapes & Packaging DRHP",
-        "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_24082026122957_DraftProspectus.zip",
+        "docType": "Prospectus",
+        "title": "Shree Balajee Tapes & Packaging Final Prospectus",
+        "pdfUrl": "https://shreebalajeegroup.com/wp-content/uploads/2026/12/Prospectus_Shree-Balajee.pdf",
         "pageUrl": "https://www.investorgain.com/ipo/shree-balajee-tapes-packaging-ipo/2386/",
-        "filedDate": "2026-08-21",
+        "filedDate": "2026-11-30",
         "exchange": "NSE Emerge"
       },
       "unit": "₹ Cr",
       "unitRaw": "lakhs",
-      "heading": "(table on page 40)",
+      "heading": "RESTATED CONSOLIDATED STATEMENT OF PROFIT & LOSS AS RESTATED",
       "periods": [
+        {
+          "label": "Sep 2026",
+          "fy": "FY2027",
+          "months": 6,
+          "stub": true
+        },
         {
           "label": "FY2026",
           "fy": "FY2026",
@@ -1537,23 +1543,32 @@
       ],
       "values": {
         "totalIncome": [
+          8.24,
           14.17,
           11.62,
           8.29
         ],
         "pat": [
+          2.01,
           2.8,
           1.29,
           0.79
+        ],
+        "epsBasic": [
+          4.99,
+          6.95,
+          3.21,
+          0
         ]
       },
       "labels": {
         "totalIncome": "Total Income",
-        "pat": "Net Profit for the period"
+        "pat": "Net Profit for the period",
+        "epsBasic": "Earnings Per Share - Basic"
       },
-      "latestFullYear": 0,
+      "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-02T10:41:14.475Z",
+      "extractedAt": "2026-12-03T07:52:23.625Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -2262,7 +2277,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-03T07:20:02.017Z",
+      "extractedAt": "2026-12-03T07:52:00.549Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -2272,5 +2287,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-03T07:21:43.830Z"
+  "generatedAt": "2026-12-03T07:53:25.398Z"
 }
