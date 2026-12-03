@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T04:21:17.038Z",
+  "generatedAt": "2026-12-03T04:51:58.763Z",
   "items": {
     "q-t-foods": {
       "docType": "Prospectus",
@@ -284,28 +284,79 @@
           "url": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_01042026051242_DP_Yogiraj_NSE_31032026.pdf"
         }
       ]
+    },
+    "a-j-packaging": {
+      "docType": "DRHP",
+      "exchange": "NSE Emerge",
+      "title": "A J Packaging DRHP",
+      "pageUrl": "https://www.investorgain.com/ipo/a-j-packaging-ipo/2247/",
+      "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_30032026183242_DRHP_AJPackagingLtd_300326.pdf",
+      "filedDate": "2026-03-30",
+      "nameVerified": true,
+      "note": "final RHP only available as zip (finalDocZip) - it has newer financials than this DRHP",
+      "format": "pdf",
+      "host": "nsearchives.nseindia.com",
+      "source": "InvestorGain",
+      "numPages": 367,
+      "finalDocZip": "https://nsearchives.nseindia.com/content/ipo/RHP_AJPACK.zip",
+      "alternates": [
+        {
+          "docType": "DRHP",
+          "url": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_30032026183242_DRHP_AJPackagingLtd_300326.pdf"
+        },
+        {
+          "docType": "RHP",
+          "url": "https://nsearchives.nseindia.com/content/ipo/RHP_AJPACK.zip"
+        }
+      ]
+    },
+    "shree-balajee-tapes-packaging": {
+      "docType": "DRHP",
+      "exchange": "NSE Emerge",
+      "title": "Shree Balajee Tapes & Packaging DRHP",
+      "pageUrl": "https://www.investorgain.com/ipo/shree-balajee-tapes-packaging-ipo/2386/",
+      "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_24082026122957_DraftProspectus.zip",
+      "filedDate": "2026-08-21",
+      "nameVerified": true,
+      "note": "only a zip was available for the preferred doc; PDF is inside (zipMember)",
+      "format": "zip",
+      "host": "nsearchives.nseindia.com",
+      "source": "InvestorGain",
+      "numPages": 323,
+      "zipMember": "Draft Prospectus.pdf",
+      "alternates": [
+        {
+          "docType": "DRHP",
+          "url": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_24082026122957_DraftProspectus.zip"
+        }
+      ]
+    },
+    "aditya-creative-ornaments": {
+      "docType": "DRHP",
+      "exchange": "NSE Emerge",
+      "title": "Aditya Creative Ornaments DRHP",
+      "pageUrl": "https://www.investorgain.com/ipo/aditya-creative-ornaments-ipo/2391/",
+      "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_25082026234956_ACOL_DRHP.pdf",
+      "filedDate": "2026-08-25",
+      "nameVerified": true,
+      "note": "",
+      "format": "pdf",
+      "host": "nsearchives.nseindia.com",
+      "source": "InvestorGain",
+      "numPages": 397,
+      "alternates": [
+        {
+          "docType": "DRHP",
+          "url": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_25082026234956_ACOL_DRHP.pdf"
+        }
+      ]
     }
   },
   "unmatched": [
     {
-      "id": "a-j-packaging",
-      "name": "A J Packaging Limited",
-      "reason": "all candidate documents failed: DRHP pdf download failed (HTTP 403): https://nsearchives.nseindia.com/emerge/corporates/content/Registration_30032026183242_DRHP_AJPackagingLtd_300326.pdf; RHP zip download failed (HTTP 403): https://nsearchives.nseindia.com/content/ipo/RHP_AJPACK.zip"
-    },
-    {
-      "id": "shree-balajee-tapes-packaging",
-      "name": "Shree Balajee Tapes & Packaging Limited",
-      "reason": "all candidate documents failed: DRHP zip download failed (HTTP 403): https://nsearchives.nseindia.com/emerge/corporates/content/Registration_24082026122957_DraftProspectus.zip"
-    },
-    {
       "id": "mother-agri-food",
       "name": "Mother Agri Food Limited",
       "reason": "all candidate documents failed: DRHP pdf download failed (fetch failed): https://www.bsesme.com/download/300703/SME_IPO%20InPrinciple/DRHP_MAFL_BSE_18122025_Final_20251218214528.pdf"
-    },
-    {
-      "id": "aditya-creative-ornaments",
-      "name": "Aditya Creative Ornaments Limited",
-      "reason": "all candidate documents failed: DRHP pdf download failed (HTTP 403): https://nsearchives.nseindia.com/emerge/corporates/content/Registration_25082026234956_ACOL_DRHP.pdf"
     },
     {
       "id": "cloud-interiors",

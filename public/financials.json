@@ -79,6 +79,21 @@
       },
       "status": "verified"
     },
+    "aditya-creative-ornaments": {
+      "source": {
+        "docType": "DRHP",
+        "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_25082026234956_ACOL_DRHP.pdf",
+        "pageUrl": "https://www.investorgain.com/ipo/aditya-creative-ornaments-ipo/2391/"
+      },
+      "status": "needs-review",
+      "checks": {
+        "failed": [
+          "summary table not found"
+        ],
+        "warnings": []
+      },
+      "extractedAt": "2026-12-03T04:52:56.358Z"
+    },
     "airpro-technology": {
       "source": {
         "docType": "Prospectus",
@@ -2003,7 +2018,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-03T04:23:14.430Z",
+      "extractedAt": "2026-12-03T04:52:26.318Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -2013,5 +2028,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-03T04:23:14.430Z"
+  "generatedAt": "2026-12-03T04:52:56.358Z"
 }
