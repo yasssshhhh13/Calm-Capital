@@ -92,7 +92,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-03T05:51:07.199Z"
+      "extractedAt": "2026-12-03T06:23:12.651Z"
     },
     "airpro-technology": {
       "source": {
@@ -179,7 +179,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-03T05:51:43.949Z"
+      "extractedAt": "2026-12-03T06:24:00.739Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -624,6 +624,135 @@
       "latestFullYear": 1,
       "nameVerified": true,
       "extractedAt": "2026-12-03T04:22:43.370Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
+    "incred-holdings": {
+      "source": {
+        "docType": "UDRHP",
+        "title": "Incred Holdings Limited - UDRHP 1",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/may-2026/Incred%20Holdings%20Limited-Abridged%20prospectus_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/may-2026/incred-holdings-limited-udrhp-1_101433.html",
+        "filedDate": "2026-05-14",
+        "exchange": null
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "million",
+      "heading": "6. Summary of Financial Information",
+      "periods": [
+        {
+          "label": "Dec 2025",
+          "fy": "FY2026",
+          "months": 9,
+          "stub": true
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2023",
+          "fy": "FY2023",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          4202.44,
+          3706.86,
+          3803.27,
+          3386.77,
+          2547.8
+        ],
+        "totalIncome": [
+          1870.14,
+          1343.93,
+          1893.77,
+          1296.13,
+          880.71
+        ],
+        "ebitda": [
+          1103.56,
+          835.95,
+          1152.89,
+          871.5,
+          560.25
+        ],
+        "pat": [
+          290.14,
+          275.54,
+          373.15,
+          309.04,
+          109.06
+        ],
+        "epsBasic": [
+          4.45,
+          4.3,
+          5.81,
+          5.07,
+          1.85
+        ],
+        "epsDiluted": [
+          4.34,
+          4.19,
+          5.58,
+          4.87,
+          1.81
+        ],
+        "nav": [
+          64.09,
+          57.26,
+          58.74,
+          52.77,
+          42.8
+        ],
+        "ronw": [
+          9.66,
+          10.36,
+          10.38,
+          10.41,
+          4.66
+        ],
+        "borrowings": [
+          10163.76,
+          7097.31,
+          8358.51,
+          5017.15,
+          3864.37
+        ]
+      },
+      "labels": {
+        "netWorth": "Total Equity",
+        "totalIncome": "Total Income",
+        "ebitda": "EBITDA",
+        "pat": "Profit for the period/year",
+        "epsBasic": "Basic Earnings per share (in )",
+        "epsDiluted": "Diluted Earnings per share (in )",
+        "nav": "Net Asset Value per equity share (in )",
+        "ronw": "Return on Equity",
+        "borrowings": "Total borrowings"
+      },
+      "latestFullYear": 1,
+      "nameVerified": true,
+      "extractedAt": "2026-12-03T06:21:37.806Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -2033,7 +2162,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-03T05:50:34.446Z",
+      "extractedAt": "2026-12-03T06:22:24.521Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -2043,5 +2172,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-03T05:51:43.949Z"
+  "generatedAt": "2026-12-03T06:24:00.739Z"
 }
