@@ -12,7 +12,8 @@ import {
   Home, CircleDollarSign, ChevronsLeft, PlusCircle, Award, CheckCircle, Inbox,
   ShieldCheck, AlertTriangle, HelpCircle, ArrowLeftRight, GitCompare,
   Copy, Check, Users, CreditCard, Eye, EyeOff, Trash2, Edit2, Loader2,
-  LogIn, LogOut, UserCheck, Globe, BookOpen
+  LogIn, LogOut, UserCheck, Globe, BookOpen,
+  Tag, Wallet, Layers, CalendarCheck, Lock, Rocket
 } from "lucide-react";
 import { trackTabView, trackPageView } from "./analytics.js";
 import {
@@ -238,7 +239,7 @@ function ScoreRing({ score, tone, size = 52 }) {
           style={{ stroke: `rgb(${tone.stroke})`, transition: "stroke-dashoffset 600ms ease" }}
         />
       </svg>
-      <span className={`absolute inset-0 flex items-center justify-center font-mono text-[13px] font-semibold ${tone.text}`}>{pct}</span>
+      <span className={`absolute inset-0 flex items-center justify-center font-mono font-semibold ${tone.text}`} style={{ fontSize: Math.max(9, Math.round(size * 0.27)) }}>{pct}</span>
     </div>
   );
 }
@@ -2704,44 +2705,139 @@ const CompanyAvatar = React.memo(function CompanyAvatar({ name = "", logoUrl = n
 /* =====================================================================
    IPO CARD
 ===================================================================== */
+// ── IPO card helpers ────────────────────────────────────────────────────
+const CARD_TONE = {
+  Open:     { rgb: "var(--cc-up)",    chip: "bg-up/10 text-up ring-up/25",         label: "Open now" },
+  Upcoming: { rgb: "var(--cc-brand)", chip: "bg-brand/10 text-brand ring-brand/25", label: "Upcoming" },
+  Closed:   { rgb: "var(--cc-warn)",  chip: "bg-warn/10 text-warn ring-warn/25",    label: "Closed" },
+  Listed:   { rgb: "var(--cc-muted)", chip: "bg-panel-2 text-muted ring-line",      label: "Listed" },
+};
+
+const istDay = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400e3);
+
+function DemandSparkline({ points, up }) {
+  const uid = React.useId().replace(/:/g, "");
+  const vals = (points || []).map((p) => Number(p?.v)).filter((v) => Number.isFinite(v));
+  if (vals.length < 2) return null;
+  const w = 96, h = 32, pad = 2;
+  const min = Math.min(...vals), max = Math.max(...vals), span = max - min || 1;
+  const xy = vals.map((v, i) => [pad + (i * (w - pad * 2)) / (vals.length - 1), h - pad - ((v - min) / span) * (h - pad * 2)]);
+  const line = xy.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  const area = `${line} L${xy[xy.length - 1][0].toFixed(1)},${h} L${xy[0][0].toFixed(1)},${h} Z`;
+  const color = up ? "rgb(var(--cc-up))" : "rgb(var(--cc-down))";
+  const id = `spark${uid}`;
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="shrink-0" aria-hidden="true">
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" style={{ stopColor: color, stopOpacity: 0.28 }} />
+          <stop offset="100%" style={{ stopColor: color, stopOpacity: 0 }} />
+        </linearGradient>
+      </defs>
+      <path d={area} fill={`url(#${id})`} />
+      <path d={line} fill="none" style={{ stroke: color }} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={xy[xy.length - 1][0]} cy={xy[xy.length - 1][1]} r="2.6" style={{ fill: color }} />
+    </svg>
+  );
+}
+
+function IpoTimeline({ ipo }) {
+  const today = istDay();
+  const steps = [
+    ["Opens", ipo.open, CalendarCheck],
+    ["Closes", ipo.close, Lock],
+    ["Allotment", ipo.allotment, Award],
+    ["Listing", ipo.listing, Rocket],
+  ];
+  const done = steps.filter(([, d]) => d && d <= today).length; // stages reached
+  const pct = done === 0 ? 0 : Math.min(100, ((done - 1) / (steps.length - 1)) * 100);
+  const last = steps.length - 1;
+  const R = 14; // half of the 28px icon node
+  return (
+    <div className="relative h-[64px]">
+      <div className="absolute h-[2px] rounded-full bg-line" style={{ left: R, right: R, top: R - 1 }} />
+      <div className="absolute h-[2px] rounded-full bg-gradient-to-r from-brand to-up transition-all duration-500" style={{ left: R, top: R - 1, width: `calc((100% - ${2 * R}px) * ${pct / 100})` }} />
+      {steps.map(([label, date, Icon], i) => {
+        const reached = i < done;
+        const current = i === done - 1;
+        const align = i === 0 ? "items-start text-left" : i === last ? "items-end text-right" : "items-center text-center";
+        const shift = i === 0 ? "0%" : i === last ? "-100%" : "-50%";
+        return (
+          <div
+            key={label}
+            className={`absolute top-0 flex flex-col ${align}`}
+            style={{ left: `calc(${R}px + (100% - ${2 * R}px) * ${i / last})`, transform: `translateX(calc(${shift} + ${i === 0 ? -R : i === last ? R : 0}px))` }}
+          >
+            <span
+              className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
+                reached ? "bg-brand text-white shadow-[0_2px_8px_rgb(var(--cc-brand)/0.35)]" : "bg-panel text-subtle ring-1 ring-line"
+              } ${current ? "ring-4 ring-brand/20" : ""}`}
+            >
+              <Icon size={13} strokeWidth={2.2} />
+            </span>
+            <p className={`text-[10px] mt-1.5 leading-none whitespace-nowrap ${reached ? "text-muted" : "text-subtle"}`}>{label}</p>
+            <p className={`text-[11px] font-medium mt-1 whitespace-nowrap ${reached ? "text-ink" : "text-muted"}`}>{date ? formatDate(date).replace(/\s\d{4}$/, "") : "TBA"}</p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 const IPOCard = React.memo(function IPOCard({ ipo, onOpen, watchlist, dark }) {
   const watched = watchlist.ids.includes(ipo.id);
   const isListed = ipo.status === "Listed";
-  const isOpen = ipo.status === "Open";
-
-  const statusTone = {
-    Open: "bg-up/10 text-up",
-    Upcoming: "bg-brand/10 text-brand",
-    Closed: "bg-warn/10 text-warn",
-    Listed: "bg-panel-2 text-muted",
-  }[ipo.status] || "bg-panel-2 text-muted";
+  const tone = CARD_TONE[ipo.status] || CARD_TONE.Listed;
+  const today = istDay();
 
   const gmpVal = ipo.gmp;
   const hasGmp = gmpVal != null;
   const gmpPct = hasGmp && ipo.priceMax ? (gmpVal / ipo.priceMax) * 100 : null;
+  const gmpUp = !hasGmp || gmpVal >= 0;
   const gmpTone = !hasGmp || gmpVal === 0 ? "text-muted" : gmpVal > 0 ? "text-up" : "text-down";
-  const gmpSign = hasGmp && gmpVal > 0 ? "+" : hasGmp && gmpVal < 0 ? "−" : "";
+  const sign = (v) => (v > 0 ? "+" : v < 0 ? "−" : "");
 
   const listGain = isListed && ipo.listedAt ? listingGainPct(ipo) : null;
   const listPnl = isListed && ipo.listedAt ? listingProfitLossPerLot(ipo) : null;
-  const listTone = listGain == null || listGain === 0 ? "text-muted" : listGain > 0 ? "text-up" : "text-down";
-  const listSign = listGain > 0 ? "+" : listGain < 0 ? "−" : "";
+  const curRet = isListed ? currentReturnPct(ipo) : null;
 
-  const metric = (label, field, value) => (
-    <div className="min-w-0">
-      <p className="text-[11px] text-muted flex items-center">{label}{field && <VerifyMark ipo={ipo} field={field} />}</p>
-      <p className="font-mono text-[13px] font-semibold text-ink mt-0.5 truncate">
-        {field && isPending(ipo, field) ? <span className="text-xs italic font-normal text-subtle">Pending</span> : value}
-      </p>
-    </div>
-  );
+  const minInvest = ipo.lot && ipo.priceMax ? ipo.lot * ipo.priceMax : null;
+  const subX = Number(ipo.sub?.overall ?? ipo.sub?.total);
+  const hasSub = Number.isFinite(subX) && subX > 0;
+  const subPct = hasSub ? Math.min(100, (Math.log10(1 + subX) / Math.log10(101)) * 100) : 0;
+
+  const { score } = calculateCalmCapitalScore(ipo);
+  const finalReady = isFinalScoreReady(ipo);
+  const sTone = scoreTone(score, finalReady);
+
+  // One line of live context under the headline number
+  let context = null;
+  if (ipo.status === "Upcoming" && ipo.open) {
+    const d = daysBetween(today, ipo.open);
+    context = <span className="text-muted">{d <= 0 ? "Opens today" : d === 1 ? "Opens tomorrow" : `Opens in ${d} days`}</span>;
+  } else if (ipo.status === "Open" && ipo.close) {
+    const d = daysBetween(today, ipo.close);
+    context = <span className="text-muted">{d <= 0 ? "Last day to apply" : d === 1 ? "Closes tomorrow" : `Closes in ${d} days`}</span>;
+  } else if (ipo.status === "Closed" && ipo.listing) {
+    const d = daysBetween(today, ipo.listing);
+    context = <span className="text-muted">{d <= 0 ? "Lists today" : d === 1 ? "Lists tomorrow" : `Lists in ${d} days`}</span>;
+  }
 
   return (
     <div
-      className="bg-panel border border-line rounded-2xl relative group h-full flex flex-col transition-[box-shadow,border-color] duration-200 hover:shadow-card-hover hover:border-subtle/40"
-      style={{ contentVisibility: "auto", containIntrinsicSize: "1px 250px" }}
+      className="group relative h-full flex flex-col overflow-hidden rounded-2xl border border-line bg-panel shadow-card transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-pop hover:border-brand/30"
+      style={{ contentVisibility: "auto", containIntrinsicSize: "1px 340px" }}
     >
-      {/* Stretch link for SEO + open details (bookmark sits above this) */}
+      {/* Ambient status glow + hairline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -right-20 w-64 h-64 rounded-full opacity-70 transition-opacity duration-300 group-hover:opacity-100"
+        style={{ background: `radial-gradient(closest-side, rgb(${tone.rgb} / ${dark ? 0.16 : 0.10}), transparent)` }}
+      />
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px" style={{ background: `linear-gradient(90deg, transparent, rgb(${tone.rgb} / 0.55), transparent)` }} />
+
+      {/* Whole-card link (bookmark sits above it) */}
       <a
         href={ipoPath(ipo.id)}
         aria-label={`View ${ipo.company} IPO details`}
@@ -2753,101 +2849,132 @@ const IPOCard = React.memo(function IPOCard({ ipo, onOpen, watchlist, dark }) {
         }}
       />
 
-      <div className="p-4 sm:p-5 relative z-[1] pointer-events-none flex flex-col gap-4 h-full">
-        {/* Name, badges, sector, bookmark */}
-        <div className="flex items-start justify-between gap-3 min-w-0">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            <CompanyAvatar name={ipo.company} logoUrl={ipo.logoUrl} size={40} website={ipo.website} />
-            <div className="min-w-0 flex-1">
-              <h3 className="font-semibold text-ink text-[15px] leading-snug truncate group-hover:text-brand transition-colors" title={ipo.company}>{ipo.company}</h3>
-              <div className="flex items-center gap-1.5 flex-wrap mt-1">
-                <span className={`inline-flex items-center gap-1 text-[11px] font-medium px-1.5 py-0.5 rounded ${statusTone}`}>
-                  <span className={`w-1.5 h-1.5 rounded-full bg-current ${isOpen ? "animate-pulse" : "opacity-70"}`} />
-                  {ipo.status}
+      <div className="relative z-[1] pointer-events-none flex flex-col h-full p-5 gap-4">
+        {/* Header */}
+        <div className="flex items-start gap-3">
+          <div className="rounded-xl ring-1 ring-line bg-panel shadow-card p-0.5 shrink-0">
+            <CompanyAvatar name={ipo.company} logoUrl={ipo.logoUrl} size={42} website={ipo.website} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="font-display text-[16px] font-semibold text-ink leading-snug truncate group-hover:text-brand transition-colors" title={ipo.company}>
+              {ipo.company}
+            </h3>
+            <div className="flex items-center gap-1.5 mt-1.5 min-w-0">
+              <span className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full ring-1 whitespace-nowrap shrink-0 ${tone.chip}`}>
+                <span className="relative flex w-1.5 h-1.5">
+                  {ipo.status === "Open" && <span className="absolute inline-flex h-full w-full rounded-full bg-current opacity-60 animate-ping" />}
+                  <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-current" />
                 </span>
-                {ipo.type === "SME" && (
-                  <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-600 dark:text-violet-400">SME</span>
-                )}
-                <CalmCapitalScoreBadge ipo={ipo} />
-                <span className="text-xs text-subtle truncate">{ipo.sector}</span>
-              </div>
+                {tone.label}
+              </span>
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full ring-1 ring-line text-muted whitespace-nowrap shrink-0">{ipo.type === "SME" ? "SME" : "Mainboard"}</span>
+              {ipo.sector && ipo.sector !== "General" && <span className="text-xs text-subtle truncate">{ipo.sector}</span>}
             </div>
           </div>
           <button
             type="button"
             aria-label={watched ? "Remove from watchlist" : "Add to watchlist"}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              watchlist.toggle(ipo.id);
-            }}
-            className="pointer-events-auto relative z-[2] -mr-1 -mt-1 w-8 h-8 flex items-center justify-center rounded-lg text-subtle hover:text-ink hover:bg-panel-2 transition-colors cursor-pointer"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); watchlist.toggle(ipo.id); }}
+            className="pointer-events-auto relative z-[2] -mr-1.5 -mt-1 w-8 h-8 flex items-center justify-center rounded-lg text-subtle hover:text-ink hover:bg-panel-2 transition-colors cursor-pointer"
           >
             {watched ? <BookmarkCheck size={17} className="text-brand" /> : <Bookmark size={17} />}
           </button>
         </div>
 
-        {/* Headline number: listing result (listed) or Market Demand */}
-        {isListed && ipo.listedAt ? (
-          <div className="flex items-baseline justify-between gap-3 rounded-xl bg-panel-2 px-3 py-2.5">
-            <span className="text-xs text-muted">Listed at ₹{formatDecimal(ipo.listedAt)}</span>
-            <span className={`font-mono text-[15px] font-semibold whitespace-nowrap ${listTone}`}>
-              {listSign}{Math.abs(listGain).toFixed(1)}%
-              {listPnl != null && ipo.lot > 0 && (
-                <span className="text-xs font-medium ml-1.5">({listSign}{rupee(Math.abs(listPnl))}/lot)</span>
-              )}
-            </span>
-          </div>
-        ) : (
-          <div className="flex items-baseline justify-between gap-3 rounded-xl bg-panel-2 px-3 py-2.5">
-            <span className="text-xs text-muted">Market demand</span>
-            {hasGmp ? (
-              <span className={`font-mono text-[15px] font-semibold whitespace-nowrap ${gmpTone}`}>
-                {gmpSign}₹{Math.abs(gmpVal)}
-                <span className="text-xs font-medium ml-1.5">({gmpSign}{gmpPct != null ? Math.abs(gmpPct).toFixed(2) : "0.00"}%)</span>
-              </span>
-            ) : (
-              <span className="font-mono text-sm text-subtle">—</span>
-            )}
-          </div>
-        )}
+        {/* Headline: listing result (listed) or Market Demand with its real trend */}
+        <div className="rounded-xl bg-gradient-to-br from-panel-2 to-panel ring-1 ring-line px-4 py-3">
+          {isListed && ipo.listedAt ? (
+            <div className="flex items-end justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[11px] text-muted flex items-center gap-2"><span className="w-6 h-6 rounded-lg bg-brand/10 text-brand flex items-center justify-center shrink-0"><Rocket size={13} strokeWidth={2.2} /></span>Listing gain · listed at ₹{formatDecimal(ipo.listedAt)}</p>
+                <p className={`font-display text-2xl font-semibold tabular-nums mt-0.5 ${listGain > 0 ? "text-up" : listGain < 0 ? "text-down" : "text-ink"}`}>
+                  {sign(listGain)}{Math.abs(listGain ?? 0).toFixed(2)}%
+                </p>
+              </div>
+              <div className="text-right shrink-0">
+                {listPnl != null && ipo.lot > 0 && (
+                  <p className={`text-xs font-medium tabular-nums ${listPnl >= 0 ? "text-up" : "text-down"}`}>{sign(listPnl)}{rupee(Math.abs(listPnl))} / lot</p>
+                )}
+                {curRet != null && (
+                  <p className="text-[11px] text-muted mt-0.5">Now {sign(curRet)}{Math.abs(curRet).toFixed(1)}%</p>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-end justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[11px] text-muted flex items-center gap-2"><span className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${gmpUp ? "bg-up/10 text-up" : "bg-down/10 text-down"}`}>{gmpUp ? <TrendingUp size={13} strokeWidth={2.2} /> : <TrendingDown size={13} strokeWidth={2.2} />}</span>Market demand</p>
+                {hasGmp ? (
+                  <p className="mt-0.5 flex items-baseline gap-2 tabular-nums">
+                    <span className={`font-display text-2xl font-semibold ${gmpTone}`}>{sign(gmpVal)}₹{Math.abs(gmpVal)}</span>
+                    {gmpPct != null && <span className={`text-xs font-semibold ${gmpTone}`}>{sign(gmpPct)}{Math.abs(gmpPct).toFixed(2)}%</span>}
+                  </p>
+                ) : (
+                  <p className="font-display text-2xl font-semibold text-subtle mt-0.5">—</p>
+                )}
+                {hasGmp && ipo.estListing ? <p className="text-[11px] text-subtle mt-0.5">Est. listing ₹{formatDecimal(ipo.estListing)}</p> : null}
+              </div>
+              <DemandSparkline points={ipo.gmpHistory} up={gmpUp} />
+            </div>
+          )}
 
-        {/* Key metrics */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3">
-          {metric("Price", "priceMax", formatPriceBand(ipo.priceMin, ipo.priceMax))}
-          {metric("Lot", "lot", ipo.lot || "—")}
-          {metric("Issue size", "issueSize", ipo.issueSize ? `₹${Number(ipo.issueSize).toLocaleString("en-IN")} Cr` : "—")}
-          {isListed
-            ? metric("Current return", null,
-              ipo.currentPrice && currentReturnPct(ipo) != null
-                ? <span className={currentReturnPct(ipo) > 0 ? "text-up" : currentReturnPct(ipo) < 0 ? "text-down" : ""}>{currentReturnPct(ipo).toFixed(1)}%</span>
-                : "—")
-            : metric("Est. profit / lot", null,
-              ipo.lot > 0 && ipo.gmp > 0
-                ? <span className="text-up">+{rupee(profitPerLot(ipo))}</span>
-                : "—")}
+          {/* Live context: subscription meter or countdown */}
+          {(hasSub || context) && (
+            <div className="mt-3 pt-3 border-t border-line">
+              {hasSub ? (
+                <div>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-muted flex items-center gap-1.5"><Users size={13} className="text-brand" />Subscribed{context ? <> · {context}</> : null}</span>
+                    <span className="font-semibold text-ink tabular-nums">{subX.toFixed(2)}×</span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 rounded-full bg-line overflow-hidden">
+                    <div className="h-full rounded-full bg-gradient-to-r from-brand to-up" style={{ width: `${Math.max(4, subPct)}%` }} />
+                  </div>
+                </div>
+              ) : (
+                <p className="text-[11px] flex items-center gap-1.5"><Clock size={13} className="text-brand" />{context}</p>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Key numbers */}
+        <div className="grid grid-cols-3 divide-x divide-line">
+          <div className="pr-3 min-w-0">
+            <p className="text-[11px] text-muted flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-1.5"><span className="w-6 h-6 rounded-lg bg-brand/10 text-brand flex items-center justify-center shrink-0"><Tag size={13} strokeWidth={2.2} /></span><span className="inline-flex items-center whitespace-nowrap">Price<VerifyMark ipo={ipo} field="priceMax" /></span></p>
+            <p className="text-[13px] font-semibold text-ink tabular-nums mt-0.5 truncate">
+              {isPending(ipo, "priceMax") ? <span className="text-xs italic font-normal text-subtle">Pending</span> : formatPriceBand(ipo.priceMin, ipo.priceMax)}
+            </p>
+          </div>
+          <div className="px-3 min-w-0">
+            <p className="text-[11px] text-muted flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-1.5"><span className="w-6 h-6 rounded-lg bg-violet-500/10 text-violet-500 flex items-center justify-center shrink-0"><Wallet size={13} strokeWidth={2.2} /></span><span className="inline-flex items-center whitespace-nowrap">Min. invest<VerifyMark ipo={ipo} field="lot" /></span></p>
+            <p className="text-[13px] font-semibold text-ink tabular-nums mt-0.5 truncate">{minInvest ? rupee(minInvest) : "—"}</p>
+            {ipo.lot ? <p className="text-[10px] text-subtle mt-0.5">{ipo.lot.toLocaleString("en-IN")} shares</p> : null}
+          </div>
+          <div className="pl-3 min-w-0">
+            <p className="text-[11px] text-muted flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-1.5"><span className="w-6 h-6 rounded-lg bg-warn/10 text-warn flex items-center justify-center shrink-0"><Layers size={13} strokeWidth={2.2} /></span><span className="inline-flex items-center whitespace-nowrap">Issue size<VerifyMark ipo={ipo} field="issueSize" /></span></p>
+            <p className="text-[13px] font-semibold text-ink tabular-nums mt-0.5 truncate">{ipo.issueSize ? cr(ipo.issueSize) : "—"}</p>
+          </div>
         </div>
 
         {/* Timeline */}
-        <div className="mt-auto pt-3 border-t border-line">
-          <div className="grid grid-cols-4 gap-2">
-            {[
-              ["Opens", ipo.open],
-              ["Closes", ipo.close],
-              ["Allotment", ipo.allotment],
-              ["Listing", ipo.listing],
-            ].map(([label, date]) => (
-              <div key={label} className="min-w-0">
-                <p className="text-[10px] text-subtle leading-none">{label}</p>
-                <p className="text-[11px] sm:text-xs font-medium text-ink mt-1 truncate">{date ? formatDate(date) : "TBA"}</p>
-              </div>
-            ))}
+        <div className="mt-auto pt-4 border-t border-line">
+          <IpoTimeline ipo={ipo} />
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-between -mb-1">
+          <div className="flex items-center gap-2 min-w-0">
+            <ScoreRing score={score} tone={sTone} size={34} />
+            <div className="min-w-0 leading-tight">
+              <p className="text-[11px] font-medium text-ink">CalmCapital Score</p>
+              <p className={`text-[10px] ${sTone.text}`}>{sTone.label}</p>
+            </div>
           </div>
-          <div className="flex items-center justify-end mt-3">
-            <span className="flex items-center gap-0.5 text-xs font-medium text-brand">
-              View details <ChevronRight size={13} />
-            </span>
-          </div>
+          <span className="flex items-center gap-1 text-xs font-medium text-brand">
+            Details
+            <ChevronRight size={14} className="transition-transform duration-300 group-hover:translate-x-0.5" />
+          </span>
         </div>
       </div>
     </div>
