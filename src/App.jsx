@@ -248,33 +248,44 @@ function ScoreParams({ breakdown, finalReady }) {
   const items = [
     {
       label: "Demand",
+      icon: TrendingUp,
       state: breakdown.gmpPassed ? "pass" : "fail",
       value: breakdown.gmpPct > 0 ? `+${breakdown.gmpPct}%` : "Low",
     },
     {
       label: "Fin & P/E",
+      icon: BarChart3,
       state: breakdown.finPassed ? "pass" : breakdown.finPending ? "pending" : "fail",
       value: breakdown.finPassed ? (breakdown.peVal ? `${breakdown.peVal}x` : "Pass") : breakdown.finPending ? "Pending" : breakdown.peVal ? `${breakdown.peVal}x` : "Weak",
     },
     {
       label: "QIB",
+      icon: Building2,
       state: breakdown.qibPassed ? "pass" : !finalReady ? "pending" : "fail",
       value: breakdown.qibVal > 0 ? `${breakdown.qibVal}×` : !finalReady ? "3 PM" : "Low",
     },
   ];
   return (
-    <div className="grid grid-cols-3 gap-px rounded-xl bg-line border border-line overflow-hidden">
-      {items.map((it) => (
-        <div key={it.label} className="bg-panel px-2.5 py-2 min-w-0" title={it.label}>
-          <p className="text-[11px] text-muted truncate">{it.label}</p>
-          <p className="mt-0.5 flex items-center gap-1 font-mono text-xs font-semibold text-ink truncate">
+    <div className="grid grid-cols-3 gap-2">
+      {items.map((it) => {
+        const Icon = it.icon;
+        const toneCls = it.state === "pass" ? "bg-up/10 text-up" : it.state === "pending" ? "bg-brand/10 text-brand" : "bg-panel-2 text-subtle";
+        const ringCls = it.state === "pass" ? "ring-up/25 bg-up/[0.04]" : it.state === "pending" ? "ring-brand/25 bg-brand/[0.04]" : "ring-line bg-panel-2/50";
+        return (
+        <div key={it.label} className={`rounded-xl ring-1 px-2.5 py-2.5 min-w-0 ${ringCls}`} title={it.label}>
+          <div className="flex flex-col items-start gap-1.5 min-w-0">
+            <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${toneCls}`}><Icon size={14} strokeWidth={2.2} /></span>
+            <p className="text-[11px] text-muted whitespace-nowrap">{it.label}</p>
+          </div>
+          <p className="mt-1.5 flex items-center gap-1 font-mono text-[13px] font-semibold text-ink truncate">
             {it.state === "pass" ? <CheckCircle size={11} className="text-up shrink-0" />
               : it.state === "pending" ? <Clock size={11} className="text-brand shrink-0" />
               : <X size={11} className="text-subtle shrink-0" />}
             {it.value}
           </p>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -588,30 +599,33 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
             const status = getComputedStatus(ipo);
 
             const tone = scoreTone(score, finalReady);
-            const statusTone = {
-              Open: "bg-up/10 text-up",
-              Upcoming: "bg-brand/10 text-brand",
-              Closed: "bg-warn/10 text-warn",
-              Listed: "bg-panel-2 text-muted",
-            }[status] || "bg-panel-2 text-muted";
+            const st = CARD_TONE[status] || CARD_TONE.Listed;
 
             return (
               <button
                 type="button"
                 key={ipo.id}
                 onClick={() => onOpen(ipo, "modal")}
-                className="group text-left p-4 sm:p-5 rounded-2xl border border-line bg-panel flex flex-col gap-4 cursor-pointer transition-[box-shadow,border-color] duration-200 hover:shadow-card-hover hover:border-subtle/40"
+                className="group relative overflow-hidden text-left p-5 rounded-2xl border border-line bg-panel shadow-card flex flex-col gap-4 cursor-pointer transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:shadow-pop hover:border-brand/30"
               >
-                <div className="flex items-start justify-between gap-3 w-full">
-                  <div className="min-w-0">
-                    <h3 className="text-[15px] font-semibold text-ink truncate group-hover:text-brand transition-colors">{ipo.name}</h3>
-                    <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
-                      <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded ${statusTone}`}>{status}</span>
-                      <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-panel-2 text-muted">{ipo.type}</span>
-                      <span className="text-xs text-subtle truncate">{ipo.sector || "General"}</span>
+                <span aria-hidden="true" className="pointer-events-none absolute -top-24 -right-20 w-60 h-60 rounded-full opacity-70 group-hover:opacity-100 transition-opacity" style={{ background: `radial-gradient(closest-side, rgb(${tone.stroke} / ${dark ? 0.18 : 0.12}), transparent)` }} />
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px" style={{ background: `linear-gradient(90deg, transparent, rgb(${st.rgb} / 0.55), transparent)` }} />
+                <div className="relative flex items-start justify-between gap-3 w-full">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="rounded-xl ring-1 ring-line bg-panel shadow-card p-0.5 shrink-0">
+                      <CompanyAvatar name={ipo.company || ipo.name} logoUrl={ipo.logoUrl} size={40} website={ipo.website} />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="font-display text-[15px] font-semibold text-ink truncate group-hover:text-brand transition-colors">{ipo.name}</h3>
+                      <div className="flex items-center gap-1.5 mt-1.5 min-w-0">
+                        <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full ring-1 whitespace-nowrap ${st.chip}`}>
+                          <span className="w-1.5 h-1.5 rounded-full bg-current" />{status}
+                        </span>
+                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full ring-1 ring-line text-muted whitespace-nowrap">{ipo.type}</span>
+                      </div>
                     </div>
                   </div>
-                  <ScoreRing score={score} tone={tone} />
+                  <ScoreRing score={score} tone={tone} size={56} />
                 </div>
 
                 <ScoreParams breakdown={breakdown} finalReady={finalReady} />
@@ -4777,157 +4791,216 @@ const CompareTab = React.memo(function CompareTab({ onOpen, tick }) {
 /* =====================================================================
    Market Demand TRENDS TAB
 ===================================================================== */
-const GMP_STATUS_ORDER = { Open: 1, Closed: 2, Upcoming: 3 };
+const GMP_STATUS_ORDER = { Open: 1, Upcoming: 2, Closed: 3 };
+const DEMAND_STATUS = {
+  Open:     { label: "Open now", dot: "bg-emerald-500", chip: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/25", bar: "from-emerald-600 via-emerald-500 to-teal-400", glow: "16 185 129" },
+  Upcoming: { label: "Upcoming", dot: "bg-orange-500",  chip: "bg-orange-500/10 text-orange-600 dark:text-orange-400 ring-orange-500/25",   bar: "from-orange-600 via-orange-500 to-amber-400", glow: "249 115 22" },
+  Closed:   { label: "Closed",   dot: "bg-sky-500",     chip: "bg-sky-500/10 text-sky-600 dark:text-sky-400 ring-sky-500/25",               bar: "from-sky-600 via-sky-500 to-cyan-400",       glow: "14 165 233" },
+};
+
+function demandWhen(ipo) {
+  const today = istDay();
+  if (ipo.status === "Upcoming" && ipo.open) { const d = daysBetween(today, ipo.open); return d <= 0 ? "Opens today" : d === 1 ? "Opens tomorrow" : `Opens in ${d} days`; }
+  if (ipo.status === "Open" && ipo.close) { const d = daysBetween(today, ipo.close); return d <= 0 ? "Last day" : d === 1 ? "Closes tomorrow" : `Closes in ${d} days`; }
+  if (ipo.status === "Closed" && ipo.listing) { const d = daysBetween(today, ipo.listing); return d <= 0 ? "Lists today" : d === 1 ? "Lists tomorrow" : `Lists in ${d} days`; }
+  return null;
+}
 
 const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
-  const data = useMemo(() => {
-    const q = query?.trim() ? query.toLowerCase() : "";
+  const [market, setMarket] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("All");
 
+  const all = useMemo(() => {
+    const q = query?.trim() ? query.toLowerCase() : "";
     return [...getLiveIPOS()]
       .filter((i) => {
         const s = i.status || getComputedStatus(i);
         const matchesSearch = !q || (i.company || i.name || "").toLowerCase().includes(q) || (i.sector || "").toLowerCase().includes(q);
         return matchesSearch && (s === "Open" || s === "Upcoming" || s === "Closed") && i.gmp != null && !isNaN(i.gmp);
       })
-      .sort((a, b) => {
-        const sa = GMP_STATUS_ORDER[a.status || getComputedStatus(a)] || 99;
-        const sb = GMP_STATUS_ORDER[b.status || getComputedStatus(b)] || 99;
-        if (sa !== sb) return sa - sb;
-        return gainPct(b) - gainPct(a);
-      })
-      .map((i) => ({
-        company: i.company || i.name || i.id || "Unknown IPO",
-        pct: Number(gainPct(i).toFixed(1)),
-        gmp: i.gmp,
-        status: i.status || getComputedStatus(i),
-        rawIpo: i
-      }));
-  }, [tick, query]);
+      .map((i) => ({ ipo: i, status: i.status || getComputedStatus(i), pct: Number(gainPct(i).toFixed(2)) }));
+  }, [tick, query]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const [hovered, setHovered] = useState(null);
-  const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
+  const rows = useMemo(() => all
+    .filter((r) => (market === "All" || r.ipo.type === market) && (statusFilter === "All" || r.status === statusFilter))
+    .sort((a, b) => (GMP_STATUS_ORDER[a.status] - GMP_STATUS_ORDER[b.status]) || (b.pct - a.pct)), [all, market, statusFilter]);
 
-  const maxPct = useMemo(() => {
-    const m = Math.max(...data.map((d) => Math.abs(d.pct)), 1);
-    return Math.ceil(m * 1.12);
-  }, [data]);
+  const counts = useMemo(() => {
+    const c = { Open: 0, Upcoming: 0, Closed: 0 };
+    all.filter((r) => market === "All" || r.ipo.type === market).forEach((r) => { c[r.status] = (c[r.status] || 0) + 1; });
+    return c;
+  }, [all, market]);
 
-  const statusColors = {
-    Open:     { bar: "from-emerald-700 to-emerald-500", badge: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
-    Upcoming: { bar: "from-amber-700 to-amber-500",     badge: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
-    Closed:   { bar: "from-slate-600 to-slate-400",     badge: "bg-slate-500/15 text-slate-500 dark:text-slate-400" },
-  };
+  const maxAbs = Math.max(1, ...rows.map((r) => Math.abs(r.pct)));
+  const top = rows.reduce((b, r) => (!b || r.pct > b.pct ? r : b), null);
+  const avg = rows.length ? rows.reduce((s, r) => s + r.pct, 0) / rows.length : 0;
+  const positive = rows.filter((r) => r.pct > 0).length;
+  const sign = (v) => (v > 0 ? "+" : v < 0 ? "−" : "");
+
+  const tile = (Icon, cls) => (
+    <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${cls}`}><Icon size={17} strokeWidth={2.1} /></span>
+  );
+
+  let lastStatus = null;
 
   return (
-    <div className="bg-panel border border-slate-200 dark:border-white/5 rounded-3xl p-6 shadow-sm dark:shadow-xl">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-center gap-2.5 mb-6">
-        <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-500/10 flex items-center justify-center text-teal-600 dark:text-teal-400">
-          <BarChart3 size={16} />
+      <div className="relative overflow-hidden rounded-2xl border border-line bg-panel p-5 sm:p-6">
+        <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full" style={{ background: "radial-gradient(closest-side, rgb(16 185 129 / 0.12), transparent)" }} />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 left-1/3 w-72 h-72 rounded-full" style={{ background: "radial-gradient(closest-side, rgb(249 115 22 / 0.10), transparent)" }} />
+        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            {tile(TrendingUp, "bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-[0_6px_16px_rgb(16_185_129/0.35)]")}
+            <div>
+              <h1 className="font-display text-xl font-semibold text-ink tracking-tight">Market demand trends</h1>
+              <p className="text-xs text-muted mt-0.5">Live demand premium over the issue price · tap any IPO for details</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex p-0.5 rounded-lg bg-panel-2 border border-line">
+              {["All", "Mainboard", "SME"].map((m) => (
+                <button key={m} type="button" onClick={() => setMarket(m)}
+                  className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${market === m ? "bg-panel text-ink shadow-card ring-1 ring-line" : "text-muted hover:text-ink"}`}>{m}</button>
+              ))}
+            </div>
+            {["Open", "Upcoming", "Closed"].map((s) => (
+              <button key={s} type="button" onClick={() => setStatusFilter(statusFilter === s ? "All" : s)}
+                className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ring-1 transition-all cursor-pointer ${DEMAND_STATUS[s].chip} ${statusFilter !== "All" && statusFilter !== s ? "opacity-40" : ""}`}>
+                <span className={`w-2 h-2 rounded-full ${DEMAND_STATUS[s].dot}`} />
+                {DEMAND_STATUS[s].label}
+                <span className="tabular-nums opacity-80">{counts[s] || 0}</span>
+              </button>
+            ))}
+          </div>
         </div>
-        <div>
-          <h1 className="text-base font-extrabold text-[#0B1F33] dark:text-white tracking-tight">Market Demand % Gain</h1>
-          <p className="text-[11px] text-slate-455 dark:text-slate-500">Open, Closed &amp; Upcoming IPOs — Listed IPOs excluded (Click to view details)</p>
-        </div>
+
+        {/* Summary tiles */}
+        {rows.length > 0 && (
+          <div className="relative grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
+            <div className="rounded-xl bg-panel-2/70 ring-1 ring-line p-3.5 flex items-center gap-3 min-w-0">
+              {tile(Award, "bg-emerald-500/10 text-emerald-500")}
+              <div className="min-w-0">
+                <p className="text-[11px] text-muted">Highest demand</p>
+                <p className="text-sm font-semibold text-ink truncate">{top?.ipo.company}</p>
+                <p className="text-xs font-semibold text-up tabular-nums">{sign(top?.pct)}{Math.abs(top?.pct ?? 0).toFixed(2)}%</p>
+              </div>
+            </div>
+            <div className="rounded-xl bg-panel-2/70 ring-1 ring-line p-3.5 flex items-center gap-3">
+              {tile(Activity, "bg-brand/10 text-brand")}
+              <div>
+                <p className="text-[11px] text-muted">Average demand</p>
+                <p className={`font-display text-lg font-semibold tabular-nums ${avg >= 0 ? "text-up" : "text-down"}`}>{sign(avg)}{Math.abs(avg).toFixed(2)}%</p>
+              </div>
+            </div>
+            <div className="rounded-xl bg-panel-2/70 ring-1 ring-line p-3.5 flex items-center gap-3">
+              {tile(ArrowUpRight, "bg-violet-500/10 text-violet-500")}
+              <div>
+                <p className="text-[11px] text-muted">Trading at a premium</p>
+                <p className="font-display text-lg font-semibold text-ink tabular-nums">{positive}<span className="text-sm text-muted font-normal"> of {rows.length}</span></p>
+              </div>
+            </div>
+            <div className="rounded-xl bg-panel-2/70 ring-1 ring-line p-3.5 flex items-center gap-3">
+              {tile(Calendar, "bg-orange-500/10 text-orange-500")}
+              <div>
+                <p className="text-[11px] text-muted">Open · Upcoming</p>
+                <p className="font-display text-lg font-semibold text-ink tabular-nums">{counts.Open || 0} <span className="text-subtle font-normal">·</span> {counts.Upcoming || 0}</p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
-      {data.length === 0 ? (
-        <div className="text-center py-12 text-slate-400 dark:text-slate-500 text-sm">
-          No Market Demand data available for active IPOs right now.
+      {/* Rows */}
+      {rows.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-line bg-panel p-10 text-center">
+          <TrendingUp size={28} className="mx-auto text-subtle mb-2" />
+          <p className="text-sm font-medium text-ink">No market demand data for these filters</p>
+          <p className="text-xs text-muted mt-1">Try All or another category.</p>
         </div>
       ) : (
-        <div className="space-y-1.5" style={{ position: "relative" }}>
-          {data.map((entry, idx) => {
-            const barWidthPct = Math.max((Math.abs(entry.pct) / maxPct) * 100, entry.pct !== 0 ? 1.5 : 0);
-            const colors = statusColors[entry.status] || statusColors.Closed;
-            const isNeg = entry.pct < 0;
-            const isHov = hovered === idx;
-
+        <div className="rounded-2xl border border-line bg-panel overflow-hidden">
+          {rows.map((r) => {
+            const st = DEMAND_STATUS[r.status] || DEMAND_STATUS.Closed;
+            const ipo = r.ipo;
+            const neg = r.pct < 0;
+            const width = Math.max((Math.abs(r.pct) / maxAbs) * 100, r.pct !== 0 ? 2.5 : 0);
+            const header = r.status !== lastStatus;
+            lastStatus = r.status;
+            const when = demandWhen(ipo);
             return (
-              <div
-                key={entry.rawIpo?.id || idx}
-                className={"group flex items-center gap-3 py-2 px-3 rounded-xl transition-all cursor-pointer select-none " + (isHov ? "bg-slate-50 dark:bg-white/[0.04] shadow-sm" : "hover:bg-slate-50 dark:hover:bg-white/[0.04]")}
-                style={{ minHeight: "44px" }}
-                onClick={() => { setHovered(null); if (entry.rawIpo) onOpen?.(entry.rawIpo); }}
-                onMouseEnter={(e) => { setHovered(idx); setTooltipPos({ x: e.clientX, y: e.clientY }); }}
-                onMouseMove={(e) => setTooltipPos({ x: e.clientX, y: e.clientY })}
-                onMouseLeave={() => setHovered(null)}
-              >
-                {/* Column 1: Company name — 35% width, wraps to 2 lines */}
-                <div style={{ width: "35%", minWidth: "35%", flexShrink: 0 }}>
-                  <span
-                    className={"text-xs font-semibold leading-snug transition-colors " + (isHov ? "text-[#1c9bda]" : "text-slate-700 dark:text-slate-300 group-hover:text-[#1c9bda]")}
-                    style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", wordBreak: "break-word" }}
-                  >
-                    {entry.company}
-                  </span>
-                </div>
-
-                {/* Column 2: Bar track — fills remaining space */}
-                <div className="flex-1 flex items-center" style={{ minWidth: 0 }}>
-                  <div className="relative w-full h-5 rounded-full bg-slate-100 dark:bg-white/[0.05] overflow-hidden">
-                    <div
-                      className={"absolute left-0 top-0 h-full rounded-full bg-gradient-to-r transition-all duration-500 " + (isNeg ? "from-rose-700 to-rose-400" : colors.bar)}
-                      style={{ width: barWidthPct + "%" }}
-                    />
+              <React.Fragment key={ipo.id}>
+                {header && (
+                  <div className="flex items-center gap-2 px-4 sm:px-5 py-2 bg-panel-2/60 border-y border-line first:border-t-0">
+                    <span className={`w-2 h-2 rounded-full ${st.dot}`} />
+                    <span className="text-xs font-semibold text-ink">{st.label}</span>
+                    <span className="text-[11px] text-subtle tabular-nums">{rows.filter((x) => x.status === r.status).length}</span>
                   </div>
-                </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onOpen?.(ipo)}
+                  className="group relative w-full text-left grid grid-cols-[1fr_auto] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.6fr)_96px_120px] items-center gap-x-4 gap-y-2.5 px-4 sm:px-5 py-3.5 border-b border-line last:border-b-0 hover:bg-panel-2/60 transition-colors cursor-pointer"
+                >
+                  <span aria-hidden="true" className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full opacity-0 group-hover:opacity-100 transition-opacity" style={{ background: `rgb(${st.glow})` }} />
+                  {/* Company */}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="rounded-xl ring-1 ring-line bg-panel p-0.5 shrink-0">
+                      <CompanyAvatar name={ipo.company} logoUrl={ipo.logoUrl} size={34} website={ipo.website} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-semibold text-ink truncate group-hover:text-brand transition-colors">{ipo.company}</p>
+                      <div className="flex items-center gap-1.5 mt-1 min-w-0">
+                        <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full ring-1 whitespace-nowrap ${st.chip}`}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />{st.label}
+                        </span>
+                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full ring-1 ring-line text-muted whitespace-nowrap">{ipo.type === "SME" ? "SME" : "Mainboard"}</span>
+                        {when && <span className="hidden sm:inline text-[11px] text-subtle truncate">{when}</span>}
+                      </div>
+                    </div>
+                  </div>
 
-                {/* Column 3: Percentage — fixed 56px, right-aligned */}
-                <div style={{ width: "56px", minWidth: "56px", textAlign: "right", flexShrink: 0 }}>
-                  <span className={"text-xs font-bold font-mono tabular-nums " + (isNeg ? "text-rose-600 dark:text-rose-400" : entry.pct > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-slate-500")}>
-                    {entry.pct > 0 ? "+" : ""}{entry.pct}%
-                  </span>
-                </div>
-              </div>
+                  {/* Value (mobile: right of name) */}
+                  <div className="text-right lg:hidden">
+                    <p className={`text-sm font-semibold tabular-nums ${neg ? "text-down" : r.pct > 0 ? "text-up" : "text-muted"}`}>{sign(r.pct)}{Math.abs(r.pct).toFixed(1)}%</p>
+                    <p className="text-[11px] text-muted tabular-nums">{sign(ipo.gmp)}₹{Math.abs(ipo.gmp)}</p>
+                  </div>
+
+                  {/* Bar */}
+                  <div className="col-span-2 lg:col-span-1 min-w-0">
+                    <div className="relative h-3 rounded-full bg-panel-2 ring-1 ring-line overflow-hidden">
+                      <div
+                        className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r ${neg ? "from-rose-600 to-rose-400" : st.bar} transition-[width] duration-700 ease-out`}
+                        style={{ width: `${width}%`, boxShadow: `0 0 12px rgb(${neg ? "244 63 94" : st.glow} / 0.35)` }}
+                      />
+                    </div>
+                    {ipo.estListing && ipo.priceMax ? (
+                      <p className="text-[10px] text-subtle mt-1 tabular-nums">Issue ₹{formatDecimal(ipo.priceMax)} → est. listing ₹{formatDecimal(ipo.estListing)}</p>
+                    ) : null}
+                  </div>
+
+                  {/* Trend */}
+                  <div className="hidden lg:flex justify-center">
+                    <DemandSparkline points={ipo.gmpHistory} up={!neg} />
+                  </div>
+
+                  {/* Value (desktop) */}
+                  <div className="hidden lg:block text-right">
+                    <p className={`font-display text-base font-semibold tabular-nums ${neg ? "text-down" : r.pct > 0 ? "text-up" : "text-muted"}`}>{sign(r.pct)}{Math.abs(r.pct).toFixed(2)}%</p>
+                    <p className="text-xs text-muted tabular-nums">{sign(ipo.gmp)}₹{Math.abs(ipo.gmp)} / share</p>
+                  </div>
+                </button>
+              </React.Fragment>
             );
           })}
-
-          {/* Hover tooltip — fixed-positioned, follows cursor */}
-          {hovered !== null && data[hovered] && (() => {
-            const entry = data[hovered];
-            const colors = statusColors[entry.status] || statusColors.Closed;
-            const cutoff = entry.rawIpo?.priceMax || (entry.rawIpo ? price(entry.rawIpo) : null);
-            return (
-              <div
-                className="fixed z-[9999] pointer-events-none"
-                style={{ left: tooltipPos.x + 16, top: tooltipPos.y - 16 }}
-              >
-                <div className="bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-700 rounded-2xl shadow-2xl p-3.5 space-y-1.5 min-w-[200px] max-w-[260px]">
-                  <div className="flex items-start gap-2">
-                    <CompanyAvatar name={entry.company} logoUrl={entry.rawIpo?.logoUrl} size={28} website={entry.rawIpo?.website} />
-                    <p className="text-xs font-bold text-slate-800 dark:text-slate-100 leading-tight">{entry.company}</p>
-                  </div>
-                  <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                    <span className={"text-[10px] font-bold px-2 py-0.5 rounded-full " + colors.badge}>{entry.status}</span>
-                    <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{entry.rawIpo?.type || ""}</span>
-                  </div>
-                  <div className="pt-1 border-t border-slate-100 dark:border-white/10 space-y-1">
-                    <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">Market Demand</span>
-                      <span className="text-xs font-bold font-mono text-slate-800 dark:text-white">{entry.gmp >= 0 ? "+" : ""}&#8377;{entry.gmp}</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">Demand %</span>
-                      <span className={"text-xs font-bold font-mono " + (entry.pct < 0 ? "text-rose-500" : "text-emerald-500")}>{entry.pct > 0 ? "+" : ""}{entry.pct}%</span>
-                    </div>
-                    {cutoff && (
-                      <div className="flex justify-between items-center">
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400">Price</span>
-                        <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">&#8377;{cutoff}</span>
-                      </div>
-                    )}
-                  </div>
-                  <p className="text-[9px] text-slate-400 dark:text-slate-500 italic pt-0.5">Click to view full IPO details</p>
-                </div>
-              </div>
-            );
-          })()}
         </div>
       )}
+
+      <p className="text-[11px] text-subtle px-1">Market demand is an unofficial, indicative estimate of investor interest before listing. It is not an exchange price and can change quickly.</p>
     </div>
   );
 });
+
 
 
 /* =====================================================================
