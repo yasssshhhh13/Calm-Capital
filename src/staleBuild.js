@@ -1,23 +1,45 @@
-// A new version of the site is deployed every time data or code changes. A tab
-// opened on an older version still references the old code-split file names
-// (e.g. the Forex desk chunk), which no longer exist, so loading that part of
-// the app fails. The cure is simply to load the new version: reload once.
+// A tab opened on an older version of the site still references that
+// version's code-split file names (e.g. the Forex desk). After a new deploy
+// those files no longer exist, so loading that part of the app fails with
+//   Chrome:  "Failed to fetch dynamically imported module"
+//   Safari:  "Importing a module script failed."
+// The cure is to load the new version: refresh the cached page, then reload.
 
-const KEY = "cc_stale_build_reload_at";
+const KEY = "cc_stale_build_reloads";
+const WINDOW_MS = 120000; // at most MAX_TRIES reloads per 2 minutes (no loops)
+const MAX_TRIES = 2;
 
 export function isStaleBuildError(err) {
   const msg = String(err?.message || err || "");
-  return /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk [\w-]+ failed|is not a valid JavaScript MIME type|Expected a JavaScript-or-Wasm module script/i.test(msg);
+  return /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk [\w-]+ failed|Loading CSS chunk|is not a valid JavaScript MIME type|Expected a JavaScript-or-Wasm module script|Unable to preload CSS/i.test(msg);
 }
 
-/** Reload the page once per minute at most (prevents a reload loop). Returns true if reloading. */
-export function reloadForNewVersion() {
+function recentReloads() {
   try {
-    const last = Number(sessionStorage.getItem(KEY) || 0);
-    if (Date.now() - last < 60000) return false;
-    sessionStorage.setItem(KEY, String(Date.now()));
-  } catch { /* storage blocked: still reload once */ }
-  window.location.reload();
+    const list = JSON.parse(sessionStorage.getItem(KEY) || "[]");
+    return Array.isArray(list) ? list.filter((t) => Date.now() - t < WINDOW_MS) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Fetch the page fresh (bypassing any cached copy) and reload into it. */
+export function hardReload() {
+  const go = () => window.location.reload();
+  try {
+    fetch(window.location.pathname, { cache: "reload", credentials: "same-origin" }).then(go, go);
+    setTimeout(go, 2500); // never hang if the fetch stalls
+  } catch {
+    go();
+  }
+}
+
+/** Reload into the new version unless we already tried twice recently. Returns true if reloading. */
+export function reloadForNewVersion() {
+  const list = recentReloads();
+  if (list.length >= MAX_TRIES) return false;
+  try { sessionStorage.setItem(KEY, JSON.stringify([...list, Date.now()])); } catch { /* storage blocked */ }
+  hardReload();
   return true;
 }
 
@@ -25,7 +47,7 @@ export function reloadForNewVersion() {
 export function importWithReload(loader) {
   return () => loader().catch((err) => {
     if (isStaleBuildError(err) && reloadForNewVersion()) {
-      return new Promise(() => {}); // keep Suspense showing while the page reloads
+      return new Promise(() => {}); // keep the loading state while the page reloads
     }
     throw err;
   });

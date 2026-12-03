@@ -182,9 +182,7 @@ export function getSiteUrl(override) {
   if (override) return String(override).replace(/\/$/, "");
   let fromEnv = "";
   try {
-    if (typeof import.meta !== "undefined" && import.meta.env?.VITE_SITE_URL) {
-      fromEnv = import.meta.env.VITE_SITE_URL;
-    }
+    fromEnv = import.meta.env.VITE_SITE_URL || "";
   } catch {
     /* ignore */
   }

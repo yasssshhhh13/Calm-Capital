@@ -4,7 +4,7 @@ import App from "./App.jsx";
 import "./index.css";
 import { initAnalytics } from "./analytics.js";
 import { AuthProvider } from "./auth.jsx";
-import { isStaleBuildError, reloadForNewVersion } from "./staleBuild.js";
+import { isStaleBuildError, reloadForNewVersion, hardReload } from "./staleBuild.js";
 
 // Wipe legacy non-Google local storage authentication keys
 try {
@@ -91,9 +91,11 @@ class GlobalErrorBoundary extends Component {
               Calm Capital
             </h2>
             <p style={{ fontSize: "13px", color: "#8EA1B7", margin: 0, lineHeight: 1.6 }}>
-              A temporary display error occurred. Click below to reset state and reload the platform.
+              {isStaleBuildError(this.state.error)
+                ? "Calm Capital was just updated. Loading the latest version…"
+                : "Something went wrong displaying this page. Reloading usually fixes it — your saved data is kept."}
             </p>
-            {this.state.error && (
+            {this.state.error && !isStaleBuildError(this.state.error) && (
               <pre style={{
                 fontSize: "11px",
                 color: "#f87171",
@@ -111,8 +113,9 @@ class GlobalErrorBoundary extends Component {
             )}
             <button
               onClick={() => {
-                try { localStorage.clear(); } catch { /* ignore */ }
-                window.location.href = "/";
+                // Never clear storage here: it holds the user's sign-in and
+                // journal trades that may not have reached the cloud yet.
+                hardReload();
               }}
               style={{
                 marginTop: "8px",
