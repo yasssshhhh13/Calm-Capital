@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T06:21:28.463Z",
+  "generatedAt": "2026-12-03T06:49:25.791Z",
   "items": {
     "q-t-foods": {
       "docType": "Prospectus",
@@ -332,19 +332,23 @@
       ]
     },
     "aditya-creative-ornaments": {
-      "docType": "DRHP",
+      "docType": "RHP",
       "exchange": "NSE Emerge",
-      "title": "Aditya Creative Ornaments DRHP",
+      "title": "Aditya Creative Ornaments RHP",
       "pageUrl": "https://www.investorgain.com/ipo/aditya-creative-ornaments-ipo/2391/",
-      "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_25082026234956_ACOL_DRHP.pdf",
-      "filedDate": "2026-08-25",
+      "pdfUrl": "https://www.svkfinvalue.com/wp-content/uploads/2026/08/Red_Herring_Prospectus.pdf",
+      "filedDate": "2026-12-02",
       "nameVerified": true,
       "note": "",
       "format": "pdf",
-      "host": "nsearchives.nseindia.com",
+      "host": "www.svkfinvalue.com",
       "source": "InvestorGain",
-      "numPages": 397,
+      "numPages": 398,
       "alternates": [
+        {
+          "docType": "RHP",
+          "url": "https://www.svkfinvalue.com/wp-content/uploads/2026/08/Red_Herring_Prospectus.pdf"
+        },
         {
           "docType": "DRHP",
           "url": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_25082026234956_ACOL_DRHP.pdf"
@@ -374,13 +378,31 @@
           "url": "https://www.bsesme.com/download/377422/SME_IPO%20InPrinciple/DRHPandDRAFTABRIDGEDCLOUDINTERIORS11062026_20260611202804.zip"
         }
       ]
+    },
+    "mother-agri-food": {
+      "docType": "RHP",
+      "exchange": "BSE SME",
+      "title": "Mother Agri Food RHP",
+      "pageUrl": "https://www.investorgain.com/ipo/mother-agri-food-ipo/2068/",
+      "pdfUrl": "https://motheragrifood.com/wp-content/uploads/2026/09/RHP.pdf",
+      "filedDate": "2026-12-01",
+      "nameVerified": true,
+      "note": "",
+      "format": "pdf",
+      "host": "motheragrifood.com",
+      "source": "InvestorGain",
+      "numPages": 360,
+      "alternates": [
+        {
+          "docType": "RHP",
+          "url": "https://motheragrifood.com/wp-content/uploads/2026/09/RHP.pdf"
+        },
+        {
+          "docType": "DRHP",
+          "url": "https://www.bsesme.com/download/300703/SME_IPO%20InPrinciple/DRHP_MAFL_BSE_18122025_Final_20251218214528.pdf"
+        }
+      ]
     }
   },
-  "unmatched": [
-    {
-      "id": "mother-agri-food",
-      "name": "Mother Agri Food Limited",
-      "reason": "all candidate documents failed: DRHP pdf download failed (fetch failed): https://www.bsesme.com/download/300703/SME_IPO%20InPrinciple/DRHP_MAFL_BSE_18122025_Final_20251218214528.pdf"
-    }
-  ]
+  "unmatched": []
 }

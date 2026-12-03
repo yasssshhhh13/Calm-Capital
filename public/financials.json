@@ -81,8 +81,8 @@
     },
     "aditya-creative-ornaments": {
       "source": {
-        "docType": "DRHP",
-        "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_25082026234956_ACOL_DRHP.pdf",
+        "docType": "RHP",
+        "pdfUrl": "https://www.svkfinvalue.com/wp-content/uploads/2026/08/Red_Herring_Prospectus.pdf",
         "pageUrl": "https://www.investorgain.com/ipo/aditya-creative-ornaments-ipo/2391/"
       },
       "status": "needs-review",
@@ -92,7 +92,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-03T06:23:12.651Z"
+      "extractedAt": "2026-12-03T06:50:37.865Z"
     },
     "airpro-technology": {
       "source": {
@@ -179,7 +179,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-03T06:24:00.739Z"
+      "extractedAt": "2026-12-03T06:51:16.785Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -1403,6 +1403,106 @@
       },
       "status": "verified"
     },
+    "mother-agri-food": {
+      "source": {
+        "docType": "RHP",
+        "title": "Mother Agri Food RHP",
+        "pdfUrl": "https://motheragrifood.com/wp-content/uploads/2026/09/RHP.pdf",
+        "pageUrl": "https://www.investorgain.com/ipo/mother-agri-food-ipo/2068/",
+        "filedDate": "2026-12-01",
+        "exchange": "BSE SME"
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "lakhs",
+      "heading": "(G) SUMMARY OF THE FINANCIAL INFORMATION (AS PER RESTATED):",
+      "periods": [
+        {
+          "label": "Jun 2026",
+          "fy": "FY2027",
+          "months": 3,
+          "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          25.78,
+          23.55,
+          16.43,
+          10.42
+        ],
+        "totalIncome": [
+          47.61,
+          154.23,
+          127.68,
+          87.81
+        ],
+        "pat": [
+          2.23,
+          7.11,
+          5.87,
+          4.51
+        ],
+        "epsBasic": [
+          1.51,
+          4.83,
+          7.97,
+          6.12
+        ],
+        "nav": [
+          17.51,
+          15.99,
+          22.31,
+          14.15
+        ],
+        "borrowings": [
+          16.69,
+          16.01,
+          11.89,
+          10.01
+        ],
+        "revenueOps": [
+          47.61,
+          154.23,
+          127.68,
+          87.8
+        ]
+      },
+      "labels": {
+        "netWorth": "Total Net Worth",
+        "totalIncome": "Total Revenue",
+        "pat": "Profit After Tax",
+        "epsBasic": "Face Value per equity shares 10/- 10/- 10/- 10/- Earnings Per Share (Basic & Diluted) (As per Restated financials)",
+        "nav": "Net Asset Value per equity share (As per Restated financials)",
+        "borrowings": "Total Borrowings (as per Restated Financials) (For further details, please refer chapter “Capital Structure” and “Financial statement as Restated” beginning from page no. 75 and 210 respectively of this Red Herring Prospectus.) (H) QUALIFICATIONS OF THE STATUTORY AUDITORS WHICH HAVE NOT BEEN GIVEN EFFECT any qualifications that have not been given effect in the Restated Financial Statements. (For further details, please refer chapter “Financial statement as Restated” beginning from page no. 210 of this (No. of Proceedings involved (No. of Cases) against our Actions",
+        "revenueOps": "Revenue from operations"
+      },
+      "latestFullYear": 1,
+      "nameVerified": true,
+      "extractedAt": "2026-12-03T06:51:49.986Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
     "shree-balajee-tapes-packaging": {
       "source": {
         "docType": "DRHP",
@@ -2162,7 +2262,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-03T06:22:24.521Z",
+      "extractedAt": "2026-12-03T06:50:00.863Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -2172,5 +2272,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-03T06:24:00.739Z"
+  "generatedAt": "2026-12-03T06:51:49.986Z"
 }
