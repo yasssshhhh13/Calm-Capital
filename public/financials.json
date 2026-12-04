@@ -92,7 +92,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-04T07:08:54.708Z"
+      "extractedAt": "2026-12-04T07:38:44.054Z"
     },
     "airpro-technology": {
       "source": {
@@ -179,7 +179,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-04T07:09:32.730Z"
+      "extractedAt": "2026-12-04T07:39:17.136Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -1719,6 +1719,21 @@
       },
       "status": "verified"
     },
+    "sobo-films-holdings": {
+      "source": {
+        "docType": "Prospectus",
+        "pdfUrl": "https://sobofilms.com/wp-content/uploads/2026/12/Prospectus.pdf",
+        "pageUrl": "https://www.chittorgarh.com/ipo/sobo-films-holdings-ipo/2717/"
+      },
+      "status": "needs-review",
+      "checks": {
+        "failed": [
+          "summary table not found"
+        ],
+        "warnings": []
+      },
+      "extractedAt": "2026-12-04T07:39:39.476Z"
+    },
     "swara-baby-products": {
       "source": {
         "docType": "RHP",
@@ -2037,7 +2052,7 @@
       "source": {
         "docType": "DRHP",
         "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/aug-2026/Veritas%20Finance%20Limited%20-%20AP_p.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-drhp_103304.html"
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-rhp_103304.html"
       },
       "status": "needs-review",
       "checks": {
@@ -2046,7 +2061,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-04T07:07:43.645Z"
+      "extractedAt": "2026-12-04T07:37:45.256Z"
     },
     "vishwas-refoils-consumer": {
       "source": {
@@ -2292,7 +2307,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-04T07:08:18.833Z",
+      "extractedAt": "2026-12-04T07:38:14.074Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -2302,5 +2317,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-04T07:09:32.730Z"
+  "generatedAt": "2026-12-04T07:39:39.476Z"
 }

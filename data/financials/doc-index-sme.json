@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T07:07:37.750Z",
+  "generatedAt": "2026-12-04T07:37:40.437Z",
   "items": {
     "q-t-foods": {
       "docType": "Prospectus",
@@ -405,13 +405,31 @@
           "url": "https://www.bsesme.com/download/300703/SME_IPO%20InPrinciple/DRHP_MAFL_BSE_18122025_Final_20251218214528.pdf"
         }
       ]
+    },
+    "sobo-films-holdings": {
+      "docType": "Prospectus",
+      "exchange": "BSE SME",
+      "title": "Sobo Films Holdings RHP",
+      "pageUrl": "https://www.chittorgarh.com/ipo/sobo-films-holdings-ipo/2717/",
+      "pdfUrl": "https://sobofilms.com/wp-content/uploads/2026/12/Prospectus.pdf",
+      "filedDate": "2026-12-03",
+      "nameVerified": false,
+      "note": "site label RHP, cover says Prospectus; name not found on pp.1-3 of RHP: https://sobofilms.com/wp-content/uploads/2026/12/Prospectus.pdf; DRHP pdf download failed (fetch failed): https://www.bsesme.com/download/364960/SME_IPO%20InPrinciple/DP_SHFL_20250930175629.pdf",
+      "format": "pdf",
+      "host": "sobofilms.com",
+      "source": "Chittorgarh",
+      "numPages": 419,
+      "alternates": [
+        {
+          "docType": "RHP",
+          "url": "https://sobofilms.com/wp-content/uploads/2026/12/Prospectus.pdf"
+        },
+        {
+          "docType": "DRHP",
+          "url": "https://www.bsesme.com/download/364960/SME_IPO%20InPrinciple/DP_SHFL_20250930175629.pdf"
+        }
+      ]
     }
   },
-  "unmatched": [
-    {
-      "id": "sobo-films-holdings",
-      "name": "Sobo Films Holdings Limited",
-      "reason": "all candidate documents failed: DRHP pdf download failed (fetch failed): https://www.bsesme.com/download/364960/SME_IPO%20InPrinciple/DP_SHFL_20250930175629.pdf"
-    }
-  ]
+  "unmatched": []
 }
