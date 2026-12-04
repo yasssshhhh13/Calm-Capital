@@ -92,7 +92,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-04T03:01:00.689Z"
+      "extractedAt": "2026-12-04T03:31:01.646Z"
     },
     "airpro-technology": {
       "source": {
@@ -179,7 +179,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-04T03:01:38.687Z"
+      "extractedAt": "2026-12-04T03:31:50.394Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2033,6 +2033,21 @@
       },
       "status": "verified"
     },
+    "veritas-finance": {
+      "source": {
+        "docType": "DRHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/aug-2026/Veritas%20Finance%20Limited%20-%20AP_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-drhp_103304.html"
+      },
+      "status": "needs-review",
+      "checks": {
+        "failed": [
+          "summary table not found"
+        ],
+        "warnings": []
+      },
+      "extractedAt": "2026-12-04T03:29:37.877Z"
+    },
     "vishwas-refoils-consumer": {
       "source": {
         "docType": "RHP",
@@ -2277,7 +2292,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-04T03:00:24.976Z",
+      "extractedAt": "2026-12-04T03:30:18.776Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -2287,5 +2302,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-04T03:01:38.688Z"
+  "generatedAt": "2026-12-04T03:31:50.394Z"
 }
