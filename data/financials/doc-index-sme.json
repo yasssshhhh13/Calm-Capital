@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T03:58:50.363Z",
+  "generatedAt": "2026-12-04T04:54:26.540Z",
   "items": {
     "q-t-foods": {
       "docType": "Prospectus",
@@ -407,5 +407,11 @@
       ]
     }
   },
-  "unmatched": []
+  "unmatched": [
+    {
+      "id": "sobo-films-holdings",
+      "name": "Sobo Films Holdings Limited",
+      "reason": "all candidate documents failed: DRHP pdf download failed (fetch failed): https://www.bsesme.com/download/364960/SME_IPO%20InPrinciple/DP_SHFL_20250930175629.pdf"
+    }
+  ]
 }
