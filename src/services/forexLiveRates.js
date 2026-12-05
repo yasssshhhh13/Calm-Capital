@@ -1,40 +1,14 @@
 /**
- * Institutional Real-Time Forex, Commodity & Crypto Live Rates Engine
- * Multi-source architecture:
- * 1. Open Exchange Rates (Interbank Spot FX & Emerging currencies - EUR/USD, GBP/USD, USD/JPY, USD/INR)
- * 2. CoinGecko & Binance API (Live Spot Gold PAXG/XAU, BTC, ETH - CORS enabled, no API key required)
- * 3. Fallback to updated institutional baseline rates
- * 4. Automatic 15-second cache TTL
+ * Forex, gold and crypto reference rates.
+ * 1. open.er-api.com: daily FX reference rates (EUR/USD, GBP/USD, USD/JPY, USD/INR, ...)
+ * 2. CoinGecko, with Binance as fallback: gold (PAXG) and crypto, near real-time
+ * Results are cached for 15 seconds. Pairs no source provides are simply absent.
  */
 
 let cachedRates = null;
 let lastFetchTime = 0;
 const CACHE_TTL_MS = 15000; // 15 seconds cache
 
-// Updated Institutional Baseline Rates (Q1 2025 Real Market Prices)
-const FALLBACK_RATES = {
-  "EUR/USD": 1.0960,
-  "GBP/USD": 1.3102,
-  "USD/JPY": 159.24,
-  "USD/CHF": 0.8650,
-  "USD/CAD": 1.3780,
-  "AUD/USD": 0.6635,
-  "NZD/USD": 0.5980,
-  "XAU/USD": 3560.50, // Real Spot Gold
-  "XAG/USD": 38.40,   // Spot Silver
-  "WTI/USD": 71.50,   // WTI Crude Oil
-  "EUR/GBP": 0.8365,
-  "EUR/JPY": 174.50,
-  "GBP/JPY": 208.60,
-  "USD/INR": 92.93,   // Real Spot USD/INR
-  "USD/AED": 3.6725,
-  "US30": 43850.0,
-  "NAS100": 20850.0,
-  "SPX500": 5920.0,
-  "GER40": 19450.0,
-  "BTC/USD": 60670.0, // Real Spot Bitcoin
-  "ETH/USD": 2420.0
-};
 
 export async function fetchLiveForexRates() {
   const now = Date.now();
@@ -43,7 +17,7 @@ export async function fetchLiveForexRates() {
   }
 
   // Only values actually fetched are returned — never stale hard-coded prices
-  // presented as current. (FALLBACK_RATES is kept for reference only.)
+  // presented as current.
   const liveRates = {};
 
   // 1. Fetch live G10 + Emerging FX rates from Open Exchange Rates (Free, CORS-enabled, Global)

@@ -11,8 +11,7 @@
     "discover:ipos": "node scripts/discover-new-ipos.mjs",
     "sanitize": "node scripts/sanitize-and-sync.mjs",
     "audit": "node scripts/monthly-system-audit.mjs",
-    "seo:generate": "node scripts/generate-seo.mjs",
-    "validate:drhp": "node scripts/validate-drhp.mjs"
+    "seo:generate": "node scripts/generate-seo.mjs"
   },
   "dependencies": {
     "firebase": "^11.10.0",

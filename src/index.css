@@ -297,14 +297,6 @@ html.dark header button:hover {
   color: var(--dm-text-1) !important;
 }
 
-/* Live Prices pill */
-html.dark header>* .cursor-default,
-html.dark header [class*="cursor-default"] {
-  background-color: var(--dm-card) !important;
-  border-color: var(--dm-border-ui) !important;
-  color: #D5E1ED !important;
-}
-
 /* ── Backgrounds: all card-level dark bg classes ──────────────────────── */
 html.dark .dark\:bg-\[\#121D2D\],
 html.dark .dark\:bg-\[\#161c28\],
