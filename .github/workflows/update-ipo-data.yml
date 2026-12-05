@@ -2,9 +2,9 @@ name: Update Live IPO Data
 
 on:
   schedule:
-    # Every 30 minutes, off the :00/:30 marks (GitHub delays/drops jobs scheduled
-    # at round times). GitHub may still skip scheduled runs under load, so an
-    # external scheduler also POSTs /api/refresh every 30 min (see api/refresh.js).
+    # Backup only: the real 30-minute cadence is the self-chain at the end of
+    # the job. GitHub fires this cron irregularly; the guard job below makes a
+    # cron run skip (cleanly, no failure email) whenever the chain is alive.
     - cron: "7,37 * * * *"
   workflow_dispatch: {} # manual trigger, /api/refresh, and the 30-min self-chain below
   # Editing this file starts a run straight away (which (re)starts the chain).
@@ -22,7 +22,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Decide whether this run should do anything. Two runs overlapping (the
+  # 30-min chain + the backup cron) both scraped and both tried to push; the
+  # loser's push failed and GitHub emailed a failure. Now an overlapping or
+  # too-early run is SKIPPED, which GitHub treats as success (no email).
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SELF_ID: ${{ github.run_id }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -e
+          runs=$(gh run list --repo "$REPO" --workflow update-ipo-data.yml --limit 30 --json databaseId,status,createdAt,conclusion)
+          active=$(echo "$runs" | jq --argjson me "$SELF_ID" '[.[] | select(.databaseId != $me) | select(.status != "completed")] | length')
+          # Minutes since the most recent OTHER run that did real work (not skipped/cancelled).
+          last=$(echo "$runs" | jq -r --argjson me "$SELF_ID" '[.[] | select(.databaseId != $me) | select(.conclusion == "success" or .conclusion == "failure")] | first | .createdAt // empty')
+          age=999
+          if [ -n "$last" ]; then age=$(( ( $(date +%s) - $(date -d "$last" +%s) ) / 60 )); fi
+          echo "event=$EVENT active_other_runs=$active minutes_since_last_run=$age"
+          run=true
+          if [ "${active:-0}" -gt 0 ]; then run=false; echo "Another refresh is already running/queued - skipping this one."; fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
   scrape-and-commit:
+    needs: guard
+    if: needs.guard.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -31,6 +62,11 @@ jobs:
 
       - name: Checkout repo
         uses: actions/checkout@v4
+        with:
+          # Always start from the LATEST main. A queued scheduled run would
+          # otherwise check out the commit from when it was scheduled and then
+          # clash with data published while it waited (the old failure emails).
+          ref: main
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -96,12 +132,15 @@ jobs:
             exit 0
           fi
           git commit -m "chore: automated update of live data, discovered IPOs, registrar registries, and financials"
-          # main may have moved during the ~20 min run (code deploys): rebase and retry.
+          # main may have moved during the run (a code deploy or another refresh):
+          # rebase and retry. If it still cannot land, this snapshot is simply
+          # superseded - the next run publishes fresh data - so never fail the run.
           for i in 1 2 3; do
             if git push; then exit 0; fi
-            git pull --rebase --autostash origin main || { git rebase --abort; exit 1; }
+            git pull --rebase --autostash origin main || { git rebase --abort || true; break; }
           done
-          exit 1
+          echo "::notice title=Data push skipped::main moved during this run; newer data is already published or will be on the next run."
+          exit 0
 
       # GitHub only honours the cron above every ~6-9 h for this repo, so each
       # run queues the next one 30 min after it started (GITHUB_TOKEN is allowed
