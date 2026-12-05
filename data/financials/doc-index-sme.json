@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T02:13:49.336Z",
+  "generatedAt": "2026-12-05T02:43:42.947Z",
   "items": {
     "q-t-foods": {
       "docType": "Prospectus",
@@ -404,13 +404,32 @@
           "url": "https://www.bsesme.com/download/364960/SME_IPO%20InPrinciple/DP_SHFL_20250930175629.pdf"
         }
       ]
+    },
+    "a-j-packaging": {
+      "docType": "DRHP",
+      "exchange": "NSE Emerge",
+      "title": "A J Packaging DRHP",
+      "pageUrl": "https://www.investorgain.com/ipo/a-j-packaging-ipo/2247/",
+      "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_30032026183242_DRHP_AJPackagingLtd_300326.pdf",
+      "filedDate": "2026-03-30",
+      "nameVerified": true,
+      "note": "final RHP only available as zip (finalDocZip) - it has newer financials than this DRHP",
+      "format": "pdf",
+      "host": "nsearchives.nseindia.com",
+      "source": "InvestorGain",
+      "numPages": 367,
+      "finalDocZip": "https://nsearchives.nseindia.com/content/ipo/RHP_AJPACK.zip",
+      "alternates": [
+        {
+          "docType": "DRHP",
+          "url": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_30032026183242_DRHP_AJPackagingLtd_300326.pdf"
+        },
+        {
+          "docType": "RHP",
+          "url": "https://nsearchives.nseindia.com/content/ipo/RHP_AJPACK.zip"
+        }
+      ]
     }
   },
-  "unmatched": [
-    {
-      "id": "a-j-packaging",
-      "name": "A J Packaging Limited",
-      "reason": "all candidate documents failed: DRHP pdf download failed (not a PDF/zip (text/html, 18590 bytes)): https://nsearchives.nseindia.com/emerge/corporates/content/Registration_30032026183242_DRHP_AJPackagingLtd_300326.pdf; RHP zip download failed (not a PDF/zip (text/html, 18590 bytes)): https://nsearchives.nseindia.com/content/ipo/RHP_AJPACK.zip"
-    }
-  ]
+  "unmatched": []
 }
