@@ -92,7 +92,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-05T14:49:14.263Z"
+      "extractedAt": "2026-12-05T15:22:15.824Z"
     },
     "airpro-technology": {
       "source": {
@@ -179,7 +179,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-05T14:49:46.569Z"
+      "extractedAt": "2026-12-05T15:23:03.304Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -1732,7 +1732,22 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-05T14:50:07.604Z"
+      "extractedAt": "2026-12-05T15:23:40.691Z"
+    },
+    "social-worth-technologies": {
+      "source": {
+        "docType": "DRHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/jul-2026/Social%20Worth%20Technologies%20-%20DA_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/jul-2026/social-worth-technologies-limited-drhp_102477.html"
+      },
+      "status": "needs-review",
+      "checks": {
+        "failed": [
+          "summary table not found"
+        ],
+        "warnings": []
+      },
+      "extractedAt": "2026-12-05T15:20:39.426Z"
     },
     "swara-baby-products": {
       "source": {
@@ -2052,7 +2067,7 @@
       "source": {
         "docType": "DRHP",
         "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/aug-2026/Veritas%20Finance%20Limited%20-%20AP_p.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-drhp_103304.html"
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-rhp_103304.html"
       },
       "status": "needs-review",
       "checks": {
@@ -2061,7 +2076,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-05T14:48:17.471Z"
+      "extractedAt": "2026-12-05T15:20:32.260Z"
     },
     "vishwas-refoils-consumer": {
       "source": {
@@ -2307,7 +2322,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-05T14:48:45.282Z",
+      "extractedAt": "2026-12-05T15:21:26.398Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -2317,5 +2332,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-05T14:50:07.605Z"
+  "generatedAt": "2026-12-05T15:23:40.691Z"
 }
