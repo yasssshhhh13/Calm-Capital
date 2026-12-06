@@ -92,7 +92,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-06T04:32:20.302Z"
+      "extractedAt": "2026-12-06T05:02:22.291Z"
     },
     "airpro-technology": {
       "source": {
@@ -179,7 +179,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-06T04:32:58.410Z"
+      "extractedAt": "2026-12-06T05:03:10.359Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -882,6 +882,87 @@
       "latestFullYear": 2,
       "nameVerified": true,
       "extractedAt": "2026-12-01T14:14:05.308Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
+    "lalbaba-engineering": {
+      "source": {
+        "docType": "DRHP",
+        "title": "Lalbaba Engineering Limited DRHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1759985997171.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/oct-2025/lalbaba-engineering-limited-drhp_97160.html",
+        "filedDate": "2025-10-09",
+        "exchange": null
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "million",
+      "heading": "Summary of selected financial information derived from the Restated Financial Information",
+      "periods": [
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2023",
+          "fy": "FY2023",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          181.63,
+          140.85,
+          78.37
+        ],
+        "revenueOps": [
+          771.61,
+          599.5,
+          343.3
+        ],
+        "pat": [
+          42.44,
+          26.61,
+          14.26
+        ],
+        "epsBasic": [
+          4.35,
+          2.9,
+          1.85
+        ],
+        "nav": [
+          17.83,
+          13.83,
+          9.07
+        ],
+        "borrowings": [
+          264.72,
+          197.02,
+          121.66
+        ]
+      },
+      "labels": {
+        "netWorth": "Net worth",
+        "revenueOps": "Revenue from operations",
+        "pat": "Profit after tax",
+        "epsBasic": "Earnings/(Loss) per Equity Share (in ) - Basic",
+        "nav": "Net Asset Value per Equity Share (in )",
+        "borrowings": "Total borrowings"
+      },
+      "latestFullYear": 0,
+      "nameVerified": true,
+      "extractedAt": "2026-12-06T05:00:45.765Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -1732,7 +1813,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-06T04:33:26.712Z"
+      "extractedAt": "2026-12-06T05:03:48.780Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -1747,7 +1828,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-06T04:30:37.037Z"
+      "extractedAt": "2026-12-06T04:59:14.405Z"
     },
     "swara-baby-products": {
       "source": {
@@ -2076,7 +2157,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-06T04:30:31.399Z"
+      "extractedAt": "2026-12-06T04:59:07.003Z"
     },
     "vishwas-refoils-consumer": {
       "source": {
@@ -2322,7 +2403,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-06T04:31:42.766Z",
+      "extractedAt": "2026-12-06T05:01:32.632Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -2332,5 +2413,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-06T04:33:26.713Z"
+  "generatedAt": "2026-12-06T05:03:48.781Z"
 }
