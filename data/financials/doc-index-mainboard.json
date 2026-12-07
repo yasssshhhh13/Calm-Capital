@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T07:15:08.527Z",
+  "generatedAt": "2026-12-07T07:48:36.301Z",
   "since": "2023-10-31",
   "items": {
     "encube-ethicals": {
@@ -203,20 +203,20 @@
       "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1759985997171.pdf",
       "abridgedPdfUrl": null,
       "filedDate": "2025-10-09",
-      "nameVerified": false,
-      "note": "PDF fetch failed: terminated"
-    },
-    "oravel-stays-udrhp-i": {
-      "docType": "UDRHP",
-      "title": "ORAVEL STAYS LIMITED UDRHP-I",
-      "pageUrl": "https://www.sebi.gov.in/filings/public-issues/jun-2026/oravel-stays-limited-udrhp-i_102455.html",
-      "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/jun-2026/ORAVEL%20STAYS%20LIMITED%20-%20Abridged_p.pdf",
-      "abridged": true,
-      "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/jun-2026/1782797745198.pdf",
-      "abridgedPdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/jun-2026/ORAVEL%20STAYS%20LIMITED%20-%20Abridged_p.pdf",
-      "filedDate": "2026-06-30",
       "nameVerified": true,
       "note": ""
+    },
+    "oravel-stays-udrhp-i": {
+      "docType": "RHP",
+      "title": "Oravel Stays Limited - RHP",
+      "pageUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/oravel-stays-limited-rhp_106105.html",
+      "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Oravel%20Stays%20Limited%20-%20Abridged%20Prospectus_p.pdf",
+      "abridged": true,
+      "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/1796628228140.PDF",
+      "abridgedPdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Oravel%20Stays%20Limited%20-%20Abridged%20Prospectus_p.pdf",
+      "filedDate": "2026-12-06",
+      "nameVerified": true,
+      "note": "other candidates: UDRHP 2026-06-30"
     },
     "atomberg-technologies": {
       "docType": "RHP",
