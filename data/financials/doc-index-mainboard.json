@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T11:19:25.924Z",
+  "generatedAt": "2026-12-07T11:47:08.118Z",
   "since": "2023-10-31",
   "items": {
     "encube-ethicals": {
@@ -131,8 +131,8 @@
       "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/nov-2025/1764232197013.pdf",
       "abridgedPdfUrl": null,
       "filedDate": "2025-11-27",
-      "nameVerified": false,
-      "note": "PDF fetch failed: terminated"
+      "nameVerified": true,
+      "note": ""
     },
     "mehta-hitech": {
       "docType": "RHP",
@@ -172,11 +172,11 @@
     },
     "veritas-finance": {
       "docType": "DRHP",
-      "title": "Veritas Finance Limited - DRHP",
-      "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-drhp_103304.html",
+      "title": "Veritas Finance Limited - RHP",
+      "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-rhp_103304.html",
       "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/aug-2026/Veritas%20Finance%20Limited%20-%20AP_p.pdf",
       "abridged": true,
-      "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/aug-2026/1785756069624.pdf",
+      "mainPdfUrl": null,
       "abridgedPdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/aug-2026/Veritas%20Finance%20Limited%20-%20AP_p.pdf",
       "filedDate": "2026-08-03",
       "nameVerified": true,
