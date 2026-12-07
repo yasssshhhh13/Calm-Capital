@@ -2,17 +2,29 @@
   "items": {
     "a-j-packaging": {
       "source": {
-        "docType": "DRHP",
-        "title": "A J Packaging DRHP",
-        "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_30032026183242_DRHP_AJPackagingLtd_300326.pdf",
+        "docType": "Prospectus",
+        "title": "A J Packaging Final Prospectus",
+        "pdfUrl": "https://ajpack.net/wp-content/uploads/2026/12/Prospectus_041226.pdf",
         "pageUrl": "https://www.investorgain.com/ipo/a-j-packaging-ipo/2247/",
-        "filedDate": "2026-03-30",
+        "filedDate": "2026-12-04",
         "exchange": "NSE Emerge"
       },
       "unit": "₹ Cr",
       "unitRaw": "lakhs",
       "heading": "SUMMARY OF FINANCIAL INFORMATION",
       "periods": [
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "Jun 2026",
+          "fy": "FY2027",
+          "months": 3,
+          "stub": true
+        },
         {
           "label": "FY2025",
           "fy": "FY2025",
@@ -24,55 +36,36 @@
           "fy": "FY2024",
           "months": 12,
           "stub": false
-        },
-        {
-          "label": "FY2023",
-          "fy": "FY2023",
-          "months": 12,
-          "stub": false
-        },
-        {
-          "label": "Sep 2025",
-          "fy": "FY2026",
-          "months": 6,
-          "stub": true
         }
       ],
       "values": {
         "revenueOps": [
-          113.25,
-          193.45,
-          210.02,
-          182.59
+          78.86,
+          223.03,
+          193.46,
+          210.03
         ],
         "totalIncome": [
-          113.47,
+          79.24,
+          223.69,
           193.94,
-          210.4,
-          183.03
+          210.4
         ],
         "pat": [
-          3.58,
+          3.49,
+          7.91,
           5.12,
-          3.78,
-          2.38
-        ],
-        "epsBasic": [
-          4.62,
-          6.96,
-          5.22,
-          3.28
+          3.78
         ]
       },
       "labels": {
         "revenueOps": "Revenue from Operations",
         "totalIncome": "Total Income",
-        "pat": "Net Profit after taxes",
-        "epsBasic": "Earnings per share (face value of 10/- each): Basic and Diluted EPS (in ) (Post Bonus Issue)"
+        "pat": "Net Profit after taxes"
       },
       "latestFullYear": 0,
       "nameVerified": true,
-      "extractedAt": "2026-12-01T14:16:30.009Z",
+      "extractedAt": "2026-12-07T06:17:10.103Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -92,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-07T05:48:53.042Z"
+      "extractedAt": "2026-12-07T06:15:13.323Z"
     },
     "airpro-technology": {
       "source": {
@@ -308,7 +301,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-07T05:49:31.718Z"
+      "extractedAt": "2026-12-07T06:16:01.428Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -1726,7 +1719,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-07T05:47:41.739Z"
+      "extractedAt": "2026-12-07T06:13:35.626Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -1957,7 +1950,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-07T05:49:59.946Z"
+      "extractedAt": "2026-12-07T06:16:39.057Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -1972,7 +1965,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-07T05:47:35.364Z"
+      "extractedAt": "2026-12-07T06:13:27.925Z"
     },
     "swara-baby-products": {
       "source": {
@@ -2301,7 +2294,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-07T05:47:28.890Z"
+      "extractedAt": "2026-12-07T06:13:21.514Z"
     },
     "vishwas-refoils-consumer": {
       "source": {
@@ -2547,7 +2540,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-07T05:48:16.825Z",
+      "extractedAt": "2026-12-07T06:14:23.690Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -2557,5 +2550,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-07T05:49:59.947Z"
+  "generatedAt": "2026-12-07T06:17:10.103Z"
 }
