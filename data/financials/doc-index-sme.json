@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T05:13:42.408Z",
+  "generatedAt": "2026-12-07T05:47:23.290Z",
   "items": {
     "q-t-foods": {
       "docType": "Prospectus",
@@ -413,13 +413,17 @@
       "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_30032026183242_DRHP_AJPackagingLtd_300326.pdf",
       "filedDate": "2026-03-30",
       "nameVerified": true,
-      "note": "final RHP only available as zip (finalDocZip) - it has newer financials than this DRHP",
+      "note": "Prospectus pdf download failed (fetch failed): https://ajpack.net/wp-content/uploads/2026/12/Prospectus_041226.pdf; final RHP only available as zip (finalDocZip) - it has newer financials than this DRHP",
       "format": "pdf",
       "host": "nsearchives.nseindia.com",
       "source": "InvestorGain",
       "numPages": 367,
       "finalDocZip": "https://nsearchives.nseindia.com/content/ipo/RHP_AJPACK.zip",
       "alternates": [
+        {
+          "docType": "Prospectus",
+          "url": "https://ajpack.net/wp-content/uploads/2026/12/Prospectus_041226.pdf"
+        },
         {
           "docType": "DRHP",
           "url": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_30032026183242_DRHP_AJPackagingLtd_300326.pdf"
