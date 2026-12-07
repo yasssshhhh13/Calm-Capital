@@ -92,7 +92,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-07T03:12:46.658Z"
+      "extractedAt": "2026-12-07T03:42:31.128Z"
     },
     "airpro-technology": {
       "source": {
@@ -179,7 +179,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-07T03:13:34.668Z"
+      "extractedAt": "2026-12-07T03:43:08.281Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -1584,6 +1584,21 @@
       },
       "status": "verified"
     },
+    "oravel-stays-udrhp-i": {
+      "source": {
+        "docType": "UDRHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/jun-2026/ORAVEL%20STAYS%20LIMITED%20-%20Abridged_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/jun-2026/oravel-stays-limited-udrhp-i_102455.html"
+      },
+      "status": "needs-review",
+      "checks": {
+        "failed": [
+          "summary table not found"
+        ],
+        "warnings": []
+      },
+      "extractedAt": "2026-12-07T03:41:21.582Z"
+    },
     "shree-balajee-tapes-packaging": {
       "source": {
         "docType": "Prospectus",
@@ -1813,7 +1828,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-07T03:14:11.904Z"
+      "extractedAt": "2026-12-07T03:43:34.501Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -1828,7 +1843,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-07T03:11:09.269Z"
+      "extractedAt": "2026-12-07T03:41:15.621Z"
     },
     "swara-baby-products": {
       "source": {
@@ -2148,7 +2163,7 @@
       "source": {
         "docType": "DRHP",
         "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/aug-2026/Veritas%20Finance%20Limited%20-%20AP_p.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-rhp_103304.html"
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-drhp_103304.html"
       },
       "status": "needs-review",
       "checks": {
@@ -2157,7 +2172,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-07T03:11:02.019Z"
+      "extractedAt": "2026-12-07T03:41:10.213Z"
     },
     "vishwas-refoils-consumer": {
       "source": {
@@ -2403,7 +2418,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-07T03:11:56.286Z",
+      "extractedAt": "2026-12-07T03:41:55.797Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -2413,5 +2428,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-07T03:14:11.904Z"
+  "generatedAt": "2026-12-07T03:43:34.502Z"
 }
