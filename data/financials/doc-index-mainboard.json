@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T10:45:39.352Z",
+  "generatedAt": "2026-12-07T11:19:25.924Z",
   "since": "2023-10-31",
   "items": {
     "encube-ethicals": {
@@ -131,8 +131,8 @@
       "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/nov-2025/1764232197013.pdf",
       "abridgedPdfUrl": null,
       "filedDate": "2025-11-27",
-      "nameVerified": true,
-      "note": ""
+      "nameVerified": false,
+      "note": "PDF fetch failed: terminated"
     },
     "mehta-hitech": {
       "docType": "RHP",
