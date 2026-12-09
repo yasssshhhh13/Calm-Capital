@@ -1,9 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback, Component, useDeferredValue, useTransition } from "react";
 import {
-  BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, Cell, PieChart, Pie, LabelList,
-} from "recharts";
-import {
   TrendingUp, TrendingDown, Minus, Send, X, MessageCircle, FileText,
   Calendar, Building2, ChevronRight, Sparkles, Search, Bell, RefreshCw,
   Sun, Moon, Menu, Bookmark, BookmarkCheck, Calculator as CalcIcon,
@@ -401,10 +397,11 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
       .filter(({ ipo, score, finalReady, computedStatus, searchKey }) => {
         if (marketFilter !== "All" && ipo.type !== marketFilter) return false;
         if (statusFilter !== "All" && computedStatus !== statusFilter) return false;
-        if (tierFilter === "Strong" && score < 80) return false;
-        if (tierFilter === "Moderate" && (score < 50 || score >= 80)) return false;
-        if (tierFilter === "Risk" && score >= 50) return false;
-        if (tierFilter === "Provisional" && finalReady) return false;
+        // Same buckets as the rating tiles and the label on each card
+        if (tierFilter !== "All") {
+          const tier = !finalReady ? "Provisional" : score >= 80 ? "Strong" : score >= 50 ? "Moderate" : "Risk";
+          if (tier !== tierFilter) return false;
+        }
         if (q) return searchKey.includes(q);
         return true;
       })
@@ -461,130 +458,172 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
       });
   }, [allScored, marketFilter, statusFilter, tierFilter, deferredSearchTerm]);
 
+  // Rating of one scored IPO, matching the label on its card.
+  const tierOf = (r) => (!r.finalReady ? "Provisional" : r.score >= 80 ? "Strong" : r.score >= 50 ? "Moderate" : "Risk");
+  // Everything matching market/status/search (not the rating filter) — drives the summary.
+  const pool = useMemo(() => {
+    const q = deferredSearchTerm.trim().toLowerCase();
+    return allScored.filter((r) =>
+      (marketFilter === "All" || r.ipo.type === marketFilter) &&
+      (statusFilter === "All" || r.computedStatus === statusFilter) &&
+      (!q || r.searchKey.includes(q)));
+  }, [allScored, marketFilter, statusFilter, deferredSearchTerm]);
+  const tierCounts = useMemo(() => {
+    const c = { Strong: 0, Moderate: 0, Risk: 0, Provisional: 0 };
+    pool.forEach((r) => { c[tierOf(r)]++; });
+    return c;
+  }, [pool]); // eslint-disable-line react-hooks/exhaustive-deps
+  const avgScore = pool.length ? Math.round(pool.reduce((s, r) => s + r.score, 0) / pool.length) : 0;
+  const passes = {
+    demand: pool.filter((r) => r.breakdown.gmpPassed).length,
+    fin: pool.filter((r) => r.breakdown.finPassed).length,
+    qib: pool.filter((r) => r.breakdown.qibPassed).length,
+  };
+  const TIERS = [
+    { id: "Strong", label: "Strong", hint: "80 and above", icon: Award, tile: "bg-up/10 text-up", bar: "bg-up", ring: "ring-up/40" },
+    { id: "Moderate", label: "Moderate", hint: "50 to 79", icon: Activity, tile: "bg-warn/10 text-warn", bar: "bg-warn", ring: "ring-warn/40" },
+    { id: "Risk", label: "High risk", hint: "Below 50", icon: AlertTriangle, tile: "bg-down/10 text-down", bar: "bg-down", ring: "ring-down/40" },
+    { id: "Provisional", label: "Provisional", hint: "QIB pending", icon: Clock, tile: "bg-brand/10 text-brand", bar: "bg-brand", ring: "ring-brand/40" },
+  ];
+  const avgTone = scoreTone(avgScore, true);
+
   return (
-    <div className="rounded-2xl border p-5 md:p-7 space-y-6 bg-panel border-line">
-      {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-6">
-        <div className="space-y-1.5">
-          <h2 className="font-display text-xl md:text-2xl font-semibold text-ink tracking-tight flex items-center gap-2">
-            CalmCapital Score
-          </h2>
-          <p className="text-sm text-muted max-w-2xl leading-relaxed">
-            Every IPO is rated out of 100 on three equally weighted tests. Ratings stay provisional until QIB bids are in, on the last offer day by 3:00 PM IST.
-          </p>
-        </div>
+    <div className="space-y-5">
+      {/* ── Premium header ── */}
+      <div className="relative overflow-hidden rounded-2xl border border-line bg-panel p-5 sm:p-7">
+        <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-24 w-[26rem] h-[26rem] rounded-full" style={{ background: "radial-gradient(closest-side, rgb(var(--cc-brand) / 0.14), transparent)" }} />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 left-10 w-80 h-80 rounded-full" style={{ background: "radial-gradient(closest-side, rgb(139 92 246 / 0.10), transparent)" }} />
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px" style={{ background: "linear-gradient(90deg, transparent, rgb(var(--cc-brand) / 0.6), rgb(139 92 246 / 0.5), transparent)" }} />
 
-        <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
-          <span className="text-xs font-medium text-muted px-3 py-1.5 rounded-lg bg-panel-2 border border-line">
-            <span className="font-mono font-semibold text-ink">{scoredIpos.length}</span> rated IPOs
-          </span>
-        </div>
-      </div>
-
-      {/* The three tests */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-px rounded-xl bg-line border border-line overflow-hidden">
-        {[
-          { n: 1, icon: TrendingUp, title: "Market demand ≥ 20%", body: "Market demand at least 20% above the top of the price band." },
-          { n: 2, icon: BarChart3, title: "Financials & valuation", body: "Profitable, with ROE ≥ 12% or margin ≥ 8%, and P/E ≤ 45x." },
-          { n: 3, icon: Building2, title: "QIB demand ≥ 50x", body: "Qualified institutions bid at least 50x. Final by 3:00 PM IST, last offer day." },
-        ].map((t) => (
-          <div key={t.n} className="bg-panel p-4 flex gap-3">
-            <span className="w-6 h-6 rounded-md bg-brand/10 text-brand text-xs font-semibold flex items-center justify-center shrink-0">{t.n}</span>
+        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="flex items-start gap-4 min-w-0">
+            <span className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 text-white bg-gradient-to-br from-brand to-violet-500 shadow-[0_8px_20px_rgb(var(--cc-brand)/0.35)]">
+              <ShieldCheck size={22} strokeWidth={2.1} />
+            </span>
             <div className="min-w-0">
-              <p className="text-sm font-medium text-ink flex items-center gap-1.5">
-                {t.title}
-                <span className="text-[11px] font-normal text-subtle">· 33.3%</span>
+              <h2 className="font-display text-2xl md:text-[28px] font-semibold text-ink tracking-tight">CalmCapital Score</h2>
+              <p className="text-sm text-muted max-w-xl leading-relaxed mt-1">
+                Every IPO rated out of 100 on three equally weighted tests. Ratings stay provisional until QIB bids are in — last offer day, 3:00 PM IST.
               </p>
-              <p className="text-xs text-muted mt-0.5 leading-relaxed">{t.body}</p>
             </div>
           </div>
-        ))}
-      </div>
 
-      {/* Filter Controls Bar - Vibrant Color Coding */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Market selector */}
-          <div className="inline-flex p-1 rounded-xl bg-panel-2 border border-line">
-            {["All", "Mainboard", "SME"].map(m => (
-              <button
-                key={m}
-                onClick={() => setMarketFilter(m)}
-                className={`px-3.5 py-1 text-xs font-medium rounded-lg transition-colors border-0 cursor-pointer ${
-                  marketFilter === m
-                    ? "bg-panel text-ink shadow-card ring-1 ring-line"
-                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                }`}
-              >
-                {m}
-              </button>
+          <div className="flex items-center gap-4 shrink-0 w-full sm:w-auto self-start lg:self-auto rounded-2xl bg-panel-2/70 ring-1 ring-line px-4 py-3">
+            <ScoreRing score={avgScore} tone={avgTone} size={68} />
+            <div>
+              <p className="text-[11px] text-muted">Average score</p>
+              <p className="font-display text-xl font-semibold text-ink tabular-nums leading-tight">{avgScore}<span className="text-sm text-subtle font-normal"> / 100</span></p>
+              <p className="text-[11px] text-subtle mt-0.5"><span className="font-semibold text-ink tabular-nums">{pool.length}</span> rated IPOs</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Rating mix: tiles double as filters */}
+        <div className="relative mt-6">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-xs font-medium text-muted">Rating mix</p>
+            {tierFilter !== "All" && (
+              <button type="button" onClick={() => setTierFilter("All")} className="text-xs font-medium text-brand hover:underline cursor-pointer">Show all ratings</button>
+            )}
+          </div>
+          <div className="flex h-2 rounded-full overflow-hidden bg-line mb-3">
+            {TIERS.map((t) => (
+              <div key={t.id} className={`${t.bar} transition-all duration-500`} style={{ width: pool.length ? `${(tierCounts[t.id] / pool.length) * 100}%` : 0 }} />
             ))}
           </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {TIERS.map((t) => {
+              const active = tierFilter === t.id;
+              const Icon = t.icon;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTierFilter(active ? "All" : t.id)}
+                  aria-pressed={active}
+                  className={`text-left rounded-xl p-3.5 flex items-center gap-3 transition-all cursor-pointer ring-1 ${
+                    active ? `bg-panel shadow-card ${t.ring} ring-2` : "bg-panel-2/60 ring-line hover:bg-panel hover:shadow-card"
+                  } ${tierFilter !== "All" && !active ? "opacity-60" : ""}`}
+                >
+                  <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${t.tile}`}><Icon size={18} strokeWidth={2.1} /></span>
+                  <span className="min-w-0">
+                    <span className="block text-[11px] text-muted truncate">{t.label}</span>
+                    <span className="block font-display text-xl font-semibold text-ink tabular-nums leading-tight">{tierCounts[t.id]}</span>
+                    <span className="block text-[10px] text-subtle truncate">{t.hint}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
 
-          {/* Status selector */}
+      {/* ── How the score works (live pass rates) ── */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {[
+          { key: "demand", icon: TrendingUp, grad: "from-emerald-500 to-teal-500", glow: "16 185 129", title: "Market demand ≥ 20%", body: "Demand at least 20% above the top of the price band." },
+          { key: "fin", icon: BarChart3, grad: "from-sky-500 to-brand", glow: "28 155 218", title: "Financials & valuation", body: "Profitable, ROE ≥ 12% or margin ≥ 8%, and P/E ≤ 45x." },
+          { key: "qib", icon: Building2, grad: "from-violet-500 to-fuchsia-500", glow: "139 92 246", title: "QIB demand ≥ 50x", body: "Institutions bid 50x or more. Final by 3:00 PM IST, last day." },
+        ].map((t, i) => {
+          const Icon = t.icon;
+          const pct = pool.length ? Math.round((passes[t.key] / pool.length) * 100) : 0;
+          return (
+            <div key={t.key} className="relative overflow-hidden rounded-2xl border border-line bg-panel p-4 sm:p-5">
+              <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-12 w-44 h-44 rounded-full" style={{ background: `radial-gradient(closest-side, rgb(${t.glow} / ${dark ? 0.16 : 0.10}), transparent)` }} />
+              <div className="relative flex items-start justify-between gap-3">
+                <span className={`w-10 h-10 rounded-xl flex items-center justify-center text-white bg-gradient-to-br ${t.grad}`} style={{ boxShadow: `0 6px 16px rgb(${t.glow} / 0.30)` }}><Icon size={18} strokeWidth={2.1} /></span>
+                <span className="text-[11px] font-medium text-muted px-2 py-0.5 rounded-full ring-1 ring-line">Test {i + 1} · 33.3%</span>
+              </div>
+              <p className="relative text-sm font-semibold text-ink mt-3">{t.title}</p>
+              <p className="relative text-xs text-muted mt-1 leading-relaxed">{t.body}</p>
+              <div className="relative mt-3">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-muted">Passing now</span>
+                  <span className="font-semibold text-ink tabular-nums">{passes[t.key]} of {pool.length}</span>
+                </div>
+                <div className="mt-1.5 h-1.5 rounded-full bg-line overflow-hidden">
+                  <div className={`h-full rounded-full bg-gradient-to-r ${t.grad} transition-all duration-700`} style={{ width: `${Math.max(pct, pool.length ? 3 : 0)}%` }} />
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* ── Filters ── */}
+      <div className="rounded-2xl border border-line bg-panel p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+          <div className="inline-flex p-1 rounded-xl bg-panel-2 border border-line">
+            {["All", "Mainboard", "SME"].map((m) => (
+              <button key={m} type="button" onClick={() => setMarketFilter(m)}
+                className={`px-3.5 py-1 text-xs font-medium rounded-lg transition-colors border-0 cursor-pointer ${marketFilter === m ? "bg-panel text-ink shadow-card ring-1 ring-line" : "text-muted hover:text-ink"}`}>{m}</button>
+            ))}
+          </div>
           <div className="inline-flex p-1 rounded-xl bg-panel-2 border border-line overflow-x-auto max-w-full whitespace-nowrap no-scrollbar">
             {[
               { id: "All", label: "All" },
               { id: "Open", label: "Open" },
               { id: "Closed", label: "Closed" },
               { id: "Upcoming", label: "Upcoming (≤7d)" },
-              { id: "Listed", label: "Listed (≤15d)" }
-            ].map(s => (
-              <button
-                key={s.id}
-                onClick={() => setStatusFilter(s.id)}
-                className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors border-0 cursor-pointer shrink-0 ${
-                  statusFilter === s.id
-                    ? "bg-panel text-ink shadow-card ring-1 ring-line"
-                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Tier filter - Scrollable on mobile to prevent right overflow */}
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-panel-2 border border-line overflow-x-auto max-w-full whitespace-nowrap no-scrollbar">
-            {[
-              { id: "All", label: "All Ratings", activeStyle: "bg-[#0B1F33] dark:bg-[#1C9BDA] text-white shadow-md" },
-              { id: "Strong", label: "Strong (80%+)", activeStyle: "bg-emerald-600 text-white shadow-md shadow-emerald-500/20" },
-              { id: "Moderate", label: "Moderate (50-79%)", activeStyle: "bg-amber-600 text-white shadow-md shadow-amber-500/20" },
-              { id: "Risk", label: "High Risk (<50%)", activeStyle: "bg-rose-600 text-white shadow-md shadow-rose-500/20" },
-              { id: "Provisional", label: "Provisional", activeStyle: "bg-sky-600 text-white shadow-md shadow-sky-500/20" },
-            ].map(t => (
-              <button
-                key={t.id}
-                onClick={() => setTierFilter(t.id)}
-                className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors border-0 cursor-pointer shrink-0 ${
-                  tierFilter === t.id
-                    ? t.activeStyle
-                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                }`}
-              >
-                {t.label}
-              </button>
+              { id: "Listed", label: "Listed (≤15d)" },
+            ].map((s) => (
+              <button key={s.id} type="button" onClick={() => setStatusFilter(s.id)}
+                className={`px-3 py-1 text-xs font-medium rounded-lg transition-colors border-0 cursor-pointer shrink-0 ${statusFilter === s.id ? "bg-panel text-ink shadow-card ring-1 ring-line" : "text-muted hover:text-ink"}`}>{s.label}</button>
             ))}
           </div>
         </div>
-
-        {/* Search input */}
-        <div className="relative w-full sm:w-64">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#1c9bda]" />
+        <div className="relative w-full lg:w-72">
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-subtle" />
           <input
             type="text"
             placeholder="Search company or sector"
             value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-8 py-2 rounded-xl text-xs bg-panel border border-line text-ink placeholder:text-subtle focus:outline-none focus:border-brand"
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-9 pr-8 py-2 rounded-xl text-xs bg-panel-2 border border-line text-ink placeholder:text-subtle focus:outline-none focus:border-brand"
           />
           {searchTerm && (
-            <button
-              type="button"
-              onClick={() => setSearchTerm("")}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer border-0 bg-transparent flex items-center justify-center"
-              title="Clear"
-            >
+            <button type="button" onClick={() => setSearchTerm("")} title="Clear"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-subtle hover:text-ink cursor-pointer border-0 bg-transparent flex items-center justify-center">
               <X size={12} />
             </button>
           )}
@@ -3216,63 +3255,7 @@ const IPODetail = React.memo(function IPODetail({ ipo, onClose, watchlist, dark,
    Reusable donut chart for SEBI share allocation reservations.
    Accepts quotaReservations: [{short, desc, pct, value, color}]
 ===================================================================== */
-const AllocationDonut = React.memo(function AllocationDonut({ data }) {
-  const [activeIdx, setActiveIdx] = useState(null);
-
-  return (
-    <div className="relative shrink-0" style={{ width: 160, height: 160 }}>
-      <PieChart width={160} height={160}>
-        <Pie
-          data={data}
-          cx={75}
-          cy={75}
-          innerRadius={48}
-          outerRadius={70}
-          paddingAngle={2}
-          dataKey="value"
-          onMouseEnter={(_, idx) => setActiveIdx(idx)}
-          onMouseLeave={() => setActiveIdx(null)}
-          strokeWidth={0}
-          isAnimationActive={true}
-          animationDuration={700}
-          animationEasing="ease-out"
-        >
-          {data.map((entry, idx) => (
-            <Cell
-              key={entry.short}
-              fill={entry.color}
-              opacity={activeIdx === null || activeIdx === idx ? 1 : 0.3}
-              stroke="none"
-              style={{ cursor: "pointer", transition: "opacity 0.2s ease" }}
-            />
-          ))}
-        </Pie>
-        <Tooltip
-          content={({ active, payload }) => {
-            if (!active || !payload?.length) return null;
-            const q = payload[0].payload;
-            return (
-              <div className="bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-700 rounded-xl px-3 py-2 shadow-xl text-xs">
-                <p className="font-bold text-slate-800 dark:text-white leading-snug">{q.desc}</p>
-                <p className="font-mono font-black mt-0.5" style={{ color: q.color }}>{q.pct}</p>
-              </div>
-            );
-          }}
-        />
-      </PieChart>
-      {/* Centre label */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-        <span className="text-[11px] font-semibold leading-tight text-center" style={{ color: activeIdx !== null ? data[activeIdx]?.color : undefined }} >
-          {activeIdx !== null ? (
-            <>{data[activeIdx]?.pct}<br/>{data[activeIdx]?.short}</>
-          ) : (
-            <>IPO<br/>Quota</>
-          )}
-        </span>
-      </div>
-    </div>
-  );
-});
+const AllocationDonut = React.lazy(() => import("./components/charts/AllocationDonut.jsx"));
 
 /* =====================================================================
    IPO FULL-PAGE RESEARCH VIEW
@@ -3971,7 +3954,9 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
 
             {/* Donut Chart */}
-            <AllocationDonut data={quotaReservations} />
+            <React.Suspense fallback={<div className="shrink-0 w-[160px] h-[160px] rounded-full border-[22px] border-line" aria-hidden="true" />}>
+              <AllocationDonut data={quotaReservations} />
+            </React.Suspense>
 
             {/* Legend */}
             <div className="flex-1 space-y-3 w-full">
@@ -8747,7 +8732,7 @@ export default function App() {
 
                         {/* Crisp Distinct Market Video Display (Auto-pauses offscreen) */}
                         <AutoPauseVideo
-                          preload="auto"
+                          preload="none"
                           poster="/videos/hero-market-poster.jpg"
                           className="w-full h-44 object-cover"
                           src="/videos/hero-market.mp4"

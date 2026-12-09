@@ -40,10 +40,35 @@ export function initAnalytics() {
     anonymize_ip: true,
   });
 
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`;
-  document.head.appendChild(script);
+  // Load the (heavy, ~0.5 s of main-thread on phones) GA script only after the
+  // page has loaded and is idle. Events sent before then wait in dataLayer, so
+  // nothing is lost — the site just becomes interactive sooner.
+  const inject = () => {
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`;
+    document.head.appendChild(script);
+  };
+  // Wait for a quiet moment (no scrolling/touching for 2.5 s) so the script's
+  // parse/compile never lands in the middle of a scroll and causes jank.
+  const QUIET_MS = 2500;
+  let timer = 0;
+  const events = ["scroll", "wheel", "touchmove", "pointerdown", "keydown"];
+  const done = () => {
+    events.forEach((e) => window.removeEventListener(e, bump, true));
+    if (window.requestIdleCallback) window.requestIdleCallback(inject, { timeout: 2000 });
+    else inject();
+  };
+  function bump() {
+    clearTimeout(timer);
+    timer = setTimeout(done, QUIET_MS);
+  }
+  const start = () => {
+    events.forEach((e) => window.addEventListener(e, bump, { capture: true, passive: true }));
+    bump();
+  };
+  if (document.readyState === "complete") start();
+  else window.addEventListener("load", start, { once: true });
 }
 
 export function trackPageView(path, title) {

@@ -72,10 +72,18 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ["react", "react-dom"],
-          recharts: ["recharts"],
-          icons: ["lucide-react"]
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return undefined;
+          if (id.includes("lucide-react")) return "icons";
+          // React must live in its own chunk; otherwise Rollup folds it into the
+          // charts chunk (a dependency of recharts) and every page loads the charts.
+          if (/node_modules[/](react|react-dom|scheduler)[/]/.test(id)) return "react";
+          // Charts + their drawing deps in their own chunk, loaded only by the pages
+          // that draw charts (journal analytics, IPO allocation donut). Small shared
+          // helpers (react-is, clsx, lodash) are deliberately NOT pulled in here, or
+          // the main bundle would have to import this whole chunk at startup.
+          if (/node_modules[\/](recharts|recharts-scale|react-smooth|victory-vendor|d3-[a-z-]+|internmap|decimal.js-light|eventemitter3|fast-equals|tiny-invariant)[\/]/.test(id)) return "charts";
+          return undefined;
         }
       }
     },

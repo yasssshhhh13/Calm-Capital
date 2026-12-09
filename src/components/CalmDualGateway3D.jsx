@@ -165,7 +165,7 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
 
               {/* CRYSTAL-CLEAR HD EQUITY IPO VIDEO (Auto-pauses offscreen) */}
               <AutoPauseVideo
-                preload="auto"
+                preload="none"
                 poster="/videos/ipo-market-poster.jpg"
                 className="w-full h-full object-cover pt-6"
                 src="/videos/ipo-market.mp4"
@@ -257,7 +257,7 @@ export default function CalmDualGateway3D({ onSelectSection, activeSection = "ip
 
               {/* CRYSTAL-CLEAR HD FOREX TERMINALS VIDEO (Auto-pauses offscreen) */}
               <AutoPauseVideo
-                preload="auto"
+                preload="none"
                 poster="/videos/forex-market-poster.jpg"
                 className="w-full h-full object-cover pt-6"
                 src="/videos/forex-market.mp4"
