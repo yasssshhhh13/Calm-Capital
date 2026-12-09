@@ -2770,6 +2770,7 @@ const IPOCard = React.memo(function IPOCard({ ipo, onOpen, watchlist, dark }) {
               </div>
             </div>
           ) : (
+            <>
             <div className="flex items-end justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[11px] text-muted flex items-center gap-2"><span className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${gmpUp ? "bg-up/10 text-up" : "bg-down/10 text-down"}`}>{gmpUp ? <TrendingUp size={13} strokeWidth={2.2} /> : <TrendingDown size={13} strokeWidth={2.2} />}</span>Market demand</p>
@@ -2785,6 +2786,23 @@ const IPOCard = React.memo(function IPOCard({ ipo, onOpen, watchlist, dark }) {
               </div>
               <DemandSparkline points={ipo.gmpHistory} up={gmpUp} />
             </div>
+
+            {/* Est. profit (or loss) for one lot at today's market demand */}
+            {hasGmp && gmpVal !== 0 && ipo.lot > 0 && (
+              <div className={`mt-3 flex items-center justify-between gap-3 rounded-lg px-3 py-2 ring-1 ${gmpUp ? "bg-up/[0.07] ring-up/20" : "bg-down/[0.07] ring-down/20"}`}>
+                <span className="flex items-center gap-2 min-w-0">
+                  <span className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${gmpUp ? "bg-up/15 text-up" : "bg-down/15 text-down"}`}>
+                    <CircleDollarSign size={13} strokeWidth={2.2} />
+                  </span>
+                  <span className="text-xs font-medium text-ink whitespace-nowrap">{gmpUp ? "Est. profit" : "Est. loss"} / lot</span>
+                  <span className="text-[11px] text-subtle truncate">{ipo.lot.toLocaleString("en-IN")} shares</span>
+                </span>
+                <span className={`font-display text-base font-semibold tabular-nums whitespace-nowrap ${gmpUp ? "text-up" : "text-down"}`}>
+                  {sign(gmpVal)}{rupee(Math.abs(gmpVal * ipo.lot))}
+                </span>
+              </div>
+            )}
+            </>
           )}
 
           {/* Live context: subscription meter or countdown */}
