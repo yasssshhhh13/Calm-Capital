@@ -41,7 +41,15 @@ jobs:
         run: |
           set -e
           runs=$(gh run list --repo "$REPO" --workflow update-ipo-data.yml --limit 30 --json databaseId,status,createdAt,conclusion)
-          active=$(echo "$runs" | jq --argjson me "$SELF_ID" '[.[] | select(.databaseId != $me) | select(.status != "completed")] | length')
+          # A run can get stuck "queued" forever on GitHub's side (seen 2026-12-07:
+          # it silently blocked every refresh for 1.5 days). The job times out at
+          # 50 min, so anything unfinished and older than 70 min is dead: cancel
+          # it and don't let it count as "active".
+          cutoff=$(date -u -d '70 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+          for id in $(echo "$runs" | jq -r --argjson me "$SELF_ID" --arg c "$cutoff" '.[] | select(.databaseId != $me) | select(.status != "completed") | select(.createdAt < $c) | .databaseId'); do
+            echo "Cancelling stale run $id"; gh run cancel "$id" --repo "$REPO" || true
+          done
+          active=$(echo "$runs" | jq --argjson me "$SELF_ID" --arg c "$cutoff" '[.[] | select(.databaseId != $me) | select(.status != "completed") | select(.createdAt >= $c)] | length')
           # Minutes since the most recent OTHER run that did real work (not skipped/cancelled).
           last=$(echo "$runs" | jq -r --argjson me "$SELF_ID" '[.[] | select(.databaseId != $me) | select(.conclusion == "success" or .conclusion == "failure")] | first | .createdAt // empty')
           age=999
@@ -162,8 +170,10 @@ jobs:
           wait=$(( RUN_START + 1800 - $(date +%s) ))
           if [ "$wait" -gt 1500 ]; then wait=1500; fi
           if [ "$wait" -gt 0 ]; then echo "Waiting ${wait}s"; sleep "$wait"; fi
-          others=$(gh run list --repo "$REPO" --workflow update-ipo-data.yml --limit 20 --json databaseId,status \
-            --jq "[.[] | select(.databaseId != $SELF_ID) | select(.status != \"completed\")] | length")
+          # Ignore runs stuck for >70 min (see guard) so a dead run can't break the chain.
+          cutoff=$(date -u -d '70 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+          others=$(gh run list --repo "$REPO" --workflow update-ipo-data.yml --limit 20 --json databaseId,status,createdAt \
+            | jq --argjson me "$SELF_ID" --arg c "$cutoff" '[.[] | select(.databaseId != $me) | select(.status != "completed") | select(.createdAt >= $c)] | length')
           if [ "${others:-0}" -gt 0 ]; then
             echo "Another run is already queued or running - not queuing a duplicate."
           else
