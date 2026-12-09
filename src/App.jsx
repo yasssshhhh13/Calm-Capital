@@ -6,7 +6,7 @@ import {
   LayoutGrid, Activity, PieChart as PieIcon, BarChart3, Landmark,
   ExternalLink, Clock, ArrowUpRight, ArrowDownRight, ArrowLeft, ArrowRight,
   Home, CircleDollarSign, ChevronsLeft, PlusCircle, Award, CheckCircle, Inbox,
-  ShieldCheck, AlertTriangle, HelpCircle, ArrowLeftRight, GitCompare,
+  ShieldCheck, AlertTriangle, HelpCircle, ChevronDown, ArrowLeftRight, GitCompare,
   Copy, Check, Users, CreditCard, Eye, EyeOff, Trash2, Edit2, Loader2,
   LogIn, LogOut, UserCheck, Globe, BookOpen,
   Tag, Wallet, Layers, CalendarCheck, Lock, Rocket
@@ -22,6 +22,7 @@ import {
   similarIpos,
   displayIpoName,
   isIpoVisible,
+  ALLOTMENT_FAQS,
 } from "./seo.js";
 import DocFinancials from "./components/ipo/DocFinancials.jsx";
 
@@ -6450,10 +6451,10 @@ const AllotmentTab = React.memo(function AllotmentTab({ query, onOpen, watchlist
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-slate-800 dark:text-white tracking-tight">
-            IPO Allotment Status
+            IPO Allotment Status — check all your PANs at once
           </h1>
           <p className="text-xs text-slate-550 dark:text-slate-400 mt-1">
-            Check your IPO allotment directly via official registrar portals using PAN or Application details.
+            Save your family's PANs once and check every one in a single tap (MUFG Intime/Link Intime, KFin, Bigshare, Maashitla). Other registrars open on their official portal.
           </p>
         </div>
 
@@ -6602,6 +6603,25 @@ const AllotmentTab = React.memo(function AllotmentTab({ query, onOpen, watchlist
             <p className="text-xs text-slate-400 dark:text-slate-500 italic">No upcoming allotments scheduled.</p>
           </div>
         )}
+      </section>
+
+      {/* ── Allotment FAQ (same text as the FAQPage structured data) ── */}
+      <section className="space-y-3" aria-labelledby="allotment-faq">
+        <div className="flex items-center gap-2 pb-1.5 border-b border-line">
+          <HelpCircle size={15} className="text-brand" />
+          <h2 id="allotment-faq" className="text-sm font-bold text-slate-850 dark:text-white tracking-tight">IPO allotment — common questions</h2>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
+          {ALLOTMENT_FAQS.map((f) => (
+            <details key={f.question} className="group bg-panel border border-line rounded-2xl px-4 py-3 open:shadow-sm">
+              <summary className="cursor-pointer list-none flex items-start justify-between gap-3 text-sm font-semibold text-ink">
+                <span>{f.question}</span>
+                <ChevronDown size={16} className="shrink-0 mt-0.5 text-muted transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-2 text-xs leading-relaxed text-muted">{f.answer}</p>
+            </details>
+          ))}
+        </div>
       </section>
     </div>
   );

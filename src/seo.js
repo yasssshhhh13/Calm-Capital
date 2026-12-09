@@ -6,7 +6,7 @@
 const DEFAULT_SITE_NAME = "Calm Capital";
 const DEFAULT_OG_PATH = "/og-image.png";
 
-const HOME_TITLE = "Calm Capital — Indian IPO Intelligence & Institutional Forex Desk";
+const HOME_TITLE = "Calm Capital — IPO Market Demand, Allotment Status & Forex Desk";
 const HOME_DESCRIPTION =
   "Dual-market financial intelligence platform: Analyze Indian IPOs with live market demand, subscription odds, and allotment status, or trade global Forex with real-time macro calendars, position calculators, and cloud discipline journals.";
 
@@ -128,9 +128,9 @@ export const SECTION_META = {
     path: "/subscriptions",
   },
   allotment: {
-    title: "IPO Allotment Status | Registrar Links | Calm Capital",
+    title: "IPO Allotment Status – Check All PANs at Once | Calm Capital",
     description:
-      "Check IPO allotment status via official registrar portals, upcoming allotment dates and listing timelines on Calm Capital.",
+      "Check IPO allotment status for all your family's PANs in one click. Today's allotments, MUFG Intime (Link Intime), KFin, Bigshare & Maashitla results, refund and listing dates.",
     path: "/allotment",
   },
   financials: {
@@ -266,14 +266,101 @@ export function displayIpoName(ipo) {
     .trim();
 }
 
-export function buildIpoTitle(ipo) {
+// Registrars our multi-PAN checker (api/check-allotment.js) queries directly.
+const MULTI_PAN_REGISTRARS = /kfin|intime|bigshare|maashitla/i;
+
+export function supportsMultiPanCheck(ipo) {
+  return MULTI_PAN_REGISTRARS.test(String(ipo?.registrar || ""));
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function shortDate(value) {
+  const d = ymdOf(value);
+  if (!d) return "";
+  return `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
+}
+
+/**
+ * True from the day bidding closes until listing day — the days people
+ * search "<name> IPO allotment status". Pages then lead with allotment.
+ */
+export function isInAllotmentWindow(ipo, now = new Date()) {
+  if (!ipo) return false;
+  const close = ymdOf(ipo.close);
+  if (!close) return false;
+  const today = istTodayYmd(now);
+  const allot = ymdOf(ipo.allotment);
+  const end = ymdOf(ipo.listing) || ymdOf(ipo.listingDate) || (allot ? addDaysYmd(allot, 2) : addDaysYmd(close, 3));
+  return today >= close && today <= end;
+}
+
+export function buildIpoTitle(ipo, now = new Date()) {
   const name = displayIpoName(ipo);
+  if (isInAllotmentWindow(ipo, now)) {
+    const d = shortDate(ipo.allotment);
+    return `${name} IPO Allotment Status${d ? ` (${d})` : ""} – ${supportsMultiPanCheck(ipo) ? "Check All PANs" : "Registrar Link & Dates"} | Calm Capital`;
+  }
   return `${name} IPO Market Demand Today | Subscription | Allotment | Calm Capital`;
 }
 
-export function buildIpoDescription(ipo) {
+export function buildIpoDescription(ipo, now = new Date()) {
   const name = displayIpoName(ipo);
+  if (isInAllotmentWindow(ipo, now)) {
+    const parts = [];
+    if (ipo.allotment) parts.push(`allotment on ${shortDate(ipo.allotment)}`);
+    if (ipo.listing) parts.push(`listing on ${shortDate(ipo.listing)}`);
+    const when = parts.length ? ` – ${parts.join(", ")}` : "";
+    const how = supportsMultiPanCheck(ipo)
+      ? "Check allotment for all your family's PANs in one click"
+      : "Check allotment on the official registrar portal";
+    return `${name} IPO allotment status${when}. ${how}, plus Market Demand, subscription and refund details on Calm Capital.`;
+  }
   return `Check ${name} IPO Market Demand, subscription status, allotment chances, financials, review, DRHP, RHP, listing dates and more on Calm Capital.`;
+}
+
+/** Visible + structured-data FAQs for the /allotment page. Keep factual. */
+export const ALLOTMENT_FAQS = [
+  {
+    question: "How do I check IPO allotment status for multiple PANs at once?",
+    answer:
+      "Save your family's PANs once in Family PANs, then tap Multi-PAN on any IPO in the Allotment section. Calm Capital checks every saved PAN with the registrar in one go and shows Allotted / Not allotted for each.",
+  },
+  {
+    question: "Which registrars does the one-click multi-PAN check support?",
+    answer:
+      "MUFG Intime India (formerly Link Intime), KFin Technologies, Bigshare Services and Maashitla Securities. For IPOs handled by other registrars, Calm Capital links you to the official registrar portal.",
+  },
+  {
+    question: "When is IPO allotment status announced?",
+    answer:
+      "Under SEBI's T+3 timeline, the basis of allotment is finalised on the first working day after the issue closes (T+1), usually in the evening. Refunds/unblocking and share credit happen on T+2 and the shares list on T+3.",
+  },
+  {
+    question: "What happens if I don't get an allotment?",
+    answer:
+      "Nothing is deducted. The amount blocked by your UPI mandate or ASBA application is released by your bank, normally by T+2 (two working days after the issue closes).",
+  },
+  {
+    question: "Does checking allotment for many PANs increase my chances?",
+    answer:
+      "No. Checking does not affect allotment. In the retail category each PAN (with its own demat account) is a separate application in the lottery, but each PAN can apply only once per IPO.",
+  },
+];
+
+export function buildAllotmentAppSchema(siteUrl) {
+  const base = getSiteUrl(siteUrl);
+  return {
+    "@type": "WebApplication",
+    "@id": `${base}/allotment#checker`,
+    name: "Calm Capital Multi-PAN IPO Allotment Checker",
+    url: `${base}/allotment`,
+    applicationCategory: "FinanceApplication",
+    operatingSystem: "Any (web browser)",
+    description:
+      "Check IPO allotment status for all your family's PANs in one click across MUFG Intime (Link Intime), KFin, Bigshare and Maashitla.",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+    provider: { "@id": `${base}/#organization` },
+  };
 }
 
 export function buildSectionMeta(tabId, siteUrl) {
@@ -353,6 +440,13 @@ export function buildIpoFaqs(ipo) {
     });
   }
 
+  if (supportsMultiPanCheck(ipo)) {
+    faqs.push({
+      question: `How to check ${name} IPO allotment status?`,
+      answer: `${name} IPO allotment is handled by ${ipo.registrar}. On Calm Capital you can check it for all your family's PANs in one click from the Allotment section, or on the registrar's own website by PAN or application number.`,
+    });
+  }
+
   if (ipo.registrar && !/to be announced/i.test(ipo.registrar)) {
     faqs.push({
       question: `Who is the registrar for ${name} IPO?`,
@@ -378,7 +472,7 @@ export function buildIpoFaqs(ipo) {
     answer: `Calm Capital shows live subscription (when available), allotment odds, financials, DRHP/RHP links and key dates for ${name} IPO in one interface.`,
   });
 
-  return faqs.slice(0, 6);
+  return faqs.slice(0, 7);
 }
 
 export function buildOrganizationSchema(siteUrl) {
@@ -605,6 +699,7 @@ export function buildSectionJsonLd(tabId, siteUrl) {
       buildSiteNavigationSchema(siteUrl),
       buildWebPageSchema({ ...meta, siteUrl }),
       buildBreadcrumbSchema(crumbs, siteUrl),
+      ...(tabId === "allotment" ? [buildAllotmentAppSchema(siteUrl), buildFaqSchema(ALLOTMENT_FAQS)] : []),
     ],
   };
 }
@@ -758,7 +853,7 @@ export function buildIpoCrawlSummaryHtml(ipo) {
   <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="${escapeHtml(
     TAB_PATHS[String(ipo.status || "").toLowerCase()] || "/"
   )}">${escapeHtml(ipo.status || "IPO")}</a> / <span>${name}</span></nav>
-  <h1>${company} IPO Market Demand, Subscription &amp; Allotment</h1>
+  <h1>${isInAllotmentWindow(ipo) ? `${company} IPO Allotment Status` : `${company} IPO Market Demand, Subscription &amp; Allotment`}</h1>
   <p>${escapeHtml(buildIpoDescription(ipo))}</p>
   <ul>
     <li>Status: ${escapeHtml(ipo.status || "—")}</li>
