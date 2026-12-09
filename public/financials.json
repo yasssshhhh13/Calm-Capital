@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-07T18:56:04.953Z"
+      "extractedAt": "2026-12-09T13:33:54.972Z"
     },
     "airpro-technology": {
       "source": {
@@ -301,7 +301,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-07T14:22:12.741Z"
+      "extractedAt": "2026-12-09T13:34:33.632Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -632,6 +632,92 @@
       "latestFullYear": 1,
       "nameVerified": true,
       "extractedAt": "2026-12-01T14:14:14.449Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
+    "govindah-nutrition": {
+      "source": {
+        "docType": "RHP",
+        "title": "Govindah Nutrition RHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/1796715017672_1434.pdf",
+        "pageUrl": "https://www.investorgain.com/ipo/govindah-nutrition-ipo/2002/",
+        "filedDate": "2017-11-07",
+        "exchange": "BSE SME"
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "lakhs",
+      "heading": "this Red Herring Prospectus. The summary of financial information presented below should be read in conjunction",
+      "periods": [
+        {
+          "label": "Jun 2026",
+          "fy": "FY2027",
+          "months": 3,
+          "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          42.65,
+          38.44,
+          26.61,
+          8.91
+        ],
+        "totalIncome": [
+          64.54,
+          225.37,
+          177.2,
+          139.57
+        ],
+        "pat": [
+          4.26,
+          12.21,
+          8.01,
+          3.27
+        ],
+        "epsBasic": [
+          3.79,
+          10.87,
+          16.14,
+          6.59
+        ],
+        "revenueOps": [
+          64.3,
+          224.62,
+          176.61,
+          139.15
+        ]
+      },
+      "labels": {
+        "netWorth": "Total Equity",
+        "totalIncome": "Total Income",
+        "pat": "Profit After Tax",
+        "epsBasic": "Earnings per Equity Share Basic",
+        "revenueOps": "Revenue from Operations"
+      },
+      "latestFullYear": 1,
+      "nameVerified": true,
+      "extractedAt": "2026-12-09T13:36:12.053Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -1719,7 +1805,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-07T18:54:27.776Z"
+      "extractedAt": "2026-12-09T13:32:42.864Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -1950,22 +2036,136 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-07T19:11:51.110Z"
+      "extractedAt": "2026-12-09T13:35:01.890Z"
     },
     "social-worth-technologies": {
       "source": {
-        "docType": "DRHP",
-        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/jul-2026/Social%20Worth%20Technologies%20-%20DA_p.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/jul-2026/social-worth-technologies-limited-drhp_102477.html"
+        "docType": "RHP",
+        "title": "Social Worth Technologies Limited - RHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/SOCIAL%20WORTH%20TECHNOLOGIES%20LIMITED-p_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/social-worth-technologies-limited-rhp_106126.html",
+        "filedDate": "2026-12-08",
+        "exchange": null
       },
-      "status": "needs-review",
-      "checks": {
-        "failed": [
-          "summary table not found"
+      "unit": "₹ Cr",
+      "unitRaw": "million",
+      "heading": "6. Summary of Restated Consolidated Financial Information",
+      "periods": [
+        {
+          "label": "Sep 2026",
+          "fy": "FY2027",
+          "months": 6,
+          "stub": true
+        },
+        {
+          "label": "Sep 2025",
+          "fy": "FY2026",
+          "months": 6,
+          "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          2523.99,
+          1834.84,
+          2185.81,
+          1705.96,
+          1038.36
         ],
+        "revenueOps": [
+          1101.54,
+          698.58,
+          1584.55,
+          1208.94,
+          771.86
+        ],
+        "ebitda": [
+          521.35,
+          289.43,
+          647.78,
+          357.09,
+          265.89
+        ],
+        "pat": [
+          224.59,
+          125.83,
+          290.82,
+          113.73,
+          101.25
+        ],
+        "epsBasic": [
+          6.88,
+          4.19,
+          8.6,
+          3.87,
+          3.86
+        ],
+        "epsDiluted": [
+          6.85,
+          3.98,
+          8.05,
+          3.67,
+          3.65
+        ],
+        "ronw": [
+          9.54,
+          7.11,
+          14.95,
+          8.29,
+          10.28
+        ],
+        "nav": [
+          78.45,
+          59.37,
+          68,
+          55.2,
+          39.23
+        ],
+        "borrowings": [
+          4258.12,
+          2618.76,
+          3553.37,
+          1872.75,
+          1434.45
+        ]
+      },
+      "labels": {
+        "netWorth": "Net Worth",
+        "revenueOps": "Revenue from operations",
+        "ebitda": "EBITDA",
+        "pat": "Profit after tax",
+        "epsBasic": "Basic Earnings per share (in )",
+        "epsDiluted": "Diluted Earnings per share (in )",
+        "ronw": "Return on Net Worth",
+        "nav": "Net Asset Value per Share (in )",
+        "borrowings": "Total borrowings"
+      },
+      "latestFullYear": 2,
+      "nameVerified": true,
+      "extractedAt": "2026-12-09T13:32:36.336Z",
+      "checks": {
+        "failed": [],
         "warnings": []
       },
-      "extractedAt": "2026-12-07T18:54:20.755Z"
+      "status": "verified"
     },
     "swara-baby-products": {
       "source": {
@@ -2285,7 +2485,7 @@
       "source": {
         "docType": "DRHP",
         "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/aug-2026/Veritas%20Finance%20Limited%20-%20AP_p.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-rhp_103304.html"
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-drhp_103304.html"
       },
       "status": "needs-review",
       "checks": {
@@ -2294,7 +2494,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-07T18:54:14.488Z"
+      "extractedAt": "2026-12-09T13:32:26.350Z"
     },
     "vishwas-refoils-consumer": {
       "source": {
@@ -2540,7 +2740,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-07T18:55:14.995Z",
+      "extractedAt": "2026-12-09T13:33:18.091Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -2550,5 +2750,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-07T19:11:51.110Z"
+  "generatedAt": "2026-12-09T13:36:12.053Z"
 }
