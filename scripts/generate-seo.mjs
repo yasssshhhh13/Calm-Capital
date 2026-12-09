@@ -24,6 +24,7 @@ import {
   SECTION_META,
   ipoPath,
   isIpoVisible,
+  SITEMAP_SECTION_PATHS as SECTION_PATHS,
 } from "../src/seo.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -34,25 +35,6 @@ const DIST_DIR = path.join(ROOT, "dist");
 
 const SITE_URL = getSiteUrl(process.env.VITE_SITE_URL);
 
-const SECTION_PATHS = [
-  "/",
-  "/forex",
-  "/score",
-  "/open",
-  "/upcoming",
-  "/closed",
-  "/listed",
-  "/market-demand",
-  "/subscriptions",
-  "/allotment",
-  "/financials",
-  "/calculator",
-  "/compare",
-  "/about",
-  "/privacy",
-  "/terms",
-  "/disclaimer",
-];
 
 async function exists(p) {
   try {
@@ -111,26 +93,29 @@ function injectBodyContent(html, summaryHtml) {
   return html.replace(/<div id="root"><\/div>/i, `${summaryHtml}\n    <div id="root"></div>`);
 }
 
-async function writeSitemap(ipos, lastmod) {
+async function writeSitemap(ipos, fallbackLastmod) {
+  // Per-page "last changed" dates kept by scripts/indexnow-ping.mjs, so
+  // <lastmod> is truthful and Google re-crawls only pages that changed.
+  let pageState = {};
+  try { pageState = JSON.parse(await readFile(path.join(ROOT, "data", "seo", "page-state.json"), "utf-8")); } catch { /* not created yet */ }
+  const lastmodOf = (loc) => pageState[loc]?.changed || fallbackLastmod;
   const urls = [];
   for (const p of SECTION_PATHS) {
     const priority = p === "/" ? "1.0" : p === "/forex" || p === "/market-demand" || p === "/allotment" ? "0.9" : "0.8";
-    urls.push({ loc: absoluteUrl(p, SITE_URL), lastmod, priority });
+    const loc = absoluteUrl(p, SITE_URL);
+    urls.push({ loc, lastmod: lastmodOf(loc), priority });
   }
   for (const ipo of ipos) {
     if (!ipo?.id) continue;
-    urls.push({
-      loc: absoluteUrl(ipoPath(ipo.id), SITE_URL),
-      lastmod,
-      priority: "0.9",
-    });
+    const loc = absoluteUrl(ipoPath(ipo.id), SITE_URL);
+    urls.push({ loc, lastmod: lastmodOf(loc), priority: "0.9" });
   }
 
   const body = urls
     .map(
       (u) => `  <url>
     <loc>${escapeHtml(u.loc)}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <lastmod>${u.lastmod}</lastmod>
     <changefreq>hourly</changefreq>
     <priority>${u.priority}</priority>
   </url>`

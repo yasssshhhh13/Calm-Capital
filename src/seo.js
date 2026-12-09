@@ -199,6 +199,27 @@ export function absoluteUrl(path, siteUrl) {
   return `${base}${p}`;
 }
 
+/** Section pages listed in sitemap.xml (and pinged via IndexNow). */
+export const SITEMAP_SECTION_PATHS = [
+  "/",
+  "/forex",
+  "/score",
+  "/open",
+  "/upcoming",
+  "/closed",
+  "/listed",
+  "/market-demand",
+  "/subscriptions",
+  "/allotment",
+  "/financials",
+  "/calculator",
+  "/compare",
+  "/about",
+  "/privacy",
+  "/terms",
+  "/disclaimer",
+];
+
 export function ipoPath(id) {
   return `/ipo/${id}`;
 }

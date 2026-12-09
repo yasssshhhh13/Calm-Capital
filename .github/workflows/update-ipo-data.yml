@@ -122,11 +122,16 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit $status
 
+      # Tell Bing/Yandex/etc. (IndexNow) which pages changed and record per-page
+      # "last changed" dates for sitemap <lastmod> (Google). Never fails the run.
+      - name: Notify search engines of changed pages
+        run: node scripts/indexnow-ping.mjs || true
+
       - name: Commit updated data if changed
         run: |
           git config user.name "ipo-data-bot"
           git config user.email "actions@github.com"
-          git add public/live-data.json public/ipos.json public/forex-news.json api/kfintech-ipos.json api/bigshare-ipos.json api/linkintime-ipos.json api/maashitla-ipos.json public/financials.json data/financials/
+          git add public/live-data.json public/ipos.json public/forex-news.json api/kfintech-ipos.json api/bigshare-ipos.json api/linkintime-ipos.json api/maashitla-ipos.json public/financials.json data/financials/ data/seo/
           if git diff --cached --quiet; then
             echo "No data changes — skipping commit."
             exit 0
