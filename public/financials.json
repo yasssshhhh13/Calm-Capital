@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-10T06:13:13.106Z"
+      "extractedAt": "2026-12-10T06:43:38.863Z"
     },
     "airpro-technology": {
       "source": {
@@ -161,16 +161,16 @@
     },
     "alps-digital-devices": {
       "source": {
-        "docType": "DRHP",
-        "title": "Alps Digital Devices DRHP",
-        "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/AD_IPO_7818_30092026183839.zip",
+        "docType": "RHP",
+        "title": "Alps Digital Devices RHP",
+        "pdfUrl": "https://hemadmin.hemsecurities.com/images/Files/offer/3274.pdf",
         "pageUrl": "https://www.investorgain.com/ipo/alps-digital-devices-ipo/2514/",
-        "filedDate": null,
+        "filedDate": "2026-12-09",
         "exchange": "NSE Emerge"
       },
       "unit": "₹ Cr",
       "unitRaw": "lakhs",
-      "heading": "SUMMARY OF RESTATED FINANCIAL STATEMENTS",
+      "heading": "(table on page 59)",
       "periods": [
         {
           "label": "FY2026",
@@ -189,57 +189,35 @@
           "fy": "FY2024",
           "months": 12,
           "stub": false
+        },
+        {
+          "label": "Sep 2026",
+          "fy": "FY2027",
+          "months": 6,
+          "stub": true
         }
       ],
       "values": {
         "revenueOps": [
+          1009.5,
           1159.36,
           684.76,
           587.05
         ],
-        "ebitda": [
-          23.15,
-          12.95,
-          10.25
-        ],
         "pat": [
+          18.62,
           16.53,
           7.77,
           6.59
-        ],
-        "epsBasic": [
-          12.72,
-          6.05,
-          5.53
-        ],
-        "epsDiluted": [
-          12.72,
-          6.05,
-          5.53
-        ],
-        "ronw": [
-          45.73,
-          39.58,
-          60.68
-        ],
-        "nav": [
-          27.81,
-          15.29,
-          9.12
         ]
       },
       "labels": {
         "revenueOps": "Revenue from operations",
-        "ebitda": "EBITDA",
-        "pat": "Profit after tax",
-        "epsBasic": "Basic Earnings per share2",
-        "epsDiluted": "Diluted Earnings per share3",
-        "ronw": "Return on Net Worth",
-        "nav": "Net Asset Value per Equity Share (in )4"
+        "pat": "Profit for the period from continuing operations (IX-X)"
       },
       "latestFullYear": 0,
       "nameVerified": true,
-      "extractedAt": "2026-12-10T04:13:06.076Z",
+      "extractedAt": "2026-12-10T06:45:33.886Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -388,7 +366,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-10T06:13:54.591Z"
+      "extractedAt": "2026-12-10T06:44:22.598Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2050,7 +2028,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-10T06:11:53.124Z"
+      "extractedAt": "2026-12-10T06:42:13.526Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2281,7 +2259,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-10T06:14:25.087Z"
+      "extractedAt": "2026-12-10T06:44:55.972Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -2739,7 +2717,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-10T06:11:45.861Z"
+      "extractedAt": "2026-12-10T06:42:05.922Z"
     },
     "vishwas-refoils-consumer": {
       "source": {
@@ -2985,7 +2963,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-10T06:12:31.907Z",
+      "extractedAt": "2026-12-10T06:42:55.338Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -2995,5 +2973,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-10T06:14:25.088Z"
+  "generatedAt": "2026-12-10T06:45:33.886Z"
 }

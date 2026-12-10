@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T06:11:40.059Z",
+  "generatedAt": "2026-12-10T06:41:59.477Z",
   "items": {
     "q-t-foods": {
       "docType": "Prospectus",
@@ -502,20 +502,23 @@
       ]
     },
     "alps-digital-devices": {
-      "docType": "DRHP",
+      "docType": "RHP",
       "exchange": "NSE Emerge",
-      "title": "Alps Digital Devices DRHP",
+      "title": "Alps Digital Devices RHP",
       "pageUrl": "https://www.investorgain.com/ipo/alps-digital-devices-ipo/2514/",
-      "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/AD_IPO_7818_30092026183839.zip",
-      "filedDate": null,
+      "pdfUrl": "https://hemadmin.hemsecurities.com/images/Files/offer/3274.pdf",
+      "filedDate": "2026-12-09",
       "nameVerified": true,
-      "note": "only a zip was available for the preferred doc; PDF is inside (zipMember)",
-      "format": "zip",
-      "host": "nsearchives.nseindia.com",
+      "note": "",
+      "format": "pdf",
+      "host": "hemadmin.hemsecurities.com",
       "source": "InvestorGain",
-      "numPages": 7,
-      "zipMember": "ALPSDIGITAL_30092026175820_Draftabridgedprospectus.pdf",
+      "numPages": 377,
       "alternates": [
+        {
+          "docType": "RHP",
+          "url": "https://hemadmin.hemsecurities.com/images/Files/offer/3274.pdf"
+        },
         {
           "docType": "DRHP",
           "url": "https://nsearchives.nseindia.com/emerge/corporates/content/AD_IPO_7818_30092026183839.zip"
