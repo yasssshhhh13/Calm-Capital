@@ -210,7 +210,8 @@ function ipoNames(ipo) {
     s = s.replace(/\s*[-–—_]\s*(u?drhp|addendum|corrigendum|second|first|third)\b.*$/i, "");
     return s.trim() || null;
   };
-  [clean(ipo.company), clean(ipo.name)].forEach((n) => n && out.add(n));
+  // legalName: registered name when the brand differs (e.g. OYO → Oravel Stays Limited)
+  [clean(ipo.legalName), clean(ipo.company), clean(ipo.name)].forEach((n) => n && out.add(n));
   const slug = slugName(ipo.drhp);
   if (slug) out.add(slug);
   return [...out];

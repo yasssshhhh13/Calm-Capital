@@ -45,7 +45,12 @@ function isSameCompanyName(a, b) {
 function findExistingIpo(ipos, companyName, generatedId) {
   const byId = ipos.find((i) => i.id === generatedId);
   if (byId) return byId;
-  return ipos.find((i) => isSameCompanyName(i.company || i.name, companyName)) || null;
+  return (
+    ipos.find((i) => isSameCompanyName(i.company || i.name, companyName)) ||
+    // Brand name differs from the registered name SEBI files under (OYO = Oravel Stays)
+    ipos.find((i) => i.legalName && isSameCompanyName(i.legalName, companyName)) ||
+    null
+  );
 }
 
 // Clean raw scraped names
@@ -79,8 +84,8 @@ function deduceSector(companyName) {
 // Clean SEBI titles to extract company name
 function extractCompanyName(title) {
   if (!title) return "";
-  let cleaned = title.replace(/\s*[-–—]\s*(DRHP|Addendum|Corrigendum|Draft|Prospectus|Letter of Offer).*/i, "");
-  cleaned = cleaned.replace(/\s+(DRHP|Addendum|Corrigendum|Draft|Prospectus|Letter of Offer).*/i, "");
+  let cleaned = title.replace(/\s*[-–—]\s*(U?DRHP|Addendum|Corrigendum|Draft|Prospectus|Letter of Offer).*/i, "");
+  cleaned = cleaned.replace(/\s+(U?DRHP|Addendum|Corrigendum|Draft|Prospectus|Letter of Offer).*/i, "");
   return cleaned.trim();
 }
 

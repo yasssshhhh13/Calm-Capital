@@ -1,7 +1,8 @@
 {
   "redirects": [
     { "source": "/gmp", "destination": "/market-demand", "permanent": true },
-    { "source": "/live-gmp", "destination": "/market-demand", "permanent": true }
+    { "source": "/live-gmp", "destination": "/market-demand", "permanent": true },
+    { "source": "/ipo/oravel-stays-udrhp-i", "destination": "/ipo/oyo", "permanent": true }
   ],
   "rewrites": [
     { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }

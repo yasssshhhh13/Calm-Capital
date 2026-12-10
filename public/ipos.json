@@ -7905,198 +7905,6 @@
     }
   },
   {
-    "id": "oravel-stays-udrhp-i",
-    "name": "Oravel Stays Limited",
-    "company": "Oravel Stays Limited",
-    "type": "Mainboard",
-    "status": "Upcoming",
-    "discoveredAt": "2026-08-08T11:32:12.467Z",
-    "open": "2026-12-11",
-    "close": "2026-12-15",
-    "listing": "2026-12-18",
-    "allotment": "2026-12-16",
-    "refund": "2026-12-17",
-    "demat": "2026-12-17",
-    "priceMin": 12,
-    "priceMax": 13,
-    "faceValue": 1,
-    "lot": 1153,
-    "issueSize": 3350,
-    "freshIssue": 3350,
-    "ofs": 0,
-    "gmp": null,
-    "trend": "stable",
-    "estListing": null,
-    "listedAt": null,
-    "currentPrice": null,
-    "gmpHistory": [],
-    "drhp": "https://www.sebi.gov.in/filings/public-issues/oct-2026/oravel-stays-limited-addendum-to-drhp_105418.html",
-    "rhp": null,
-    "leadManager": "Axis Capital Ltd., Citigroup Global Markets India Pvt.Ltd., Goldman Sachs (India) Securities Pvt.Ltd., ICICI Securities Ltd., Incred Capital Financial Services Ltd., Intensive Fiscal Services Pvt.Ltd., JM Financial Ltd., SBI Capital Markets Ltd.",
-    "registrar": "MUFG Intime India Pvt.Ltd.",
-    "exchange": "BSE, NSE",
-    "about": "Incorporated in 2012, Oravel Stays Limited , popularly known as OYO , is a multinational hospitality company that operates a technology-driven platform connecting property owners with travelers seeking affordable and quality accommodation. The company partners with hotels, homes, resorts, and other hospitality establishments, enabling them to leverage OYO's technology, brand recognition, and operational expertise to improve occupancy, revenue, and customer experience. OYO provides a comprehensive suite of technology and operational solutions to its partner properties, including dynamic pricing, revenue management, booking distribution, property management, customer support, and performance analytics. Through its digital platform, travelers can easily discover, compare, and book accommodations while benefiting from standardized services, competitive pricing, and a seamless end-to-end booking experience. The company offers a diverse portfolio of accommodation formats under brands such as OYO Rooms, OYO Townhouse, OYO Homes, Capital O, Palette, Collection O, and Sunday Hotels, catering to leisure travelers, business guests, families, and long-stay customers across multiple countries.",
-    "sector": "Travel & Hospitality",
-    "strengths": [],
-    "risks": [],
-    "auditTrail": [
-      {
-        "timestamp": "2026-08-08T11:32:12.467Z",
-        "action": "created",
-        "details": "Discovered from SEBI DRHP filing. Secondary source check results: None found yet"
-      },
-      {
-        "timestamp": "2026-10-26T09:59:51.007Z",
-        "action": "updated",
-        "changes": {
-          "drhp": {
-            "old": "https://www.sebi.gov.in/filings/public-issues/jun-2026/oravel-stays-limited-udrhp-i_102455.html",
-            "new": "https://www.sebi.gov.in/filings/public-issues/oct-2026/oravel-stays-limited-addendum-to-drhp_105418.html"
-          }
-        }
-      }
-    ],
-    "chittorgarhUrl": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/",
-    "fin": {
-      "revenue": 7166.33,
-      "pat": 748.34,
-      "ebitda": 2127.21,
-      "netWorth": 6146.62,
-      "debt": 7484.88
-    },
-    "finMeta": {
-      "sourceDoc": "RHP",
-      "sourceUrl": "https://www.sebi.gov.in/filings/public-issues/jun-2026/oravel-stays-limited-udrhp-i_102455.html",
-      "fy": "FY2025 (Dec)",
-      "pageNum": "Financials",
-      "verifiedAt": "2026-08-08T12:45:38.699Z",
-      "method": "Chittorgarh prospectus table + regulatory filing",
-      "status": "Verified",
-      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/"
-    },
-    "website": "https://www.prismlife.com/",
-    "verification": {
-      "priceMax": {
-        "status": "sourced",
-        "value": 13,
-        "sources": [
-          "rhp"
-        ],
-        "ref": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/",
-        "updatedAt": "2026-12-10T04:36:14.515Z"
-      },
-      "lot": {
-        "status": "sourced",
-        "value": 1153,
-        "sources": [
-          "rhp"
-        ],
-        "ref": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/",
-        "updatedAt": "2026-12-10T04:36:14.515Z"
-      },
-      "issueSize": {
-        "status": "sourced",
-        "value": 3350,
-        "sources": [
-          "rhp"
-        ],
-        "ref": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/",
-        "note": "2,57,69,87,179 shares × ₹13 checked",
-        "updatedAt": "2026-12-10T04:36:14.515Z"
-      },
-      "freshIssue": {
-        "status": "sourced",
-        "value": 3350,
-        "sources": [
-          "rhp"
-        ],
-        "ref": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/",
-        "updatedAt": "2026-12-10T04:36:14.515Z"
-      },
-      "ofs": {
-        "status": "sourced",
-        "value": 0,
-        "sources": [
-          "rhp"
-        ],
-        "ref": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/",
-        "updatedAt": "2026-12-10T04:36:14.515Z"
-      },
-      "faceValue": {
-        "status": "sourced",
-        "value": 1,
-        "sources": [
-          "rhp"
-        ],
-        "ref": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/",
-        "updatedAt": "2026-12-10T04:36:14.515Z"
-      },
-      "priceMin": {
-        "status": "sourced",
-        "value": 12,
-        "sources": [
-          "rhp"
-        ],
-        "ref": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/",
-        "updatedAt": "2026-12-10T04:36:14.515Z"
-      },
-      "open": {
-        "status": "sourced",
-        "value": "2026-12-11",
-        "sources": [
-          "rhp"
-        ],
-        "ref": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/",
-        "updatedAt": "2026-12-10T04:36:14.515Z"
-      },
-      "close": {
-        "status": "sourced",
-        "value": "2026-12-15",
-        "sources": [
-          "rhp"
-        ],
-        "ref": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/",
-        "updatedAt": "2026-12-10T04:36:14.515Z"
-      },
-      "listing": {
-        "status": "sourced",
-        "value": "2026-12-18",
-        "sources": [
-          "rhp"
-        ],
-        "ref": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/",
-        "updatedAt": "2026-12-10T04:36:14.515Z"
-      },
-      "allotment": {
-        "status": "sourced",
-        "value": "2026-12-16",
-        "sources": [
-          "rhp"
-        ],
-        "ref": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/",
-        "updatedAt": "2026-12-10T04:36:14.515Z"
-      },
-      "refund": {
-        "status": "sourced",
-        "value": "2026-12-17",
-        "sources": [
-          "rhp"
-        ],
-        "ref": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/",
-        "updatedAt": "2026-12-10T04:36:14.515Z"
-      },
-      "demat": {
-        "status": "sourced",
-        "value": "2026-12-17",
-        "sources": [
-          "rhp"
-        ],
-        "ref": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/",
-        "updatedAt": "2026-12-10T04:36:14.515Z"
-      }
-    }
-  },
-  {
     "id": "ujin-pharma",
     "name": "Ujin Pharma Ltd.",
     "company": "Ujin Pharma Ltd.",
@@ -46019,7 +45827,7 @@
         "v": 0.6
       }
     ],
-    "drhp": "https://www.sebi.gov.in/filings/public-issues.html",
+    "drhp": "https://www.sebi.gov.in/filings/public-issues/oct-2026/oravel-stays-limited-addendum-to-drhp_105418.html",
     "rhp": null,
     "leadManager": "Axis Capital Ltd., Citigroup Global Markets India Pvt.Ltd., Goldman Sachs (India) Securities Pvt.Ltd., ICICI Securities Ltd., Incred Capital Financial Services Ltd., Intensive Fiscal Services Pvt.Ltd., JM Financial Ltd., SBI Capital Markets Ltd.",
     "exchange": "BSE, NSE",
@@ -46174,7 +45982,8 @@
       "method": "InvestorGain prospectus table + DRHP/RHP",
       "status": "Verified"
     },
-    "chittorgarhUrl": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/"
+    "chittorgarhUrl": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/",
+    "legalName": "Oravel Stays Limited"
   },
   {
     "id": "govindah-nutrition",

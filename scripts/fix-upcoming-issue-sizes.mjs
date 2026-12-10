@@ -62,7 +62,6 @@ const VERIFIED_UPCOMING_DATA = {
   'renfra-energy-india': { issueSize: 430, freshIssue: 430, ofs: 0 },
   'social-worth-technologies': { issueSize: 1100, freshIssue: 750, ofs: 350 },
   'mann-fleet-partners': { issueSize: 110, freshIssue: 85, ofs: 25 },
-  'oravel-stays-udrhp-i': { issueSize: 6650, freshIssue: 6650, ofs: 0 },
   'ujin-pharma': { issueSize: 220, freshIssue: 135, ofs: 85 },
   'ifl-finance': { issueSize: 450, freshIssue: 415, ofs: 35 },
   'arjun-jewellers': { issueSize: 180, freshIssue: 180, ofs: 0 },

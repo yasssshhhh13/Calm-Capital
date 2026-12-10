@@ -2037,21 +2037,6 @@
       },
       "status": "verified"
     },
-    "oravel-stays-udrhp-i": {
-      "source": {
-        "docType": "RHP",
-        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Oravel%20Stays%20Limited%20-%20Abridged%20Prospectus_p.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/oravel-stays-limited-rhp_106105.html"
-      },
-      "status": "needs-review",
-      "checks": {
-        "failed": [
-          "summary table not found"
-        ],
-        "warnings": []
-      },
-      "extractedAt": "2026-12-10T04:40:41.748Z"
-    },
     "shree-balajee-tapes-packaging": {
       "source": {
         "docType": "Prospectus",
@@ -2993,6 +2978,21 @@
         "warnings": []
       },
       "status": "needs-review"
+    },
+    "oyo": {
+      "source": {
+        "docType": "RHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Oravel%20Stays%20Limited%20-%20Abridged%20Prospectus_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/oravel-stays-limited-rhp_106105.html"
+      },
+      "status": "needs-review",
+      "checks": {
+        "failed": [
+          "summary table not found"
+        ],
+        "warnings": []
+      },
+      "extractedAt": "2026-12-10T04:40:41.748Z"
     }
   },
   "generatedAt": "2026-12-10T04:43:36.337Z"
