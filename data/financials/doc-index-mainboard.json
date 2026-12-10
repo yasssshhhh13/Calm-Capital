@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T01:09:53.270Z",
+  "generatedAt": "2026-12-10T01:37:32.296Z",
   "since": "2023-10-31",
   "items": {
     "encube-ethicals": {
@@ -122,18 +122,6 @@
       "nameVerified": true,
       "note": "other candidates: DRHP 2026-01-02"
     },
-    "milestone-gears": {
-      "docType": "DRHP",
-      "title": "Milestone Gears Limited - DRHP",
-      "pageUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2025/milestone-gears-limited-drhp_97973.html",
-      "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/nov-2025/1764232197013.pdf",
-      "abridged": false,
-      "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/nov-2025/1764232197013.pdf",
-      "abridgedPdfUrl": null,
-      "filedDate": "2025-11-27",
-      "nameVerified": false,
-      "note": "PDF fetch failed: terminated"
-    },
     "mehta-hitech": {
       "docType": "RHP",
       "title": "Mehta Hitech Industries Limited- RHP",
@@ -158,30 +146,6 @@
       "nameVerified": true,
       "note": "other candidates: DRHP 2026-04-08"
     },
-    "incred-holdings": {
-      "docType": "UDRHP",
-      "title": "Incred Holdings Limited - UDRHP 1",
-      "pageUrl": "https://www.sebi.gov.in/filings/public-issues/may-2026/incred-holdings-limited-udrhp-1_101433.html",
-      "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/may-2026/Incred%20Holdings%20Limited-Abridged%20prospectus_p.pdf",
-      "abridged": true,
-      "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/may-2026/1778757509849.pdf",
-      "abridgedPdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/may-2026/Incred%20Holdings%20Limited-Abridged%20prospectus_p.pdf",
-      "filedDate": "2026-05-14",
-      "nameVerified": true,
-      "note": ""
-    },
-    "veritas-finance": {
-      "docType": "DRHP",
-      "title": "Veritas Finance Limited - RHP",
-      "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-rhp_103304.html",
-      "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/aug-2026/Veritas%20Finance%20Limited%20-%20AP_p.pdf",
-      "abridged": true,
-      "mainPdfUrl": null,
-      "abridgedPdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/aug-2026/Veritas%20Finance%20Limited%20-%20AP_p.pdf",
-      "filedDate": "2026-08-03",
-      "nameVerified": true,
-      "note": "other candidates: DRHP 2025-01-21"
-    },
     "social-worth-technologies": {
       "docType": "RHP",
       "title": "Social Worth Technologies Limited - RHP",
@@ -193,18 +157,6 @@
       "filedDate": "2026-12-08",
       "nameVerified": true,
       "note": "other candidates: DRHP 2026-07-01"
-    },
-    "lalbaba-engineering": {
-      "docType": "DRHP",
-      "title": "Lalbaba Engineering Limited DRHP",
-      "pageUrl": "https://www.sebi.gov.in/filings/public-issues/oct-2025/lalbaba-engineering-limited-drhp_97160.html",
-      "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1759985997171.pdf",
-      "abridged": false,
-      "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1759985997171.pdf",
-      "abridgedPdfUrl": null,
-      "filedDate": "2025-10-09",
-      "nameVerified": true,
-      "note": ""
     },
     "oravel-stays-udrhp-i": {
       "docType": "RHP",
@@ -232,6 +184,26 @@
     }
   },
   "unmatched": [
+    {
+      "id": "veritas-finance",
+      "name": "Veritas Finance Limited",
+      "reason": "no listing title matched names [\"Veritas Finance Limited\",\"veritas finance limited\"]"
+    },
+    {
+      "id": "incred-holdings",
+      "name": "Incred Holdings Limited",
+      "reason": "no listing title matched names [\"Incred Holdings Limited\",\"incred holdings limited\"]"
+    },
+    {
+      "id": "milestone-gears",
+      "name": "Milestone Gears Limited",
+      "reason": "no listing title matched names [\"Milestone Gears Limited\",\"Milestone Gears\",\"milestone gears limited\"]"
+    },
+    {
+      "id": "lalbaba-engineering",
+      "name": "Lalbaba Engineering Limited",
+      "reason": "no listing title matched names [\"Lalbaba Engineering Limited\",\"Lalbaba Engineering\",\"lalbaba engineering limited\"]"
+    },
     {
       "id": "oyo",
       "name": "OYO Limited",
