@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-10T04:11:16.892Z"
+      "extractedAt": "2026-12-10T04:42:00.093Z"
     },
     "airpro-technology": {
       "source": {
@@ -388,7 +388,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-10T04:11:54.568Z"
+      "extractedAt": "2026-12-10T04:42:38.351Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -498,6 +498,85 @@
       "latestFullYear": 1,
       "nameVerified": true,
       "extractedAt": "2026-12-01T14:14:09.672Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
+    "dasra-healthcare": {
+      "source": {
+        "docType": "DRHP",
+        "title": "Dasra Healthcare DRHP",
+        "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/sshetye_01102025182641_DasraDRHP.pdf",
+        "pageUrl": "https://www.investorgain.com/ipo/dasra-healthcare-ipo/1680/",
+        "filedDate": "2025-09-30",
+        "exchange": "NSE Emerge"
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "lakhs",
+      "heading": "Summary of Restated Financial Statements",
+      "periods": [
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2023",
+          "fy": "FY2023",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          20.37,
+          0,
+          2.94,
+          1.8
+        ],
+        "revenueOps": [
+          51.1,
+          0,
+          46.12,
+          18.59
+        ],
+        "pat": [
+          11.29,
+          0,
+          10.62,
+          2.06
+        ],
+        "nav": [
+          2443.4,
+          0.01,
+          2069.12,
+          1591.67
+        ]
+      },
+      "labels": {
+        "netWorth": "Net worth",
+        "revenueOps": "Revenue from operations",
+        "pat": "Profit after tax for the period / years",
+        "nav": "Net Asset Value (per Equity Share) 26.53 0.00 Not Calculated as it was a proprietary concern Total Borrowings"
+      },
+      "latestFullYear": 0,
+      "nameVerified": true,
+      "extractedAt": "2026-12-10T04:43:36.336Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -1971,7 +2050,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-10T04:10:00.273Z"
+      "extractedAt": "2026-12-10T04:40:41.748Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2202,7 +2281,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-10T04:12:21.618Z"
+      "extractedAt": "2026-12-10T04:43:06.106Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -2651,7 +2730,7 @@
       "source": {
         "docType": "DRHP",
         "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/aug-2026/Veritas%20Finance%20Limited%20-%20AP_p.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-drhp_103304.html"
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-rhp_103304.html"
       },
       "status": "needs-review",
       "checks": {
@@ -2660,7 +2739,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-10T04:10:05.527Z"
+      "extractedAt": "2026-12-10T04:40:47.463Z"
     },
     "vishwas-refoils-consumer": {
       "source": {
@@ -2906,7 +2985,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-10T04:10:40.140Z",
+      "extractedAt": "2026-12-10T04:41:23.373Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -2916,5 +2995,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-10T04:13:06.076Z"
+  "generatedAt": "2026-12-10T04:43:36.337Z"
 }
