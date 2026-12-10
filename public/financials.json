@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-10T03:37:45.718Z"
+      "extractedAt": "2026-12-10T04:11:16.892Z"
     },
     "airpro-technology": {
       "source": {
@@ -153,6 +153,93 @@
       "latestFullYear": 1,
       "nameVerified": true,
       "extractedAt": "2026-12-01T14:17:09.044Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
+    "alps-digital-devices": {
+      "source": {
+        "docType": "DRHP",
+        "title": "Alps Digital Devices DRHP",
+        "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/AD_IPO_7818_30092026183839.zip",
+        "pageUrl": "https://www.investorgain.com/ipo/alps-digital-devices-ipo/2514/",
+        "filedDate": null,
+        "exchange": "NSE Emerge"
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "lakhs",
+      "heading": "SUMMARY OF RESTATED FINANCIAL STATEMENTS",
+      "periods": [
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "revenueOps": [
+          1159.36,
+          684.76,
+          587.05
+        ],
+        "ebitda": [
+          23.15,
+          12.95,
+          10.25
+        ],
+        "pat": [
+          16.53,
+          7.77,
+          6.59
+        ],
+        "epsBasic": [
+          12.72,
+          6.05,
+          5.53
+        ],
+        "epsDiluted": [
+          12.72,
+          6.05,
+          5.53
+        ],
+        "ronw": [
+          45.73,
+          39.58,
+          60.68
+        ],
+        "nav": [
+          27.81,
+          15.29,
+          9.12
+        ]
+      },
+      "labels": {
+        "revenueOps": "Revenue from operations",
+        "ebitda": "EBITDA",
+        "pat": "Profit after tax",
+        "epsBasic": "Basic Earnings per share2",
+        "epsDiluted": "Diluted Earnings per share3",
+        "ronw": "Return on Net Worth",
+        "nav": "Net Asset Value per Equity Share (in )4"
+      },
+      "latestFullYear": 0,
+      "nameVerified": true,
+      "extractedAt": "2026-12-10T04:13:06.076Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -301,7 +388,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-10T03:38:21.099Z"
+      "extractedAt": "2026-12-10T04:11:54.568Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -1513,6 +1600,85 @@
       },
       "status": "verified"
     },
+    "meta-tech-ventures": {
+      "source": {
+        "docType": "Prospectus",
+        "title": "Meta Tech Ventures RHP",
+        "pdfUrl": "https://www.chittorgarh.net/reports/ipo_notes/metatech_venturesprospectus.pdf",
+        "pageUrl": "https://www.investorgain.com/ipo/meta-tech-ventures-ipo/2363/",
+        "filedDate": "2026-12-08",
+        "exchange": "BSE SME"
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "lakhs",
+      "heading": "RESTATED STATEMENT OF PROFIT AND LOSS",
+      "periods": [
+        {
+          "label": "Jun 2026",
+          "fy": "FY2027",
+          "months": 3,
+          "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "revenueOps": [
+          3.32,
+          14.87,
+          10.1,
+          5.42
+        ],
+        "totalIncome": [
+          3.35,
+          15.1,
+          10.35,
+          5.65
+        ],
+        "pat": [
+          1.36,
+          4.16,
+          1.23,
+          0.1
+        ],
+        "epsBasic": [
+          2.17,
+          6.64,
+          397.71,
+          32.97
+        ]
+      },
+      "labels": {
+        "revenueOps": "Revenue from Operations",
+        "totalIncome": "Total Revenue (I + II)",
+        "pat": "Net Profit / (Loss) after Tax for the Period",
+        "epsBasic": "EARNINGS PER SHARE Basic & Diluted Earning per Equity Share ( ) ( o q"
+      },
+      "latestFullYear": 1,
+      "nameVerified": true,
+      "extractedAt": "2026-12-10T04:12:57.185Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
     "milestone-gears": {
       "source": {
         "docType": "DRHP",
@@ -1805,7 +1971,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-10T03:36:41.071Z"
+      "extractedAt": "2026-12-10T04:10:00.273Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2036,7 +2202,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-10T03:38:45.339Z"
+      "extractedAt": "2026-12-10T04:12:21.618Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -2485,7 +2651,7 @@
       "source": {
         "docType": "DRHP",
         "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/aug-2026/Veritas%20Finance%20Limited%20-%20AP_p.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-rhp_103304.html"
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-drhp_103304.html"
       },
       "status": "needs-review",
       "checks": {
@@ -2494,7 +2660,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-10T01:10:00.002Z"
+      "extractedAt": "2026-12-10T04:10:05.527Z"
     },
     "vishwas-refoils-consumer": {
       "source": {
@@ -2740,7 +2906,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-10T03:37:12.503Z",
+      "extractedAt": "2026-12-10T04:10:40.140Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -2750,5 +2916,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-10T03:38:45.339Z"
+  "generatedAt": "2026-12-10T04:13:06.076Z"
 }
