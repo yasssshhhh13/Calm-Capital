@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T06:56:45.316Z"
+      "extractedAt": "2026-12-11T07:28:13.182Z"
     },
     "airpro-technology": {
       "source": {
@@ -534,7 +534,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T06:57:17.078Z"
+      "extractedAt": "2026-12-11T07:28:45.930Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2183,6 +2183,21 @@
       },
       "status": "verified"
     },
+    "ndr-invit-trust-invit": {
+      "source": {
+        "docType": "Prospectus",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/feb-2024/1707912754384.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/feb-2024/apeejay-surrendra-park-hotels-limited-prospectus_81406.html"
+      },
+      "status": "needs-review",
+      "checks": {
+        "failed": [
+          "summary table not found"
+        ],
+        "warnings": []
+      },
+      "extractedAt": "2026-12-11T07:27:13.167Z"
+    },
     "oyo": {
       "source": {
         "docType": "RHP",
@@ -2196,7 +2211,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T06:55:48.335Z"
+      "extractedAt": "2026-12-11T07:26:01.813Z"
     },
     "paptech": {
       "source": {
@@ -2211,7 +2226,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T06:58:03.939Z"
+      "extractedAt": "2026-12-11T07:29:33.535Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2542,7 +2557,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T06:57:38.965Z"
+      "extractedAt": "2026-12-11T07:29:07.725Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -3427,7 +3442,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-11T06:56:15.745Z",
+      "extractedAt": "2026-12-11T07:27:43.397Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -3437,5 +3452,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-11T06:58:03.939Z"
+  "generatedAt": "2026-12-11T07:29:33.535Z"
 }

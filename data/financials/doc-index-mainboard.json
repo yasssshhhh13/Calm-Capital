@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-11T06:55:37.655Z",
-  "since": "2023-10-31",
+  "generatedAt": "2026-12-11T07:25:49.238Z",
+  "since": "2023-05-31",
   "items": {
     "encube-ethicals": {
       "docType": "RHP",
@@ -203,8 +203,8 @@
       "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/nov-2025/1764232197013.pdf",
       "abridgedPdfUrl": null,
       "filedDate": "2025-11-27",
-      "nameVerified": false,
-      "note": "PDF fetch failed: terminated"
+      "nameVerified": true,
+      "note": ""
     },
     "lalbaba-engineering": {
       "docType": "DRHP",
@@ -277,6 +277,18 @@
       "filedDate": "2026-09-25",
       "nameVerified": true,
       "note": ""
+    },
+    "ndr-invit-trust-invit": {
+      "docType": "Prospectus",
+      "title": "Apeejay Surrendra Park Hotels Limited - Prospectus",
+      "pageUrl": "https://www.sebi.gov.in/filings/public-issues/feb-2024/apeejay-surrendra-park-hotels-limited-prospectus_81406.html",
+      "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/feb-2024/1707912754384.pdf",
+      "abridged": false,
+      "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/feb-2024/1707912754384.pdf",
+      "abridgedPdfUrl": null,
+      "filedDate": "2024-02-08",
+      "nameVerified": true,
+      "note": "other candidates: RHP 2024-02-02, DRHP 2023-08-21"
     }
   },
   "unmatched": []
