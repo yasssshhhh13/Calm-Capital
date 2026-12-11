@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T06:04:54.706Z"
+      "extractedAt": "2026-12-11T06:35:00.665Z"
     },
     "airpro-technology": {
       "source": {
@@ -218,6 +218,99 @@
       "latestFullYear": 0,
       "nameVerified": true,
       "extractedAt": "2026-12-10T06:45:33.886Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
+    "anjali-labtech-udrhp-i": {
+      "source": {
+        "docType": "UDRHP",
+        "title": "Anjali Labtech Limited - UDRHP-I",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/sep-2026/Anjali%20Labtech%20Limited%20-%20DAP_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/sep-2026/anjali-labtech-limited-udrhp-i_104737.html",
+        "filedDate": "2026-09-25",
+        "exchange": null
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "million",
+      "heading": "6. Summary of Restated Consolidated Financial Information",
+      "periods": [
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          518.96,
+          318.56,
+          172.33
+        ],
+        "revenueOps": [
+          615.51,
+          472.5,
+          223.19
+        ],
+        "ebitda": [
+          264.22,
+          184.64,
+          109.87
+        ],
+        "pat": [
+          200.92,
+          146.79,
+          90.06
+        ],
+        "epsBasic": [
+          13.4,
+          9.79,
+          6
+        ],
+        "ronw": [
+          47.99,
+          59.81,
+          70.51
+        ],
+        "nav": [
+          34.6,
+          21.24,
+          11.49
+        ],
+        "borrowings": [
+          137.83,
+          111.94,
+          18.95
+        ]
+      },
+      "labels": {
+        "netWorth": "Net Worth",
+        "revenueOps": "Revenue from operations",
+        "ebitda": "EBITDA",
+        "pat": "Profit After Tax (PAT)",
+        "epsBasic": "Earnings per Equity Share - Basic ( )",
+        "ronw": "Return on Equity",
+        "nav": "Net Asset Value per Equity Share",
+        "borrowings": "Total borrowings"
+      },
+      "latestFullYear": 0,
+      "nameVerified": true,
+      "extractedAt": "2026-12-11T06:33:23.485Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -441,7 +534,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T06:05:36.423Z"
+      "extractedAt": "2026-12-11T06:35:49.240Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2103,7 +2196,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T06:03:52.427Z"
+      "extractedAt": "2026-12-11T06:33:16.804Z"
     },
     "paptech": {
       "source": {
@@ -2118,7 +2211,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T06:06:28.360Z"
+      "extractedAt": "2026-12-11T06:37:08.452Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2449,7 +2542,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T06:06:00.286Z"
+      "extractedAt": "2026-12-11T06:36:26.747Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -3334,7 +3427,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-11T06:04:23.149Z",
+      "extractedAt": "2026-12-11T06:34:10.214Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -3344,5 +3437,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-11T06:06:28.360Z"
+  "generatedAt": "2026-12-11T06:37:08.452Z"
 }
