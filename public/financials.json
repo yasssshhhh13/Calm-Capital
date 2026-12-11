@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T02:51:43.751Z"
+      "extractedAt": "2026-12-11T03:22:01.265Z"
     },
     "airpro-technology": {
       "source": {
@@ -366,7 +366,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T02:52:18.925Z"
+      "extractedAt": "2026-12-11T03:22:48.976Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2028,7 +2028,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T02:50:39.886Z"
+      "extractedAt": "2026-12-11T03:20:12.928Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2259,7 +2259,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T02:52:42.883Z"
+      "extractedAt": "2026-12-11T03:23:26.130Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -2384,6 +2384,105 @@
       "latestFullYear": 2,
       "nameVerified": true,
       "extractedAt": "2026-12-09T13:32:36.336Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
+    "svatantra-microfin": {
+      "source": {
+        "docType": "DRHP",
+        "title": "Svatantra Microfin Limited - DRHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/aug-2026/Svatantra%20Microfin%20Limited%20%20-%20DAP_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/svatantra-microfin-limited-drhp_103765.html",
+        "filedDate": "2026-08-17",
+        "exchange": null
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "million",
+      "heading": "6. Summary of financial information of our Company derived from the Restated Consolidated Summary",
+      "periods": [
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          4738.01,
+          3569.72,
+          2369.81
+        ],
+        "revenueOps": [
+          4120.91,
+          3441.02,
+          2429.23
+        ],
+        "ebitda": [
+          2132.62,
+          1852.65,
+          1436.31
+        ],
+        "pat": [
+          649.4,
+          445.38,
+          345.14
+        ],
+        "epsBasic": [
+          9.17,
+          8.18,
+          7.21
+        ],
+        "epsDiluted": [
+          9.13,
+          8.15,
+          7.17
+        ],
+        "ronw": [
+          15.63,
+          15,
+          18.12
+        ],
+        "nav": [
+          58.82,
+          50.27,
+          40.65
+        ],
+        "borrowings": [
+          18613.26,
+          11988.37,
+          12917.28
+        ]
+      },
+      "labels": {
+        "netWorth": "Net Worth",
+        "revenueOps": "Total revenue from operations",
+        "ebitda": "EBITDA",
+        "pat": "Profit after tax",
+        "epsBasic": "Basic Earnings per share",
+        "epsDiluted": "Diluted Earnings per share",
+        "ronw": "Return on Net Worth",
+        "nav": "Net Asset Value per equity share",
+        "borrowings": "Total borrowings"
+      },
+      "latestFullYear": 0,
+      "nameVerified": true,
+      "extractedAt": "2026-12-11T03:20:19.246Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -2717,7 +2816,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T02:50:32.208Z"
+      "extractedAt": "2026-12-11T03:20:05.663Z"
     },
     "vishwas-refoils-consumer": {
       "source": {
@@ -2963,7 +3062,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-11T02:51:10.842Z",
+      "extractedAt": "2026-12-11T03:21:06.392Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -2973,5 +3072,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-11T02:52:42.883Z"
+  "generatedAt": "2026-12-11T03:23:26.131Z"
 }
