@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T10:05:15.595Z"
+      "extractedAt": "2026-12-11T11:58:52.151Z"
     },
     "airpro-technology": {
       "source": {
@@ -545,7 +545,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T10:05:53.687Z"
+      "extractedAt": "2026-12-11T11:59:30.486Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2207,7 +2207,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T10:04:03.157Z"
+      "extractedAt": "2026-12-11T11:57:39.592Z"
     },
     "oyo": {
       "source": {
@@ -2222,7 +2222,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T10:02:55.208Z"
+      "extractedAt": "2026-12-11T11:56:04.538Z"
     },
     "paptech": {
       "source": {
@@ -2237,7 +2237,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T10:06:52.889Z"
+      "extractedAt": "2026-12-11T12:00:29.484Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2457,98 +2457,112 @@
     },
     "sillverton-industries": {
       "source": {
-        "docType": "DRHP",
-        "title": "Sillverton Industries Limited",
-        "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/jul-2025/1751542207660_843.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/jul-2025/sillverton-industries-limited_95023.html",
-        "filedDate": "2025-07-03",
+        "docType": "RHP",
+        "title": "Sillverton Industries Limited - RHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Sillverton%20Industries%20Limited-p_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/sillverton-industries-limited-rhp_106247.html",
+        "filedDate": "2026-12-11",
         "exchange": null
       },
       "unit": "₹ Cr",
-      "unitRaw": "million",
-      "heading": "Summary of selected financial information derived from our Restated Financial Information",
+      "unitRaw": "millions",
+      "heading": "6. Summary of Restated Financial Information",
       "periods": [
         {
-          "label": "Dec 2024",
-          "fy": "FY2025",
-          "months": 9,
+          "label": "Sep 2026",
+          "fy": "FY2027",
+          "months": 6,
           "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
         },
         {
           "label": "FY2024",
           "fy": "FY2024",
           "months": 12,
           "stub": false
-        },
-        {
-          "label": "FY2023",
-          "fy": "FY2023",
-          "months": 12,
-          "stub": false
-        },
-        {
-          "label": "FY2022",
-          "fy": "FY2022",
-          "months": 12,
-          "stub": false
         }
       ],
       "values": {
         "netWorth": [
-          413.87,
-          331.37,
-          242.64,
-          174.2
-        ],
-        "totalIncome": [
-          752.45,
-          890.09,
-          872.92,
-          620.78
+          612.6,
+          536.91,
+          435.05,
+          331.37
         ],
         "revenueOps": [
-          745.16,
-          879.59,
-          866,
-          618.65
+          639.53,
+          1036.21,
+          998.4,
+          879.59
+        ],
+        "ebitda": [
+          130.58,
+          167.15,
+          158.23,
+          120.05
         ],
         "pat": [
-          82.44,
-          88.62,
-          68.2,
-          30.43
+          75.54,
+          101.57,
+          103.81,
+          88.62
+        ],
+        "epsBasic": [
+          3.08,
+          4.14,
+          4.23,
+          3.61
+        ],
+        "epsDiluted": [
+          3.08,
+          4.14,
+          4.23,
+          3.61
         ],
         "ronw": [
-          19.92,
-          26.74,
-          28.11,
-          17.47
+          12.33,
+          18.92,
+          23.86,
+          26.74
         ],
         "nav": [
-          16.86,
-          13.5,
-          9.89,
-          7.1
+          24.96,
+          21.87,
+          17.72,
+          13.5
         ],
         "borrowings": [
-          193.86,
-          186.21,
-          96.37,
-          141.87
+          437.55,
+          500.7,
+          204.82,
+          186.21
         ]
       },
       "labels": {
-        "netWorth": "Net Worth",
-        "totalIncome": "Total income",
+        "netWorth": "Net worth",
         "revenueOps": "Revenue from Operations",
-        "pat": "Restated profit/(loss) for the year /",
-        "ronw": "Return on Net Worth for equity shareholders",
-        "nav": "Net asset value per Equity Share",
-        "borrowings": "Total Borrowings"
+        "ebitda": "EBITDA",
+        "pat": "Profit after Tax",
+        "epsBasic": "Basic Earnings/ (loss) per Equity Share ( )",
+        "epsDiluted": "Diluted Earnings/ (loss) per Equity Share ( )",
+        "ronw": "Return on net worth",
+        "nav": "Net Asset Value per equity share (in )",
+        "borrowings": "Total borrowings"
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-11T04:24:46.217Z",
+      "extractedAt": "2026-12-11T11:56:10.283Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -2568,7 +2582,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T10:06:21.480Z"
+      "extractedAt": "2026-12-11T11:59:57.942Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -3483,7 +3497,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-11T10:04:38.587Z",
+      "extractedAt": "2026-12-11T11:58:15.270Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -3493,5 +3507,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-11T10:06:52.889Z"
+  "generatedAt": "2026-12-11T12:00:29.484Z"
 }
