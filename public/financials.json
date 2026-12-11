@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T04:26:22.672Z"
+      "extractedAt": "2026-12-11T04:56:51.084Z"
     },
     "airpro-technology": {
       "source": {
@@ -218,6 +218,81 @@
       "latestFullYear": 0,
       "nameVerified": true,
       "extractedAt": "2026-12-10T06:45:33.886Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
+    "appl-containers": {
+      "source": {
+        "docType": "DRHP",
+        "title": "APPL Containers Limited - DRHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1759918166128.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/oct-2025/appl-containers-limited-drhp_97137.html",
+        "filedDate": "2025-10-08",
+        "exchange": null
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "lakhs",
+      "heading": "(table on page 33)",
+      "periods": [
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2023",
+          "fy": "FY2023",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          54.84,
+          21.99,
+          4.58
+        ],
+        "revenueOps": [
+          69.03,
+          40.39,
+          4.53
+        ],
+        "pat": [
+          32.83,
+          17.39,
+          2.08
+        ],
+        "epsBasic": [
+          26.26,
+          13.91,
+          3.3
+        ],
+        "borrowings": [
+          19.78,
+          20.35,
+          5.29
+        ]
+      },
+      "labels": {
+        "netWorth": "Net Worth",
+        "revenueOps": "Revenue from Operations",
+        "pat": "Profit After Tax",
+        "epsBasic": "Earnings Per Share (Basic & Diluted)",
+        "borrowings": "Total Borrowings"
+      },
+      "latestFullYear": 0,
+      "nameVerified": true,
+      "extractedAt": "2026-12-11T04:55:31.386Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -366,7 +441,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T04:27:10.485Z"
+      "extractedAt": "2026-12-11T04:57:31.943Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2028,7 +2103,22 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T04:23:20.651Z"
+      "extractedAt": "2026-12-11T04:54:42.721Z"
+    },
+    "paptech": {
+      "source": {
+        "docType": "RHP",
+        "pdfUrl": "https://www.afsl.co.in/pdfnew/Paptech%20RHP.pdf",
+        "pageUrl": "https://www.investorgain.com/ipo/paptech-corp-ipo/2404/"
+      },
+      "status": "needs-review",
+      "checks": {
+        "failed": [
+          "summary table not found"
+        ],
+        "warnings": []
+      },
+      "extractedAt": "2026-12-11T04:58:35.288Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2359,7 +2449,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T04:27:47.947Z"
+      "extractedAt": "2026-12-11T04:58:02.096Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -2905,18 +2995,100 @@
     },
     "veritas-finance": {
       "source": {
-        "docType": "DRHP",
-        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/aug-2026/Veritas%20Finance%20Limited%20-%20AP_p.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-rhp_103304.html"
+        "docType": "RHP",
+        "title": "Veritas Finance Limited - RHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/1796963161800.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/veritas-finance-limited-rhp_106210.html",
+        "filedDate": "2026-12-11",
+        "exchange": null
       },
-      "status": "needs-review",
-      "checks": {
-        "failed": [
-          "summary table not found"
+      "unit": "₹ Cr",
+      "unitRaw": "million",
+      "heading": "SUMMARY RESTATED STATEMENT OF ASSETS AND LIABILITIES",
+      "periods": [
+        {
+          "label": "Sep 2026",
+          "fy": "FY2027",
+          "months": 6,
+          "stub": true
+        },
+        {
+          "label": "Sep 2025",
+          "fy": "FY2026",
+          "months": 6,
+          "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "borrowings": [
+          7675.06,
+          5367.5,
+          6418.24,
+          5060.93,
+          3687.68
         ],
+        "netWorth": [
+          3336.71,
+          2921.15,
+          3126.88,
+          2783.18,
+          2329.55
+        ],
+        "revenueOps": [
+          1053.66,
+          838.68,
+          1758.39,
+          1474.46,
+          1057.06
+        ],
+        "totalIncome": [
+          1094.86,
+          870.7,
+          1848.6,
+          1557.4,
+          1117.49
+        ],
+        "pat": [
+          209.18,
+          129.31,
+          330.39,
+          295.11,
+          245.05
+        ]
+      },
+      "labels": {
+        "borrowings": "Borrowings (other than debt securities)",
+        "netWorth": "Total equity",
+        "revenueOps": "Revenue from operations Interest income",
+        "totalIncome": "Total income",
+        "pat": "Profit for the period/year"
+      },
+      "latestFullYear": 2,
+      "nameVerified": true,
+      "extractedAt": "2026-12-11T04:54:35.942Z",
+      "checks": {
+        "failed": [],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T04:23:13.141Z"
+      "status": "verified"
     },
     "vishwas-refoils-consumer": {
       "source": {
@@ -3162,7 +3334,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-11T04:25:33.340Z",
+      "extractedAt": "2026-12-11T04:56:10.015Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -3172,5 +3344,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-11T04:27:47.949Z"
+  "generatedAt": "2026-12-11T04:58:35.288Z"
 }
