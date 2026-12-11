@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T02:19:42.272Z",
+  "generatedAt": "2026-12-11T02:50:25.774Z",
   "items": {
     "q-t-foods": {
       "docType": "Prospectus",
@@ -481,26 +481,6 @@
         }
       ]
     },
-    "dasra-healthcare": {
-      "docType": "DRHP",
-      "exchange": "NSE Emerge",
-      "title": "Dasra Healthcare DRHP",
-      "pageUrl": "https://www.investorgain.com/ipo/dasra-healthcare-ipo/1680/",
-      "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/sshetye_01102025182641_DasraDRHP.pdf",
-      "filedDate": "2025-09-30",
-      "nameVerified": true,
-      "note": "",
-      "format": "pdf",
-      "host": "nsearchives.nseindia.com",
-      "source": "InvestorGain",
-      "numPages": 302,
-      "alternates": [
-        {
-          "docType": "DRHP",
-          "url": "https://nsearchives.nseindia.com/emerge/corporates/content/sshetye_01102025182641_DasraDRHP.pdf"
-        }
-      ]
-    },
     "alps-digital-devices": {
       "docType": "RHP",
       "exchange": "NSE Emerge",
@@ -526,5 +506,11 @@
       ]
     }
   },
-  "unmatched": []
+  "unmatched": [
+    {
+      "id": "dasra-healthcare",
+      "name": "Dasra Healthcare Limited",
+      "reason": "all candidate documents failed: DRHP pdf download failed (HTTP 403): https://nsearchives.nseindia.com/emerge/corporates/content/sshetye_01102025182641_DasraDRHP.pdf"
+    }
+  ]
 }
