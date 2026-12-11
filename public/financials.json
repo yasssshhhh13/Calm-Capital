@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T03:52:38.079Z"
+      "extractedAt": "2026-12-11T04:26:22.672Z"
     },
     "airpro-technology": {
       "source": {
@@ -366,7 +366,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T03:53:19.379Z"
+      "extractedAt": "2026-12-11T04:27:10.485Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2028,7 +2028,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T03:51:18.615Z"
+      "extractedAt": "2026-12-11T04:23:20.651Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2246,6 +2246,106 @@
       },
       "status": "verified"
     },
+    "sillverton-industries": {
+      "source": {
+        "docType": "DRHP",
+        "title": "Sillverton Industries Limited",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/jul-2025/1751542207660_843.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/jul-2025/sillverton-industries-limited_95023.html",
+        "filedDate": "2025-07-03",
+        "exchange": null
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "million",
+      "heading": "Summary of selected financial information derived from our Restated Financial Information",
+      "periods": [
+        {
+          "label": "Dec 2024",
+          "fy": "FY2025",
+          "months": 9,
+          "stub": true
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2023",
+          "fy": "FY2023",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2022",
+          "fy": "FY2022",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          413.87,
+          331.37,
+          242.64,
+          174.2
+        ],
+        "totalIncome": [
+          752.45,
+          890.09,
+          872.92,
+          620.78
+        ],
+        "revenueOps": [
+          745.16,
+          879.59,
+          866,
+          618.65
+        ],
+        "pat": [
+          82.44,
+          88.62,
+          68.2,
+          30.43
+        ],
+        "ronw": [
+          19.92,
+          26.74,
+          28.11,
+          17.47
+        ],
+        "nav": [
+          16.86,
+          13.5,
+          9.89,
+          7.1
+        ],
+        "borrowings": [
+          193.86,
+          186.21,
+          96.37,
+          141.87
+        ]
+      },
+      "labels": {
+        "netWorth": "Net Worth",
+        "totalIncome": "Total income",
+        "revenueOps": "Revenue from Operations",
+        "pat": "Restated profit/(loss) for the year /",
+        "ronw": "Return on Net Worth for equity shareholders",
+        "nav": "Net asset value per Equity Share",
+        "borrowings": "Total Borrowings"
+      },
+      "latestFullYear": 1,
+      "nameVerified": true,
+      "extractedAt": "2026-12-11T04:24:46.217Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
     "sobo-films-holdings": {
       "source": {
         "docType": "Prospectus",
@@ -2259,7 +2359,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T03:53:49.981Z"
+      "extractedAt": "2026-12-11T04:27:47.947Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -2816,7 +2916,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T03:51:11.848Z"
+      "extractedAt": "2026-12-11T04:23:13.141Z"
     },
     "vishwas-refoils-consumer": {
       "source": {
@@ -3062,7 +3162,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-11T03:51:57.140Z",
+      "extractedAt": "2026-12-11T04:25:33.340Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -3072,5 +3172,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-11T03:53:49.981Z"
+  "generatedAt": "2026-12-11T04:27:47.949Z"
 }
