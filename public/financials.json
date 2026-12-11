@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T09:07:37.132Z"
+      "extractedAt": "2026-12-11T09:37:19.356Z"
     },
     "airpro-technology": {
       "source": {
@@ -319,17 +319,23 @@
     },
     "appl-containers": {
       "source": {
-        "docType": "DRHP",
-        "title": "APPL Containers Limited - DRHP",
-        "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1759918166128.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/oct-2025/appl-containers-limited-drhp_97137.html",
-        "filedDate": "2025-10-08",
+        "docType": "RHP",
+        "title": "APPL Containers Limited - RHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/APPL%20Containers%20Limited-p_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/appl-containers-limited-rhp_106220.html",
+        "filedDate": "2026-12-11",
         "exchange": null
       },
       "unit": "₹ Cr",
       "unitRaw": "lakhs",
-      "heading": "(table on page 33)",
+      "heading": "(table on page 12)",
       "periods": [
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
         {
           "label": "FY2025",
           "fy": "FY2025",
@@ -343,49 +349,54 @@
           "stub": false
         },
         {
-          "label": "FY2023",
-          "fy": "FY2023",
-          "months": 12,
-          "stub": false
+          "label": "Jun 2026",
+          "fy": "FY2027",
+          "months": 3,
+          "stub": true
         }
       ],
       "values": {
-        "netWorth": [
-          54.84,
-          21.99,
-          4.58
-        ],
         "revenueOps": [
-          69.03,
-          40.39,
-          4.53
+          27.5,
+          117.56,
+          325.82,
+          243.94
+        ],
+        "ebitda": [
+          4.26,
+          22.77,
+          71.54,
+          39.88
         ],
         "pat": [
-          32.83,
-          17.39,
-          2.08
+          3.33,
+          15.74,
+          51.92,
+          26.19
         ],
-        "epsBasic": [
-          26.26,
-          13.91,
-          3.3
+        "netWorth": [
+          96.7,
+          93.48,
+          24.53,
+          -27.38
         ],
-        "borrowings": [
-          19.78,
-          20.35,
-          5.29
+        "ronw": [
+          3.44,
+          16.84,
+          211.6,
+          -95.66
         ]
       },
       "labels": {
-        "netWorth": "Net Worth",
         "revenueOps": "Revenue from Operations",
+        "ebitda": "EBITDA",
         "pat": "Profit After Tax",
-        "epsBasic": "Earnings Per Share (Basic & Diluted)",
-        "borrowings": "Total Borrowings"
+        "netWorth": "Net Worth",
+        "ronw": "Return on Net Worth"
       },
       "latestFullYear": 0,
       "nameVerified": true,
-      "extractedAt": "2026-12-11T04:55:31.386Z",
+      "extractedAt": "2026-12-11T09:35:20.594Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -534,7 +545,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T09:08:14.969Z"
+      "extractedAt": "2026-12-11T09:37:53.227Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2196,7 +2207,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T09:06:24.512Z"
+      "extractedAt": "2026-12-11T09:36:19.398Z"
     },
     "oyo": {
       "source": {
@@ -2211,7 +2222,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T09:05:19.605Z"
+      "extractedAt": "2026-12-11T09:35:07.181Z"
     },
     "paptech": {
       "source": {
@@ -2226,7 +2237,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T09:09:14.076Z"
+      "extractedAt": "2026-12-11T09:38:42.313Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2557,7 +2568,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-11T09:08:42.472Z"
+      "extractedAt": "2026-12-11T09:38:15.994Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -2690,17 +2701,29 @@
     },
     "svatantra-microfin": {
       "source": {
-        "docType": "DRHP",
-        "title": "Svatantra Microfin Limited - DRHP",
-        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/aug-2026/Svatantra%20Microfin%20Limited%20%20-%20DAP_p.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/svatantra-microfin-limited-drhp_103765.html",
-        "filedDate": "2026-08-17",
+        "docType": "RHP",
+        "title": "Svatantra Microfin Limited - RHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Svatantra%20Microfin%20Limited%20-%20Abridged%20Prospectus_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/svatantra-microfin-limited-rhp_106218.html",
+        "filedDate": "2026-12-11",
         "exchange": null
       },
       "unit": "₹ Cr",
       "unitRaw": "million",
       "heading": "6. Summary of financial information of our Company derived from the Restated Consolidated Summary",
       "periods": [
+        {
+          "label": "Sep 2026",
+          "fy": "FY2027",
+          "months": 6,
+          "stub": true
+        },
+        {
+          "label": "Sep 2025",
+          "fy": "FY2026",
+          "months": 6,
+          "stub": true
+        },
         {
           "label": "FY2026",
           "fy": "FY2026",
@@ -2722,46 +2745,64 @@
       ],
       "values": {
         "netWorth": [
+          5458.62,
+          3729.55,
           4738.01,
           3569.72,
           2369.81
         ],
         "revenueOps": [
+          2774.91,
+          1794.21,
           4120.91,
           3441.02,
           2429.23
         ],
         "ebitda": [
+          1698.28,
+          800.51,
           2132.62,
           1852.65,
           1436.31
         ],
         "pat": [
+          695.31,
+          158.6,
           649.4,
           445.38,
           345.14
         ],
         "epsBasic": [
+          8.66,
+          2.24,
           9.17,
           8.18,
           7.21
         ],
         "epsDiluted": [
+          8.54,
+          2.23,
           9.13,
           8.15,
           7.17
         ],
         "ronw": [
+          13.64,
+          4.35,
           15.63,
           15,
           18.12
         ],
         "nav": [
+          67.76,
+          52.52,
           58.82,
           50.27,
           40.65
         ],
         "borrowings": [
+          19122.32,
+          12935.54,
           18613.26,
           11988.37,
           12917.28
@@ -2778,9 +2819,9 @@
         "nav": "Net Asset Value per equity share",
         "borrowings": "Total borrowings"
       },
-      "latestFullYear": 0,
+      "latestFullYear": 2,
       "nameVerified": true,
-      "extractedAt": "2026-12-11T03:20:19.246Z",
+      "extractedAt": "2026-12-11T09:35:13.162Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -3442,7 +3483,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-11T09:06:59.766Z",
+      "extractedAt": "2026-12-11T09:36:48.794Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -3452,5 +3493,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-11T09:09:14.076Z"
+  "generatedAt": "2026-12-11T09:38:42.313Z"
 }
