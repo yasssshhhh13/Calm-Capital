@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T03:44:57.599Z",
+  "generatedAt": "2026-12-12T04:16:30.580Z",
   "since": "2023-05-31",
   "items": {
     "encube-ethicals": {
@@ -203,8 +203,8 @@
       "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/nov-2025/1764232197013.pdf",
       "abridgedPdfUrl": null,
       "filedDate": "2025-11-27",
-      "nameVerified": true,
-      "note": ""
+      "nameVerified": false,
+      "note": "PDF fetch failed: terminated"
     },
     "lalbaba-engineering": {
       "docType": "DRHP",
