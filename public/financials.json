@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T13:52:54.054Z"
+      "extractedAt": "2026-12-12T14:21:03.636Z"
     },
     "airpro-technology": {
       "source": {
@@ -532,6 +532,103 @@
       },
       "status": "verified"
     },
+    "carlsberg-india-udrhp-1": {
+      "source": {
+        "docType": "UDRHP",
+        "title": "Carlsberg India Limited- UDRHP-1",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/oct-2026/Carlsberg%20India%20Limited_DA_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/oct-2026/carlsberg-india-limited-udrhp-1_105485.html",
+        "filedDate": "2026-10-29",
+        "exchange": null
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "million",
+      "heading": "6. Summary of Restated Financial Information",
+      "periods": [
+        {
+          "label": "Jun 2026",
+          "fy": "FY2027",
+          "months": 3,
+          "stub": true
+        },
+        {
+          "label": "Jun 2025",
+          "fy": "FY2026",
+          "months": 3,
+          "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          2309.04,
+          2426.03,
+          2149.31,
+          2261.4,
+          1823.45
+        ],
+        "revenueOps": [
+          3013.73,
+          2547.17,
+          8708.79,
+          8906.5,
+          7942.49
+        ],
+        "ebitda": [
+          237.8,
+          248.05,
+          813.25,
+          682.55,
+          501.89
+        ],
+        "pat": [
+          158.23,
+          164.63,
+          534.51,
+          437.94,
+          321.03
+        ],
+        "borrowings": [
+          0,
+          33.5,
+          0.96,
+          33.37,
+          24.51
+        ]
+      },
+      "labels": {
+        "netWorth": "Net Worth",
+        "revenueOps": "Revenue from operations",
+        "ebitda": "EBITDA",
+        "pat": "Restated profit for the period/year",
+        "borrowings": "Borrowings"
+      },
+      "latestFullYear": 2,
+      "nameVerified": true,
+      "extractedAt": "2026-12-12T14:19:50.344Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
     "cloud-interiors": {
       "source": {
         "docType": "RHP",
@@ -545,7 +642,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T13:53:29.890Z"
+      "extractedAt": "2026-12-12T14:21:41.962Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2288,7 +2385,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T13:51:50.297Z"
+      "extractedAt": "2026-12-12T14:19:44.631Z"
     },
     "oyo": {
       "source": {
@@ -2303,7 +2400,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T13:50:35.644Z"
+      "extractedAt": "2026-12-12T14:18:12.695Z"
     },
     "paptech": {
       "source": {
@@ -2318,7 +2415,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T13:54:23.152Z"
+      "extractedAt": "2026-12-12T14:22:41.320Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2663,7 +2760,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T13:53:53.889Z"
+      "extractedAt": "2026-12-12T14:22:09.856Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -3678,7 +3775,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-12T13:52:21.359Z",
+      "extractedAt": "2026-12-12T14:20:26.735Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -3688,5 +3785,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-12T13:54:23.152Z"
+  "generatedAt": "2026-12-12T14:22:41.320Z"
 }
