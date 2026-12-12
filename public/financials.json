@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T04:19:44.933Z"
+      "extractedAt": "2026-12-12T05:14:23.720Z"
     },
     "airpro-technology": {
       "source": {
@@ -545,7 +545,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T04:20:21.873Z"
+      "extractedAt": "2026-12-12T05:15:04.286Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2207,7 +2207,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T04:18:35.492Z"
+      "extractedAt": "2026-12-12T05:12:59.700Z"
     },
     "oyo": {
       "source": {
@@ -2222,7 +2222,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T04:17:31.692Z"
+      "extractedAt": "2026-12-12T05:11:50.074Z"
     },
     "paptech": {
       "source": {
@@ -2237,7 +2237,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T04:21:23.357Z"
+      "extractedAt": "2026-12-12T05:16:08.891Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2582,7 +2582,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T04:20:48.318Z"
+      "extractedAt": "2026-12-12T05:15:34.653Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -3156,6 +3156,106 @@
       },
       "status": "verified"
     },
+    "ujin-pharma": {
+      "source": {
+        "docType": "DRHP",
+        "title": "Ujin Pharma Ltd. - DRHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/jun-2026/Ujin%20Pharma%20Ltd.%20-%20Draft%20Abridged%20Prospectus_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/jun-2026/ujin-pharma-ltd-drhp_102424.html",
+        "filedDate": "2026-06-26",
+        "exchange": null
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "million",
+      "heading": "6. Summary of Restated Consolidated Financial Information",
+      "periods": [
+        {
+          "label": "Dec 2025",
+          "fy": "FY2026",
+          "months": 9,
+          "stub": true
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2023",
+          "fy": "FY2023",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          157.76,
+          132.29,
+          108.58,
+          93.32
+        ],
+        "revenueOps": [
+          1511.34,
+          1628.83,
+          1490.9,
+          1425.76
+        ],
+        "pat": [
+          25.47,
+          14.29,
+          16.01,
+          10.04
+        ],
+        "epsBasic": [
+          4.39,
+          2.56,
+          3.2,
+          2.01
+        ],
+        "epsDiluted": [
+          3.73,
+          2.51,
+          3.2,
+          2.01
+        ],
+        "nav": [
+          28.68,
+          24.36,
+          21.71,
+          18.66
+        ],
+        "borrowings": [
+          244.21,
+          207.68,
+          147.22,
+          62
+        ]
+      },
+      "labels": {
+        "netWorth": "Net Worth",
+        "revenueOps": "Revenue from Operations",
+        "pat": "Profit After Tax",
+        "epsBasic": "Earnings Per Share - Basic ( )",
+        "epsDiluted": "Earnings Per Share - Diluted ( )",
+        "nav": "Net Asset Value per Equity Share ( )",
+        "borrowings": "Total Borrowings"
+      },
+      "latestFullYear": 1,
+      "nameVerified": true,
+      "extractedAt": "2026-12-12T05:13:05.924Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
     "veritas-finance": {
       "source": {
         "docType": "RHP",
@@ -3497,7 +3597,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-12T04:19:09.641Z",
+      "extractedAt": "2026-12-12T05:13:44.329Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -3507,5 +3607,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-12T04:21:23.357Z"
+  "generatedAt": "2026-12-12T05:16:08.891Z"
 }

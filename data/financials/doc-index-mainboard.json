@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T04:16:30.580Z",
+  "generatedAt": "2026-12-12T05:11:18.581Z",
   "since": "2023-05-31",
   "items": {
     "encube-ethicals": {
@@ -203,8 +203,8 @@
       "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/nov-2025/1764232197013.pdf",
       "abridgedPdfUrl": null,
       "filedDate": "2025-11-27",
-      "nameVerified": false,
-      "note": "PDF fetch failed: terminated"
+      "nameVerified": true,
+      "note": ""
     },
     "lalbaba-engineering": {
       "docType": "DRHP",
@@ -289,6 +289,18 @@
       "filedDate": "2024-02-08",
       "nameVerified": true,
       "note": "other candidates: RHP 2024-02-02, DRHP 2023-08-21"
+    },
+    "ujin-pharma": {
+      "docType": "DRHP",
+      "title": "Ujin Pharma Ltd. - DRHP",
+      "pageUrl": "https://www.sebi.gov.in/filings/public-issues/jun-2026/ujin-pharma-ltd-drhp_102424.html",
+      "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/jun-2026/Ujin%20Pharma%20Ltd.%20-%20Draft%20Abridged%20Prospectus_p.pdf",
+      "abridged": true,
+      "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/jun-2026/1782706923073.pdf",
+      "abridgedPdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/jun-2026/Ujin%20Pharma%20Ltd.%20-%20Draft%20Abridged%20Prospectus_p.pdf",
+      "filedDate": "2026-06-26",
+      "nameVerified": true,
+      "note": ""
     }
   },
   "unmatched": []
