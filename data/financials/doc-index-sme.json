@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T08:44:30.877Z",
+  "generatedAt": "2026-12-12T09:15:40.073Z",
   "items": {
     "q-t-foods": {
       "docType": "Prospectus",
@@ -528,13 +528,31 @@
           "url": "https://www.bsesme.com/download/360632/SME_IPO%20InPrinciple/DRHP_20260903003336.zip"
         }
       ]
+    },
+    "dasra-healthcare": {
+      "docType": "DRHP",
+      "exchange": "NSE Emerge",
+      "title": "Dasra Healthcare DRHP",
+      "pageUrl": "https://www.investorgain.com/ipo/dasra-healthcare-ipo/1680/",
+      "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/sshetye_01102025182641_DasraDRHP.pdf",
+      "filedDate": "2025-09-30",
+      "nameVerified": true,
+      "note": "RHP pdf download failed (fetch failed): https://dasrahealthcare.com/wp-content/uploads/2026/12/RHP.pdf",
+      "format": "pdf",
+      "host": "nsearchives.nseindia.com",
+      "source": "InvestorGain",
+      "numPages": 302,
+      "alternates": [
+        {
+          "docType": "RHP",
+          "url": "https://dasrahealthcare.com/wp-content/uploads/2026/12/RHP.pdf"
+        },
+        {
+          "docType": "DRHP",
+          "url": "https://nsearchives.nseindia.com/emerge/corporates/content/sshetye_01102025182641_DasraDRHP.pdf"
+        }
+      ]
     }
   },
-  "unmatched": [
-    {
-      "id": "dasra-healthcare",
-      "name": "Dasra Healthcare Limited",
-      "reason": "all candidate documents failed: RHP pdf download failed (not a PDF/zip (text/html, 208 bytes)): https://dasrahealthcare.com/wp-content/uploads/2026/12/RHP.pdf; DRHP pdf download failed (HTTP 403): https://nsearchives.nseindia.com/emerge/corporates/content/sshetye_01102025182641_DasraDRHP.pdf"
-    }
-  ]
+  "unmatched": []
 }
