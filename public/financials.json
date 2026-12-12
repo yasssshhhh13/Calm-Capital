@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T05:14:23.720Z"
+      "extractedAt": "2026-12-12T05:46:26.745Z"
     },
     "airpro-technology": {
       "source": {
@@ -545,7 +545,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T05:15:04.286Z"
+      "extractedAt": "2026-12-12T05:46:58.365Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -1155,6 +1155,87 @@
       "latestFullYear": 1,
       "nameVerified": true,
       "extractedAt": "2026-12-03T04:22:43.370Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
+    "hotel-polo-towers": {
+      "source": {
+        "docType": "DRHP",
+        "title": "Hotel Polo Towers Limited DRHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1760076891744.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/oct-2025/hotel-polo-towers-limited-drhp_97223.html",
+        "filedDate": "2025-10-10",
+        "exchange": null
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "million",
+      "heading": "Summary of the Restated Consolidated Financial Information",
+      "periods": [
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2023",
+          "fy": "FY2023",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          112.14,
+          101.77,
+          85.14
+        ],
+        "revenueOps": [
+          117.97,
+          89.93,
+          87.12
+        ],
+        "pat": [
+          22.09,
+          12,
+          13.13
+        ],
+        "epsBasic": [
+          3.47,
+          2.01,
+          2.27
+        ],
+        "nav": [
+          19.38,
+          17.58,
+          14.71
+        ],
+        "borrowings": [
+          48.33,
+          56.77,
+          56.31
+        ]
+      },
+      "labels": {
+        "netWorth": "Total Net Worth",
+        "revenueOps": "Revenue from operations",
+        "pat": "Restated profit for the year",
+        "epsBasic": "Earnings per Equity Share (basic and diluted) - Basic (in /share)",
+        "nav": "Net asset value per Equity Share (basic) (in /share)",
+        "borrowings": "Total borrowings"
+      },
+      "latestFullYear": 0,
+      "nameVerified": true,
+      "extractedAt": "2026-12-12T05:45:31.469Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -2207,7 +2288,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T05:12:59.700Z"
+      "extractedAt": "2026-12-12T05:44:15.540Z"
     },
     "oyo": {
       "source": {
@@ -2222,7 +2303,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T05:11:50.074Z"
+      "extractedAt": "2026-12-12T05:42:57.681Z"
     },
     "paptech": {
       "source": {
@@ -2237,7 +2318,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T05:16:08.891Z"
+      "extractedAt": "2026-12-12T05:47:44.272Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2582,7 +2663,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-12T05:15:34.653Z"
+      "extractedAt": "2026-12-12T05:47:19.134Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -3597,7 +3678,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-12T05:13:44.329Z",
+      "extractedAt": "2026-12-12T05:45:58.900Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -3607,5 +3688,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-12T05:16:08.891Z"
+  "generatedAt": "2026-12-12T05:47:44.272Z"
 }
