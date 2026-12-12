@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T13:17:55.133Z",
+  "generatedAt": "2026-12-12T13:50:21.481Z",
   "since": "2023-05-31",
   "items": {
     "encube-ethicals": {
@@ -311,8 +311,8 @@
       "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1760076891744.pdf",
       "abridgedPdfUrl": null,
       "filedDate": "2025-10-10",
-      "nameVerified": true,
-      "note": ""
+      "nameVerified": false,
+      "note": "PDF fetch failed: terminated"
     }
   },
   "unmatched": []
