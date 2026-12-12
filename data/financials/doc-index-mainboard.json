@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T12:17:44.346Z",
+  "generatedAt": "2026-12-12T12:45:39.223Z",
   "since": "2023-05-31",
   "items": {
     "encube-ethicals": {
@@ -215,8 +215,8 @@
       "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1759985997171.pdf",
       "abridgedPdfUrl": null,
       "filedDate": "2025-10-09",
-      "nameVerified": false,
-      "note": "PDF fetch failed: terminated"
+      "nameVerified": true,
+      "note": ""
     },
     "oyo": {
       "docType": "RHP",
@@ -311,8 +311,8 @@
       "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1760076891744.pdf",
       "abridgedPdfUrl": null,
       "filedDate": "2025-10-10",
-      "nameVerified": true,
-      "note": ""
+      "nameVerified": false,
+      "note": "PDF fetch failed: terminated"
     }
   },
   "unmatched": []
