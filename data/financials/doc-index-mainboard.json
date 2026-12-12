@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T14:48:54.855Z",
+  "generatedAt": "2026-12-12T15:19:23.988Z",
   "since": "2023-05-31",
   "items": {
     "encube-ethicals": {
@@ -215,8 +215,8 @@
       "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1759985997171.pdf",
       "abridgedPdfUrl": null,
       "filedDate": "2025-10-09",
-      "nameVerified": true,
-      "note": ""
+      "nameVerified": false,
+      "note": "PDF fetch failed: terminated"
     },
     "oyo": {
       "docType": "RHP",
@@ -311,8 +311,8 @@
       "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1760076891744.pdf",
       "abridgedPdfUrl": null,
       "filedDate": "2025-10-10",
-      "nameVerified": false,
-      "note": "PDF fetch failed: terminated"
+      "nameVerified": true,
+      "note": ""
     },
     "carlsberg-india-udrhp-1": {
       "docType": "UDRHP",
