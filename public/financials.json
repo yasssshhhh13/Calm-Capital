@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T04:08:45.625Z"
+      "extractedAt": "2026-12-14T04:40:04.672Z"
     },
     "airpro-technology": {
       "source": {
@@ -330,7 +330,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T04:11:06.449Z"
+      "extractedAt": "2026-12-14T04:42:17.340Z"
     },
     "appl-containers": {
       "source": {
@@ -657,7 +657,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T04:09:26.896Z"
+      "extractedAt": "2026-12-14T04:40:42.764Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -1267,6 +1267,106 @@
       "latestFullYear": 1,
       "nameVerified": true,
       "extractedAt": "2026-12-03T04:22:43.370Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
+    "harit-industries": {
+      "source": {
+        "docType": "RHP",
+        "title": "Harit Industries RHP",
+        "pdfUrl": "https://harit-pdfs.s3.us-east-1.amazonaws.com/pdf/1797101383087-rj837p.pdf",
+        "pageUrl": "https://www.investorgain.com/ipo/harit-industries-ipo/2221/",
+        "filedDate": "2026-12-11",
+        "exchange": "NSE Emerge"
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "lakhs",
+      "heading": "SUMMARY OF FINANCIAL STATEMENTS",
+      "periods": [
+        {
+          "label": "Aug 2026",
+          "fy": "FY2027",
+          "months": 5,
+          "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          70.38,
+          63.68,
+          39.18,
+          27
+        ],
+        "revenueOps": [
+          65.63,
+          140.11,
+          128.84,
+          118.26
+        ],
+        "pat": [
+          6.71,
+          14.1,
+          12.17,
+          7.35
+        ],
+        "epsBasic": [
+          4.52,
+          9.97,
+          8.7,
+          5.25
+        ],
+        "epsDiluted": [
+          4.52,
+          9.97,
+          8.7,
+          5.25
+        ],
+        "nav": [
+          47.45,
+          42.93,
+          27.98,
+          19.29
+        ],
+        "borrowings": [
+          82.78,
+          79.71,
+          57.48,
+          65.66
+        ]
+      },
+      "labels": {
+        "netWorth": "Net Worth",
+        "revenueOps": "Revenue from Operations",
+        "pat": "Profit after Tax",
+        "epsBasic": "Basic EPS (in )",
+        "epsDiluted": "Diluted EPS (in )",
+        "nav": "Net Asset Value per Equity Share (in )",
+        "borrowings": "Total Borrowings (as per balance sheet) not annualised."
+      },
+      "latestFullYear": 1,
+      "nameVerified": true,
+      "extractedAt": "2026-12-14T04:42:45.682Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -2400,7 +2500,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T04:07:25.621Z"
+      "extractedAt": "2026-12-14T04:38:47.362Z"
     },
     "oyo": {
       "source": {
@@ -2415,7 +2515,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T04:06:14.760Z"
+      "extractedAt": "2026-12-14T04:37:41.571Z"
     },
     "paptech": {
       "source": {
@@ -2430,7 +2530,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T04:10:32.697Z"
+      "extractedAt": "2026-12-14T04:41:46.598Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2775,7 +2875,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T04:09:57.528Z"
+      "extractedAt": "2026-12-14T04:41:10.606Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -3790,7 +3890,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-14T04:08:04.891Z",
+      "extractedAt": "2026-12-14T04:39:28.114Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -3800,5 +3900,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-14T04:11:06.449Z"
+  "generatedAt": "2026-12-14T04:42:45.683Z"
 }
