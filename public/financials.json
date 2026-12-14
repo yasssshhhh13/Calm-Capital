@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T03:39:56.237Z"
+      "extractedAt": "2026-12-14T04:08:45.625Z"
     },
     "airpro-technology": {
       "source": {
@@ -316,6 +316,21 @@
         "warnings": []
       },
       "status": "verified"
+    },
+    "apar-advertisers": {
+      "source": {
+        "docType": "RHP",
+        "pdfUrl": "https://www.aparadvertisers.com/files/RHP-AAL-12122026.pdf",
+        "pageUrl": "https://www.investorgain.com/ipo/apar-advertisers-ipo/2350/"
+      },
+      "status": "needs-review",
+      "checks": {
+        "failed": [
+          "summary table not found"
+        ],
+        "warnings": []
+      },
+      "extractedAt": "2026-12-14T04:11:06.449Z"
     },
     "appl-containers": {
       "source": {
@@ -642,7 +657,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T03:40:34.350Z"
+      "extractedAt": "2026-12-14T04:09:26.896Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2385,7 +2400,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T03:38:44.752Z"
+      "extractedAt": "2026-12-14T04:07:25.621Z"
     },
     "oyo": {
       "source": {
@@ -2400,7 +2415,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T03:37:37.924Z"
+      "extractedAt": "2026-12-14T04:06:14.760Z"
     },
     "paptech": {
       "source": {
@@ -2415,7 +2430,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T03:41:37.869Z"
+      "extractedAt": "2026-12-14T04:10:32.697Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2760,7 +2775,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T03:41:01.944Z"
+      "extractedAt": "2026-12-14T04:09:57.528Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -3775,7 +3790,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-14T03:39:19.796Z",
+      "extractedAt": "2026-12-14T04:08:04.891Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -3785,5 +3800,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-14T03:41:37.869Z"
+  "generatedAt": "2026-12-14T04:11:06.449Z"
 }
