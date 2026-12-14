@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T07:12:36.531Z"
+      "extractedAt": "2026-12-14T07:38:59.855Z"
     },
     "airpro-technology": {
       "source": {
@@ -330,7 +330,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T07:14:45.465Z"
+      "extractedAt": "2026-12-14T07:40:49.403Z"
     },
     "appl-containers": {
       "source": {
@@ -657,7 +657,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T07:13:15.376Z"
+      "extractedAt": "2026-12-14T07:39:35.116Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -1375,17 +1375,29 @@
     },
     "hotel-polo-towers": {
       "source": {
-        "docType": "DRHP",
-        "title": "Hotel Polo Towers Limited DRHP",
-        "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1760076891744.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/oct-2025/hotel-polo-towers-limited-drhp_97223.html",
-        "filedDate": "2025-10-10",
+        "docType": "RHP",
+        "title": "Hotel Polo Towers Limited - RHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Hotel%20Polo%20Towers%20Limited-p_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/hotel-polo-towers-limited-rhp_106258.html",
+        "filedDate": "2026-12-14",
         "exchange": null
       },
       "unit": "₹ Cr",
       "unitRaw": "million",
-      "heading": "Summary of the Restated Consolidated Financial Information",
+      "heading": "6. Summary of Restated Consolidated Financial Information",
       "periods": [
+        {
+          "label": "Jun 2026",
+          "fy": "FY2027",
+          "months": 3,
+          "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
         {
           "label": "FY2025",
           "fy": "FY2025",
@@ -1397,57 +1409,78 @@
           "fy": "FY2024",
           "months": 12,
           "stub": false
-        },
-        {
-          "label": "FY2023",
-          "fy": "FY2023",
-          "months": 12,
-          "stub": false
         }
       ],
       "values": {
         "netWorth": [
+          138.7,
+          130.51,
           112.14,
-          101.77,
-          85.14
+          101.77
         ],
         "revenueOps": [
+          38.89,
+          131.26,
           117.97,
-          89.93,
-          87.12
+          89.93
+        ],
+        "ebitda": [
+          21.22,
+          57.75,
+          55.14,
+          35.8
         ],
         "pat": [
+          9.58,
+          21.67,
           22.09,
-          12,
-          13.13
+          12
         ],
         "epsBasic": [
+          1.46,
+          3.4,
           3.47,
-          2.01,
-          2.27
+          2.01
+        ],
+        "epsDiluted": [
+          1.46,
+          3.4,
+          3.47,
+          2.01
+        ],
+        "ronw": [
+          6.9,
+          16.61,
+          19.7,
+          11.8
         ],
         "nav": [
+          23.97,
+          22.55,
           19.38,
-          17.58,
-          14.71
+          17.58
         ],
         "borrowings": [
+          72.57,
+          71.15,
           48.33,
-          56.77,
-          56.31
+          56.77
         ]
       },
       "labels": {
-        "netWorth": "Total Net Worth",
+        "netWorth": "Net Worth, as restated",
         "revenueOps": "Revenue from operations",
-        "pat": "Restated profit for the year",
-        "epsBasic": "Earnings per Equity Share (basic and diluted) - Basic (in /share)",
-        "nav": "Net asset value per Equity Share (basic) (in /share)",
+        "ebitda": "EBITDA",
+        "pat": "Restated profit/ (loss) for the year",
+        "epsBasic": "Basic EPS (in )",
+        "epsDiluted": "Diluted EPS (in )",
+        "ronw": "Return on Net Worth",
+        "nav": "Net Asset Value per Equity Share (in )",
         "borrowings": "Total borrowings"
       },
-      "latestFullYear": 0,
+      "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-12T05:45:31.469Z",
+      "extractedAt": "2026-12-14T07:38:00.359Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -2500,7 +2533,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T07:11:24.411Z"
+      "extractedAt": "2026-12-14T07:37:54.994Z"
     },
     "oyo": {
       "source": {
@@ -2515,7 +2548,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T07:10:17.882Z"
+      "extractedAt": "2026-12-14T07:36:52.806Z"
     },
     "paptech": {
       "source": {
@@ -2530,7 +2563,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T07:14:14.592Z"
+      "extractedAt": "2026-12-14T07:40:23.831Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2875,7 +2908,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T07:13:42.847Z"
+      "extractedAt": "2026-12-14T07:39:57.176Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -3890,7 +3923,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-14T07:11:59.261Z",
+      "extractedAt": "2026-12-14T07:38:29.838Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -3900,5 +3933,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-14T07:14:45.466Z"
+  "generatedAt": "2026-12-14T07:40:49.404Z"
 }
