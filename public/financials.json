@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T11:16:21.872Z"
+      "extractedAt": "2026-12-14T11:47:29.576Z"
     },
     "airpro-technology": {
       "source": {
@@ -330,7 +330,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T11:19:00.803Z"
+      "extractedAt": "2026-12-14T11:50:15.863Z"
     },
     "appl-containers": {
       "source": {
@@ -673,7 +673,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T11:17:20.260Z"
+      "extractedAt": "2026-12-14T11:48:17.026Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -1505,26 +1505,32 @@
     },
     "incred-holdings": {
       "source": {
-        "docType": "UDRHP",
-        "title": "Incred Holdings Limited - UDRHP 1",
-        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/may-2026/Incred%20Holdings%20Limited-Abridged%20prospectus_p.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/may-2026/incred-holdings-limited-udrhp-1_101433.html",
-        "filedDate": "2026-05-14",
+        "docType": "Prospectus",
+        "title": "InCred Holdings Limited - Prospectus",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/1797245048031.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/incred-holdings-limited-prospectus_106260.html",
+        "filedDate": "2026-12-11",
         "exchange": null
       },
       "unit": "₹ Cr",
       "unitRaw": "million",
-      "heading": "6. Summary of Financial Information",
+      "heading": "SUMMARY OF RESTATED CONSOLIDATED STATEMENT OF PROFIT AND LOSS",
       "periods": [
         {
-          "label": "Dec 2025",
+          "label": "FY2026",
           "fy": "FY2026",
-          "months": 9,
-          "stub": true
+          "months": 12,
+          "stub": false
         },
         {
-          "label": "FY2024",
-          "fy": "FY2024",
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
           "months": 12,
           "stub": false
         },
@@ -1539,93 +1545,47 @@
           "fy": "FY2024",
           "months": 12,
           "stub": false
-        },
-        {
-          "label": "FY2023",
-          "fy": "FY2023",
-          "months": 12,
-          "stub": false
         }
       ],
       "values": {
-        "netWorth": [
-          4202.44,
-          3706.86,
-          3803.27,
-          3386.77,
-          2547.8
+        "pat": [
+          9.26,
+          10.1,
+          14.57,
+          24.54,
+          13.34
+        ],
+        "revenueOps": [
+          1607.45,
+          1204.8,
+          2549.93,
+          1873.62,
+          1272.7
         ],
         "totalIncome": [
-          1870.14,
-          1343.93,
+          1612.99,
+          1223.91,
+          2572.72,
           1893.77,
-          1296.13,
-          880.71
-        ],
-        "ebitda": [
-          1103.56,
-          835.95,
-          1152.89,
-          871.5,
-          560.25
-        ],
-        "pat": [
-          290.14,
-          275.54,
-          373.15,
-          309.04,
-          109.06
+          1296.13
         ],
         "epsBasic": [
-          4.45,
-          4.3,
+          4.91,
+          2.98,
+          6.37,
           5.81,
-          5.07,
-          1.85
-        ],
-        "epsDiluted": [
-          4.34,
-          4.19,
-          5.58,
-          4.87,
-          1.81
-        ],
-        "nav": [
-          64.09,
-          57.26,
-          58.74,
-          52.77,
-          42.8
-        ],
-        "ronw": [
-          9.66,
-          10.36,
-          10.38,
-          10.41,
-          4.66
-        ],
-        "borrowings": [
-          10163.76,
-          7097.31,
-          8358.51,
-          5017.15,
-          3864.37
+          5.07
         ]
       },
       "labels": {
-        "netWorth": "Total Equity",
+        "pat": "Net (loss)/gain on fair value changes",
+        "revenueOps": "Total revenue from operations",
         "totalIncome": "Total Income",
-        "ebitda": "EBITDA",
-        "pat": "Profit for the period/year",
-        "epsBasic": "Basic Earnings per share (in )",
-        "epsDiluted": "Diluted Earnings per share (in )",
-        "nav": "Net Asset Value per equity share (in )",
-        "ronw": "Return on Equity",
-        "borrowings": "Total borrowings"
+        "epsBasic": "Earnings per equity share (Face Value: 10 per share) - Basic ( )"
       },
-      "latestFullYear": 1,
+      "latestFullYear": 0,
       "nameVerified": true,
-      "extractedAt": "2026-12-03T06:21:37.806Z",
+      "extractedAt": "2026-12-14T11:44:28.661Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -2549,7 +2509,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T11:14:49.863Z"
+      "extractedAt": "2026-12-14T11:45:50.923Z"
     },
     "oyo": {
       "source": {
@@ -2564,7 +2524,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T11:13:43.668Z"
+      "extractedAt": "2026-12-14T11:44:36.959Z"
     },
     "paptech": {
       "source": {
@@ -2579,7 +2539,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T11:18:26.940Z"
+      "extractedAt": "2026-12-14T11:49:35.447Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2924,7 +2884,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T11:17:52.201Z"
+      "extractedAt": "2026-12-14T11:48:54.164Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -3946,7 +3906,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-14T11:15:40.336Z",
+      "extractedAt": "2026-12-14T11:46:37.445Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -3956,5 +3916,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-14T11:19:00.804Z"
+  "generatedAt": "2026-12-14T11:50:15.863Z"
 }
