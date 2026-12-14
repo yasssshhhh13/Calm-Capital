@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T10:43:23.822Z"
+      "extractedAt": "2026-12-14T11:16:21.872Z"
     },
     "airpro-technology": {
       "source": {
@@ -330,7 +330,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T10:13:14.279Z"
+      "extractedAt": "2026-12-14T11:19:00.803Z"
     },
     "appl-containers": {
       "source": {
@@ -549,11 +549,11 @@
     },
     "carlsberg-india-udrhp-1": {
       "source": {
-        "docType": "UDRHP",
-        "title": "Carlsberg India Limited- UDRHP-1",
-        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/oct-2026/Carlsberg%20India%20Limited_DA_p.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/oct-2026/carlsberg-india-limited-udrhp-1_105485.html",
-        "filedDate": "2026-10-29",
+        "docType": "RHP",
+        "title": "Carlsberg India Limited - RHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Carlsberg%20India%20Limited%20-%20AP_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/carlsberg-india-limited-rhp_106262.html",
+        "filedDate": "2026-12-14",
         "exchange": null
       },
       "unit": "₹ Cr",
@@ -561,15 +561,15 @@
       "heading": "6. Summary of Restated Financial Information",
       "periods": [
         {
-          "label": "Jun 2026",
+          "label": "Sep 2026",
           "fy": "FY2027",
-          "months": 3,
+          "months": 6,
           "stub": true
         },
         {
-          "label": "Jun 2025",
+          "label": "Sep 2025",
           "fy": "FY2026",
-          "months": 3,
+          "months": 6,
           "stub": true
         },
         {
@@ -593,36 +593,50 @@
       ],
       "values": {
         "netWorth": [
-          2309.04,
-          2426.03,
+          2458.7,
+          2293.07,
           2149.31,
           2261.4,
           1823.45
         ],
         "revenueOps": [
-          3013.73,
-          2547.17,
+          5496.46,
+          4466.66,
           8708.79,
           8906.5,
           7942.49
         ],
         "ebitda": [
-          237.8,
-          248.05,
+          457.66,
+          446.66,
           813.25,
           682.55,
           501.89
         ],
         "pat": [
-          158.23,
-          164.63,
+          306.39,
+          290.76,
           534.51,
           437.94,
           321.03
         ],
+        "epsBasic": [
+          5.32,
+          5.05,
+          9.28,
+          7.6,
+          5.57
+        ],
+        "nav": [
+          42.68,
+          39.8,
+          37.31,
+          39.25,
+          31.65
+        ],
         "borrowings": [
           0,
-          33.5,
+          33.61,
           0.96,
           33.37,
           24.51
@@ -633,11 +647,13 @@
         "revenueOps": "Revenue from operations",
         "ebitda": "EBITDA",
         "pat": "Restated profit for the period/year",
+        "epsBasic": "Restated earnings per Equity Share (in ) - Basic",
+        "nav": "Net Asset Value per Equity Share (in )",
         "borrowings": "Borrowings"
       },
       "latestFullYear": 2,
       "nameVerified": true,
-      "extractedAt": "2026-12-12T14:19:50.344Z",
+      "extractedAt": "2026-12-14T11:15:00.981Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -657,7 +673,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T10:43:58.606Z"
+      "extractedAt": "2026-12-14T11:17:20.260Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2533,7 +2549,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T10:42:20.081Z"
+      "extractedAt": "2026-12-14T11:14:49.863Z"
     },
     "oyo": {
       "source": {
@@ -2548,7 +2564,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T10:41:02.107Z"
+      "extractedAt": "2026-12-14T11:13:43.668Z"
     },
     "paptech": {
       "source": {
@@ -2563,7 +2579,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T10:44:50.150Z"
+      "extractedAt": "2026-12-14T11:18:26.940Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2908,7 +2924,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-14T10:44:22.944Z"
+      "extractedAt": "2026-12-14T11:17:52.201Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -3484,11 +3500,11 @@
     },
     "ujin-pharma": {
       "source": {
-        "docType": "DRHP",
-        "title": "Ujin Pharma Ltd. - DRHP",
-        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/jun-2026/Ujin%20Pharma%20Ltd.%20-%20Draft%20Abridged%20Prospectus_p.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/jun-2026/ujin-pharma-ltd-drhp_102424.html",
-        "filedDate": "2026-06-26",
+        "docType": "RHP",
+        "title": "UJIN PHARMA LIMITED - RHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/UJIN%20PHARMA%20LIMITED%20-%20AP_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/ujin-pharma-limited-rhp_106261.html",
+        "filedDate": "2026-12-11",
         "exchange": null
       },
       "unit": "₹ Cr",
@@ -3496,10 +3512,16 @@
       "heading": "6. Summary of Restated Consolidated Financial Information",
       "periods": [
         {
-          "label": "Dec 2025",
-          "fy": "FY2026",
-          "months": 9,
+          "label": "Jun 2026",
+          "fy": "FY2027",
+          "months": 3,
           "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
         },
         {
           "label": "FY2025",
@@ -3512,56 +3534,56 @@
           "fy": "FY2024",
           "months": 12,
           "stub": false
-        },
-        {
-          "label": "FY2023",
-          "fy": "FY2023",
-          "months": 12,
-          "stub": false
         }
       ],
       "values": {
         "netWorth": [
-          157.76,
+          204.55,
+          177.46,
           132.29,
-          108.58,
-          93.32
+          108.58
         ],
         "revenueOps": [
-          1511.34,
+          1181.78,
+          2194.33,
           1628.83,
-          1490.9,
-          1425.76
+          1490.9
         ],
         "pat": [
-          25.47,
+          27.11,
+          45.16,
           14.29,
-          16.01,
-          10.04
+          16.01
         ],
         "epsBasic": [
-          4.39,
-          2.56,
-          3.2,
-          2.01
+          4.01,
+          6.64,
+          2.51,
+          3.2
         ],
         "epsDiluted": [
-          3.73,
+          4.01,
+          6.64,
           2.51,
-          3.2,
-          2.01
+          3.2
         ],
         "nav": [
-          28.68,
-          24.36,
-          21.71,
-          18.66
+          31.61,
+          27.42,
+          23.89,
+          21.71
         ],
         "borrowings": [
-          244.21,
+          299.36,
+          288.78,
           207.68,
-          147.22,
-          62
+          147.22
+        ],
+        "ebitda": [
+          39.18,
+          72.92,
+          35.45,
+          29.62
         ]
       },
       "labels": {
@@ -3571,11 +3593,12 @@
         "epsBasic": "Earnings Per Share - Basic ( )",
         "epsDiluted": "Earnings Per Share - Diluted ( )",
         "nav": "Net Asset Value per Equity Share ( )",
-        "borrowings": "Total Borrowings"
+        "borrowings": "Total Borrowings",
+        "ebitda": "EBITDA"
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-12T05:13:05.924Z",
+      "extractedAt": "2026-12-14T11:14:54.987Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -3923,7 +3946,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-14T10:42:51.032Z",
+      "extractedAt": "2026-12-14T11:15:40.336Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -3933,5 +3956,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-14T10:45:25.640Z"
+  "generatedAt": "2026-12-14T11:19:00.804Z"
 }
