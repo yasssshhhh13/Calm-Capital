@@ -414,9 +414,22 @@ export async function scrapeIpoDetailPage(page, href) {
 }
 
 export async function scrapeGmp(page, iposBase = []) {
-  await page.goto(GMP_URL, { waitUntil: "networkidle", timeout: 45000 });
-  await page.waitForTimeout(2000);
-  const rows = await extractTable(page, "gmp");
+  // "networkidle" never settles on some loads (ads/trackers keep polling) and
+  // timed out ~1 run in 5. Wait for the table rows themselves, retry once.
+  let rows = [];
+  for (let attempt = 1; attempt <= 2 && rows.length === 0; attempt++) {
+    try {
+      await page.goto(GMP_URL, { waitUntil: "domcontentloaded", timeout: 45000 });
+      await page
+        .waitForSelector(TABLE_SELECTOR_CANDIDATES.map((s) => s + " tbody tr td").join(", "), { timeout: 30000 })
+        .catch(() => {});
+      await page.waitForTimeout(1500);
+      rows = await extractTable(page, "gmp");
+    } catch (err) {
+      if (attempt === 2) throw err;
+      console.warn("[GMP] load attempt 1 failed, retrying:", err.message.split("\n")[0]);
+    }
+  }
 
   const result = {};
   for (const { cells } of rows) {
