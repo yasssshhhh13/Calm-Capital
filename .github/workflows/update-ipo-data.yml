@@ -101,8 +101,12 @@ jobs:
       # Each source step is best-effort: if one website is down, keep going so
       # the rest of the data (and the IST status state machine) still refreshes.
       - name: Refresh data sources
+        timeout-minutes: 18
+        continue-on-error: true # Sanitize below must still run on the kept data
         run: |
-          step() { name="$1"; shift; echo "::group::$name"; if "$@"; then echo "::endgroup::"; else echo "::endgroup::"; echo "::warning title=$name failed::$name exited non-zero; continuing with existing data"; echo "- ⚠️ $name failed (kept previous data)" >> "$GITHUB_STEP_SUMMARY"; fi; }
+          # Each script gets a hard time limit: a website that hangs (seen 15 Dec:
+          # 48 min stuck, the whole cycle lost) is killed and the old data kept.
+          step() { name="$1"; shift; echo "::group::$name"; if timeout -k 30 420 "$@"; then echo "::endgroup::"; else echo "::endgroup::"; echo "::warning title=$name failed::$name exited non-zero; continuing with existing data"; echo "- ⚠️ $name failed (kept previous data)" >> "$GITHUB_STEP_SUMMARY"; fi; }
           step "Registrar lists"      node scripts/sync-registrar-ipos.mjs
           step "Scrape IPO data"      node scripts/scrape-ipo-data.mjs
           step "Discover new IPOs"    node scripts/discover-new-ipos.mjs
@@ -112,18 +116,19 @@ jobs:
 
       # Sanitize must succeed: it recomputes Upcoming/Open/Closed/Listed from IST dates.
       - name: Sanitize & sync
+        timeout-minutes: 5
         run: node scripts/sanitize-and-sync.mjs
 
       # Real allotment chances: official Basis of Allotment (applications vs
       # allottees per category) once the registrar publishes it. Best-effort.
       - name: Basis of allotment
-        run: node scripts/sync-allotment-basis.mjs || true
+        run: timeout -k 15 240 node scripts/sync-allotment-basis.mjs || true
 
       # Financials straight from each visible IPO's RHP/DRHP (public/financials.json).
       # Best-effort: if a source is down, the last verified figures stay live.
       - name: Offer-document financials
         run: |
-          node scripts/financials/update-visible.mjs || echo "::warning title=Financials::offer-document step failed; keeping previous financials.json"
+          timeout -k 30 720 node scripts/financials/update-visible.mjs || echo "::warning title=Financials::offer-document step failed; keeping previous financials.json"
 
       - name: Automated Quality Gate — Comprehensive System Audit
         run: |
@@ -138,7 +143,7 @@ jobs:
       # Tell Bing/Yandex/etc. (IndexNow) which pages changed and record per-page
       # "last changed" dates for sitemap <lastmod> (Google). Never fails the run.
       - name: Notify search engines of changed pages
-        run: node scripts/indexnow-ping.mjs || true
+        run: timeout -k 10 120 node scripts/indexnow-ping.mjs || true
 
       - name: Commit updated data if changed
         run: |
