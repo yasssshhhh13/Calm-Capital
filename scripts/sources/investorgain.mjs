@@ -538,13 +538,8 @@ export async function scrapeSubscription(page, iposBase) {
     if (rowNii !== undefined) baseSub.hni = rowNii;
     if (rowRetail !== undefined) baseSub.retail = rowRetail;
 
-    // Derived application-wise calculation based on lot size if retail is present
-    if (baseSub.retail !== undefined) {
-      const lotVal = (ipo.priceMax || ipo.priceMin || 0) * (ipo.lot || 0);
-      const maxLots = lotVal > 0 ? Math.floor(200000 / lotVal) : 1;
-      const avgLots = ipo.type === "SME" ? 1.0 : (maxLots >= 10 ? 1.92 : maxLots >= 6 ? 1.6 : maxLots >= 3 ? 1.3 : 1.1);
-      baseSub.retail_apps = Number((baseSub.retail / avgLots).toFixed(2));
-    }
+    // No derived "application-wise" figures: allotment chances come only from
+    // the official Basis of Allotment (scripts/sync-allotment-basis.mjs).
 
     if (Object.keys(baseSub).length > 0) {
       result[id] = { ...baseSub };
@@ -596,27 +591,8 @@ export async function scrapeSubscription(page, iposBase) {
           const catIdx = headers.findIndex((h) => h.includes("category") || h.includes("investor") || h === "quota");
           if (catIdx < 0) continue;
 
-          // 1. Demand/Applications/Odds table
-          const appsIdx = headers.findIndex((h) => h.includes("application") || h.includes("apps") || h.includes("allotment chance") || h.includes("odds"));
-          if (appsIdx >= 0) {
-            for (const tr of Array.from(table.querySelectorAll("tbody tr"))) {
-              const tds = Array.from(tr.querySelectorAll("td"));
-              if (!tds.length) continue;
-              const cat = tds[catIdx]?.innerText.trim().toLowerCase() || "";
-              const appsRaw = tds[appsIdx]?.innerText || "";
-              const m = appsRaw.replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
-              if (!m) continue;
-              const appsVal = parseFloat(m[1]);
-              if (!Number.isFinite(appsVal) || appsVal <= 0) continue;
-
-              if (cat.includes("retail") || cat.includes("rii")) out.apps.retail_apps = appsVal;
-              else if (cat.includes("snii") || cat.includes("s-nii") || cat.includes("small nii") || cat.includes("shni") || cat.includes("s-hni")) out.apps.shni_apps = appsVal;
-              else if (cat.includes("bnii") || cat.includes("b-nii") || cat.includes("big nii") || cat.includes("bhni") || cat.includes("b-hni")) out.apps.bhni_apps = appsVal;
-              else if (cat.includes("employee") || cat === "emp") out.apps.employee_apps = appsVal;
-              else if (cat.includes("shareholder") || cat === "shr") out.apps.shareholder_apps = appsVal;
-              else if (cat.includes("policyholder") || cat === "pol") out.apps.policyholder_apps = appsVal;
-            }
-          }
+          // (Application/odds columns are not used: an "odds" cell like "1 in 5"
+          // used to be misread as 1. Real chances come from the Basis of Allotment.)
 
           // 2. Share subscription multiplier table
           const subTimesIdx = headers.findIndex((h) => h.includes("subscription") || h.includes("times") || h === "sub" || h === "times subscribed");
@@ -657,7 +633,6 @@ export async function scrapeSubscription(page, iposBase) {
       });
 
       const s = parsed.shares || {};
-      const a = parsed.apps || {};
       result[id] = {
         ...(result[id] || {}),
         ...(s.overall !== undefined ? { overall: s.overall } : {}),
@@ -669,12 +644,6 @@ export async function scrapeSubscription(page, iposBase) {
         ...(s.employee !== undefined ? { employee: s.employee } : {}),
         ...(s.shareholder !== undefined ? { shareholder: s.shareholder } : {}),
         ...(s.policyholder !== undefined ? { policyholder: s.policyholder } : {}),
-        ...(a.retail_apps !== undefined ? { retail_apps: a.retail_apps } : {}),
-        ...(a.shni_apps !== undefined ? { shni_apps: a.shni_apps } : {}),
-        ...(a.bhni_apps !== undefined ? { bhni_apps: a.bhni_apps } : {}),
-        ...(a.employee_apps !== undefined ? { employee_apps: a.employee_apps } : {}),
-        ...(a.shareholder_apps !== undefined ? { shareholder_apps: a.shareholder_apps } : {}),
-        ...(a.policyholder_apps !== undefined ? { policyholder_apps: a.policyholder_apps } : {}),
       };
       console.log(`[Subscription] Successfully scraped for ${id}:`, result[id]);
     } catch (err) {

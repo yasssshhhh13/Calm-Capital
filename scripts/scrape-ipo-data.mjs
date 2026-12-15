@@ -698,13 +698,7 @@ async function main() {
 
     if (!isUpcoming) {
       if (newSub && Object.keys(newSub).length > 0) {
-        const baselineApps = {};
-        if (baseIpo?.sub) {
-          for (const k of ["retail_apps", "shni_apps", "bhni_apps", "snii_apps", "bnii_apps", "employee_apps", "shareholder_apps", "policyholder_apps"]) {
-            if (baseIpo.sub[k] != null && newSub[k] == null) baselineApps[k] = baseIpo.sub[k];
-          }
-        }
-        ipos[id].sub = { ...baselineApps, ...newSub };
+        ipos[id].sub = { ...newSub };
       } else if (existingSub && Object.keys(existingSub).length > 0) {
         ipos[id].sub = existingSub;
       } else if (baseIpo?.sub && Object.keys(baseIpo.sub).length > 0) {

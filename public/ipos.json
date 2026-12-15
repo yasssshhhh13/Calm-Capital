@@ -4847,11 +4847,70 @@
       "employee": 6.19,
       "total": 85.96,
       "overall": 85.96,
-      "hni": 66.15,
-      "retail_apps": 4.33
+      "hni": 66.15
     },
     "bseCode": "545047",
-    "nseCode": "ENCUBE"
+    "nseCode": "ENCUBE",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/encube-ethicals-ipo/3211/",
+      "fetchedAt": "2026-12-15T10:39:10.688Z",
+      "categories": {
+        "qib": {
+          "applications": 377,
+          "allottees": 377,
+          "offered": 8590563,
+          "times": 237.84
+        },
+        "anchor": {
+          "applications": 86,
+          "allottees": 86,
+          "offered": 12885843,
+          "times": 1.08
+        },
+        "qibTotal": {
+          "applications": 463,
+          "allottees": 463,
+          "offered": 21476406,
+          "times": 95.78
+        },
+        "bnii": {
+          "applications": 211634,
+          "allottees": 13945,
+          "offered": 4295282,
+          "times": 77.25
+        },
+        "snii": {
+          "applications": 288812,
+          "allottees": 6972,
+          "offered": 2147641,
+          "times": 43.4
+        },
+        "nii": {
+          "applications": 500446,
+          "allottees": 20917,
+          "offered": 6442923,
+          "times": 65.97
+        },
+        "retail": {
+          "applications": 4572599,
+          "allottees": 683340,
+          "offered": 15033486,
+          "times": 8.27
+        },
+        "employee": {
+          "applications": 905,
+          "allottees": 888,
+          "offered": 133779,
+          "times": 1.1
+        },
+        "total": {
+          "applications": 5074413,
+          "allottees": 705608,
+          "offered": 43086594,
+          "times": 60.49
+        }
+      }
+    }
   },
   {
     "id": "advanced-sys-tek",
@@ -5161,8 +5220,7 @@
       "retail": 0.17,
       "total": 1.1,
       "overall": 1.1,
-      "hni": 0.55,
-      "retail_apps": 0.09
+      "hni": 0.55
     }
   },
   {
@@ -5942,8 +6000,7 @@
       "retail": 5.99,
       "qib": 4.21,
       "nii": 4.73,
-      "total": 4.68,
-      "retail_apps": 3.12
+      "total": 4.68
     },
     "bseCode": "544995",
     "nseCode": "FUSIONCX"
@@ -6633,11 +6690,70 @@
       "employee": 2.5,
       "total": 3.5,
       "overall": 3.5,
-      "hni": 5.33,
-      "retail_apps": 2.79
+      "hni": 5.33
     },
     "bseCode": "545049",
-    "nseCode": "TMCINDIA"
+    "nseCode": "TMCINDIA",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/tmc-transformers-india-ipo/3177/",
+      "fetchedAt": "2026-12-15T10:39:10.985Z",
+      "categories": {
+        "qib": {
+          "applications": 26,
+          "allottees": 26,
+          "offered": 2560748,
+          "times": 1.97
+        },
+        "anchor": {
+          "applications": 25,
+          "allottees": 25,
+          "offered": 3841122,
+          "times": 1.06
+        },
+        "qibTotal": {
+          "applications": 51,
+          "allottees": 51,
+          "offered": 6401870,
+          "times": 1.43
+        },
+        "bnii": {
+          "applications": 2847,
+          "allottees": 2650,
+          "offered": 853582,
+          "times": 5.51
+        },
+        "snii": {
+          "applications": 6158,
+          "allottees": 1325,
+          "offered": 426791,
+          "times": 4.8
+        },
+        "nii": {
+          "applications": 9005,
+          "allottees": 3975,
+          "offered": 1280373,
+          "times": 5.27
+        },
+        "retail": {
+          "applications": 158735,
+          "allottees": 37112,
+          "offered": 853582,
+          "times": 5.18
+        },
+        "employee": {
+          "applications": 101,
+          "allottees": 101,
+          "offered": 34423,
+          "times": 1.4
+        },
+        "total": {
+          "applications": 167892,
+          "allottees": 41239,
+          "offered": 8570248,
+          "times": 2.37
+        }
+      }
+    }
   },
   {
     "id": "innoterra",
@@ -7107,13 +7223,72 @@
       "bnii": 0.34,
       "hni": 0.33,
       "retail": 0.3,
-      "retail_apps": 0.16,
       "nii": 0.33,
       "employee": 1.9,
       "total": 0.7
     },
     "bseCode": "545046",
-    "nseCode": "SWARA"
+    "nseCode": "SWARA",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/swara-baby-products-ipo/3186/",
+      "fetchedAt": "2026-12-15T10:39:11.775Z",
+      "categories": {
+        "qib": {
+          "applications": 12,
+          "allottees": 12,
+          "offered": 6810283,
+          "times": 3.57
+        },
+        "anchor": {
+          "applications": 13,
+          "allottees": 13,
+          "offered": 21587837,
+          "times": 1.02
+        },
+        "qibTotal": {
+          "applications": 25,
+          "allottees": 25,
+          "offered": 28398120,
+          "times": 1.63
+        },
+        "bnii": {
+          "applications": 91,
+          "allottees": 91,
+          "offered": 5679625,
+          "times": 0.42
+        },
+        "snii": {
+          "applications": 493,
+          "allottees": 493,
+          "offered": 2839812,
+          "times": 0.37
+        },
+        "nii": {
+          "applications": 584,
+          "allottees": 584,
+          "offered": 8519437,
+          "times": 0.41
+        },
+        "retail": {
+          "applications": 40419,
+          "allottees": 40419,
+          "offered": 19878685,
+          "times": 0.34
+        },
+        "employee": {
+          "applications": 140,
+          "allottees": 140,
+          "offered": 123762,
+          "times": 0.83
+        },
+        "total": {
+          "applications": 41168,
+          "allottees": 41168,
+          "offered": 56920004,
+          "times": 1
+        }
+      }
+    }
   },
   {
     "id": "stalwart-people-services-india",
@@ -7994,8 +8169,7 @@
       "employee": 1.94,
       "total": 2.85,
       "overall": 2.85,
-      "hni": 2.15,
-      "retail_apps": 0.32
+      "hni": 2.15
     }
   },
   {
@@ -10703,8 +10877,7 @@
       "total": 3.1,
       "overall": 3.1,
       "hni": 1.45,
-      "employee": 1.59,
-      "retail_apps": 0.4
+      "employee": 1.59
     },
     "bseCode": "545000",
     "nseCode": "ZETWERK"
@@ -11222,8 +11395,7 @@
       "total": 135.93,
       "overall": 132.81,
       "hni": 156.36,
-      "employee": 54.31,
-      "retail_apps": 16.2
+      "employee": 54.31
     },
     "bseCode": "544999",
     "nseCode": "TONBO"
@@ -14864,8 +15036,7 @@
       "employee": 20.62,
       "total": 113.47,
       "overall": 106.43,
-      "hni": 135.79,
-      "retail_apps": 38.27
+      "hni": 135.79
     }
   },
   {
@@ -20181,8 +20352,7 @@
       "shareholder": 0.56,
       "total": 1.52,
       "overall": 1.52,
-      "hni": 0.66,
-      "retail_apps": 0.25
+      "hni": 0.66
     },
     "bseCode": "545032",
     "nseCode": "MAHACOAL"
@@ -22118,8 +22288,7 @@
       "employee": 1.04,
       "total": 4.5,
       "overall": 4.5,
-      "hni": 1.82,
-      "retail_apps": 0.47
+      "hni": 1.82
     }
   },
   {
@@ -27869,8 +28038,7 @@
       "total": 0.91,
       "overall": 1.88,
       "retail": 1.1,
-      "hni": 0.09,
-      "retail_apps": 1.1
+      "hni": 0.09
     },
     "fin": {
       "revenue": 122.51,
@@ -28014,8 +28182,7 @@
       "total": 0.11,
       "overall": 1.06,
       "hni": 1.72,
-      "retail": 0.43,
-      "retail_apps": 0.43
+      "retail": 0.43
     },
     "fin": {
       "revenue": 45.87,
@@ -28184,8 +28351,7 @@
       "total": 0.3,
       "overall": 294.22,
       "hni": 548.61,
-      "retail": 268.29,
-      "retail_apps": 268.29
+      "retail": 268.29
     },
     "fin": {
       "revenue": 65.91,
@@ -29141,8 +29307,7 @@
       "total": 0.45,
       "overall": 1.98,
       "hni": 2.98,
-      "retail": 1.72,
-      "retail_apps": 1.72
+      "retail": 1.72
     },
     "fin": {
       "revenue": 198.31,
@@ -29390,8 +29555,7 @@
       "total": 0.06,
       "overall": 1.38,
       "retail": 0.81,
-      "hni": 1.96,
-      "retail_apps": 0.81
+      "hni": 1.96
     },
     "fin": {
       "revenue": 274.74,
@@ -30048,8 +30212,7 @@
       "hni": 102.14,
       "retail": 46.17,
       "qib": 35.64,
-      "bnii": 114.91,
-      "retail_apps": 46.17
+      "bnii": 114.91
     },
     "fin": {
       "revenue": 110.45,
@@ -30200,8 +30363,7 @@
       "snii": 106.29,
       "bnii": 241.67,
       "hni": 196.27,
-      "retail": 85.5,
-      "retail_apps": 85.5
+      "retail": 85.5
     },
     "fin": {
       "revenue": 267.89,
@@ -30360,8 +30522,7 @@
       "bnii": 1.56,
       "hni": 2.05,
       "retail": 4.07,
-      "qib": 1.06,
-      "retail_apps": 2.12
+      "qib": 1.06
     },
     "fin": {
       "revenue": 203.33,
@@ -30503,8 +30664,7 @@
       "snii": 0.92,
       "retail": 1.38,
       "bnii": 0.32,
-      "hni": 0.52,
-      "retail_apps": 1.38
+      "hni": 0.52
     },
     "fin": {
       "revenue": 100.62,
@@ -30648,8 +30808,7 @@
     "sub": {
       "overall": 2.14,
       "hni": 2.28,
-      "retail": 2,
-      "retail_apps": 2
+      "retail": 2
     },
     "fin": {
       "revenue": 10.76,
@@ -30788,8 +30947,7 @@
     "sub": {
       "overall": 1.82,
       "hni": 1.86,
-      "retail": 1,
-      "retail_apps": 1
+      "retail": 1
     },
     "fin": {
       "revenue": 26.63,
@@ -30944,8 +31102,7 @@
       "retail": 1.75,
       "qib": 1.33,
       "bnii": 1.79,
-      "hni": 1.89,
-      "retail_apps": 0.91
+      "hni": 1.89
     },
     "fin": {
       "revenue": 344.13,
@@ -31321,8 +31478,7 @@
       "bnii": 1.77,
       "snii": 1.79,
       "total": 2.7,
-      "hni": 1.77,
-      "retail_apps": 3.11
+      "hni": 1.77
     },
     "fin": {
       "revenue": 31.54,
@@ -32292,8 +32448,7 @@
       "nii": 13.99,
       "employee": 2.91,
       "shareholder": 7.59,
-      "total": 21.85,
-      "retail_apps": 1.44
+      "total": 21.85
     },
     "fin": {
       "revenue": 149759.1,
@@ -34281,8 +34436,7 @@
       "snii": 137.28,
       "bnii": 236.17,
       "hni": 203.21,
-      "retail": 30.55,
-      "retail_apps": 15.91
+      "retail": 30.55
     },
     "fin": {
       "revenue": 114.07,
@@ -34861,8 +35015,7 @@
       "total": 3.23,
       "overall": 3.23,
       "hni": 6.65,
-      "retail": 2.7,
-      "retail_apps": 2.7
+      "retail": 2.7
     },
     "fin": {
       "revenue": 18.15,
@@ -35071,8 +35224,7 @@
       "total": 7.11,
       "overall": 7.11,
       "hni": 7.42,
-      "retail": 3.5,
-      "retail_apps": 3.5
+      "retail": 3.5
     },
     "fin": {
       "revenue": 97.45,
@@ -35928,8 +36080,7 @@
       "bnii": 46.44,
       "hni": 40.39,
       "retail": 5.9,
-      "qib": 120.78,
-      "retail_apps": 3.07
+      "qib": 120.78
     },
     "fin": {
       "revenue": 1467.95,
@@ -36161,8 +36312,7 @@
       "snii": 11.19,
       "bnii": 16.37,
       "hni": 14.64,
-      "retail": 3.04,
-      "retail_apps": 1.58
+      "retail": 3.04
     },
     "fin": {
       "revenue": 354.33,
@@ -36338,8 +36488,7 @@
       "retail": 56.09,
       "qib": 41.92,
       "nii": 86.41,
-      "total": 58.54,
-      "retail_apps": 56.09
+      "total": 58.54
     },
     "fin": {
       "revenue": 92.1,
@@ -36750,10 +36899,63 @@
       "snii": 386.69,
       "bnii": 597.39,
       "hni": 527.15,
-      "retail": 115.63,
-      "retail_apps": 60.22
+      "retail": 115.63
     },
-    "bseCode": "545038"
+    "bseCode": "545038",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/matangi-rubber-ipo/3136/",
+      "fetchedAt": "2026-12-15T10:39:12.719Z",
+      "categories": {
+        "qib": {
+          "applications": 108,
+          "allottees": 108,
+          "offered": 1455395,
+          "times": 165.53
+        },
+        "anchor": {
+          "applications": 5,
+          "allottees": 5,
+          "offered": 2183090,
+          "times": 1.33
+        },
+        "qibTotal": {
+          "applications": 113,
+          "allottees": 113,
+          "offered": 3638485,
+          "times": 67.01
+        },
+        "bnii": {
+          "applications": 74044,
+          "allottees": 597,
+          "offered": 727700,
+          "times": 599.67
+        },
+        "snii": {
+          "applications": 112619,
+          "allottees": 298,
+          "offered": 363850,
+          "times": 389.68
+        },
+        "nii": {
+          "applications": 186663,
+          "allottees": 895,
+          "offered": 1091550,
+          "times": 529.67
+        },
+        "retail": {
+          "applications": 2771156,
+          "allottees": 29375,
+          "offered": 2546946,
+          "times": 112.68
+        },
+        "total": {
+          "applications": 2957932,
+          "allottees": 30383,
+          "offered": 7276981,
+          "times": 152.39
+        }
+      }
+    }
   },
   {
     "id": "paras-healthcare",
@@ -36894,7 +37096,6 @@
       "retail": 2.1,
       "qib": 3.25,
       "nii": 0.69,
-      "retail_apps": 1.09,
       "total": 2.34
     },
     "fin": {
@@ -37391,8 +37592,7 @@
       "snii": 491.94,
       "bnii": 592.83,
       "hni": 559.2,
-      "retail": 128.36,
-      "retail_apps": 66.85
+      "retail": 128.36
     },
     "fin": {
       "revenue": 107.81,
@@ -37536,7 +37736,6 @@
       "hni": 12.26,
       "nii": 12.26,
       "retail": 2.72,
-      "retail_apps": 2.72,
       "total": 5.44
     },
     "fin": {
@@ -37764,8 +37963,7 @@
       "snii": 9.43,
       "bnii": 14.49,
       "hni": 12.81,
-      "retail": 2.71,
-      "retail_apps": 1.41
+      "retail": 2.71
     },
     "fin": {
       "revenue": 137.9,
@@ -37995,8 +38193,7 @@
       "snii": 2,
       "bnii": 6.21,
       "hni": 4.81,
-      "retail": 1.08,
-      "retail_apps": 0.56
+      "retail": 1.08
     },
     "fin": {
       "revenue": 336.13,
@@ -38256,8 +38453,7 @@
       "snii": 113.44,
       "bnii": 192.94,
       "hni": 166.44,
-      "retail": 35.46,
-      "retail_apps": 18.47
+      "retail": 35.46
     },
     "fin": {
       "revenue": 397.55,
@@ -38413,7 +38609,6 @@
       "bnii": 47.38,
       "hni": 40.39,
       "retail": 19.17,
-      "retail_apps": 19.17,
       "nii": 40.39,
       "total": 25.8
     },
@@ -38556,7 +38751,6 @@
       "bnii": 0.76,
       "hni": 0.62,
       "retail": 0.66,
-      "retail_apps": 0.66,
       "nii": 0.62,
       "total": 1.17
     },
@@ -38765,8 +38959,7 @@
       "snii": 11.71,
       "bnii": 15.33,
       "hni": 14.12,
-      "retail": 3.08,
-      "retail_apps": 1.6
+      "retail": 3.08
     },
     "fin": {
       "revenue": 101.45,
@@ -38909,7 +39102,6 @@
       "bnii": 70.4,
       "hni": 49.94,
       "retail": 5.22,
-      "retail_apps": 5.22,
       "nii": 49.94,
       "total": 12.79
     },
@@ -39080,7 +39272,6 @@
       "overall": 1.12,
       "hni": 0.32,
       "retail": 1.93,
-      "retail_apps": 1.93,
       "nii": 0.32,
       "total": 1.12
     },
@@ -39572,11 +39763,64 @@
       "snii": 3.12,
       "bnii": 2.72,
       "hni": 2.85,
-      "retail": 2,
-      "retail_apps": 1.04
+      "retail": 2
     },
     "bseCode": "545050",
-    "nseCode": "INTEGRIS"
+    "nseCode": "INTEGRIS",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/integris-medtech-ipo/2774/",
+      "fetchedAt": "2026-12-15T10:39:13.347Z",
+      "categories": {
+        "qib": {
+          "applications": 32,
+          "allottees": 32,
+          "offered": 7056677,
+          "times": 1.52
+        },
+        "anchor": {
+          "applications": 42,
+          "allottees": 42,
+          "offered": 10585015,
+          "times": 1.13
+        },
+        "qibTotal": {
+          "applications": 74,
+          "allottees": 74,
+          "offered": 17641692,
+          "times": 1.28
+        },
+        "bnii": {
+          "applications": 2499,
+          "allottees": 2499,
+          "offered": 2352226,
+          "times": 2.69
+        },
+        "snii": {
+          "applications": 8056,
+          "allottees": 2709,
+          "offered": 1176112,
+          "times": 3.08
+        },
+        "nii": {
+          "applications": 10555,
+          "allottees": 5208,
+          "offered": 3528338,
+          "times": 2.82
+        },
+        "retail": {
+          "applications": 120348,
+          "allottees": 75878,
+          "offered": 2352225,
+          "times": 1.94
+        },
+        "total": {
+          "applications": 130977,
+          "allottees": 81160,
+          "offered": 23522255,
+          "times": 1.58
+        }
+      }
+    }
   },
   {
     "id": "gamp-services",
@@ -39724,7 +39968,6 @@
       "bnii": 50.5,
       "hni": 42.27,
       "retail": 17.98,
-      "retail_apps": 17.98,
       "nii": 42.27,
       "total": 23.82
     },
@@ -39906,7 +40149,6 @@
       "bnii": 493.16,
       "hni": 424.67,
       "retail": 235.72,
-      "retail_apps": 235.72,
       "nii": 424.67,
       "total": 248.58
     },
@@ -40050,7 +40292,6 @@
       "bnii": 7.45,
       "hni": 6.69,
       "retail": 4.45,
-      "retail_apps": 4.45,
       "nii": 6.69,
       "total": 4.2
     },
@@ -40232,7 +40473,6 @@
       "bnii": 1024.23,
       "hni": 857.65,
       "retail": 556.09,
-      "retail_apps": 556.09,
       "nii": 857.65,
       "total": 536.8
     },
@@ -40399,8 +40639,7 @@
       "total": 1.9,
       "overall": 1.9,
       "hni": 1.38,
-      "retail": 2.26,
-      "retail_apps": 2.26
+      "retail": 2.26
     },
     "fin": {
       "revenue": 115.31,
@@ -41317,8 +41556,7 @@
       "snii": 27.11,
       "bnii": 45.19,
       "hni": 39.16,
-      "retail": 9.71,
-      "retail_apps": 5.06
+      "retail": 9.71
     },
     "fin": {
       "revenue": 1995.86,
@@ -41605,8 +41843,7 @@
       "total": 150.48,
       "overall": 150.48,
       "hni": 233.67,
-      "retail": 108.71,
-      "retail_apps": 108.71
+      "retail": 108.71
     },
     "fin": {
       "revenue": 53.62,
@@ -42177,7 +42414,6 @@
       "bnii": 1.11,
       "hni": 0.97,
       "retail": 2.35,
-      "retail_apps": 2.35,
       "nii": 0.97,
       "total": 1.69
     },
@@ -42546,8 +42782,7 @@
       "snii": 3.32,
       "bnii": 2.81,
       "hni": 2.98,
-      "retail": 7.31,
-      "retail_apps": 3.81
+      "retail": 7.31
     },
     "fin": {
       "revenue": 222.18,
@@ -42797,8 +43032,7 @@
       "snii": 263.26,
       "bnii": 274.43,
       "hni": 270.71,
-      "retail": 87.35,
-      "retail_apps": 45.49
+      "retail": 87.35
     },
     "fin": {
       "revenue": 259.16,
@@ -42968,7 +43202,61 @@
     },
     "chittorgarhUrl": "https://www.chittorgarh.com/ipo/monomark-engineering-ipo/2972/",
     "bseCode": "545045",
-    "nseCode": "MONOMARK"
+    "nseCode": "MONOMARK",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/monomark-engineering-ipo/2972/",
+      "fetchedAt": "2026-12-15T10:39:13.654Z",
+      "categories": {
+        "qib": {
+          "applications": 91,
+          "allottees": 90,
+          "offered": 5394600,
+          "times": 132.82
+        },
+        "anchor": {
+          "applications": 10,
+          "allottees": 10,
+          "offered": 8090100,
+          "times": 1.33
+        },
+        "qibTotal": {
+          "applications": 101,
+          "allottees": 100,
+          "offered": 13484700,
+          "times": 53.94
+        },
+        "bnii": {
+          "applications": 46852,
+          "allottees": 859,
+          "offered": 2707200,
+          "times": 272.96
+        },
+        "snii": {
+          "applications": 107529,
+          "allottees": 429,
+          "offered": 1353600,
+          "times": 261.55
+        },
+        "nii": {
+          "applications": 154381,
+          "allottees": 1288,
+          "offered": 4060800,
+          "times": 269.15
+        },
+        "retail": {
+          "applications": 2991508,
+          "allottees": 42020,
+          "offered": 9454500,
+          "times": 84.88
+        },
+        "total": {
+          "applications": 3145990,
+          "allottees": 43408,
+          "offered": 27000000,
+          "times": 97.14
+        }
+      }
+    }
   },
   {
     "id": "sagar-defence-engineering-udrhp-i",
@@ -43132,7 +43420,6 @@
       "bnii": 46.48,
       "hni": 40.25,
       "retail": 27.72,
-      "retail_apps": 27.72,
       "nii": 40.25,
       "total": 28.56
     },
@@ -43296,7 +43583,61 @@
     },
     "chittorgarhUrl": "https://www.chittorgarh.com/ipo/a-j-packaging-ipo/2978/",
     "website": "https://ajpack.net/",
-    "nseCode": "AJPACK"
+    "nseCode": "AJPACK",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/a-j-packaging-ipo/2978/",
+      "fetchedAt": "2026-12-15T10:39:13.999Z",
+      "categories": {
+        "qib": {
+          "applications": 21,
+          "allottees": 19,
+          "offered": 566400,
+          "times": 21.14
+        },
+        "anchor": {
+          "applications": 8,
+          "allottees": 8,
+          "offered": 840000,
+          "times": 1.13
+        },
+        "qibTotal": {
+          "applications": 29,
+          "allottees": 27,
+          "offered": 1406400,
+          "times": 9.19
+        },
+        "bnii": {
+          "applications": 2364,
+          "allottees": 120,
+          "offered": 288000,
+          "times": 46.42
+        },
+        "snii": {
+          "applications": 1639,
+          "allottees": 60,
+          "offered": 144000,
+          "times": 28.06
+        },
+        "nii": {
+          "applications": 4003,
+          "allottees": 180,
+          "offered": 432000,
+          "times": 40.3
+        },
+        "retail": {
+          "applications": 17996,
+          "allottees": 632,
+          "offered": 1011200,
+          "times": 28.47
+        },
+        "total": {
+          "applications": 22028,
+          "allottees": 839,
+          "offered": 2849600,
+          "times": 20.75
+        }
+      }
+    }
   },
   {
     "id": "airpro-technology",
@@ -43354,8 +43695,7 @@
       "total": 1.8,
       "overall": 1.8,
       "hni": 1.19,
-      "retail": 2.42,
-      "retail_apps": 2.42
+      "retail": 2.42
     },
     "fin": {
       "revenue": 19.4,
@@ -43793,8 +44133,7 @@
       "total": 9.65,
       "overall": 9.65,
       "hni": 19.01,
-      "retail": 8.82,
-      "retail_apps": 8.82
+      "retail": 8.82
     },
     "fin": {
       "revenue": 62.06,
@@ -43960,7 +44299,61 @@
     },
     "chittorgarhUrl": "https://www.chittorgarh.com/ipo/vishwas-refoils-consumer-ipo/3230/",
     "website": "https://www.vishwasrefoils.com/",
-    "bseCode": "545048"
+    "bseCode": "545048",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/vishwas-refoils-consumer-ipo/3230/",
+      "fetchedAt": "2026-12-15T10:39:14.319Z",
+      "categories": {
+        "qib": {
+          "applications": 7,
+          "allottees": 7,
+          "offered": 532800,
+          "times": 3.52
+        },
+        "anchor": {
+          "applications": 3,
+          "allottees": 3,
+          "offered": 798400,
+          "times": 1.05
+        },
+        "qibTotal": {
+          "applications": 10,
+          "allottees": 10,
+          "offered": 1331200,
+          "times": 2.04
+        },
+        "bnii": {
+          "applications": 464,
+          "allottees": 60,
+          "offered": 288000,
+          "times": 22.96
+        },
+        "snii": {
+          "applications": 329,
+          "allottees": 30,
+          "offered": 144000,
+          "times": 11.4
+        },
+        "nii": {
+          "applications": 793,
+          "allottees": 90,
+          "offered": 432000,
+          "times": 19.1
+        },
+        "retail": {
+          "applications": 2616,
+          "allottees": 299,
+          "offered": 956800,
+          "times": 8.75
+        },
+        "total": {
+          "applications": 3419,
+          "allottees": 399,
+          "offered": 2720000,
+          "times": 7.11
+        }
+      }
+    }
   },
   {
     "id": "shreyas-fabtech",
@@ -44024,7 +44417,6 @@
       "bnii": 17.88,
       "hni": 17.84,
       "retail": 5.68,
-      "retail_apps": 5.68,
       "nii": 17.84,
       "total": 7.69
     },
@@ -44192,7 +44584,61 @@
     },
     "chittorgarhUrl": "https://www.chittorgarh.com/ipo/shreyas-fabtech-ipo/2466/",
     "website": "https://www.shreyas.biz/",
-    "nseCode": "SFABTECH"
+    "nseCode": "SFABTECH",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/shreyas-fabtech-ipo/2466/",
+      "fetchedAt": "2026-12-15T10:39:14.473Z",
+      "categories": {
+        "qib": {
+          "applications": 1,
+          "allottees": 1,
+          "offered": 1092000,
+          "times": 3.52
+        },
+        "anchor": {
+          "applications": 5,
+          "allottees": 5,
+          "offered": 1638000,
+          "times": 1
+        },
+        "qibTotal": {
+          "applications": 6,
+          "allottees": 6,
+          "offered": 2730000,
+          "times": 2.01
+        },
+        "bnii": {
+          "applications": 617,
+          "allottees": 92,
+          "offered": 552000,
+          "times": 17.88
+        },
+        "snii": {
+          "applications": 806,
+          "allottees": 46,
+          "offered": 276000,
+          "times": 17.73
+        },
+        "nii": {
+          "applications": 1423,
+          "allottees": 138,
+          "offered": 828000,
+          "times": 17.83
+        },
+        "retail": {
+          "applications": 2667,
+          "allottees": 481,
+          "offered": 1924000,
+          "times": 5.54
+        },
+        "total": {
+          "applications": 4096,
+          "allottees": 625,
+          "offered": 5482000,
+          "times": 5.64
+        }
+      }
+    }
   },
   {
     "id": "shree-balajee-tapes-packaging",
@@ -44228,7 +44674,6 @@
       "overall": 2.61,
       "hni": 0.6,
       "retail": 4.59,
-      "retail_apps": 4.59,
       "nii": 0.6,
       "total": 2.61
     },
@@ -44401,7 +44846,31 @@
     },
     "chittorgarhUrl": "https://www.chittorgarh.com/ipo/shree-balajee-tapes-packaging-ipo/3232/",
     "website": "https://shreebalajeegroup.com/",
-    "nseCode": "SBTAPES"
+    "nseCode": "SBTAPES",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/shree-balajee-tapes-packaging-ipo/3232/",
+      "fetchedAt": "2026-12-15T10:39:14.774Z",
+      "categories": {
+        "nii": {
+          "applications": 103,
+          "allottees": 44,
+          "offered": 686400,
+          "times": 0.6
+        },
+        "retail": {
+          "applications": 1321,
+          "allottees": 508,
+          "offered": 691200,
+          "times": 4.59
+        },
+        "total": {
+          "applications": 1424,
+          "allottees": 552,
+          "offered": 1377600,
+          "times": 2.6
+        }
+      }
+    }
   },
   {
     "id": "travelstack-tech",
@@ -44448,8 +44917,7 @@
       "snii": 0.17,
       "bnii": 0.09,
       "hni": 0.12,
-      "retail": 0.81,
-      "retail_apps": 0.42
+      "retail": 0.81
     },
     "fin": {
       "revenue": 236.07,
@@ -44614,7 +45082,61 @@
     },
     "chittorgarhUrl": "https://www.chittorgarh.com/ipo/travelstack-tech-ipo/2811/",
     "bseCode": "545051",
-    "nseCode": "TRAVELPLUS"
+    "nseCode": "TRAVELPLUS",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/travelstack-tech-ipo/2811/",
+      "fetchedAt": "2026-12-15T10:39:15.096Z",
+      "categories": {
+        "qib": {
+          "applications": 21,
+          "allottees": 21,
+          "offered": 10717267,
+          "times": 1.51
+        },
+        "anchor": {
+          "applications": 18,
+          "allottees": 18,
+          "offered": 17039613,
+          "times": 1
+        },
+        "qibTotal": {
+          "applications": 39,
+          "allottees": 39,
+          "offered": 27756880,
+          "times": 1.2
+        },
+        "bnii": {
+          "applications": 50,
+          "allottees": 50,
+          "offered": 3700917,
+          "times": 0.09
+        },
+        "snii": {
+          "applications": 210,
+          "allottees": 210,
+          "offered": 1850458,
+          "times": 0.18
+        },
+        "nii": {
+          "applications": 260,
+          "allottees": 260,
+          "offered": 5551375,
+          "times": 0.12
+        },
+        "retail": {
+          "applications": 19807,
+          "allottees": 19807,
+          "offered": 3700918,
+          "times": 0.82
+        },
+        "total": {
+          "applications": 20106,
+          "allottees": 20106,
+          "offered": 37009173,
+          "times": 1
+        }
+      }
+    }
   },
   {
     "id": "meganet-technologies-global",
@@ -44730,8 +45252,7 @@
       "total": 3.79,
       "overall": 3.79,
       "hni": 7.16,
-      "retail": 3.45,
-      "retail_apps": 3.45
+      "retail": 3.45
     },
     "fin": {
       "revenue": 47.61,
@@ -44893,7 +45414,61 @@
     },
     "chittorgarhUrl": "https://www.chittorgarh.com/ipo/mother-agri-food-ipo/2814/",
     "website": "https://motheragrifood.com/",
-    "bseCode": "545054"
+    "bseCode": "545054",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/mother-agri-food-ipo/2814/",
+      "fetchedAt": "2026-12-15T10:39:15.242Z",
+      "categories": {
+        "qib": {
+          "applications": 5,
+          "allottees": 5,
+          "offered": 1197000,
+          "times": 1.8
+        },
+        "anchor": {
+          "applications": 5,
+          "allottees": 5,
+          "offered": 1782000,
+          "times": 1.41
+        },
+        "qibTotal": {
+          "applications": 10,
+          "allottees": 10,
+          "offered": 2979000,
+          "times": 1.57
+        },
+        "bnii": {
+          "applications": 160,
+          "allottees": 68,
+          "offered": 612000,
+          "times": 8.48
+        },
+        "snii": {
+          "applications": 148,
+          "allottees": 34,
+          "offered": 306000,
+          "times": 4.65
+        },
+        "nii": {
+          "applications": 308,
+          "allottees": 102,
+          "offered": 918000,
+          "times": 7.2
+        },
+        "retail": {
+          "applications": 1210,
+          "allottees": 352,
+          "offered": 2112000,
+          "times": 3.44
+        },
+        "total": {
+          "applications": 1528,
+          "allottees": 464,
+          "offered": 6009000,
+          "times": 3.09
+        }
+      }
+    }
   },
   {
     "id": "aditya-creative-ornaments",
@@ -44946,8 +45521,7 @@
       "total": 1.43,
       "overall": 1.43,
       "hni": 1.39,
-      "retail": 0.84,
-      "retail_apps": 0.84
+      "retail": 0.84
     },
     "fin": {
       "revenue": 156.61,
@@ -45247,8 +45821,7 @@
       "snii": 0.47,
       "bnii": 0.22,
       "hni": 0.31,
-      "retail": 0.34,
-      "retail_apps": 0.18
+      "retail": 0.34
     },
     "fin": {
       "revenue": 231.19,
@@ -45404,7 +45977,61 @@
     },
     "chittorgarhUrl": "https://www.chittorgarh.com/ipo/milestone-gears-ipo/2799/",
     "bseCode": "545056",
-    "nseCode": "MILEGEARS"
+    "nseCode": "MILEGEARS",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/milestone-gears-ipo/2799/",
+      "fetchedAt": "2026-12-15T10:39:15.505Z",
+      "categories": {
+        "qib": {
+          "applications": 25,
+          "allottees": 25,
+          "offered": 8783783,
+          "times": 2.86
+        },
+        "anchor": {
+          "applications": 25,
+          "allottees": 25,
+          "offered": 13175673,
+          "times": 1.02
+        },
+        "qibTotal": {
+          "applications": 50,
+          "allottees": 50,
+          "offered": 21959456,
+          "times": 1.76
+        },
+        "bnii": {
+          "applications": 173,
+          "allottees": 173,
+          "offered": 4391892,
+          "times": 0.21
+        },
+        "snii": {
+          "applications": 967,
+          "allottees": 967,
+          "offered": 2195946,
+          "times": 0.46
+        },
+        "nii": {
+          "applications": 1140,
+          "allottees": 1140,
+          "offered": 6587838,
+          "times": 0.29
+        },
+        "retail": {
+          "applications": 55855,
+          "allottees": 55855,
+          "offered": 15371621,
+          "times": 0.33
+        },
+        "total": {
+          "applications": 57045,
+          "allottees": 57045,
+          "offered": 43918915,
+          "times": 1.04
+        }
+      }
+    }
   },
   {
     "id": "mehta-hitech",
@@ -45579,8 +46206,7 @@
       "snii": 142.98,
       "bnii": 270.35,
       "hni": 227.9,
-      "retail": 35.41,
-      "retail_apps": 18.44
+      "retail": 35.41
     },
     "fin": {
       "revenue": 87.53,
@@ -45742,7 +46368,67 @@
     },
     "chittorgarhUrl": "https://www.chittorgarh.com/ipo/mehta-hitech-ipo/2833/",
     "bseCode": "545055",
-    "nseCode": "MEHTAHITEC"
+    "nseCode": "MEHTAHITEC",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/mehta-hitech-ipo/2833/",
+      "fetchedAt": "2026-12-15T10:39:15.630Z",
+      "categories": {
+        "qib": {
+          "applications": 57,
+          "allottees": 57,
+          "offered": 1255200,
+          "times": 64.61
+        },
+        "anchor": {
+          "applications": 8,
+          "allottees": 8,
+          "offered": 1882800,
+          "times": 1.77
+        },
+        "qibTotal": {
+          "applications": 65,
+          "allottees": 65,
+          "offered": 3138000,
+          "times": 26.91
+        },
+        "bnii": {
+          "applications": 39917,
+          "allottees": 747,
+          "offered": 627600,
+          "times": 269.43
+        },
+        "snii": {
+          "applications": 51050,
+          "allottees": 373,
+          "offered": 313800,
+          "times": 140.84
+        },
+        "nii": {
+          "applications": 90967,
+          "allottees": 1120,
+          "offered": 941400,
+          "times": 226.57
+        },
+        "retail": {
+          "applications": 1057165,
+          "allottees": 36610,
+          "offered": 2196600,
+          "times": 34.17
+        },
+        "employee": {
+          "applications": 993,
+          "allottees": 789,
+          "offered": 120000,
+          "times": 1.91
+        },
+        "total": {
+          "applications": 1149190,
+          "allottees": 38584,
+          "offered": 6396000,
+          "times": 58.32
+        }
+      }
+    }
   },
   {
     "id": "cloud-interiors",
@@ -45786,7 +46472,6 @@
       "bnii": 113.49,
       "hni": 77.01,
       "retail": 2.4,
-      "retail_apps": 2.4,
       "nii": 77.01,
       "total": 21.14
     },
@@ -45956,7 +46641,43 @@
     },
     "chittorgarhUrl": "https://www.chittorgarh.com/ipo/cloud-interiors-ipo/3146/",
     "website": "https://cloudinteriors.in/",
-    "bseCode": "545053"
+    "bseCode": "545053",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/cloud-interiors-ipo/3146/",
+      "fetchedAt": "2026-12-15T10:39:15.765Z",
+      "categories": {
+        "bnii": {
+          "applications": 7292,
+          "allottees": 172,
+          "offered": 1032000,
+          "times": 113.58
+        },
+        "snii": {
+          "applications": 155,
+          "allottees": 86,
+          "offered": 516000,
+          "times": 1.93
+        },
+        "nii": {
+          "applications": 7447,
+          "allottees": 258,
+          "offered": 1548000,
+          "times": 76.36
+        },
+        "retail": {
+          "applications": 2693,
+          "allottees": 1146,
+          "offered": 4584000,
+          "times": 2.35
+        },
+        "total": {
+          "applications": 10142,
+          "allottees": 1406,
+          "offered": 6194000,
+          "times": 20.92
+        }
+      }
+    }
   },
   {
     "id": "yogiraj-powertech",
@@ -46009,7 +46730,6 @@
       "overall": 1.75,
       "hni": 0.56,
       "retail": 2.93,
-      "retail_apps": 2.93,
       "nii": 0.56,
       "total": 1.75
     },
@@ -46183,7 +46903,31 @@
     },
     "chittorgarhUrl": "https://www.chittorgarh.com/ipo/yogiraj-powertech-ipo/2996/",
     "website": "https://www.yogirajpowertech.com/",
-    "nseCode": "YOGIRAJ"
+    "nseCode": "YOGIRAJ",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/yogiraj-powertech-ipo/2996/",
+      "fetchedAt": "2026-12-15T10:39:15.891Z",
+      "categories": {
+        "nii": {
+          "applications": 252,
+          "allottees": 201,
+          "offered": 3088000,
+          "times": 0.54
+        },
+        "retail": {
+          "applications": 2830,
+          "allottees": 1628,
+          "offered": 3088000,
+          "times": 2.93
+        },
+        "total": {
+          "applications": 3082,
+          "allottees": 1829,
+          "offered": 6176000,
+          "times": 1.74
+        }
+      }
+    }
   },
   {
     "id": "gujarat-victory-forging",
@@ -46298,8 +47042,7 @@
       "snii": 4.89,
       "bnii": 6.41,
       "hni": 5.9,
-      "retail": 2.61,
-      "retail_apps": 1.36
+      "retail": 2.61
     },
     "fin": {
       "revenue": 287.82,
@@ -46465,7 +47208,61 @@
     },
     "chittorgarhUrl": "https://www.chittorgarh.com/ipo/gujarat-victory-forging-ipo/2975/",
     "bseCode": "545052",
-    "nseCode": "GUJVICTORY"
+    "nseCode": "GUJVICTORY",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/gujarat-victory-forging-ipo/2975/",
+      "fetchedAt": "2026-12-15T10:39:16.198Z",
+      "categories": {
+        "qib": {
+          "applications": 16,
+          "allottees": 16,
+          "offered": 3700000,
+          "times": 1.43
+        },
+        "anchor": {
+          "applications": 7,
+          "allottees": 7,
+          "offered": 5550000,
+          "times": 1.02
+        },
+        "qibTotal": {
+          "applications": 23,
+          "allottees": 23,
+          "offered": 9250000,
+          "times": 1.18
+        },
+        "bnii": {
+          "applications": 1151,
+          "allottees": 1151,
+          "offered": 1850000,
+          "times": 6.24
+        },
+        "snii": {
+          "applications": 2937,
+          "allottees": 674,
+          "offered": 925000,
+          "times": 4.77
+        },
+        "nii": {
+          "applications": 4088,
+          "allottees": 1825,
+          "offered": 2775000,
+          "times": 5.75
+        },
+        "retail": {
+          "applications": 136310,
+          "allottees": 66071,
+          "offered": 6475000,
+          "times": 2.51
+        },
+        "total": {
+          "applications": 140421,
+          "allottees": 67919,
+          "offered": 18500000,
+          "times": 2.33
+        }
+      }
+    }
   },
   {
     "id": "razorpay-software-udrhp-i",
@@ -46670,8 +47467,7 @@
       "total": 1.44,
       "overall": 1.44,
       "hni": 0.34,
-      "retail": 2.54,
-      "retail_apps": 2.54
+      "retail": 2.54
     },
     "fin": {
       "revenue": 68.83,
@@ -47053,8 +47849,7 @@
       "snii": 57.05,
       "bnii": 77.63,
       "hni": 70.77,
-      "retail": 16.92,
-      "retail_apps": 8.81
+      "retail": 16.92
     },
     "fin": {
       "revenue": 221.51,
@@ -47394,8 +48189,7 @@
       "snii": 1.7,
       "bnii": 1.19,
       "hni": 1.36,
-      "retail": 2.52,
-      "retail_apps": 1.33
+      "retail": 2.52
     },
     "fin": {
       "revenue": 7166.33,
@@ -47617,8 +48411,7 @@
       "total": 2.07,
       "overall": 2.03,
       "hni": 2.08,
-      "retail": 1.99,
-      "retail_apps": 2.03
+      "retail": 1.99
     },
     "fin": {
       "revenue": 64.54,
@@ -47897,7 +48690,6 @@
       "bnii": 0.48,
       "hni": 0.71,
       "retail": 0.46,
-      "retail_apps": 0.46,
       "nii": 0.72,
       "total": 0.59
     },
@@ -48108,7 +48900,6 @@
       "bnii": 0.92,
       "hni": 0.92,
       "retail": 0.06,
-      "retail_apps": 0.06,
       "nii": 0.89,
       "total": 0.3
     },
@@ -48307,7 +49098,6 @@
       "bnii": 0.1,
       "hni": 0.09,
       "retail": 0.06,
-      "retail_apps": 0.07,
       "nii": 0.09,
       "total": 0.34
     },
@@ -48702,7 +49492,6 @@
       "bnii": 1.26,
       "hni": 0.86,
       "retail": 0.07,
-      "retail_apps": 0.07,
       "nii": 0.87,
       "total": 0.48
     },

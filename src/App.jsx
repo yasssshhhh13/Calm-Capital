@@ -1163,26 +1163,29 @@ function dedupeIpoList(ipos) {
   return strictUnique.filter((ipo) => !drop.has(ipo.id));
 }
 
-/** Prefer real *_apps; else derive application-wise odds from share×. */
-function estimateAppsFromShares(label, sharesSub, isSME, ipo) {
-  if (sharesSub == null || !(sharesSub > 0)) return null;
-  if (isSME) return label === "Retail" ? sharesSub : Number((sharesSub / 1.05).toFixed(2));
-  if (label === "Retail") {
-    // If lot size and price are available, calculate max lots under the ₹2,00,000 retail limit.
-    // In mega IPOs with small lot values (like Jio), applicants apply for ~2 lots on average.
-    if (ipo && (ipo.priceMax || ipo.priceMin) && ipo.lot) {
-      const lotVal = (ipo.priceMax || ipo.priceMin) * ipo.lot;
-      const maxLots = lotVal > 0 ? Math.floor(200000 / lotVal) : 1;
-      const avgLots = maxLots >= 10 ? 1.92 : maxLots >= 6 ? 1.6 : maxLots >= 3 ? 1.3 : 1.1;
-      return Number((sharesSub / avgLots).toFixed(2));
-    }
-    return Number((sharesSub / 1.30).toFixed(2));
+/* Allotment chance — only real numbers.
+ * • After allotment: official Basis of Allotment (ipo.allotmentBasis, from
+ *   scripts/sync-allotment-basis.mjs): chance = allottees / applications.
+ * • Before that: every applicant bids at least the minimum size and each
+ *   winner gets exactly that size (Retail, sNII, bNII lottery rules), so the
+ *   chance is provably at least 1 in (share subscription ×). Shown as a bound.
+ * • Under 1× subscribed: every valid applicant gets shares.
+ * Never invent an "applications" figure. */
+const BOA_KEY = { Retail: "retail", sNII: "snii", bNII: "bnii", Employee: "employee", Shareholder: "shareholder", Policyholder: "policyholder" };
+const fmtOdds = (r) => (r >= 100 ? Math.round(r).toLocaleString("en-IN") : r.toFixed(r >= 10 ? 1 : 2).replace(/\.?0+$/, ""));
+
+function allotmentChance(ipo, label, sharesSub) {
+  const b = ipo?.allotmentBasis?.categories?.[BOA_KEY[label]];
+  if (b && b.applications > 0 && b.allottees > 0) {
+    const detail = `${b.allottees.toLocaleString("en-IN")} of ${b.applications.toLocaleString("en-IN")} applicants got shares`;
+    if (b.allottees >= b.applications) return { final: true, text: "Every applicant allotted", detail };
+    return { final: true, text: `1 in ${fmtOdds(b.applications / b.allottees)}`, detail };
   }
-  if (label === "sHNI" || label === "sNII") return Number((sharesSub / 1.5).toFixed(2));
-  if (label === "bHNI" || label === "bNII") return Number((sharesSub / 5.5).toFixed(2));
-  if (label === "Employee") return Number((sharesSub / 1.5).toFixed(2));
-  if (label === "Shareholder" || label === "Policyholder") return Number((sharesSub / 2.0).toFixed(2));
-  return null;
+  const lottery = label === "Retail" || ((label === "sNII" || label === "bNII") && ipo?.type !== "SME");
+  if (!lottery || sharesSub == null || !(Number(sharesSub) > 0)) return null;
+  const x = Number(sharesSub);
+  if (x <= 1) return { final: false, text: "Everyone gets shares", detail: "Category is under 1× subscribed" };
+  return { final: false, text: `At least 1 in ${fmtOdds(x)}`, detail: "Exact odds after the basis of allotment" };
 }
 
 function getLiveIPOS() {
@@ -4132,26 +4135,19 @@ function getEligibleCompareIPOS(marketType) {
 }
 
 function getCompareAllotmentOdds(ipo) {
-  if (!ipo || !ipo.sub) return "—";
-  const s = ipo.sub;
-  let sharesSub = s.retail;
-  let appsSub = s.retail_apps;
-  const isSME = ipo.type === "SME";
-  if ((appsSub == null || appsSub <= 0) && sharesSub != null && sharesSub > 0) {
-    appsSub = estimateAppsFromShares("Retail", sharesSub, isSME, ipo);
-  }
-  if (appsSub != null && appsSub > 0) {
-    if (appsSub <= 1.0) return "100% Expected (Undersubscribed)";
-    return `~1 in ${Number(appsSub).toFixed(2).replace(/\.00$/, "")}`;
-  }
-  return "—";
+  const c = allotmentChance(ipo, "Retail", ipo?.sub?.retail);
+  return c ? c.text : "—";
 }
 
 function getCompareRetailIssueSize(ipo) {
-  if (!ipo || !ipo.issueSize) return "—";
+  // Real figures only: retail quota differs by issue type (35% / 10% / SME),
+  // so never assume a percentage.
+  if (!ipo) return "—";
   if (ipo.retailIssueSize) return cr(ipo.retailIssueSize);
-  const pct = ipo.type === "SME" ? 0.50 : 0.35;
-  return cr(ipo.issueSize * pct);
+  const r = ipo.allotmentBasis?.categories?.retail;
+  const px = ipo.priceMax || ipo.priceMin;
+  if (r?.offered && px) return cr((r.offered * px) / 1e7);
+  return "—";
 }
 
 const CompareTab = React.memo(function CompareTab({ onOpen, tick }) {
@@ -4906,7 +4902,19 @@ function SubscriptionDetailsList({ ipo, dark }) {
     );
   }
 
-  const s = ipo.sub;
+  // Once the registrar's Basis of Allotment is out, its "times subscribed"
+  // (valid bids only) is the official final figure — prefer it.
+  const boa = ipo.allotmentBasis?.categories || {};
+  const boaTimes = (k) => (boa[k]?.times > 0 ? boa[k].times : undefined);
+  const s = {
+    ...ipo.sub,
+    ...(boaTimes("qib") ? { qib: boaTimes("qib") } : {}),
+    ...(boaTimes("nii") ? { hni: boaTimes("nii"), nii: boaTimes("nii") } : {}),
+    ...(boaTimes("snii") ? { snii: boaTimes("snii") } : {}),
+    ...(boaTimes("bnii") ? { bnii: boaTimes("bnii") } : {}),
+    ...(boaTimes("retail") ? { retail: boaTimes("retail") } : {}),
+    ...(boaTimes("employee") ? { employee: boaTimes("employee") } : {}),
+  };
   const isSME = ipo.type === "SME";
 
   // Helper to format values
@@ -4926,27 +4934,8 @@ function SubscriptionDetailsList({ ipo, dark }) {
     }
 
     const hasShares = sharesSub != null && !Number.isNaN(Number(sharesSub));
-
-    // Prefer true application-wise fields; otherwise derive from share× using
-    // standard category lot averages so odds always display (like Laser Power).
-    let finalAppsSub = appsSub;
-    if ((finalAppsSub == null || finalAppsSub <= 0) && hasShares && sharesSub > 0) {
-      finalAppsSub = estimateAppsFromShares(label, sharesSub, isSME, ipo);
-    }
-
-    const hasApps = finalAppsSub != null && finalAppsSub > 0;
-    // Always surface allotment odds when we have application data (real or
-    // derived from live subscription). During bidding they render as a live
-    // estimate; after close they firm up as final — never left blank for any IPO.
-    const canShowOdds = hasApps;
-
-    let oddsText = null;
-    if (canShowOdds) {
-      if (finalAppsSub <= 1.0) oddsText = "100% Expected (Undersubscribed)";
-      else {
-        oddsText = `~1 in ${Number(finalAppsSub).toFixed(2).replace(/\.00$/, "")}`;
-      }
-    }
+    const chance = allotmentChance(ipo, label, sharesSub);
+    const hasApps = !!chance;
 
     if (!hasShares && !hasApps) {
       return (
@@ -4973,14 +4962,18 @@ function SubscriptionDetailsList({ ipo, dark }) {
               {formatSub(sharesSub)}
             </span>
           )}
-          {canShowOdds && (
+          {chance && (
             <>
               <span className="text-slate-300 dark:text-white/10 select-none hidden sm:inline">•</span>
-              <span className="text-xs text-slate-405 dark:text-slate-500 font-medium">
-                {Number(finalAppsSub).toFixed(2)}× apps
+              <span
+                className={`font-mono font-bold text-sm ${chance.final ? "text-emerald-600 dark:text-emerald-400" : "text-slate-700 dark:text-slate-200"}`}
+                title={chance.detail}
+              >
+                {chance.text}
               </span>
-              <span className="text-slate-300 dark:text-white/10 select-none hidden sm:inline">•</span>
-              <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-sm">{oddsText}</span>
+              {chance.final && (
+                <span className="basis-full text-[11px] text-slate-400 dark:text-slate-500 font-medium">{chance.detail}</span>
+              )}
             </>
           )}
           {!showFinalOdds && (
