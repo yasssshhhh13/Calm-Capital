@@ -1163,29 +1163,38 @@ function dedupeIpoList(ipos) {
   return strictUnique.filter((ipo) => !drop.has(ipo.id));
 }
 
-/* Allotment chance — only real numbers.
+/* Allotment chance (application-wise).
  * • After allotment: official Basis of Allotment (ipo.allotmentBasis, from
- *   scripts/sync-allotment-basis.mjs): chance = allottees / applications.
- * • Before that: every applicant bids at least the minimum size and each
- *   winner gets exactly that size (Retail, sNII, bNII lottery rules), so the
- *   chance is provably at least 1 in (share subscription ×). Shown as a bound.
- * • Under 1× subscribed: every valid applicant gets shares.
- * Never invent an "applications" figure. */
+ *   scripts/sync-allotment-basis.mjs) → applications ÷ allottees. Exact.
+ * • During bidding: application counts are not published, so we estimate the
+ *   application-wise figure from live share subscription × a factor measured
+ *   on real Basis-of-Allotment results (Aug–Dec 2026; scratch analysis):
+ *     Mainboard Retail 0.82 (0.80–0.85) · sNII 0.96 (0.91–0.97) · bNII 0.20 (0.16–0.21)
+ *     SME Retail 1.00 (each applicant bids exactly 2 lots) · sNII 0.96 · bNII 0.37 (0.28–0.42)
+ *   Spill-over from undersubscribed categories can only improve the odds.
+ *   Always labelled "Est." until the official basis replaces it. */
 const BOA_KEY = { Retail: "retail", sNII: "snii", bNII: "bnii", Employee: "employee", Shareholder: "shareholder", Policyholder: "policyholder" };
+const APP_FACTOR = {
+  Mainboard: { Retail: 0.82, sNII: 0.96, bNII: 0.2 },
+  SME: { Retail: 1.0, sNII: 0.96, bNII: 0.37 },
+};
 const fmtOdds = (r) => (r >= 100 ? Math.round(r).toLocaleString("en-IN") : r.toFixed(r >= 10 ? 1 : 2).replace(/\.?0+$/, ""));
 
 function allotmentChance(ipo, label, sharesSub) {
   const b = ipo?.allotmentBasis?.categories?.[BOA_KEY[label]];
   if (b && b.applications > 0 && b.allottees > 0) {
+    const ratio = b.applications / b.allottees;
     const detail = `${b.allottees.toLocaleString("en-IN")} of ${b.applications.toLocaleString("en-IN")} applicants got shares`;
-    if (b.allottees >= b.applications) return { final: true, text: "Every applicant allotted", detail };
-    return { final: true, text: `1 in ${fmtOdds(b.applications / b.allottees)}`, detail };
+    if (b.allottees >= b.applications) return { final: true, appsX: ratio, text: "Every applicant allotted", detail };
+    return { final: true, appsX: ratio, text: `1 in ${fmtOdds(ratio)}`, detail };
   }
-  const lottery = label === "Retail" || ((label === "sNII" || label === "bNII") && ipo?.type !== "SME");
-  if (!lottery || sharesSub == null || !(Number(sharesSub) > 0)) return null;
+  const factor = APP_FACTOR[ipo?.type === "SME" ? "SME" : "Mainboard"][label];
+  if (!factor || sharesSub == null || !(Number(sharesSub) > 0)) return null;
   const x = Number(sharesSub);
-  if (x <= 1) return { final: false, text: "Everyone gets shares", detail: "Category is under 1× subscribed" };
-  return { final: false, text: `At least 1 in ${fmtOdds(x)}`, detail: "Exact odds after the basis of allotment" };
+  if (x <= 1) return { final: false, appsX: x, text: "Everyone gets shares", detail: "Category is under 1× subscribed so far" };
+  const appsX = x * factor;
+  if (appsX <= 1) return { final: false, appsX, text: "Almost everyone gets shares", detail: "Estimated from live bids · exact after the basis of allotment" };
+  return { final: false, appsX, text: `≈1 in ${fmtOdds(appsX)}`, detail: "Estimated from live bids · exact after the basis of allotment" };
 }
 
 function getLiveIPOS() {
@@ -4136,7 +4145,7 @@ function getEligibleCompareIPOS(marketType) {
 
 function getCompareAllotmentOdds(ipo) {
   const c = allotmentChance(ipo, "Retail", ipo?.sub?.retail);
-  return c ? c.text : "—";
+  return c ? (c.final ? c.text : `${c.text} (est.)`) : "—";
 }
 
 function getCompareRetailIssueSize(ipo) {
@@ -4965,12 +4974,18 @@ function SubscriptionDetailsList({ ipo, dark }) {
           {chance && (
             <>
               <span className="text-slate-300 dark:text-white/10 select-none hidden sm:inline">•</span>
-              <span
-                className={`font-mono font-bold text-sm ${chance.final ? "text-emerald-600 dark:text-emerald-400" : "text-slate-700 dark:text-slate-200"}`}
-                title={chance.detail}
-              >
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium" title="Application-wise subscription">
+                {chance.final ? "" : "≈"}{fmtOdds(chance.appsX)}× apps
+              </span>
+              <span className="text-slate-300 dark:text-white/10 select-none hidden sm:inline">•</span>
+              <span className="font-mono font-bold text-sm text-emerald-600 dark:text-emerald-400" title={chance.detail}>
                 {chance.text}
               </span>
+              {!chance.final && (
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/25" title={chance.detail}>
+                  Est.
+                </span>
+              )}
               {chance.final && (
                 <span className="basis-full text-[11px] text-slate-400 dark:text-slate-500 font-medium">{chance.detail}</span>
               )}
@@ -5001,7 +5016,7 @@ function SubscriptionDetailsList({ ipo, dark }) {
   // 4. Retail
   lines.push(renderCategoryLine("Retail", s.retail, s.retail_apps));
 
-  if (!isSME) {
+  if (!isSME || s.snii != null || s.bnii != null) {
     // 5. sNII
     lines.push(renderCategoryLine("sNII", s.snii, s.shni_apps || s.snii_apps));
 

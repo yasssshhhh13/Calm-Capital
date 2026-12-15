@@ -93,6 +93,7 @@ export function parseBasisOfAllotment(html) {
   const allottees = row(/no\.? of allottees/);
   const offered = row(/allocation/);
   const times = row(/times subscribed/);
+  const applied = row(/no\.? of shares applied/);
   if (!apps || !allottees) return null;
 
   const categories = {};
@@ -102,7 +103,7 @@ export function parseBasisOfAllotment(html) {
     const a = num(apps[i]);
     const w = num(allottees[i]);
     if (!(a > 0) || !(w > 0) || !Number.isInteger(a) || !Number.isInteger(w)) return;
-    categories[key] = { applications: a, allottees: w, offered: num(offered?.[i]), times: num(times?.[i]) };
+    categories[key] = { applications: a, allottees: w, offered: num(offered?.[i]), applied: num(applied?.[i]), times: num(times?.[i]) };
   });
   return Object.keys(categories).length ? categories : null;
 }
