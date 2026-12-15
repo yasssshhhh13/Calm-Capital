@@ -63,7 +63,7 @@ jobs:
     needs: guard
     if: needs.guard.outputs.run == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 55 # worst case with every per-script limit hit is ~47 min
     steps:
       - name: Note start time
         run: echo "RUN_START=$(date +%s)" >> "$GITHUB_ENV"
@@ -106,7 +106,13 @@ jobs:
         run: |
           # Each script gets a hard time limit: a website that hangs (seen 15 Dec:
           # 48 min stuck, the whole cycle lost) is killed and the old data kept.
-          step() { name="$1"; shift; echo "::group::$name"; if timeout -k 30 420 "$@"; then echo "::endgroup::"; else echo "::endgroup::"; echo "::warning title=$name failed::$name exited non-zero; continuing with existing data"; echo "- ⚠️ $name failed (kept previous data)" >> "$GITHUB_STEP_SUMMARY"; fi; }
+          step() {
+            name="$1"; shift; t0=$(date +%s); echo "::group::$name"
+            rc=0; timeout -k 30 420 "$@" || rc=$?; echo "::endgroup::"; secs=$(( $(date +%s) - t0 ))
+            echo "| $name | ${secs}s | $([ $rc -eq 0 ] && echo ok || { [ $rc -eq 124 ] && echo "timed out (killed)" || echo "failed ($rc)"; }) |" >> "$GITHUB_STEP_SUMMARY"
+            if [ $rc -ne 0 ]; then echo "::warning title=$name failed::exit $rc after ${secs}s; continuing with existing data"; fi
+          }
+          printf "| Source | Time | Result |\n|---|---|---|\n" >> "$GITHUB_STEP_SUMMARY"
           step "Registrar lists"      node scripts/sync-registrar-ipos.mjs
           step "Scrape IPO data"      node scripts/scrape-ipo-data.mjs
           step "Discover new IPOs"    node scripts/discover-new-ipos.mjs
