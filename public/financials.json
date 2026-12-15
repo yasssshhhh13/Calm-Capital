@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-15T10:24:05.397Z"
+      "extractedAt": "2026-12-15T11:26:26.283Z"
     },
     "airpro-technology": {
       "source": {
@@ -226,17 +226,23 @@
     },
     "anjali-labtech-udrhp-i": {
       "source": {
-        "docType": "UDRHP",
-        "title": "Anjali Labtech Limited - UDRHP-I",
-        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/sep-2026/Anjali%20Labtech%20Limited%20-%20DAP_p.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/sep-2026/anjali-labtech-limited-udrhp-i_104737.html",
-        "filedDate": "2026-09-25",
+        "docType": "RHP",
+        "title": "Anjali LabTech Limited - RHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Anjali%20LabTech%20Limited-p_p.PDF",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/anjali-labtech-limited-rhp_106285.html",
+        "filedDate": "2026-12-15",
         "exchange": null
       },
       "unit": "₹ Cr",
       "unitRaw": "million",
       "heading": "6. Summary of Restated Consolidated Financial Information",
       "periods": [
+        {
+          "label": "Jun 2026",
+          "fy": "FY2027",
+          "months": 3,
+          "stub": true
+        },
         {
           "label": "FY2026",
           "fy": "FY2026",
@@ -258,41 +264,37 @@
       ],
       "values": {
         "netWorth": [
+          596.5,
           518.96,
           318.56,
           172.33
         ],
         "revenueOps": [
+          239.06,
           615.51,
           472.5,
           223.19
         ],
         "ebitda": [
+          101.79,
           264.22,
           184.64,
           109.87
         ],
         "pat": [
+          77.58,
           200.92,
           146.79,
           90.06
         ],
         "epsBasic": [
+          5.17,
           13.4,
           9.79,
           6
         ],
-        "ronw": [
-          47.99,
-          59.81,
-          70.51
-        ],
-        "nav": [
-          34.6,
-          21.24,
-          11.49
-        ],
         "borrowings": [
+          146.15,
           137.83,
           111.94,
           18.95
@@ -304,13 +306,11 @@
         "ebitda": "EBITDA",
         "pat": "Profit After Tax (PAT)",
         "epsBasic": "Earnings per Equity Share - Basic ( )",
-        "ronw": "Return on Equity",
-        "nav": "Net Asset Value per Equity Share",
-        "borrowings": "Total borrowings"
+        "borrowings": "Total borrowings period ended"
       },
-      "latestFullYear": 0,
+      "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-11T06:33:23.485Z",
+      "extractedAt": "2026-12-15T11:24:15.186Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -673,7 +673,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-15T10:24:47.974Z"
+      "extractedAt": "2026-12-15T11:27:02.769Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2509,7 +2509,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-15T10:22:41.955Z"
+      "extractedAt": "2026-12-15T11:25:22.778Z"
     },
     "oyo": {
       "source": {
@@ -2524,7 +2524,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-15T10:21:35.754Z"
+      "extractedAt": "2026-12-15T11:24:09.345Z"
     },
     "paptech": {
       "source": {
@@ -2539,7 +2539,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-15T10:25:55.333Z"
+      "extractedAt": "2026-12-15T11:27:53.729Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2884,7 +2884,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-15T10:25:19.359Z"
+      "extractedAt": "2026-12-15T11:27:26.327Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -3906,7 +3906,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-15T10:23:23.254Z",
+      "extractedAt": "2026-12-15T11:25:54.060Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -3916,5 +3916,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-15T10:26:29.612Z"
+  "generatedAt": "2026-12-15T11:28:29.217Z"
 }
