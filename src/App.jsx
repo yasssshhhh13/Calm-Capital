@@ -7579,9 +7579,9 @@ export default function App() {
         setViewMode("full");
         const meta = applyIpoSeo(found);
         trackPageView(meta.path, meta.title);
-      } else {
-        applyTabSeo(tab);
       }
+      // Not found yet: keep the prerendered IPO tags; the deep-link effect applies
+      // the IPO SEO (or noindex) once data arrives. Never fall back to home tags.
       return;
     }
 
