@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T08:39:01.545Z"
+      "extractedAt": "2026-12-16T09:40:17.798Z"
     },
     "airpro-technology": {
       "source": {
@@ -330,7 +330,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T08:40:56.475Z"
+      "extractedAt": "2026-12-16T09:42:27.733Z"
     },
     "appl-containers": {
       "source": {
@@ -673,7 +673,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T09:07:50.389Z"
+      "extractedAt": "2026-12-16T09:40:57.471Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2602,7 +2602,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T09:06:37.498Z"
+      "extractedAt": "2026-12-16T09:39:00.044Z"
     },
     "neptune-holidays": {
       "source": {
@@ -2617,7 +2617,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T09:09:22.974Z"
+      "extractedAt": "2026-12-16T09:42:55.503Z"
     },
     "oyo": {
       "source": {
@@ -2632,7 +2632,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T09:05:29.126Z"
+      "extractedAt": "2026-12-16T09:37:33.043Z"
     },
     "paptech": {
       "source": {
@@ -2647,7 +2647,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T09:08:24.084Z"
+      "extractedAt": "2026-12-16T09:41:56.904Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2992,7 +2992,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T08:39:59.968Z"
+      "extractedAt": "2026-12-16T09:41:25.686Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -3117,6 +3117,120 @@
       "latestFullYear": 2,
       "nameVerified": true,
       "extractedAt": "2026-12-09T13:32:36.336Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
+    "supreet-chemicals": {
+      "source": {
+        "docType": "RHP",
+        "title": "Supreet Chemicals Limited - RHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Supreet%20Chemicals%20Limited_AP_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/supreet-chemicals-limited-rhp_106294.html",
+        "filedDate": "2026-12-16",
+        "exchange": null
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "million",
+      "heading": "(table on page 8)",
+      "periods": [
+        {
+          "label": "Jun 2026",
+          "fy": "FY2027",
+          "months": 3,
+          "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          319.35,
+          294.19,
+          237.21,
+          186.48
+        ],
+        "revenueOps": [
+          106.26,
+          407.29,
+          362.55,
+          239.76
+        ],
+        "totalIncome": [
+          106.76,
+          416.3,
+          369.15,
+          243.27
+        ],
+        "ebitda": [
+          25.97,
+          92.08,
+          78.42,
+          40.33
+        ],
+        "pat": [
+          25.25,
+          58.22,
+          51.92,
+          25.59
+        ],
+        "eps": [
+          3.98,
+          9.17,
+          8.17,
+          4.03
+        ],
+        "nav": [
+          50.28,
+          46.31,
+          37.35,
+          29.36
+        ],
+        "ronw": [
+          8.23,
+          21.91,
+          24.51,
+          14.68
+        ],
+        "borrowings": [
+          144.84,
+          193.35,
+          200.7,
+          80.89
+        ]
+      },
+      "labels": {
+        "netWorth": "Net Worth⁽¹⁾",
+        "revenueOps": "Total Revenue from Operations",
+        "totalIncome": "Total Income",
+        "ebitda": "EBITDA⁽²⁾",
+        "pat": "Restated Profit for the period /",
+        "eps": "EPS – Basic ⁽⁴⁾",
+        "nav": "Net Asset Value per Equity",
+        "ronw": "Return on Net Worth ⁽⁷⁾",
+        "borrowings": "Total Borrowings⁽⁸⁾"
+      },
+      "latestFullYear": 1,
+      "nameVerified": true,
+      "extractedAt": "2026-12-16T09:39:04.946Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -4014,7 +4128,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-16T09:07:08.744Z",
+      "extractedAt": "2026-12-16T09:39:41.257Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -4024,5 +4138,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-16T09:09:22.974Z"
+  "generatedAt": "2026-12-16T09:42:55.503Z"
 }
