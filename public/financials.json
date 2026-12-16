@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T06:06:04.595Z"
+      "extractedAt": "2026-12-16T06:37:07.120Z"
     },
     "airpro-technology": {
       "source": {
@@ -330,7 +330,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T06:07:58.676Z"
+      "extractedAt": "2026-12-16T06:39:54.651Z"
     },
     "appl-containers": {
       "source": {
@@ -673,7 +673,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T06:06:40.000Z"
+      "extractedAt": "2026-12-16T06:37:55.776Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2602,100 +2602,22 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T06:05:00.665Z"
+      "extractedAt": "2026-12-16T06:35:31.370Z"
     },
     "neptune-holidays": {
       "source": {
         "docType": "DRHP",
-        "title": "Neptune Holidays DRHP",
-        "pdfUrl": "https://www.bseindia.com/corporates/download/377244/NeptuneHolidaysLimitedDRHPfilingversion_20250223164149.pdf",
-        "pageUrl": "https://www.investorgain.com/ipo/neptune-holidays-ipo/1629/",
-        "filedDate": "2025-02-22",
-        "exchange": "BSE SME"
+        "pdfUrl": "https://neptuneholidays.com/investor-reports/NHL%20DRHP_31.03.2026.pdf",
+        "pageUrl": "https://www.investorgain.com/ipo/neptune-holidays-ipo/1629/"
       },
-      "unit": "₹ Cr",
-      "unitRaw": "lakhs",
-      "heading": "8. Summary of Financial Information:",
-      "periods": [
-        {
-          "label": "Sep 2024",
-          "fy": "FY2025",
-          "months": 6,
-          "stub": true
-        },
-        {
-          "label": "FY2024",
-          "fy": "FY2024",
-          "months": 12,
-          "stub": false
-        },
-        {
-          "label": "FY2023",
-          "fy": "FY2023",
-          "months": 12,
-          "stub": false
-        },
-        {
-          "label": "FY2022",
-          "fy": "FY2022",
-          "months": 12,
-          "stub": false
-        }
-      ],
-      "values": {
-        "netWorth": [
-          29.96,
-          21.99,
-          12.42,
-          7.95
-        ],
-        "revenueOps": [
-          59.31,
-          102.29,
-          66.12,
-          33.52
-        ],
-        "pat": [
-          7.97,
-          9.33,
-          4.47,
-          4.1
-        ],
-        "epsBasic": [
-          6.2,
-          7.26,
-          3.48,
-          3.19
-        ],
-        "epsDiluted": [
-          6.2,
-          7.26,
-          3.48,
-          3.19
-        ],
-        "borrowings": [
-          23.39,
-          18.84,
-          7.33,
-          9.36
-        ]
-      },
-      "labels": {
-        "netWorth": "Net Worth",
-        "revenueOps": "Revenue from Operations",
-        "pat": "Restated profit for the year",
-        "epsBasic": "Restated Basic Earnings per Share",
-        "epsDiluted": "Restated Diluted Earnings per Share",
-        "borrowings": "Total Borrowings"
-      },
-      "latestFullYear": 1,
-      "nameVerified": true,
-      "extractedAt": "2026-12-16T04:40:08.587Z",
+      "status": "needs-review",
       "checks": {
-        "failed": [],
+        "failed": [
+          "unit not stated in table caption"
+        ],
         "warnings": []
       },
-      "status": "verified"
+      "extractedAt": "2026-12-16T06:40:30.506Z"
     },
     "oyo": {
       "source": {
@@ -2710,7 +2632,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T06:04:03.987Z"
+      "extractedAt": "2026-12-16T06:34:16.088Z"
     },
     "paptech": {
       "source": {
@@ -2725,7 +2647,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T06:07:31.775Z"
+      "extractedAt": "2026-12-16T06:39:14.355Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -3070,7 +2992,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T06:07:03.979Z"
+      "extractedAt": "2026-12-16T06:38:32.966Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -4092,7 +4014,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-16T06:05:32.289Z",
+      "extractedAt": "2026-12-16T06:36:18.102Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -4102,5 +4024,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-16T06:07:58.676Z"
+  "generatedAt": "2026-12-16T06:40:30.506Z"
 }
