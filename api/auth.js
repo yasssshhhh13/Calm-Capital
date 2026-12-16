@@ -117,25 +117,31 @@ async function getKvClient() {
       async get(key) {
         try {
           const res = await fetch(`${url}/get/${encodeURIComponent(key)}`, {
-            headers: { Authorization: `Bearer ${token}` }
+            headers: { Authorization: `Bearer ${token}` },
+            signal: AbortSignal.timeout(8000)
           });
+          // A failed read must not look like "no vault yet" (that would let a
+          // device overwrite the real vault). Surface it as an error instead.
+          if (!res.ok) throw new Error("KV get HTTP " + res.status);
           const data = await res.json();
           if (!data || data.result === null || data.result === undefined) return null;
           return normalizeUserData(data.result);
         } catch (e) {
           console.error("[KV GET Error]:", e.message);
-          return null;
+          throw e;
         }
       },
       async set(key, val) {
         try {
           const clean = normalizeUserData(val) || val;
           const payload = typeof clean === "string" ? clean : JSON.stringify(clean);
-          await fetch(`${url}/set/${encodeURIComponent(key)}`, {
+          const res = await fetch(`${url}/set/${encodeURIComponent(key)}`, {
             method: "POST",
             headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-            body: payload
+            body: payload,
+            signal: AbortSignal.timeout(8000)
           });
+          if (!res.ok) throw new Error("KV set HTTP " + res.status);
           return true;
         } catch (e) {
           console.error("[KV SET Error]:", e.message);
@@ -172,11 +178,12 @@ async function getUser(key) {
   const kv = await getKvClient();
   if (kv) {
     const rawUser = await kv.get(`cc:user:${key}`);
-    const normalized = normalizeUserData(rawUser);
-    if (normalized) return normalized;
+    // KV is the single source of truth in production: never fall back to a
+    // per-lambda memory copy, which could be an older vault version.
+    return normalizeUserData(rawUser);
   }
 
-  // 2. Try memStore
+  // 2. Dev only (no KV configured): memStore
   if (memStore.has(key)) {
     const normalized = normalizeUserData(memStore.get(key));
     if (normalized) return normalized;
@@ -197,13 +204,14 @@ async function getUser(key) {
 
 async function saveUser(key, userData) {
   const cleanUser = normalizeUserData(userData) || userData;
-  memStore.set(key, cleanUser);
 
-  // 1. Save to KV
+  // 1. Save to KV (production)
   const kv = await getKvClient();
   if (kv) {
-    await kv.set(`cc:user:${key}`, cleanUser);
+    if (!(await kv.set(`cc:user:${key}`, cleanUser))) throw new Error("Vault save failed");
+    return true;
   }
+  memStore.set(key, cleanUser);
 
   // 2. Save to local file store
   const localStore = getLocalFileStore();
@@ -301,13 +309,30 @@ export default async function handler(req, res) {
         createdAt: now,
       };
 
+      // Optimistic concurrency for the PAN list: a device must say which vault
+      // version its edit is based on. If another device saved since then, the
+      // write is refused (409) with the current vault, and the client re-merges
+      // its own adds/deletes on top. This is what stops a stale device from
+      // resurrecting a PAN deleted elsewhere (or wiping one added elsewhere).
+      const currentVersion = Number(user.vaultVersion) || 0;
+      if (body.pans != null) {
+        if (pans === null) return res.status(400).json({ error: "Invalid PAN list." });
+        const base = Number(body.baseVersion);
+        if (body.baseVersion == null || !Number.isFinite(base) || base !== currentVersion) {
+          return res.status(409).json({ conflict: true, user: publicUser(user), vaultVersion: currentVersion });
+        }
+      }
+
       user.email = authed.email;
       user.uid = authed.uid;
       if (!user.name && authed.name) user.name = authed.name;
       delete user.passwordHash;
-      if (pans) user.savedPans = pans;
+      if (body.pans != null) {
+        user.savedPans = pans;
+        user.vaultVersion = currentVersion + 1;
+        user.vaultUpdatedAt = now;
+      }
       if (allotments) user.savedAllotments = { ...(user.savedAllotments || {}), ...allotments };
-      user.vaultUpdatedAt = now;
       user.lastLoginAt = now;
 
       await saveUser(key, user);
@@ -316,6 +341,7 @@ export default async function handler(req, res) {
         success: true,
         user: publicUser(user),
         savedPans: user.savedPans,
+        vaultVersion: Number(user.vaultVersion) || 0,
         vaultUpdatedAt: user.vaultUpdatedAt,
       });
     }

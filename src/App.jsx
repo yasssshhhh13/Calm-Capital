@@ -5150,6 +5150,7 @@ function useFamilyPans() {
   // When user session changes, cleanly switch to this account's pans ONLY (NO CROSS-ACCOUNT MERGING)
   const activeUserEmailRef = useRef(user?.email || null);
   const lastUserPansRef = useRef(null);
+  const skipPersistRef = useRef(false);
 
   useEffect(() => {
     const nextEmail = user?.email ? user.email.toLowerCase() : null;
@@ -5157,6 +5158,10 @@ function useFamilyPans() {
     activeUserEmailRef.current = nextEmail;
 
     if (accountChanged) {
+      // The persist effect below runs in this same commit with the OLD
+      // account's list; it must not write that under the new owner (that
+      // leaked an account's PANs into guest storage on sign-out).
+      skipPersistRef.current = true;
       // Switching accounts or logging in/out:
       if (user) {
         const accountPans = Array.isArray(user.savedPans) ? user.savedPans : [];
@@ -5187,6 +5192,7 @@ function useFamilyPans() {
   // Persist strictly to this account's scoped storage and push to cloud
   const lastSyncedPansRef = useRef(null);
   useEffect(() => {
+    if (skipPersistRef.current) { skipPersistRef.current = false; return; }
     try {
       const pansJson = JSON.stringify(pans);
       if (user?.email) {
@@ -5210,7 +5216,7 @@ function useFamilyPans() {
     setPans((prev) => [
       ...prev,
       {
-        id: "pan-" + Date.now(),
+        id: "pan-" + (globalThis.crypto?.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2, 8)),
         label: cleanLabel,
         name: cleanName,
         pan: cleanPan,
@@ -5260,8 +5266,9 @@ function useFamilyAllotments() {
       const userSession = localStorage.getItem("calmcapital_user_session");
       if (userSession) {
         const u = JSON.parse(userSession);
-        if (u && u.authProvider === "google" && u?.savedAllotments && Object.keys(u.savedAllotments).length > 0) {
-          return u.savedAllotments;
+        if (u && u.authProvider === "google" && u.email) {
+          // A signed-in account's own (possibly empty) results are authoritative.
+          return u.savedAllotments && typeof u.savedAllotments === "object" ? u.savedAllotments : {};
         }
       }
       const guest = localStorage.getItem("calmcapital_family_allotments_guest");
@@ -5273,6 +5280,7 @@ function useFamilyAllotments() {
 
   const activeUserEmailRef = useRef(user?.email || null);
   const lastUserAllotmentsRef = useRef(null);
+  const skipPersistRef = useRef(false);
 
   useEffect(() => {
     const nextEmail = user?.email ? user.email.toLowerCase() : null;
@@ -5280,6 +5288,7 @@ function useFamilyAllotments() {
     activeUserEmailRef.current = nextEmail;
 
     if (accountChanged) {
+      skipPersistRef.current = true; // see useFamilyPans: never persist the old owner's data
       if (user) {
         const accountAllotments = user.savedAllotments || {};
         lastUserAllotmentsRef.current = JSON.stringify(accountAllotments);
@@ -5306,6 +5315,7 @@ function useFamilyAllotments() {
 
   const lastSyncedAllotmentsRef = useRef(null);
   useEffect(() => {
+    if (skipPersistRef.current) { skipPersistRef.current = false; return; }
     try {
       const allotmentsJson = JSON.stringify(allotments);
       if (user?.email) {

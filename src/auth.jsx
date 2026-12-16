@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { cleanPanList, samePans, readJson, writeJson, readLocalPans, localPansKey, vaultBaseKey, reconcileVaultOnce } from "./vaultSync.js";
 import { signInWithFirebaseGoogle, signOutFirebase, getFirebaseIdToken, completeRedirectSignIn, onFirebaseAuthChange } from "./firebase.js";
 
 /**
@@ -87,45 +88,47 @@ function saveStoredSession(session) {
 }
 
 
-// Fetch user's saved PAN vault and profile from cloud.
+// Fetch this user's vault from the cloud.
+// Returns {status: "ok", user} | {status: "missing"} (no vault yet) | {status: "error"}.
 // Requires a live Firebase Google session; the server derives the vault from the token.
 async function fetchCloudUser(email) {
-  if (!email) return null;
+  if (!email) return { status: "error" };
   const token = await getFirebaseIdToken(email);
-  if (!token) return null;
+  if (!token) return { status: "error" };
   try {
-    const res = await fetch("/api/auth?action=get", {
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    if (res.ok) {
-      const data = await res.json();
-      return data?.user || null;
-    }
+    const res = await fetch("/api/auth?action=get", { headers: { Authorization: `Bearer ${token}` } });
+    if (res.status === 404) return { status: "missing" };
+    if (!res.ok) return { status: "error" };
+    const data = await res.json();
+    return data?.user ? { status: "ok", user: data.user } : { status: "error" };
   } catch (err) {
-    console.warn("[Cloud Sync] Failed to fetch user from cloud:", err);
+    console.warn("[Cloud Sync] Failed to fetch vault:", err?.message || err);
+    return { status: "error" };
   }
-  return null;
 }
 
-// Push user's PAN vault and allotments to cloud
-async function pushCloudUser(email, name, pans, allotments) {
-  if (!email) return false;
+// Push the PAN list (versioned) and/or allotments.
+// Returns {status: "ok", user} | {status: "conflict", user} | {status: "error"}.
+async function pushCloudVault(email, { pans, baseVersion, allotments } = {}) {
+  if (!email) return { status: "error" };
   const token = await getFirebaseIdToken(email);
-  if (!token) return false;
+  if (!token) return { status: "error" };
+  const body = { action: "sync" };
+  if (pans) { body.pans = pans; body.baseVersion = baseVersion; }
+  if (allotments) body.allotments = allotments;
   try {
     const res = await fetch("/api/auth", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({
-        action: "sync",
-        pans: Array.isArray(pans) ? pans : [],
-        allotments: allotments || {}
-      })
+      body: JSON.stringify(body),
     });
-    return res.ok;
+    const data = await res.json().catch(() => null);
+    if (res.status === 409 && data?.user) return { status: "conflict", user: data.user };
+    if (res.ok && data?.user) return { status: "ok", user: data.user };
+    return { status: "error" };
   } catch (err) {
-    console.warn("[Cloud Sync] Failed to sync user to cloud:", err);
-    return false;
+    console.warn("[Cloud Sync] Failed to save vault:", err?.message || err);
+    return { status: "error" };
   }
 }
 
@@ -160,30 +163,6 @@ function triggerWelcomeEmail(email, name) {
   }
 }
 
-export function mergePans(cloudPans = [], localPans = []) {
-  const seen = new Set();
-  const merged = [];
-  const dummyPans = new Set(["AAACB1234F", "BNZPD5678K", "CPYPS9012L"]);
-  
-  // First add local PANs (preserves user's recent local modifications)
-  for (const p of (Array.isArray(localPans) ? localPans : [])) {
-    const panNum = (p?.pan || "").trim().toUpperCase();
-    if (panNum && !dummyPans.has(panNum) && !seen.has(panNum)) {
-      seen.add(panNum);
-      merged.push({ ...p, pan: panNum });
-    }
-  }
-  
-  // Then add cloud PANs that weren't in local
-  for (const p of (Array.isArray(cloudPans) ? cloudPans : [])) {
-    const panNum = (p?.pan || "").trim().toUpperCase();
-    if (panNum && !dummyPans.has(panNum) && !seen.has(panNum)) {
-      seen.add(panNum);
-      merged.push({ ...p, pan: panNum });
-    }
-  }
-  return merged;
-}
 
 const AuthContext = createContext(null);
 
@@ -209,55 +188,65 @@ export function AuthProvider({ children }) {
     }
   }, [user]);
 
-  // Automatic cross-device Cloud Synchronization for Family PANs (Strictly Isolated per Email)
+  // ---- Family PAN vault sync engine (logic in ./vaultSync.js) ----
+  // Jobs run one at a time so two syncs from this tab never race each other.
+  const vaultQueueRef = useRef(Promise.resolve());
+  const enqueueVault = useCallback((job) => {
+    const run = vaultQueueRef.current
+      .then(job, job)
+      .catch((e) => console.warn("[Vault Sync]", e?.message || e));
+    vaultQueueRef.current = run;
+    return run;
+  }, []);
+
+  const applyVaultToState = useCallback((email, pans, cloudUser) => {
+    writeJson(localPansKey(email), pans);
+    setUser((prev) => {
+      if (!prev || (prev.email || "").toLowerCase() !== email) return prev;
+      let nextAllot = prev.savedAllotments;
+      if (cloudUser?.savedAllotments && typeof cloudUser.savedAllotments === "object") {
+        const merged = { ...cloudUser.savedAllotments, ...(prev.savedAllotments || {}) };
+        if (JSON.stringify(merged) !== JSON.stringify(prev.savedAllotments || {})) nextAllot = merged;
+      }
+      if (samePans(prev.savedPans, pans) && nextAllot === prev.savedAllotments) return prev;
+      return { ...prev, savedPans: pans, savedAllotments: nextAllot };
+    });
+  }, []);
+
+  const reconcileVault = useCallback((rawEmail) => enqueueVault(() => reconcileVaultOnce(String(rawEmail || "").toLowerCase(), {
+    fetchCloud: fetchCloudUser,
+    pushCloud: (email, pans, baseVersion) => pushCloudVault(email, { pans, baseVersion }),
+    storage: localStorage,
+    isActive: (email) => (userRef.current?.email || "").toLowerCase() === email,
+    apply: applyVaultToState,
+  })), [enqueueVault, applyVaultToState]);
+
+  // Sync on sign-in / page load, when the tab comes back into view, and every
+  // 5 minutes while visible, so a change on another device shows up here.
   useEffect(() => {
     if (!user?.email) return;
-    let active = true;
-    const userEmail = user.email.toLowerCase();
-
-    (async () => {
-      try {
-        const cloudUser = await fetchCloudUser(userEmail);
-        if (!active) return;
-
-        // Scoped storage strictly for THIS user
-        let scopedLocalPans = [];
-        try {
-          const raw = localStorage.getItem(`calmcapital_family_pans_${userEmail}`);
-          if (raw) scopedLocalPans = JSON.parse(raw);
-        } catch { /* ignore */ }
-
-        const cloudPans = Array.isArray(cloudUser?.savedPans) ? cloudUser.savedPans : [];
-        // Only merge with this user's own scoped storage (never across users)
-        const mergedPans = mergePans(cloudPans, scopedLocalPans);
-        const mergedAllotments = {
-          ...(cloudUser?.savedAllotments || {}),
-          ...(user.savedAllotments || {})
-        };
-
-        const currentPansJson = JSON.stringify(user.savedPans || []);
-        const mergedPansJson = JSON.stringify(mergedPans);
-
-        if (mergedPansJson !== currentPansJson) {
-          setUser((prev) => (prev && prev.email === user.email ? { ...prev, savedPans: mergedPans, savedAllotments: mergedAllotments } : prev));
-          try {
-            localStorage.setItem(`calmcapital_family_pans_${userEmail}`, mergedPansJson);
-          } catch { /* ignore */ }
-        }
-
-        const cloudPansJson = JSON.stringify(cloudPans);
-        if (mergedPansJson !== cloudPansJson && mergedPans.length > 0) {
-          pushCloudUser(user.email, user.name, mergedPans, mergedAllotments);
-        }
-      } catch (err) {
-        console.warn("[Cloud Sync Error]:", err);
-      }
-    })();
-
-    return () => {
-      active = false;
+    const email = user.email.toLowerCase();
+    reconcileVault(email);
+    let last = Date.now();
+    const onFocus = () => {
+      if (document.visibilityState !== "visible" || Date.now() - last < 30000) return;
+      last = Date.now();
+      reconcileVault(email);
     };
-  }, [user?.email]);
+    const iv = setInterval(() => {
+      if (document.visibilityState === "visible") { last = Date.now(); reconcileVault(email); }
+    }, 5 * 60 * 1000);
+    document.addEventListener("visibilitychange", onFocus);
+    window.addEventListener("focus", onFocus);
+    const onOnline = () => reconcileVault(email); // push edits made while offline
+    window.addEventListener("online", onOnline);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      clearInterval(iv);
+      document.removeEventListener("visibilitychange", onFocus);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [user?.email, reconcileVault]);
 
   const openAuthModal = useCallback((mode = "signin") => {
     setAuthModalInitialTab(mode);
@@ -279,26 +268,10 @@ export function AuthProvider({ children }) {
     const photoURL = googleUser.photoURL || "";
     const now = new Date().toISOString();
 
-    // Fetch existing cloud vault strictly for THIS email
-    let cloudUser = null;
-    try {
-      cloudUser = await fetchCloudUser(cleanEmail);
-    } catch { /* ignore */ }
-
-    // Read offline scoped storage for THIS email only
-    let accountScopedPans = [];
-    try {
-      const raw = localStorage.getItem(`calmcapital_family_pans_${cleanEmail}`);
-      if (raw) accountScopedPans = JSON.parse(raw);
-    } catch { /* ignore */ }
-
-    // Strict isolation: this account's pans come ONLY from its own cloud vault or its own scoped offline cache
-    const cloudPans = Array.isArray(cloudUser?.savedPans) ? cloudUser.savedPans : [];
-    const mergedPans = mergePans(cloudPans, accountScopedPans);
-    const mergedAllotments = {
-      ...(cloudUser?.savedAllotments || {}),
-      ...(cloudUser?.allotments || {})
-    };
+    // Show this account's cached list at once; the vault sync (reconcileVault)
+    // then merges in the cloud copy. Never mixes in another account's data.
+    const cachedPans = readLocalPans(cleanEmail);
+    const cachedAllotments = readJson(`calmcapital_family_allotments_${cleanEmail}`, {});
 
     const account = {
       id: googleUser.uid || ("google_" + Date.now()),
@@ -309,27 +282,21 @@ export function AuthProvider({ children }) {
       authProvider: "google",
       createdAt: now,
       lastLoginAt: now,
-      savedPans: mergedPans,
-      savedAllotments: mergedAllotments
+      savedPans: cachedPans,
+      savedAllotments: cachedAllotments && typeof cachedAllotments === "object" ? cachedAllotments : {}
     };
 
-    // Save strictly to this user's session & scoped storage
     saveStoredSession(account);
-    try {
-      localStorage.setItem(`calmcapital_family_pans_${cleanEmail}`, JSON.stringify(mergedPans));
-      localStorage.removeItem("calmcapital_family_pans");
-    } catch { /* ignore */ }
-
+    try { localStorage.removeItem("calmcapital_family_pans"); } catch { /* ignore */ }
     setUser(account);
 
-    // Push vault back to cloud
     if (cleanEmail) {
-      pushCloudUser(cleanEmail, cleanName, mergedPans, mergedAllotments);
+      reconcileVault(cleanEmail);
       triggerWelcomeEmail(cleanEmail, cleanName);
     }
 
     return account;
-  }, []);
+  }, [reconcileVault]);
 
   const signInWithGoogle = useCallback(async () => {
     let googleUser = null;
@@ -367,67 +334,16 @@ export function AuthProvider({ children }) {
    * Direct Gmail Connect (REMOVED from the UI: it created a session with no
    * Google proof, so nothing could sync). Kept only so old callers don't crash. (In-Modal fallback + Strict Account Isolation)
    */
-  const signInWithGmailAddress = useCallback(async (inputEmail) => {
+  const signInWithGmailAddress = useCallback(async () => {
     throw new Error("Please use “Continue with Google” — typed emails can't be verified or synced.");
-    // eslint-disable-next-line no-unreachable
-    if (!inputEmail || typeof inputEmail !== "string" || !inputEmail.includes("@")) {
-      throw new Error("Please enter a valid Gmail address (e.g. trader@gmail.com).");
-    }
-    const cleanEmail = inputEmail.trim().toLowerCase();
-    const cleanName = cleanEmail.split("@")[0].replace(/[._-]/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()) || "Trader";
-    const now = new Date().toISOString();
-
-    let cloudUser = null;
-    try {
-      cloudUser = await fetchCloudUser(cleanEmail);
-    } catch { /* ignore */ }
-
-    let accountScopedPans = [];
-    try {
-      const raw = localStorage.getItem(`calmcapital_family_pans_${cleanEmail}`);
-      if (raw) accountScopedPans = JSON.parse(raw);
-    } catch { /* ignore */ }
-
-    const cloudPans = Array.isArray(cloudUser?.savedPans) ? cloudUser.savedPans : [];
-    const mergedPans = mergePans(cloudPans, accountScopedPans);
-    const mergedAllotments = {
-      ...(cloudUser?.savedAllotments || {}),
-      ...(cloudUser?.allotments || {})
-    };
-
-    const account = {
-      id: "google_" + Date.now(),
-      uid: "google_" + Date.now(),
-      name: cleanName,
-      email: cleanEmail,
-      photoURL: "",
-      authProvider: "google",
-      createdAt: now,
-      lastLoginAt: now,
-      savedPans: mergedPans,
-      savedAllotments: mergedAllotments
-    };
-
-    saveStoredSession(account);
-    try {
-      localStorage.setItem(`calmcapital_family_pans_${cleanEmail}`, JSON.stringify(mergedPans));
-      localStorage.removeItem("calmcapital_family_pans");
-    } catch { /* ignore */ }
-
-    setUser(account);
-
-    if (cleanEmail) {
-      pushCloudUser(cleanEmail, cleanName, mergedPans, mergedAllotments);
-      triggerWelcomeEmail(cleanEmail, cleanName);
-    }
-
-    return account;
   }, []);
 
   /**
-   * Sign Out
+   * Sign Out. Also removes this account's PAN cache from the device, so the
+   * next person on a shared laptop/phone can't see it (the cloud keeps it).
    */
   const signOut = useCallback(() => {
+    const email = (userRef.current?.email || "").toLowerCase();
     signOutFirebase();
     setUser(null);
     try {
@@ -435,39 +351,37 @@ export function AuthProvider({ children }) {
       localStorage.removeItem("calmcapital_accounts");
       localStorage.removeItem("calmcapital_family_pans");
       localStorage.removeItem("calmcapital_family_allotments");
+      if (email) {
+        localStorage.removeItem(localPansKey(email));
+        localStorage.removeItem(vaultBaseKey(email));
+        localStorage.removeItem(`calmcapital_family_allotments_${email}`);
+      }
     } catch { /* ignore */ }
   }, []);
 
   /**
-   * Sync PANs to active Google account and push to Cloud
+   * A local PAN edit (add / edit / delete / clear): save on this device at
+   * once, then sync it to the cloud with the delete-safe merge.
    */
   const syncPansToAccount = useCallback((newPans) => {
     const currentUser = userRef.current;
     if (!currentUser || currentUser.authProvider !== "google" || !currentUser.email) return;
+    const email = currentUser.email.toLowerCase();
+    const list = cleanPanList(newPans);
+    if (samePans(readLocalPans(email), list) && samePans(currentUser.savedPans, list)) return;
 
-    const oldPansJson = JSON.stringify(currentUser.savedPans || []);
-    const newPansJson = JSON.stringify(newPans || []);
-    if (oldPansJson === newPansJson) {
-      return;
-    }
-
-    const now = new Date().toISOString();
+    writeJson(localPansKey(email), list);
     setUser((prev) => {
       if (!prev || prev.email !== currentUser.email) return prev;
-      const updated = { ...prev, savedPans: newPans, vaultUpdatedAt: now };
+      const updated = { ...prev, savedPans: list, vaultUpdatedAt: new Date().toISOString() };
       saveStoredSession(updated);
-      try {
-        localStorage.setItem(`calmcapital_family_pans_${currentUser.email.toLowerCase()}`, newPansJson);
-      } catch { /* ignore */ }
       return updated;
     });
-
-    // Asynchronously push to cloud store
-    pushCloudUser(currentUser.email, currentUser.name, newPans, currentUser.savedAllotments || {});
-  }, []);
+    reconcileVault(email);
+  }, [reconcileVault]);
 
   /**
-   * Sync Allotments to active Google account and push to Cloud
+   * Sync Allotments to active Google account (never touches the PAN list).
    */
   const syncAllotmentsToAccount = useCallback((newAllotments) => {
     const currentUser = userRef.current;
@@ -479,34 +393,24 @@ export function AuthProvider({ children }) {
       return;
     }
 
+    try {
+      localStorage.setItem(`calmcapital_family_allotments_${currentUser.email.toLowerCase()}`, newAllotmentsJson);
+    } catch { /* ignore */ }
     setUser((prev) => {
       if (!prev || prev.email !== currentUser.email) return prev;
       const updated = { ...prev, savedAllotments: newAllotments };
       saveStoredSession(updated);
-      try {
-        localStorage.setItem(`calmcapital_family_allotments_${currentUser.email.toLowerCase()}`, newAllotmentsJson);
-      } catch { /* ignore */ }
       return updated;
     });
 
-    pushCloudUser(currentUser.email, currentUser.name, currentUser.savedPans || [], newAllotments);
+    pushCloudVault(currentUser.email, { allotments: newAllotments });
   }, []);
 
   const refreshFromCloud = useCallback(async () => {
     const currentUser = userRef.current;
     if (!currentUser?.email) return;
-    try {
-      const cloud = await fetchCloudUser(currentUser.email);
-      if (cloud && Array.isArray(cloud.savedPans)) {
-        setUser((prev) => (prev && prev.email === currentUser.email ? { ...prev, savedPans: cloud.savedPans, savedAllotments: cloud.savedAllotments || prev.savedAllotments } : prev));
-        try {
-          localStorage.setItem(`calmcapital_family_pans_${currentUser.email.toLowerCase()}`, JSON.stringify(cloud.savedPans));
-        } catch { /* ignore */ }
-      }
-    } catch (err) {
-      console.warn("Failed to refresh from cloud:", err);
-    }
-  }, []);
+    await reconcileVault(currentUser.email);
+  }, [reconcileVault]);
 
   const signIn = signInWithGoogle;
   const signUp = signInWithGoogle;
