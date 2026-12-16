@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T04:05:16.397Z"
+      "extractedAt": "2026-12-16T04:37:47.331Z"
     },
     "airpro-technology": {
       "source": {
@@ -330,7 +330,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T04:08:01.967Z"
+      "extractedAt": "2026-12-16T04:39:43.413Z"
     },
     "appl-containers": {
       "source": {
@@ -673,7 +673,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T04:06:03.828Z"
+      "extractedAt": "2026-12-16T04:38:22.965Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -2509,7 +2509,100 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T04:03:40.937Z"
+      "extractedAt": "2026-12-16T04:36:43.256Z"
+    },
+    "neptune-holidays": {
+      "source": {
+        "docType": "DRHP",
+        "title": "Neptune Holidays DRHP",
+        "pdfUrl": "https://www.bseindia.com/corporates/download/377244/NeptuneHolidaysLimitedDRHPfilingversion_20250223164149.pdf",
+        "pageUrl": "https://www.investorgain.com/ipo/neptune-holidays-ipo/1629/",
+        "filedDate": "2025-02-22",
+        "exchange": "BSE SME"
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "lakhs",
+      "heading": "8. Summary of Financial Information:",
+      "periods": [
+        {
+          "label": "Sep 2024",
+          "fy": "FY2025",
+          "months": 6,
+          "stub": true
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2023",
+          "fy": "FY2023",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2022",
+          "fy": "FY2022",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          29.96,
+          21.99,
+          12.42,
+          7.95
+        ],
+        "revenueOps": [
+          59.31,
+          102.29,
+          66.12,
+          33.52
+        ],
+        "pat": [
+          7.97,
+          9.33,
+          4.47,
+          4.1
+        ],
+        "epsBasic": [
+          6.2,
+          7.26,
+          3.48,
+          3.19
+        ],
+        "epsDiluted": [
+          6.2,
+          7.26,
+          3.48,
+          3.19
+        ],
+        "borrowings": [
+          23.39,
+          18.84,
+          7.33,
+          9.36
+        ]
+      },
+      "labels": {
+        "netWorth": "Net Worth",
+        "revenueOps": "Revenue from Operations",
+        "pat": "Restated profit for the year",
+        "epsBasic": "Restated Basic Earnings per Share",
+        "epsDiluted": "Restated Diluted Earnings per Share",
+        "borrowings": "Total Borrowings"
+      },
+      "latestFullYear": 1,
+      "nameVerified": true,
+      "extractedAt": "2026-12-16T04:40:08.587Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
     },
     "oyo": {
       "source": {
@@ -2524,7 +2617,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T04:02:26.022Z"
+      "extractedAt": "2026-12-16T04:35:15.138Z"
     },
     "paptech": {
       "source": {
@@ -2539,7 +2632,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T04:07:21.871Z"
+      "extractedAt": "2026-12-16T04:39:15.332Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2884,7 +2977,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T04:06:41.132Z"
+      "extractedAt": "2026-12-16T04:38:47.437Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -3906,7 +3999,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-16T04:04:27.682Z",
+      "extractedAt": "2026-12-16T04:37:14.408Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -3916,5 +4009,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-16T04:08:01.967Z"
+  "generatedAt": "2026-12-16T04:40:08.589Z"
 }
