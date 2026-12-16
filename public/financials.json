@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T12:43:00.179Z"
+      "extractedAt": "2026-12-16T13:09:53.913Z"
     },
     "airpro-technology": {
       "source": {
@@ -330,7 +330,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T12:13:05.793Z"
+      "extractedAt": "2026-12-16T13:11:48.148Z"
     },
     "appl-containers": {
       "source": {
@@ -673,7 +673,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T12:43:35.329Z"
+      "extractedAt": "2026-12-16T13:10:29.008Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -870,96 +870,18 @@
     },
     "ecofuel-systems-india": {
       "source": {
-        "docType": "DRHP",
-        "title": "Ecofuel Systems India DRHP",
-        "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_25022025211154_Eco_fuel_Systems_India_Limited_DRHP.pdf",
-        "pageUrl": "https://www.investorgain.com/ipo/ecofuel-systems-india-ipo/1634/",
-        "filedDate": "2025-02-25",
-        "exchange": "NSE Emerge"
+        "docType": "RHP",
+        "pdfUrl": "https://www.chittorgarh.net/reports/ipo_notes/ecofuel-systems-rhp.pdf",
+        "pageUrl": "https://www.investorgain.com/ipo/ecofuel-systems-india-ipo/1634/"
       },
-      "unit": "₹ Cr",
-      "unitRaw": "lakhs",
-      "heading": "SUMMARY OF RESTATED CONSOLIDATED FINANCIAL STATEMENTS",
-      "periods": [
-        {
-          "label": "Sep 2024",
-          "fy": "FY2025",
-          "months": 6,
-          "stub": true
-        },
-        {
-          "label": "FY2024",
-          "fy": "FY2024",
-          "months": 12,
-          "stub": false
-        },
-        {
-          "label": "FY2023",
-          "fy": "FY2023",
-          "months": 12,
-          "stub": false
-        },
-        {
-          "label": "FY2022",
-          "fy": "FY2022",
-          "months": 12,
-          "stub": false
-        }
-      ],
-      "values": {
-        "netWorth": [
-          65.53,
-          59.05,
-          51.4,
-          49.6
-        ],
-        "revenueOps": [
-          46.47,
-          75.39,
-          47.02,
-          164.72
-        ],
-        "pat": [
-          6.49,
-          7.6,
-          1.76,
-          7.26
-        ],
-        "epsBasic": [
-          4.12,
-          4.83,
-          1.12,
-          4.61
-        ],
-        "nav": [
-          41.62,
-          37.5,
-          32.65,
-          31.5
-        ],
-        "borrowings": [
-          4.7,
-          19.13,
-          18.77,
-          13.29
-        ]
-      },
-      "labels": {
-        "netWorth": "Net Worth",
-        "revenueOps": "Revenue from Operations",
-        "pat": "Profit After Tax",
-        "epsBasic": "Earnings Per Share Basic",
-        "nav": "Net Asset Value Per Equity Share",
-        "borrowings": "Total Borrowings"
-      },
-      "latestFullYear": 1,
-      "nameVerified": true,
-      "extractedAt": "2026-12-16T05:06:59.935Z",
+      "status": "needs-review",
       "checks": {
-        "failed": [],
+        "failed": [
+          "summary table not found"
+        ],
         "warnings": []
       },
-      "status": "verified"
+      "extractedAt": "2026-12-16T13:12:34.915Z"
     },
     "encube-ethicals": {
       "source": {
@@ -2716,7 +2638,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T12:41:43.914Z"
+      "extractedAt": "2026-12-16T13:08:51.961Z"
     },
     "neptune-holidays": {
       "source": {
@@ -2731,7 +2653,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T12:45:07.560Z"
+      "extractedAt": "2026-12-16T13:12:11.029Z"
     },
     "oyo": {
       "source": {
@@ -2746,7 +2668,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T12:40:29.040Z"
+      "extractedAt": "2026-12-16T13:07:37.160Z"
     },
     "paptech": {
       "source": {
@@ -2761,7 +2683,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T12:44:08.432Z"
+      "extractedAt": "2026-12-16T13:11:21.309Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -3106,7 +3028,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T12:11:43.733Z"
+      "extractedAt": "2026-12-16T13:10:53.483Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -4242,7 +4164,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-16T12:42:15.205Z",
+      "extractedAt": "2026-12-16T13:09:22.540Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -4252,5 +4174,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-16T12:45:07.560Z"
+  "generatedAt": "2026-12-16T13:12:34.916Z"
 }
