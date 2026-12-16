@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T04:37:47.331Z"
+      "extractedAt": "2026-12-16T05:04:50.680Z"
     },
     "airpro-technology": {
       "source": {
@@ -330,7 +330,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T04:39:43.413Z"
+      "extractedAt": "2026-12-16T05:06:34.715Z"
     },
     "appl-containers": {
       "source": {
@@ -673,7 +673,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T04:38:22.965Z"
+      "extractedAt": "2026-12-16T05:05:23.813Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -862,6 +862,99 @@
       "latestFullYear": 0,
       "nameVerified": true,
       "extractedAt": "2026-12-10T04:43:36.336Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
+    "ecofuel-systems-india": {
+      "source": {
+        "docType": "DRHP",
+        "title": "Ecofuel Systems India DRHP",
+        "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_25022025211154_Eco_fuel_Systems_India_Limited_DRHP.pdf",
+        "pageUrl": "https://www.investorgain.com/ipo/ecofuel-systems-india-ipo/1634/",
+        "filedDate": "2025-02-25",
+        "exchange": "NSE Emerge"
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "lakhs",
+      "heading": "SUMMARY OF RESTATED CONSOLIDATED FINANCIAL STATEMENTS",
+      "periods": [
+        {
+          "label": "Sep 2024",
+          "fy": "FY2025",
+          "months": 6,
+          "stub": true
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2023",
+          "fy": "FY2023",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2022",
+          "fy": "FY2022",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          65.53,
+          59.05,
+          51.4,
+          49.6
+        ],
+        "revenueOps": [
+          46.47,
+          75.39,
+          47.02,
+          164.72
+        ],
+        "pat": [
+          6.49,
+          7.6,
+          1.76,
+          7.26
+        ],
+        "epsBasic": [
+          4.12,
+          4.83,
+          1.12,
+          4.61
+        ],
+        "nav": [
+          41.62,
+          37.5,
+          32.65,
+          31.5
+        ],
+        "borrowings": [
+          4.7,
+          19.13,
+          18.77,
+          13.29
+        ]
+      },
+      "labels": {
+        "netWorth": "Net Worth",
+        "revenueOps": "Revenue from Operations",
+        "pat": "Profit After Tax",
+        "epsBasic": "Earnings Per Share Basic",
+        "nav": "Net Asset Value Per Equity Share",
+        "borrowings": "Total Borrowings"
+      },
+      "latestFullYear": 1,
+      "nameVerified": true,
+      "extractedAt": "2026-12-16T05:06:59.935Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -2509,7 +2602,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T04:36:43.256Z"
+      "extractedAt": "2026-12-16T05:03:52.467Z"
     },
     "neptune-holidays": {
       "source": {
@@ -2617,7 +2710,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T04:35:15.138Z"
+      "extractedAt": "2026-12-16T05:02:50.686Z"
     },
     "paptech": {
       "source": {
@@ -2632,7 +2725,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T04:39:15.332Z"
+      "extractedAt": "2026-12-16T05:06:10.411Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2977,7 +3070,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T04:38:47.437Z"
+      "extractedAt": "2026-12-16T05:05:45.255Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -3999,7 +4092,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-16T04:37:14.408Z",
+      "extractedAt": "2026-12-16T05:04:21.518Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -4009,5 +4102,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-16T04:40:08.589Z"
+  "generatedAt": "2026-12-16T05:06:59.936Z"
 }
