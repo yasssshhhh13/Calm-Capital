@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { forexNewsReady, getPrefetchedForexNews } from "../../forexNewsPrefetch.js";
 import {
   Search, AlertCircle, RefreshCw, Globe, ChevronDown, Clock, CalendarDays,
-  Zap, ArrowUpRight, ArrowDownRight, Minus, X
+  Zap, ArrowUpRight, ArrowDownRight, Minus, X, Flame, Activity, Info
 } from "lucide-react";
 
 // Currency metadata. Symbols render as brand badges (flag emoji show up as
@@ -115,6 +115,29 @@ function ImpactBars({ impact, className = "" }) {
           style={{ height: `${4 + i * 3}px` }}
         />
       ))}
+    </span>
+  );
+}
+
+// Solid, high-contrast impact badge (the plain text label read as dull).
+const CHIP = {
+  High: { cls: "bg-gradient-to-r from-rose-500 to-red-600 text-white border-transparent shadow-[0_2px_10px_-2px_rgba(244,63,94,0.55)]", Icon: Flame, bars: "bg-white", off: "bg-white/35" },
+  Medium: { cls: "bg-gradient-to-r from-amber-400 to-orange-500 text-white border-transparent shadow-[0_2px_10px_-2px_rgba(245,158,11,0.5)]", Icon: Activity, bars: "bg-white", off: "bg-white/35" },
+  Low: { cls: "bg-slate-100 text-slate-600 border-slate-200 dark:bg-white/[0.06] dark:text-slate-300 dark:border-white/10", Icon: Info, bars: "bg-slate-500 dark:bg-slate-300", off: "bg-slate-300 dark:bg-white/15" },
+  Holiday: { cls: "bg-sky-500/15 text-sky-700 border-sky-500/30 dark:text-sky-300", Icon: CalendarDays, bars: "bg-sky-500", off: "bg-sky-500/25" },
+};
+function ImpactChip({ impact }) {
+  const cfg = IMPACT[impact] || IMPACT.Low;
+  const c = CHIP[impact] || CHIP.Low;
+  return (
+    <span className={`inline-flex items-center gap-1.5 h-6 pl-1.5 pr-2 rounded-lg border text-[11px] font-bold tracking-wide ${c.cls}`} title={`${cfg.label} impact`}>
+      <c.Icon className="w-3.5 h-3.5" strokeWidth={2.5} aria-hidden="true" />
+      {cfg.label}
+      <span className="inline-flex items-end gap-[2px] h-3 ml-0.5" aria-hidden="true">
+        {[1, 2, 3].map((i) => (
+          <span key={i} className={`w-[3px] rounded-sm ${i <= cfg.level ? c.bars : c.off}`} style={{ height: `${3 + i * 3}px` }} />
+        ))}
+      </span>
     </span>
   );
 }
@@ -364,7 +387,7 @@ export default function ForexNewsTab() {
                   key={k}
                   onClick={() => setSelectedImpact(selectedImpact === k ? "ALL" : k)}
                   aria-pressed={selectedImpact === k}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer inline-flex items-center gap-2 ${selectedImpact === k ? "bg-white text-[#102A43] border-white" : "bg-white/5 border-white/15 text-white/80 hover:bg-white/10"}`}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer inline-flex items-center gap-2 ${selectedImpact === k ? (k === "High" ? "bg-gradient-to-r from-rose-500 to-red-600 text-white border-transparent shadow-lg shadow-rose-500/30" : k === "Medium" ? "bg-gradient-to-r from-amber-400 to-orange-500 text-white border-transparent shadow-lg shadow-amber-500/30" : "bg-white text-[#102A43] border-white") : (k === "High" ? "bg-rose-500/15 border-rose-400/40 text-rose-100 hover:bg-rose-500/25" : k === "Medium" ? "bg-amber-500/15 border-amber-400/40 text-amber-100 hover:bg-amber-500/25" : "bg-white/5 border-white/15 text-white/80 hover:bg-white/10")}`}
                 >
                   <ImpactBars impact={k} />
                   {k}
@@ -585,16 +608,16 @@ export default function ForexNewsTab() {
                     return (
                       <div
                         key={ev._id}
-                        className={`relative transition-colors ${isNext ? "bg-[#1C9BDA]/[0.06]" : "hover:bg-panel-2/60"} ${released ? "opacity-60" : ""}`}
+                        className={`relative transition-colors ${isNext ? "bg-[#1C9BDA]/[0.07]" : ev.impact === "High" ? "bg-rose-500/[0.05] hover:bg-rose-500/[0.09]" : ev.impact === "Medium" ? "bg-amber-500/[0.04] hover:bg-amber-500/[0.08]" : "hover:bg-panel-2/60"}`}
                       >
-                        {ev.impact === "High" && <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-rose-500" aria-hidden="true" />}
+                        {(ev.impact === "High" || ev.impact === "Medium") && <span className={`absolute left-0 top-0 bottom-0 w-[3px] ${ev.impact === "High" ? "bg-gradient-to-b from-rose-500 to-red-600" : "bg-gradient-to-b from-amber-400 to-orange-500"}`} aria-hidden="true" />}
                         <div
                           role="button"
                           tabIndex={0}
                           aria-expanded={open}
                           onClick={toggle}
                           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }}
-                          className="px-4 md:px-5 py-3 grid grid-cols-[auto_1fr_auto] md:grid-cols-[104px_92px_74px_1fr_196px_24px] items-center gap-x-3 gap-y-1.5 cursor-pointer"
+                          className="px-4 md:px-5 py-3 grid grid-cols-[auto_1fr_auto] md:grid-cols-[104px_92px_104px_1fr_196px_24px] items-center gap-x-3 gap-y-1.5 cursor-pointer"
                         >
                           {/* Time + status */}
                           <div className="flex md:block items-center gap-2 col-span-3 md:col-span-1">
@@ -609,9 +632,7 @@ export default function ForexNewsTab() {
                               <p className={`text-[10px] font-semibold ${soon ? "text-amber-600 dark:text-amber-400" : "text-subtle"}`}>in {countdown(ev._t - now)}</p>
                             )}
                             {/* mobile: impact on the same line */}
-                            <span className={`md:hidden ml-auto inline-flex items-center gap-1.5 text-[11px] font-semibold ${cfg.text}`}>
-                              <ImpactBars impact={ev.impact} /> {cfg.label}
-                            </span>
+                            <span className="md:hidden ml-auto"><ImpactChip impact={ev.impact} /></span>
                           </div>
 
                           {/* Currency */}
@@ -621,13 +642,11 @@ export default function ForexNewsTab() {
                           </div>
 
                           {/* Impact (desktop) */}
-                          <span className={`hidden md:inline-flex items-center gap-1.5 text-[11px] font-semibold ${cfg.text}`}>
-                            <ImpactBars impact={ev.impact} /> {cfg.label}
-                          </span>
+                          <span className="hidden md:inline-flex"><ImpactChip impact={ev.impact} /></span>
 
                           {/* Event */}
                           <div className="min-w-0">
-                            <p className="text-[13px] font-semibold text-ink leading-snug md:truncate" title={ev.title}>{ev.title}</p>
+                            <p className={`text-[13px] leading-snug md:truncate ${ev.impact === "High" ? "font-bold" : "font-semibold"} ${released ? "text-muted" : "text-ink"}`} title={ev.title}>{ev.title}</p>
                             <p className="md:hidden text-[11px] text-subtle font-mono">{ev.country === "All" ? "Global" : ev.country}{meta?.label && ev.country !== "All" ? ` · ${meta.label}` : ""}</p>
                           </div>
 
