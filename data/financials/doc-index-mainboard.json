@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T16:12:01.840Z",
+  "generatedAt": "2026-12-16T16:41:31.457Z",
   "since": "2023-05-31",
   "items": {
     "encube-ethicals": {
@@ -215,8 +215,8 @@
       "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1759985997171.pdf",
       "abridgedPdfUrl": null,
       "filedDate": "2025-10-09",
-      "nameVerified": false,
-      "note": "PDF fetch failed: terminated"
+      "nameVerified": true,
+      "note": ""
     },
     "oyo": {
       "docType": "RHP",
@@ -349,6 +349,18 @@
       "filedDate": "2026-12-16",
       "nameVerified": true,
       "note": "other candidates: DRHP 2026-01-02"
+    },
+    "sagar-defence-engineering-udrhp-i": {
+      "docType": "UDRHP",
+      "title": "Sagar Defence Engineering Limited -UDRHP- I",
+      "pageUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/sagar-defence-engineering-limited-udrhp-i_105801.html",
+      "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/nov-2026/Sagar%20Defence%20Engineering%20Limited%20-%20Draft%20Abridged%20Prospectus_p.pdf",
+      "abridged": true,
+      "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/nov-2026/1795158305846.pdf",
+      "abridgedPdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/nov-2026/Sagar%20Defence%20Engineering%20Limited%20-%20Draft%20Abridged%20Prospectus_p.pdf",
+      "filedDate": "2026-11-19",
+      "nameVerified": true,
+      "note": ""
     }
   },
   "unmatched": []
