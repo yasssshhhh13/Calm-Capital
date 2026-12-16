@@ -1,9 +1,5 @@
-import React, { useState, useEffect, useRef, memo } from "react";
-import {
-  Globe, Shield, TrendingUp, TrendingDown, Activity, Zap,
-  BarChart2, ArrowRight, Calendar, BookOpen, Layers, CheckCircle2, Calculator
-} from "lucide-react";
-import AutoPauseVideo from "../AutoPauseVideo";
+import React, { useState, useEffect, memo } from "react";
+import { ArrowRight, Calendar, BookOpen, Calculator } from "lucide-react";
 import { fetchLiveForexRates } from "../../services/forexLiveRates.js";
 
 // Real Live Trading Pairs (Updated dynamically from institutional exchange feeds)
@@ -82,171 +78,69 @@ const INITIAL_TRADING_PAIRS = [
   }
 ];
 
-/**
- * Desktop-Only 3D Kinetic Orbital Stage
- * Uses direct DOM transforms in requestAnimationFrame with ZERO React re-renders.
- */
-const DesktopKinetic3DOrbit = memo(function DesktopKinetic3DOrbit({ selectedCurrency, onSelectCurrency, currencies = INITIAL_TRADING_PAIRS }) {
-  const hoveredRef = useRef(false);
-  const angleRef = useRef(0);
-  const outerRingRef = useRef(null);
-  const innerRingRef = useRef(null);
-  const nodeRefs = useRef([]);
+// Currency symbol badges (flag emoji render as plain letters on Windows).
+const PAIR_BADGE = {
+  "EUR/USD": { sym: "€", tint: "from-sky-400/30 to-indigo-500/20" },
+  "GBP/USD": { sym: "£", tint: "from-violet-400/30 to-fuchsia-500/20" },
+  "USD/JPY": { sym: "¥", tint: "from-rose-400/30 to-red-500/20" },
+  "XAU/USD": { sym: "Au", tint: "from-amber-300/40 to-yellow-600/25" },
+  "USD/INR": { sym: "₹", tint: "from-orange-300/30 to-emerald-500/20" },
+  "BTC/USD": { sym: "₿", tint: "from-amber-400/30 to-orange-600/20" },
+};
 
-  useEffect(() => {
-    let rafId;
-    let lastTime = performance.now();
-
-    const tick = (now) => {
-      const dt = Math.min(now - lastTime, 50);
-      lastTime = now;
-
-      if (!hoveredRef.current) {
-        angleRef.current = (angleRef.current + dt * 0.012) % 360;
-        const a = angleRef.current;
-
-        if (outerRingRef.current) {
-          outerRingRef.current.style.transform = `rotateX(62deg) rotateZ(${(a * 0.7).toFixed(1)}deg)`;
-        }
-        if (innerRingRef.current) {
-          innerRingRef.current.style.transform = `rotateX(62deg) rotateZ(${(-a * 0.9).toFixed(1)}deg)`;
-        }
-
-        const radius = 120;
-        for (let idx = 0; idx < currencies.length; idx++) {
-          const el = nodeRefs.current[idx];
-          if (!el) continue;
-          const angleRad = ((idx * 60 + a) * Math.PI) / 180;
-          const xPos = Math.cos(angleRad) * radius;
-          const yPos = Math.sin(angleRad) * (radius * 0.45);
-          const isFront = Math.sin(angleRad) > 0;
-          const scale = isFront ? 1.04 : 0.86;
-          el.style.transform = `translate3d(${xPos.toFixed(1)}px, ${yPos.toFixed(1)}px, 0) scale(${scale})`;
-          el.style.zIndex = currencies[idx]?.code === selectedCurrency.code ? "40" : isFront ? "30" : "10";
-        }
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [currencies.length, selectedCurrency.code]);
-
+function PairBadge({ code, size = "md" }) {
+  const b = PAIR_BADGE[code] || { sym: code.slice(0, 1), tint: "from-white/20 to-white/5" };
+  const dim = size === "sm" ? "w-8 h-8 text-[13px]" : "w-10 h-10 text-base";
   return (
-    <div
-      onMouseEnter={() => { hoveredRef.current = true; }}
-      onMouseLeave={() => { hoveredRef.current = false; }}
-      className="relative w-full max-w-[340px] aspect-square flex items-center justify-center [perspective:1000px] select-none"
+    <span
+      className={`${dim} shrink-0 rounded-xl bg-gradient-to-br ${b.tint} ring-1 ring-white/15 flex items-center justify-center font-black text-white shadow-inner`}
+      aria-hidden="true"
     >
-      {/* Outer Orbit Ring */}
-      <div
-        ref={outerRingRef}
-        className="absolute inset-0 rounded-full border border-dashed border-teal-500/25 dark:border-teal-400/25 pointer-events-none"
-        style={{
-          transform: "rotateX(62deg) rotateZ(0deg)",
-          backfaceVisibility: "hidden"
-        }}
-      />
-
-      {/* Middle Counter-Rotating Ring */}
-      <div
-        ref={innerRingRef}
-        className="absolute inset-6 rounded-full border border-line pointer-events-none"
-        style={{
-          transform: "rotateX(62deg) rotateZ(0deg)",
-          backfaceVisibility: "hidden"
-        }}
-      />
-
-      {/* Center Core Node */}
-      <div className="relative z-20 w-28 h-28 rounded-full bg-slate-900/95 text-white border border-teal-500/40 flex flex-col items-center justify-center text-center p-2 shadow-xl shadow-teal-500/10">
-        <span className="text-[11px] font-mono font-bold text-teal-400">
-          Ref. rates
-        </span>
-        <span className="text-xs font-black font-mono text-white mt-0.5">
-          {selectedCurrency.code}
-        </span>
-        <span className="text-[11px] font-mono font-bold text-teal-300">
-          {selectedCurrency.rate}
-        </span>
-      </div>
-
-      {/* Orbiting 3D Currency Nodes */}
-      {currencies.map((cur, idx) => {
-        const angleRad = ((idx * 60) * Math.PI) / 180;
-        const radius = 120;
-        const xPos = Math.cos(angleRad) * radius;
-        const yPos = Math.sin(angleRad) * (radius * 0.45);
-        const isFront = Math.sin(angleRad) > 0;
-        const scale = isFront ? 1.04 : 0.86;
-        const isSelected = selectedCurrency.code === cur.code;
-
-        return (
-          <div
-            key={cur.code}
-            ref={(el) => { nodeRefs.current[idx] = el; }}
-            onClick={() => onSelectCurrency(cur)}
-            style={{
-              transform: `translate3d(${xPos.toFixed(1)}px, ${yPos.toFixed(1)}px, 0) scale(${scale})`,
-              zIndex: isSelected ? 40 : isFront ? 30 : 10,
-              backfaceVisibility: "hidden"
-            }}
-            className={`absolute p-2 sm:p-2.5 rounded-2xl border transition-colors cursor-pointer flex items-center gap-2 shadow-md ${isSelected
-              ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950 border-teal-400 shadow-xl ring-2 ring-teal-500/40"
-              : "bg-white/95 dark:bg-[#0E1E36]/95 border-slate-200/90 dark:border-white/15 text-slate-800 dark:text-slate-200 hover:border-teal-400"
-              }`}
-          >
-            <span className="text-base leading-none">{cur.flag}</span>
-            <div>
-              <span className="text-xs font-black font-mono block leading-none">
-                {cur.code}
-              </span>
-              <span className="text-[10px] font-mono font-bold block mt-0.5 text-teal-600 dark:text-teal-400">
-                {cur.rate}
-              </span>
-            </div>
-          </div>
-        );
-      })}
-    </div>
+      {b.sym}
+    </span>
   );
-});
+}
 
 /**
- * Mobile-Optimized Executive Currency Matrix
+ * Glass reference-rate board (replaces the old orbit, whose chips overlapped).
+ * Grid of tiles on phones, a ranked list on desktop.
  */
-function MobileCurrencyMatrix({ selectedCurrency, onSelectCurrency, currencies = INITIAL_TRADING_PAIRS }) {
+const RateBoard = memo(function RateBoard({ selectedCurrency, onSelectCurrency, currencies }) {
   return (
-    <div className="w-full space-y-3 pt-2">
-      <div className="flex items-center justify-between text-xs pb-1 border-b border-line">
-        <span className="font-bold text-slate-400 text-[11px] flex items-center gap-1.5">
-          <Activity size={12} className="text-teal-500" />
-          Live Currency &amp; Commodity Feeds
+    <div className="w-full max-w-[380px] rounded-3xl bg-white/[0.045] ring-1 ring-white/10 backdrop-blur-md p-3 sm:p-4 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">
+      <div className="flex items-center justify-between px-1 pb-3">
+        <span className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] uppercase text-amber-200/80">
+          <span className="relative flex w-1.5 h-1.5">
+            <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-60" />
+            <span className="relative w-1.5 h-1.5 rounded-full bg-emerald-400" />
+          </span>
+          Reference rates
         </span>
-        <span className="font-mono text-xs font-black text-teal-600 dark:text-teal-400">
-          {selectedCurrency.code}: {selectedCurrency.rate}
-        </span>
+        <span className="text-[10px] font-mono text-slate-400">Indicative</span>
       </div>
-
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-2 lg:gap-1.5">
         {currencies.map((cur) => {
-          const isSelected = selectedCurrency.code === cur.code;
+          const active = selectedCurrency.code === cur.code;
           return (
             <button
               key={cur.code}
               type="button"
               onClick={() => onSelectCurrency(cur)}
-              className={`p-2.5 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${isSelected
-                ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent shadow-md scale-102 ring-2 ring-teal-500/30"
-                : "bg-slate-50 dark:bg-white/[0.04] border-line text-slate-700 dark:text-slate-200 active:scale-95"
+              className={`group relative flex items-center gap-3 rounded-2xl px-2.5 py-2 text-left transition-all duration-300 cursor-pointer ${active
+                ? "bg-gradient-to-r from-amber-300/[0.16] to-white/[0.04] ring-1 ring-amber-300/40"
+                : "hover:bg-white/[0.05] ring-1 ring-transparent"
                 }`}
             >
-              <span className="text-lg leading-none">{cur.flag}</span>
-              <span className="text-xs font-black font-mono leading-none mt-0.5">
-                {cur.code}
-              </span>
-              <span className="text-[10px] font-mono font-bold text-teal-600 dark:text-teal-400 leading-none">
-                {cur.rate}
+              {active && <span className="hidden lg:block absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-gradient-to-b from-amber-200 to-amber-500" />}
+              <PairBadge code={cur.code} size="sm" />
+              <span className="min-w-0 flex-1 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-0.5 lg:gap-2">
+                <span className="min-w-0">
+                  <span className="block text-[12.5px] lg:text-[13px] font-bold text-white leading-tight">{cur.code}</span>
+                  <span className="hidden lg:block text-[10.5px] text-slate-400 truncate">{cur.name}</span>
+                </span>
+                <span className={`font-mono text-[12px] lg:text-[13.5px] font-bold tabular-nums truncate ${active ? "text-amber-200" : "text-slate-300 lg:text-slate-200"}`}>
+                  {cur.rate}
+                </span>
               </span>
             </button>
           );
@@ -254,252 +148,220 @@ function MobileCurrencyMatrix({ selectedCurrency, onSelectCurrency, currencies =
       </div>
     </div>
   );
+});
+
+// Film grain (tiny inline SVG noise, no network request).
+const GRAIN =
+  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
+
+// Decorative candles for the backdrop (abstract art, not market data).
+const DECOR_CANDLES = [
+  [40, 70, 52, 62], [62, 80, 60, 74], [55, 72, 46, 58], [48, 66, 40, 52], [52, 60, 34, 44],
+  [38, 54, 30, 50], [44, 58, 36, 40], [30, 46, 22, 42], [36, 50, 26, 30], [22, 38, 16, 34],
+  [28, 40, 18, 22], [16, 30, 10, 26], [20, 34, 12, 16], [10, 24, 6, 20],
+];
+
+function LuxuryBackdrop() {
+  return (
+    <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+      {/* Base: midnight ink with warm gold + cool teal light sources */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(900px 420px at 88% -8%, rgba(214,178,94,0.26), transparent 62%)," +
+            "radial-gradient(700px 420px at -6% 112%, rgba(20,184,166,0.20), transparent 60%)," +
+            "radial-gradient(600px 300px at 55% 120%, rgba(59,130,246,0.14), transparent 65%)," +
+            "linear-gradient(135deg, #04060c 0%, #0a1120 42%, #0c1322 70%, #07090f 100%)",
+        }}
+      />
+      {/* Slow aurora drift */}
+      <div className="cc-aurora absolute -inset-[20%] opacity-60" />
+      {/* Fine grid, fading toward the edges */}
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px)",
+          backgroundSize: "46px 46px",
+          WebkitMaskImage: "radial-gradient(ellipse 70% 65% at 68% 42%, #000 25%, transparent 78%)",
+          maskImage: "radial-gradient(ellipse 70% 65% at 68% 42%, #000 25%, transparent 78%)",
+        }}
+      />
+      {/* Gold price curve + candles (decorative) */}
+      <svg className="absolute right-0 bottom-0 w-[85%] h-[78%] opacity-30 sm:opacity-90" viewBox="0 0 600 300" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="ccGoldLine" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stopColor="#d6b25e" stopOpacity="0" />
+            <stop offset="0.35" stopColor="#d6b25e" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#f6e3a8" stopOpacity="0.95" />
+          </linearGradient>
+          <linearGradient id="ccGoldFill" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#d6b25e" stopOpacity="0.20" />
+            <stop offset="1" stopColor="#d6b25e" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <g opacity="0.16">
+          {DECOR_CANDLES.map(([hi, close, lo, open], i) => {
+            const x = 70 + i * 38;
+            const up = close < open;
+            const y = (v) => 300 - v * 2.6 - 20;
+            return (
+              <g key={i}>
+                <line x1={x} x2={x} y1={y(hi + 8)} y2={y(lo - 6)} stroke="#e8d7a6" strokeWidth="1.2" />
+                <rect x={x - 6} width="12" y={Math.min(y(close), y(open))} height={Math.max(3, Math.abs(y(close) - y(open)))} rx="2" fill={up ? "#2dd4bf" : "#e8d7a6"} />
+              </g>
+            );
+          })}
+        </g>
+        <path d="M0,250 C60,240 90,205 140,212 C190,219 210,170 260,168 C310,166 330,190 380,150 C430,110 450,128 500,92 C540,64 570,58 600,36 L600,300 L0,300 Z" fill="url(#ccGoldFill)" />
+        <path className="cc-goldline" d="M0,250 C60,240 90,205 140,212 C190,219 210,170 260,168 C310,166 330,190 380,150 C430,110 450,128 500,92 C540,64 570,58 600,36" fill="none" stroke="url(#ccGoldLine)" strokeWidth="2.2" />
+        <circle cx="600" cy="36" r="4" fill="#f6e3a8" />
+        <circle cx="600" cy="36" r="10" fill="#f6e3a8" opacity="0.18" />
+      </svg>
+      {/* Film grain + vignette */}
+      <div className="absolute inset-0 opacity-[0.07] mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
+      <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0,0,0,0.45) 100%)" }} />
+      {/* Gold hairlines */}
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-200/70 to-transparent" />
+      <div className="absolute inset-x-10 bottom-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+    </div>
+  );
 }
 
-export default function CalmMacro3DStage({ onSelectTab, dark }) {
-  const [currencies, setCurrencies] = useState(INITIAL_TRADING_PAIRS);
-  const [selectedCurrency, setSelectedCurrency] = useState(INITIAL_TRADING_PAIRS[0]);
-  const [isMobile, setIsMobile] = useState(false);
+const formatRate = (pairKey, liveVal) => {
+  if (pairKey === "XAU/USD") return `$${Number(liveVal).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  if (pairKey === "BTC/USD") return `$${Math.round(liveVal).toLocaleString("en-US")}`;
+  if (pairKey.includes("JPY") || pairKey.includes("INR")) return Number(liveVal).toFixed(2);
+  return Number(liveVal).toFixed(4);
+};
 
-  // Poll live rates every 15 seconds
+export default function CalmMacro3DStage({ onSelectTab }) {
+  const [currencies, setCurrencies] = useState(INITIAL_TRADING_PAIRS);
+  const [selectedCode, setSelectedCode] = useState(INITIAL_TRADING_PAIRS[0].code);
+  const selectedCurrency = currencies.find((c) => c.code === selectedCode) || currencies[0];
+
+  // Live rates every 15 s, only while the tab is visible.
   useEffect(() => {
     let isMounted = true;
-
     const loadRates = () => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
       fetchLiveForexRates()
         .then((rates) => {
           if (!isMounted || !rates) return;
-          setCurrencies((prev) =>
-            prev.map((c) => {
-              const liveVal = rates[c.pairKey];
-              if (!liveVal) return c;
-
-              let formattedRate = String(liveVal);
-              if (c.pairKey === "XAU/USD") {
-                formattedRate = `$${Number(liveVal).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-              } else if (c.pairKey === "BTC/USD") {
-                formattedRate = `$${Math.round(liveVal).toLocaleString("en-US")}`;
-              } else if (c.pairKey.includes("JPY") || c.pairKey.includes("INR")) {
-                formattedRate = Number(liveVal).toFixed(2);
-              } else {
-                formattedRate = Number(liveVal).toFixed(4);
-              }
-
-              return { ...c, rate: formattedRate };
-            })
-          );
-
-          setSelectedCurrency((currentSelected) => {
-            const liveVal = rates[currentSelected.pairKey];
-            if (!liveVal) return currentSelected;
-
-            let formattedRate = String(liveVal);
-            if (currentSelected.pairKey === "XAU/USD") {
-              formattedRate = `$${Number(liveVal).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-            } else if (currentSelected.pairKey === "BTC/USD") {
-              formattedRate = `$${Math.round(liveVal).toLocaleString("en-US")}`;
-            } else if (currentSelected.pairKey.includes("JPY") || currentSelected.pairKey.includes("INR")) {
-              formattedRate = Number(liveVal).toFixed(2);
-            } else {
-              formattedRate = Number(liveVal).toFixed(4);
-            }
-
-            return { ...currentSelected, rate: formattedRate };
-          });
+          setCurrencies((prev) => prev.map((c) => (rates[c.pairKey] ? { ...c, rate: formatRate(c.pairKey, rates[c.pairKey]) } : c)));
         })
         .catch(() => { });
     };
-
     loadRates();
     const interval = setInterval(loadRates, 15000);
-
+    document.addEventListener("visibilitychange", loadRates);
     return () => {
       isMounted = false;
       clearInterval(interval);
+      document.removeEventListener("visibilitychange", loadRates);
     };
-  }, []);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      const isMob =
-        (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
-        (typeof window !== "undefined" && "ontouchstart" in window) ||
-        (typeof window !== "undefined" && window.innerWidth < 1024);
-      setIsMobile(Boolean(isMob));
-    };
-    checkMobile();
-    window.addEventListener("resize", checkMobile, { passive: true });
-    return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
   return (
-    <div className="relative w-full rounded-3xl overflow-hidden bg-white dark:bg-[#071324] border border-line shadow-xl p-5 sm:p-8 lg:p-10 select-none transition-all">
+    <div className="relative w-full rounded-[28px] overflow-hidden ring-1 ring-white/10 shadow-[0_40px_120px_-40px_rgba(4,6,12,0.85)] p-5 sm:p-8 lg:p-10 select-none isolate">
+      <style>{`
+        @keyframes ccAurora { 0% { transform: translate3d(-4%, -2%, 0) rotate(0deg); } 50% { transform: translate3d(4%, 3%, 0) rotate(8deg); } 100% { transform: translate3d(-4%, -2%, 0) rotate(0deg); } }
+        .cc-aurora { background: conic-gradient(from 200deg at 70% 30%, transparent 0deg, rgba(214,178,94,0.16) 60deg, transparent 130deg, rgba(45,212,191,0.12) 220deg, transparent 300deg); filter: blur(40px); animation: ccAurora 22s ease-in-out infinite; will-change: transform; }
+        @keyframes ccDraw { from { stroke-dashoffset: 900; } to { stroke-dashoffset: 0; } }
+        .cc-goldline { stroke-dasharray: 900; animation: ccDraw 2.6s cubic-bezier(.22,.8,.2,1) both; }
+        @media (prefers-reduced-motion: reduce) { .cc-aurora, .cc-goldline { animation: none; } }
+      `}</style>
 
-      {/* 1. REAL HD INTERBANK TRADING VIDEO BACKDROP (Auto-pauses offscreen) */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-3xl bg-[#06121f]">
-        <AutoPauseVideo
-          preload="auto"
-          poster="/videos/forex-market-poster.jpg"
-          className={`w-full h-full object-cover transition-opacity duration-700 ${dark ? "opacity-60" : "opacity-55"
-            }`}
-          src="/videos/forex-market.mp4"
-        />
-        {/* Soft Vignette Overlay: 100% crisp text on left, 85% open vibrant video on right */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background: dark
-              ? "linear-gradient(to right, rgba(7, 19, 36, 0.95) 0%, rgba(7, 19, 36, 0.80) 45%, rgba(7, 19, 36, 0.20) 100%)"
-              : "linear-gradient(to right, rgba(255, 255, 255, 0.94) 0%, rgba(245, 250, 255, 0.70) 45%, rgba(255, 255, 255, 0.15) 100%)"
-          }}
-        />
-      </div>
+      <LuxuryBackdrop />
 
-      {/* 2. Ambient Radial Accents (Zero blur filter cost) */}
-      <div
-        className="absolute top-0 right-1/4 w-96 h-96 rounded-full pointer-events-none"
-        style={{ background: "radial-gradient(circle, rgba(20,184,166,0.08) 0%, transparent 70%)" }}
-      />
-      <div
-        className="absolute bottom-0 left-1/4 w-96 h-96 rounded-full pointer-events-none"
-        style={{ background: "radial-gradient(circle, rgba(28,155,218,0.08) 0%, transparent 70%)" }}
-      />
-
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-
-        {/* Left Editorial Narrative Column (Calm Capital Voice) */}
-        <div className="lg:col-span-7 space-y-4 sm:space-y-5">
-
-          <div className="flex items-center gap-2.5">
-            <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20 flex items-center gap-1.5 shadow-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" />
+      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-center">
+        {/* Left: editorial */}
+        <div className="lg:col-span-7 space-y-5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-amber-200/[0.08] text-amber-200 ring-1 ring-amber-200/30 flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse" />
               Institutional Macro Desk
             </span>
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Discipline-Engineered Execution
-            </span>
+            <span className="text-xs font-medium text-slate-400">Discipline-Engineered Execution</span>
           </div>
 
-          <div className="space-y-2">
-            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.12]">
+          <div className="space-y-3">
+            <h1 className="text-[28px] sm:text-4xl lg:text-[52px] font-black text-white tracking-tight leading-[1.08]">
               Macro Intelligence &amp; <br />
-              <span className="text-brand">
+              <span className="bg-gradient-to-r from-[#f6e3a8] via-[#d6b25e] to-[#b8892b] bg-clip-text text-transparent">
                 Discipline-First Trading.
               </span>
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
-              Calm Capital unifies institutional economic calendar radar with a full-suite digital journal.
-              Designed for quantitative execution, capital preservation, and zero revenge trading.
+            <p className="text-[13px] sm:text-[15px] text-slate-300/90 leading-relaxed max-w-xl">
+              Calm Capital unifies an institutional economic-calendar radar with a full-suite trading journal.
+              Built for disciplined execution, capital preservation and zero revenge trading.
             </p>
           </div>
 
-          {/* Calm Institutional Metric Ribbons */}
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1">
-            <div className="p-3 sm:p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-line shadow-sm">
-              <span className="text-[11px] font-bold text-slate-400 block truncate">
-                Risk per trade
-              </span>
-              <span className="text-sm sm:text-base font-black font-mono text-emerald-600 dark:text-emerald-400 block mt-0.5 truncate">
-                Max 1%
-              </span>
-              <span className="text-[9px] sm:text-[10px] text-slate-500 truncate block">Of account equity</span>
-            </div>
-
-            <div className="p-3 sm:p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-line shadow-sm">
-              <span className="text-[11px] font-bold text-slate-400 block truncate">
-                Capital Floor
-              </span>
-              <span className="text-sm sm:text-base font-black font-mono text-[#1c9bda] block mt-0.5 truncate">
-                5% Daily Max
-              </span>
-              <span className="text-[9px] sm:text-[10px] text-slate-500 truncate block">Drawdown guarded</span>
-            </div>
-
-            <div className="p-3 sm:p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-line shadow-sm">
-              <span className="text-[11px] font-bold text-slate-400 block truncate">
-                Target R:R
-              </span>
-              <span className="text-sm sm:text-base font-black font-mono text-slate-900 dark:text-white block mt-0.5 truncate">
-                Min 1 : 2.0
-              </span>
-              <span className="text-[9px] sm:text-[10px] text-slate-500 truncate block">Expectancy positive</span>
-            </div>
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+            {[
+              { k: "Risk per trade", v: "Max 1%", s: "Of account equity", c: "text-emerald-300" },
+              { k: "Capital floor", v: "5% Daily Max", s: "Drawdown guarded", c: "text-sky-300" },
+              { k: "Target R:R", v: "Min 1 : 2.0", s: "Expectancy positive", c: "text-amber-200" },
+            ].map((m) => (
+              <div key={m.k} className="p-3 sm:p-4 rounded-2xl bg-white/[0.045] ring-1 ring-white/10 backdrop-blur-sm">
+                <span className="text-[10px] sm:text-[11px] font-semibold sm:uppercase sm:tracking-[0.1em] text-slate-400 block leading-tight">{m.k}</span>
+                <span className={`text-[13px] sm:text-lg font-black font-mono ${m.c} block mt-1 leading-tight`}>{m.v}</span>
+                <span className="text-[9.5px] sm:text-[11px] text-slate-500 block leading-tight mt-0.5">{m.s}</span>
+              </div>
+            ))}
           </div>
 
-          {/* Quick Triple Action Navigation */}
-          <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 pt-1 sm:pt-2">
+          <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 pt-1">
             <button
               onClick={() => onSelectTab("news")}
-              className="px-2 sm:px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer border-0 active:scale-[0.99]"
+              className="px-2 sm:px-5 py-3 rounded-2xl bg-gradient-to-b from-[#f6e3a8] to-[#d6b25e] hover:brightness-105 text-[#1a1407] font-bold text-xs shadow-[0_10px_30px_-10px_rgba(214,178,94,0.7)] transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer border-0 active:scale-[0.98]"
             >
-              <Calendar className="w-4 h-4 text-teal-400 dark:text-teal-600 shrink-0" />
+              <Calendar className="w-4 h-4 shrink-0" />
               <span className="truncate sm:hidden">News</span>
               <span className="hidden sm:inline">Economic News</span>
               <ArrowRight className="w-3.5 h-3.5 ml-1 shrink-0 hidden sm:inline" />
             </button>
-
             <button
               onClick={() => onSelectTab("journal")}
-              className="px-2 sm:px-5 py-3 rounded-2xl bg-white dark:bg-white/5 hover:bg-slate-50 dark:hover:bg-white/10 text-slate-900 dark:text-white font-bold text-xs border border-line transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-[0.99]"
+              className="px-2 sm:px-5 py-3 rounded-2xl bg-white/[0.06] hover:bg-white/[0.1] text-white font-bold text-xs ring-1 ring-white/15 transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer border-0 active:scale-[0.98]"
             >
-              <BookOpen className="w-4 h-4 text-[#1c9bda] shrink-0" />
+              <BookOpen className="w-4 h-4 text-sky-300 shrink-0" />
               <span className="truncate sm:hidden">Journal</span>
               <span className="hidden sm:inline">Journal Suite</span>
             </button>
-
             <button
               onClick={() => onSelectTab("calculator")}
-              className="px-2 sm:px-5 py-3 rounded-2xl bg-teal-500/10 hover:bg-teal-500/15 text-teal-700 dark:text-teal-400 font-bold text-xs border border-teal-500/30 transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer border-0 active:scale-[0.99]"
+              className="px-2 sm:px-5 py-3 rounded-2xl bg-teal-400/[0.08] hover:bg-teal-400/[0.14] text-teal-200 font-bold text-xs ring-1 ring-teal-300/25 transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer border-0 active:scale-[0.98]"
             >
-              <Calculator className="w-4 h-4 text-teal-500 shrink-0" />
+              <Calculator className="w-4 h-4 shrink-0" />
               <span className="truncate sm:hidden">Calculator</span>
               <span className="hidden sm:inline">Profit Calculator</span>
             </button>
           </div>
-
         </div>
 
-        {/* Right Stage: Desktop 3D Kinetic vs Mobile Executive Matrix */}
-        <div className="lg:col-span-5 flex flex-col items-center justify-center w-full">
-
-          {isMobile ? (
-            <MobileCurrencyMatrix
-              selectedCurrency={selectedCurrency}
-              onSelectCurrency={setSelectedCurrency}
-              currencies={currencies}
-            />
-          ) : (
-            <DesktopKinetic3DOrbit
-              selectedCurrency={selectedCurrency}
-              onSelectCurrency={setSelectedCurrency}
-              currencies={currencies}
-            />
-          )}
-
-          {/* Selected Node Quantitative Detail Card */}
-          <div className="mt-3 w-full max-w-[340px] p-3.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-line shadow-lg flex flex-col gap-1.5 text-xs">
-            <div className="flex items-center justify-between">
+        {/* Right: rate board + selected pair */}
+        <div className="lg:col-span-5 flex flex-col items-center lg:items-end w-full gap-3">
+          <RateBoard selectedCurrency={selectedCurrency} onSelectCurrency={(c) => setSelectedCode(c.code)} currencies={currencies} />
+          <div className="w-full max-w-[380px] p-4 rounded-2xl bg-gradient-to-br from-white/[0.07] to-white/[0.02] ring-1 ring-white/10 backdrop-blur-md">
+            <div className="flex items-center gap-3">
+              <PairBadge code={selectedCurrency.code} />
               <div className="min-w-0 flex-1">
-                <span className="text-[11px] font-bold text-slate-400 block truncate">
-                  {selectedCurrency.name} • {selectedCurrency.session}
+                <span className="text-[11px] font-medium text-slate-400 block truncate">
+                  {selectedCurrency.name} · {selectedCurrency.session}
                 </span>
-                <span className="font-mono font-black text-slate-900 dark:text-white text-base">
-                  {selectedCurrency.code}: {selectedCurrency.rate}
-                </span>
-              </div>
-              <div className="text-right shrink-0">
-                <span className="text-[9px] text-slate-400 block mt-0.5 font-mono">
-                  Daily reference rate
+                <span className="font-mono font-black text-white text-lg tabular-nums">
+                  {selectedCurrency.code} <span className="text-amber-200">{selectedCurrency.rate}</span>
                 </span>
               </div>
             </div>
-            <p className="text-[9px] text-slate-500 dark:text-slate-400 border-t border-line pt-1.5 mt-0.5 leading-relaxed">
+            <p className="text-[11px] text-slate-400 border-t border-white/10 pt-2 mt-3 leading-relaxed">
               {selectedCurrency.description}
             </p>
           </div>
-
         </div>
-
       </div>
     </div>
   );
