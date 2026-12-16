@@ -14,7 +14,8 @@ export default async function handler(req, res) {
     const upstream = await fetch("https://nfs.faireconomy.media/ff_calendar_thisweek.json", {
       headers: {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-      }
+      },
+      signal: AbortSignal.timeout(8000)
     });
 
     if (upstream.ok) {

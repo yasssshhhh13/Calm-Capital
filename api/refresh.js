@@ -46,6 +46,7 @@ export default async function handler(req, res) {
           `https://api.github.com/repos/${owner}/${repo}/actions/workflows/update-ipo-data.yml/dispatches`,
           {
             method: "POST",
+            signal: AbortSignal.timeout(8000),
             headers: {
               "Authorization": `Bearer ${pat}`,
               "Accept": "application/vnd.github+json",

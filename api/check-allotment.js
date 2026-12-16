@@ -174,7 +174,7 @@ async function getLinkIntimeCompanies() {
   }
 
   try {
-    const res = await fetch("https://in.mpms.mufg.com/Initial_Offer/IPO.aspx/GetDetails", {
+    const res = await fetchT("https://in.mpms.mufg.com/Initial_Offer/IPO.aspx/GetDetails", {
       method: "POST",
       headers: {
         "Content-Type": "application/json; charset=UTF-8",
@@ -221,7 +221,7 @@ async function getKfinCompanies() {
   }
 
   try {
-    const pageRes = await fetch("https://ipostatus.kfintech.com/", {
+    const pageRes = await fetchT("https://ipostatus.kfintech.com/", {
       headers: BROWSER_HEADERS,
       signal: AbortSignal.timeout(8000)
     });
@@ -230,7 +230,7 @@ async function getKfinCompanies() {
       const scriptMatch = html.match(/src="(\.\/static\/js\/main\.[^"]+\.js)"/);
       if (scriptMatch) {
         const bundleUrl = "https://ipostatus.kfintech.com/" + scriptMatch[1].replace("./", "");
-        const bundleRes = await fetch(bundleUrl, {
+        const bundleRes = await fetchT(bundleUrl, {
           headers: {
             ...BROWSER_HEADERS,
             "Referer": "https://ipostatus.kfintech.com/"
@@ -290,7 +290,7 @@ async function getBigshareCompanies() {
   const hosts = ["ipo.bigshareonline.com", "ipo1.bigshareonline.com", "ipo2.bigshareonline.com"];
   for (const host of hosts) {
     try {
-      const res = await fetch(`https://${host}/ipo_status.html`, {
+      const res = await fetchT(`https://${host}/ipo_status.html`, {
         headers: BROWSER_HEADERS,
         signal: AbortSignal.timeout(6000)
       });
@@ -339,7 +339,7 @@ async function getMaashitlaCompanies() {
   }
 
   try {
-    const res = await fetch("https://api.maashitla.com/api/public-issue/companies", {
+    const res = await fetchT("https://api.maashitla.com/api/public-issue/companies", {
       headers: {
         "Content-Type": "application/json",
         "ngrok-skip-browser-warning": "true",
@@ -373,10 +373,17 @@ async function getMaashitlaCompanies() {
 // requests and PAN lookups per client IP.
 const MAX_PANS_PER_REQUEST = 25;
 const REQ_LIMIT = { limit: 30, windowSec: 600 };   // 30 checks / 10 min / IP
+// Every registrar call gets a hard timeout: one slow registrar must not hold
+// the whole batch until the platform kills the function (504 for every PAN).
+const REGISTRAR_TIMEOUT_MS = 9000;
+const fetchT = (url, opts = {}) => fetch(url, { ...opts, signal: opts.signal || AbortSignal.timeout(REGISTRAR_TIMEOUT_MS) });
+
 const PAN_LIMIT = { limit: 200, windowSec: 600 };  // 200 PAN lookups / 10 min / IP
 const PAN_FORMAT = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 
 export default async function handler(req, res) {
+  // Responses can carry applicant names: never cache them anywhere.
+  res.setHeader("Cache-Control", "no-store");
   // Same-origin only: no wildcard CORS.
   if (req.method === "OPTIONS") {
     return res.status(200).end();
@@ -493,7 +500,7 @@ export default async function handler(req, res) {
     // Company is active on Link Intime -> Generate Token & verify PANs
     let encToken = "";
     try {
-      const tokRes = await fetch("https://in.mpms.mufg.com/Initial_Offer/IPO.aspx/generateToken", {
+      const tokRes = await fetchT("https://in.mpms.mufg.com/Initial_Offer/IPO.aspx/generateToken", {
         method: "POST",
         headers: {
           "Content-Type": "application/json; charset=UTF-8",
@@ -712,7 +719,7 @@ export default async function handler(req, res) {
  */
 async function checkLinkIntimePan(pan, companyId, token, lot, currentGmp) {
   try {
-    const res = await fetch("https://in.mpms.mufg.com/Initial_Offer/IPO.aspx/SearchOnPan", {
+    const res = await fetchT("https://in.mpms.mufg.com/Initial_Offer/IPO.aspx/SearchOnPan", {
       method: "POST",
       headers: {
         "Content-Type": "application/json; charset=UTF-8",
@@ -821,7 +828,7 @@ async function checkKfinPan(pan, clientId, lot, currentGmp) {
 
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const res = await fetch("https://0uz601ms56.execute-api.ap-south-1.amazonaws.com/prod/api/query?type=pan", {
+      const res = await fetchT("https://0uz601ms56.execute-api.ap-south-1.amazonaws.com/prod/api/query?type=pan", {
         headers
       });
 
@@ -953,7 +960,7 @@ async function checkMaashitlaPan(pan, companyName, lot, currentGmp) {
       company_name: companyName,
       pan: pan
     });
-    const res = await fetch(`https://api.maashitla.com/api/public-issue/search?${params.toString()}`, {
+    const res = await fetchT(`https://api.maashitla.com/api/public-issue/search?${params.toString()}`, {
       headers: {
         "Content-Type": "application/json",
         "ngrok-skip-browser-warning": "true"
@@ -1036,7 +1043,7 @@ async function checkMaashitlaPan(pan, companyName, lot, currentGmp) {
  */
 async function checkBigsharePan(pan, companyCode, lot, currentGmp) {
   try {
-    const res = await fetch("https://ipo.bigshareonline.com/Data.aspx/FetchIpodetails", {
+    const res = await fetchT("https://ipo.bigshareonline.com/Data.aspx/FetchIpodetails", {
       method: "POST",
       headers: {
         "Content-Type": "application/json; charset=utf-8",

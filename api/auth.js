@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { requireFirebaseUser, AuthError } from "./_lib/verifyFirebaseToken.js";
+import { rateLimit } from "./_lib/rateLimit.js";
 
 /**
  * Calm Capital - Family PAN Vault cloud sync
@@ -274,6 +275,14 @@ export default async function handler(req, res) {
   } catch (err) {
     const status = err instanceof AuthError ? err.status : 401;
     return res.status(status).json({ error: err.message || "Unauthorized" });
+  }
+
+  // Per-account cap (normal use is a few calls per visit): stops one runaway
+  // tab or script from burning the shared KV quota for everyone.
+  const gate = await rateLimit(`vault:${authed.uid || authed.email}`, { limit: 120, windowSec: 600 });
+  if (!gate.ok) {
+    res.setHeader("Retry-After", String(gate.retryAfter || 60));
+    return res.status(429).json({ error: "Too many requests. Please wait a moment." });
   }
 
   const action = req.query?.action || req.body?.action || "get";
