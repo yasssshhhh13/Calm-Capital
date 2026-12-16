@@ -116,98 +116,99 @@ export async function signOutFirebase() {
   }
 }
 
-function journalDocUrl(config, userKey) {
-  return `https://firestore.googleapis.com/v1/projects/${config.projectId}/databases/(default)/documents/forex_journals/${encodeURIComponent(userKey)}?key=${config.apiKey}`;
+// ---------------------------------------------------------------------------
+// Forex journal storage (Firestore REST + ID token).
+//
+// v2 (current): forex_journals_v2/{uid} - keyed by the Firebase account uid,
+//   which is unique per Google account.
+// legacy:       forex_journals/{sanitized email} - "john.doe@x" and
+//   "john_doe@x" mapped to the same id, so two accounts could share a doc.
+//
+// Until the v2 rules are published (firestore.rules), Firestore answers 403
+// for v2 and the app keeps using the legacy doc. Once they are live, a user's
+// legacy journal is copied into v2 on first use - only if the email stored
+// inside it is exactly theirs.
+// ---------------------------------------------------------------------------
+function docUrl(config, collection, key) {
+  return `https://firestore.googleapis.com/v1/projects/${config.projectId}/databases/(default)/documents/${collection}/${encodeURIComponent(key)}?key=${config.apiKey}`;
 }
 
-/**
- * Firestore rules (firestore.rules) only let a signed-in user read/write the
- * document whose id is their own sanitized email, so every request carries the
- * user's Firebase ID token. Returns null when there is no live Google session.
- */
-async function journalAuthHeaders(emailOrUid) {
-  const token = await getFirebaseIdToken(emailOrUid);
-  return token ? { Authorization: `Bearer ${token}` } : null;
-}
+const journalMode = new Map(); // uid -> "v2" | "legacy" (probed once per page load)
 
-/**
- * Save user trading journal data to Google Cloud Firestore (via REST API).
- * Keyed by Gmail / UID. Persists accounts, trades, and rules across all devices.
- */
-export async function saveUserForexJournal(emailOrUid, data) {
-  const userKey = sanitizeUserKey(emailOrUid);
+async function journalTarget(emailOrUid) {
   const config = getFirebaseConfig();
+  if (!config.apiKey || !config.projectId) return null;
+  const token = await getFirebaseIdToken(emailOrUid);
+  if (!token) return null; // no live Google session: keep local only
+  const headers = { Authorization: `Bearer ${token}` };
+  const legacyKey = sanitizeUserKey(emailOrUid);
+  const legacyUrl = docUrl(config, "forex_journals", legacyKey);
+  const uid = getFirebaseAuth()?.currentUser?.uid;
+  if (!uid) return { url: legacyUrl, key: legacyKey, headers, legacy: true };
 
-  // Save to localStorage as instant offline cache
-  try {
-    localStorage.setItem(`calm_capital_forex_journal_${userKey}`, JSON.stringify(data));
-  } catch { /* ignore */ }
-
-  if (!config.apiKey || !config.projectId) {
-    return true;
+  const v2Url = docUrl(config, "forex_journals_v2", uid);
+  let mode = journalMode.get(uid);
+  if (!mode) {
+    try {
+      const r = await fetch(v2Url, { headers });
+      mode = r.status === 403 ? "legacy" : r.ok || r.status === 404 ? "v2" : null;
+    } catch {
+      mode = null;
+    }
+    if (!mode) return null; // network trouble: try again later
+    journalMode.set(uid, mode);
   }
+  return mode === "v2"
+    ? { url: v2Url, key: uid, headers, legacy: false, legacyUrl }
+    : { url: legacyUrl, key: legacyKey, headers, legacy: true };
+}
 
-  const authHeaders = await journalAuthHeaders(emailOrUid);
-  if (!authHeaders) return false; // no live Google session: keep local only
+const parsePayload = (doc) => {
+  const raw = doc?.fields?.payload?.stringValue;
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch { return null; }
+};
 
+// One-time move: the legacy doc counts as this user's only if the email
+// recorded inside it is exactly theirs (protects the collision case).
+async function legacyJournalFor(target, emailOrUid) {
+  if (target.legacy || !target.legacyUrl) return null;
   try {
-    const url = journalDocUrl(config, userKey);
-    const payloadString = JSON.stringify(data);
-    const body = {
-      fields: {
-        payload: { stringValue: payloadString },
-        userKey: { stringValue: userKey },
-        updatedAt: { stringValue: new Date().toISOString() }
-      }
-    };
-
-    const res = await fetch(url, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", ...authHeaders },
-      body: JSON.stringify(body)
-    });
-
-    return res.ok;
-  } catch (err) {
-    console.warn("[Firestore REST] Save warning:", err?.message);
-    return false;
+    const r = await fetch(target.legacyUrl, { headers: target.headers });
+    if (!r.ok) return null;
+    const payload = parsePayload(await r.json());
+    const want = String(emailOrUid || "").trim().toLowerCase();
+    return payload && String(payload.email || "").trim().toLowerCase() === want ? payload : null;
+  } catch {
+    return null;
   }
 }
 
+const localJournalKey = (emailOrUid) => `calm_capital_forex_journal_${sanitizeUserKey(emailOrUid)}`;
+
 /**
- * Load user trading journal from Google Cloud Firestore (via REST API).
+ * Load user trading journal (cloud first, local cache as fallback).
  */
 export async function loadUserForexJournal(emailOrUid) {
-  const userKey = sanitizeUserKey(emailOrUid);
-  const config = getFirebaseConfig();
-
-  // Try cloud first if keys exist and the user has a live Google session
-  const authHeaders = config.apiKey && config.projectId ? await journalAuthHeaders(emailOrUid) : null;
-  if (authHeaders) {
+  const target = await journalTarget(emailOrUid);
+  if (target) {
     try {
-      const res = await fetch(journalDocUrl(config, userKey), { headers: authHeaders });
-      if (res.ok) {
-        const doc = await res.json();
-        const rawPayload = doc?.fields?.payload?.stringValue;
-        if (rawPayload) {
-          const parsed = JSON.parse(rawPayload);
-          try {
-            localStorage.setItem(`calm_capital_forex_journal_${userKey}`, JSON.stringify(parsed));
-          } catch { /* ignore */ }
-          return parsed;
-        }
+      const res = await fetch(target.url, { headers: target.headers });
+      let parsed = null;
+      if (res.ok) parsed = parsePayload(await res.json());
+      else if (res.status === 404) parsed = await legacyJournalFor(target, emailOrUid);
+      if (parsed) {
+        try { localStorage.setItem(localJournalKey(emailOrUid), JSON.stringify(parsed)); } catch { /* ignore */ }
+        return parsed;
       }
     } catch (err) {
       console.warn("[Firestore REST] Load warning:", err?.message);
     }
   }
-
-  // Fallback to local cache
   try {
-    const cached = localStorage.getItem(`calm_capital_forex_journal_${userKey}`);
+    const cached = localStorage.getItem(localJournalKey(emailOrUid));
     if (cached) return JSON.parse(cached);
   } catch { /* ignore */ }
-
   return null;
 }
 
@@ -219,25 +220,23 @@ export async function loadUserForexJournal(emailOrUid) {
  * Returns { ok, merged } (merged = what the cloud now holds).
  */
 export async function syncUserForexJournal(emailOrUid, localData, merge) {
-  const userKey = sanitizeUserKey(emailOrUid);
+  try { localStorage.setItem(localJournalKey(emailOrUid), JSON.stringify(localData)); } catch { /* ignore */ }
   const config = getFirebaseConfig();
-  try { localStorage.setItem(`calm_capital_forex_journal_${userKey}`, JSON.stringify(localData)); } catch { /* ignore */ }
   if (!config.apiKey || !config.projectId) return { ok: true, merged: localData };
 
   for (let attempt = 0; attempt < 4; attempt++) {
-    const authHeaders = await journalAuthHeaders(emailOrUid);
-    if (!authHeaders) return { ok: false };
+    const target = await journalTarget(emailOrUid);
+    if (!target) return { ok: false };
     try {
-      const url = journalDocUrl(config, userKey);
-      const getRes = await fetch(url, { headers: authHeaders });
+      const getRes = await fetch(target.url, { headers: target.headers });
       let remote = null;
       let precondition;
       if (getRes.status === 404) {
         precondition = "currentDocument.exists=false";
+        remote = await legacyJournalFor(target, emailOrUid); // first save after the move
       } else if (getRes.ok) {
         const doc = await getRes.json();
-        const raw = doc?.fields?.payload?.stringValue;
-        remote = raw ? JSON.parse(raw) : null;
+        remote = parsePayload(doc);
         precondition = `currentDocument.updateTime=${encodeURIComponent(doc.updateTime)}`;
       } else {
         return { ok: false }; // never write blind after a failed read
@@ -247,17 +246,17 @@ export async function syncUserForexJournal(emailOrUid, localData, merge) {
       const body = {
         fields: {
           payload: { stringValue: JSON.stringify(merged) },
-          userKey: { stringValue: userKey },
+          userKey: { stringValue: target.key },
           updatedAt: { stringValue: new Date().toISOString() },
         },
       };
-      const putRes = await fetch(`${url}&${precondition}`, {
+      const putRes = await fetch(`${target.url}&${precondition}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", ...authHeaders },
+        headers: { "Content-Type": "application/json", ...target.headers },
         body: JSON.stringify(body),
       });
       if (putRes.ok) {
-        try { localStorage.setItem(`calm_capital_forex_journal_${userKey}`, JSON.stringify(merged)); } catch { /* ignore */ }
+        try { localStorage.setItem(localJournalKey(emailOrUid), JSON.stringify(merged)); } catch { /* ignore */ }
         return { ok: true, merged };
       }
       // 400 FAILED_PRECONDITION / 409 ALREADY_EXISTS: another device saved first -> retry.
@@ -276,12 +275,8 @@ export async function syncUserForexJournal(emailOrUid, localData, merge) {
  * poll, which keeps Firestore reads well inside the quota at scale.
  */
 export async function subscribeUserForexJournal(emailOrUid, callback) {
-  const userKey = sanitizeUserKey(emailOrUid);
   const config = getFirebaseConfig();
-
-  if (!config.apiKey || !config.projectId) {
-    return () => {};
-  }
+  if (!config.apiKey || !config.projectId) return () => {};
 
   let lastUpdated = "";
   let lastPoll = 0;
@@ -290,16 +285,16 @@ export async function subscribeUserForexJournal(emailOrUid, callback) {
     if (Date.now() - lastPoll < 15000) return;
     lastPoll = Date.now();
     try {
-      const authHeaders = await journalAuthHeaders(emailOrUid);
-      if (!authHeaders) return;
-      const res = await fetch(journalDocUrl(config, userKey), { headers: authHeaders });
+      const target = await journalTarget(emailOrUid);
+      if (!target) return;
+      const res = await fetch(target.url, { headers: target.headers });
       if (res.ok) {
         const doc = await res.json();
         const updatedAt = doc?.fields?.updatedAt?.stringValue || "";
         if (updatedAt && updatedAt !== lastUpdated) {
           lastUpdated = updatedAt;
-          const raw = doc?.fields?.payload?.stringValue;
-          if (raw) callback(JSON.parse(raw));
+          const payload = parsePayload(doc);
+          if (payload) callback(payload);
         }
       }
     } catch { /* ignore */ }

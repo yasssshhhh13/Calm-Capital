@@ -29,6 +29,7 @@ import DocFinancials from "./components/ipo/DocFinancials.jsx";
 
 const initialIpoData = [];
 import { useAuth } from "./auth.jsx";
+import { getFirebaseIdToken } from "./firebase.js";
 import { importWithReload, isStaleBuildError, reloadForNewVersion } from "./staleBuild.js";
 import "./forexNewsPrefetch.js"; // start fetching the economic calendar at start-up
 import AuthModal from "./components/AuthModal.jsx";
@@ -5815,9 +5816,12 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
     setCheckMessage(null);
 
     try {
+      // Signed in: send the ID token so PANs from this account's own vault
+      // come back unmasked (everyone else's details are masked server-side).
+      const idToken = await getFirebaseIdToken().catch(() => null);
       const res = await fetch("/api/check-allotment", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}) },
         body: JSON.stringify({
           ipoId: ipo.id,
           company: ipo.company,

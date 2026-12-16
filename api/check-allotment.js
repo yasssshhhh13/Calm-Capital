@@ -1,5 +1,53 @@
 import fs from "fs";
-import { rateLimit, clientIp } from "./_lib/rateLimit.js";
+import { rateLimit, clientIp, kvConfig } from "./_lib/rateLimit.js";
+import { requireFirebaseUser } from "./_lib/verifyFirebaseToken.js";
+
+// ---------------------------------------------------------------------------
+// Privacy: registrars return the applicant's name, application no. and DP id
+// for a PAN. Without this, the endpoint was an open "PAN -> name" lookup.
+// Full details only for PANs saved in the signed-in caller's own Family PAN
+// vault; everything else is masked ("R***** S****", "••••1234").
+// ---------------------------------------------------------------------------
+async function ownedPansFor(req) {
+  if (!req.headers?.authorization) return new Set();
+  try {
+    const user = await requireFirebaseUser(req);
+    const kv = kvConfig();
+    if (!kv) return new Set();
+    const r = await fetch(`${kv.url}/get/${encodeURIComponent("cc:user:eml_" + user.email)}`, {
+      headers: { Authorization: `Bearer ${kv.token}` },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!r.ok) return new Set();
+    let v = (await r.json())?.result;
+    for (let i = 0; i < 3 && typeof v === "string"; i++) {
+      try { v = JSON.parse(v); } catch { break; }
+    }
+    const pans = Array.isArray(v?.savedPans) ? v.savedPans : [];
+    return new Set(pans.map((p) => String(p?.pan || "").trim().toUpperCase()).filter(Boolean));
+  } catch {
+    return new Set(); // no / invalid token: treat as a guest
+  }
+}
+
+const maskName = (s) =>
+  String(s || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w[0] + "*".repeat(Math.max(1, w.length - 1)))
+    .join(" ");
+const maskTail = (s) => {
+  const v = String(s || "").trim();
+  return v.length > 4 ? "••••" + v.slice(-4) : v ? "••••" : "";
+};
+function maskResult(r) {
+  const out = { ...r };
+  if (out.applicantName) out.applicantName = maskName(out.applicantName);
+  if (out.appNo) out.appNo = maskTail(out.appNo);
+  if (out.dpid) out.dpid = maskTail(out.dpid);
+  return out;
+}
 import path from "path";
 import { fileURLToPath } from "url";
 import crypto from "crypto";
@@ -464,6 +512,8 @@ export default async function handler(req, res) {
       error: "Too many allotment checks from your network. Please wait a few minutes and try again."
     });
   }
+
+  res.ccOwnedPans = await ownedPansFor(req);
 
   const lot = Number(lotSize) || 1;
   const currentGmp = Number(gmp) || 0;
@@ -1123,7 +1173,9 @@ async function checkBigsharePan(pan, companyCode, lot, currentGmp) {
 // RESPONSE FORMATTER
 // -------------------------------------------------------------
 
-function buildResponse(res, company, registrar, lot, currentGmp, results, meta = {}) {
+function buildResponse(res, company, registrar, lot, currentGmp, rawResults, meta = {}) {
+  const owned = res.ccOwnedPans || new Set();
+  const results = rawResults.map((r) => (owned.has(String(r.pan || "").toUpperCase()) ? r : maskResult(r)));
   const allottedList = results.filter(r => r.status === "Allotted");
   const notAllottedList = results.filter(r => r.status === "Not Allotted");
   const notAppliedList = results.filter(r => r.status === "Not Applied");

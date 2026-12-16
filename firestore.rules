@@ -6,25 +6,32 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Forex Discipline Journal: one document per user.
-    // Document id = sanitizeUserKey(email) from src/firebase.js:
-    //   lowercase email with every char outside [a-z0-9_-] replaced by "_".
-    function isOwnJournal(userKey) {
+    // Forex Discipline Journal (current): one document per Firebase account,
+    // id = request.auth.uid (unique per Google account).
+    match /forex_journals_v2/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['payload', 'userKey', 'updatedAt'])
+        && request.resource.data.userKey == uid
+        && request.resource.data.payload is string
+        && request.resource.data.payload.size() < 900000;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow list: if false;
+    }
+
+    // Legacy journal docs (id = sanitized email, so "john.doe@x" and
+    // "john_doe@x" collided). READ-ONLY: the app reads one once to copy it
+    // into forex_journals_v2 (only if the email stored inside matches).
+    function isOwnLegacyJournal(userKey) {
       return request.auth != null
         && request.auth.token.email_verified == true
         && userKey == request.auth.token.email.lower().replace('[^a-z0-9_-]', '_');
     }
 
     match /forex_journals/{userKey} {
-      allow get: if isOwnJournal(userKey);
-      allow create, update: if isOwnJournal(userKey)
-        && request.resource.data.keys().hasOnly(['payload', 'userKey', 'updatedAt'])
-        && request.resource.data.userKey == userKey
-        && request.resource.data.payload is string
-        && request.resource.data.payload.size() < 900000;
-      allow delete: if isOwnJournal(userKey);
-      // No listing/querying the collection.
-      allow list: if false;
+      allow get: if isOwnLegacyJournal(userKey);
+      allow create, update, delete, list: if false;
     }
 
     // Everything else is closed.
