@@ -47,7 +47,12 @@ export function mergeJournals(local, remote) {
   if (!remote) return { ...local };
   const deletedTradeIds = [...new Set([...(local.deletedTradeIds || []), ...(remote.deletedTradeIds || [])])].slice(-MAX_TOMBSTONES);
   const deletedAccountIds = [...new Set([...(local.deletedAccountIds || []), ...(remote.deletedAccountIds || [])])].slice(-MAX_TOMBSTONES);
-  const remoteNewer = (remote.updatedAt || 0) > (local.updatedAt || 0);
+  // Rules have their own timestamp: logging a trade must not make an old
+  // copy of the rules win. Older copies without it fall back to updatedAt.
+  const rulesTs = (j) => j.rulesUpdatedAt || 0;
+  const remoteNewer = rulesTs(local) || rulesTs(remote)
+    ? rulesTs(remote) > rulesTs(local)
+    : (remote.updatedAt || 0) > (local.updatedAt || 0);
   const rulesFrom = remoteNewer ? remote : local;
   const otherRules = remoteNewer ? local : remote;
   const accounts = mergeById(local.accounts, remote.accounts, new Set(deletedAccountIds));
@@ -61,6 +66,7 @@ export function mergeJournals(local, remote) {
     deletedTradeIds,
     deletedAccountIds,
     updatedAt: Math.max(local.updatedAt || 0, remote.updatedAt || 0),
+    rulesUpdatedAt: Math.max(rulesTs(local), rulesTs(remote)),
   };
 }
 

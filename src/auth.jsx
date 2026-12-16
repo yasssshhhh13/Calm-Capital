@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { cleanPanList, samePans, readJson, writeJson, readLocalPans, localPansKey, vaultBaseKey, reconcileVaultOnce } from "./vaultSync.js";
+import { cleanPanList, samePans, readJson, writeJson, readLocalPans, readVaultBase, localPansKey, vaultBaseKey, reconcileVaultOnce } from "./vaultSync.js";
 import { signInWithFirebaseGoogle, signOutFirebase, getFirebaseIdToken, completeRedirectSignIn, onFirebaseAuthChange } from "./firebase.js";
 
 /**
@@ -351,10 +351,14 @@ export function AuthProvider({ children }) {
       localStorage.removeItem("calmcapital_accounts");
       localStorage.removeItem("calmcapital_family_pans");
       localStorage.removeItem("calmcapital_family_allotments");
+      // Remove this account's cached PANs only when the cloud already has
+      // them (local == last synced copy), so unsynced edits are never lost.
       if (email) {
-        localStorage.removeItem(localPansKey(email));
-        localStorage.removeItem(vaultBaseKey(email));
-        localStorage.removeItem(`calmcapital_family_allotments_${email}`);
+        const base = readVaultBase(email);
+        if (base && samePans(base.pans, readLocalPans(email))) {
+          localStorage.removeItem(localPansKey(email));
+          localStorage.removeItem(vaultBaseKey(email));
+        }
       }
     } catch { /* ignore */ }
   }, []);

@@ -212,7 +212,68 @@ export async function loadUserForexJournal(emailOrUid) {
 }
 
 /**
- * Real-time cross-device listener: Polling sync for multi-device harmony
+ * Loss-free save: read the cloud copy, merge this device's journal into it,
+ * and write back ONLY if nobody else wrote in between (Firestore precondition
+ * on updateTime). If another device saved first, re-read and merge again.
+ * Plain overwriting let a stale device bring back deleted trades.
+ * Returns { ok, merged } (merged = what the cloud now holds).
+ */
+export async function syncUserForexJournal(emailOrUid, localData, merge) {
+  const userKey = sanitizeUserKey(emailOrUid);
+  const config = getFirebaseConfig();
+  try { localStorage.setItem(`calm_capital_forex_journal_${userKey}`, JSON.stringify(localData)); } catch { /* ignore */ }
+  if (!config.apiKey || !config.projectId) return { ok: true, merged: localData };
+
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const authHeaders = await journalAuthHeaders(emailOrUid);
+    if (!authHeaders) return { ok: false };
+    try {
+      const url = journalDocUrl(config, userKey);
+      const getRes = await fetch(url, { headers: authHeaders });
+      let remote = null;
+      let precondition;
+      if (getRes.status === 404) {
+        precondition = "currentDocument.exists=false";
+      } else if (getRes.ok) {
+        const doc = await getRes.json();
+        const raw = doc?.fields?.payload?.stringValue;
+        remote = raw ? JSON.parse(raw) : null;
+        precondition = `currentDocument.updateTime=${encodeURIComponent(doc.updateTime)}`;
+      } else {
+        return { ok: false }; // never write blind after a failed read
+      }
+
+      const merged = { ...merge(localData, remote), email: localData.email };
+      const body = {
+        fields: {
+          payload: { stringValue: JSON.stringify(merged) },
+          userKey: { stringValue: userKey },
+          updatedAt: { stringValue: new Date().toISOString() },
+        },
+      };
+      const putRes = await fetch(`${url}&${precondition}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", ...authHeaders },
+        body: JSON.stringify(body),
+      });
+      if (putRes.ok) {
+        try { localStorage.setItem(`calm_capital_forex_journal_${userKey}`, JSON.stringify(merged)); } catch { /* ignore */ }
+        return { ok: true, merged };
+      }
+      // 400 FAILED_PRECONDITION / 409 ALREADY_EXISTS: another device saved first -> retry.
+      if (![400, 409, 412].includes(putRes.status)) return { ok: false };
+    } catch (err) {
+      console.warn("[Firestore REST] Sync warning:", err?.message);
+      return { ok: false };
+    }
+  }
+  return { ok: false };
+}
+
+/**
+ * Cross-device updates: poll the journal doc once a minute while the tab is
+ * visible (and right away when it becomes visible again). Hidden tabs don't
+ * poll, which keeps Firestore reads well inside the quota at scale.
  */
 export async function subscribeUserForexJournal(emailOrUid, callback) {
   const userKey = sanitizeUserKey(emailOrUid);
@@ -223,7 +284,11 @@ export async function subscribeUserForexJournal(emailOrUid, callback) {
   }
 
   let lastUpdated = "";
-  const interval = setInterval(async () => {
+  let lastPoll = 0;
+  const poll = async () => {
+    if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+    if (Date.now() - lastPoll < 15000) return;
+    lastPoll = Date.now();
     try {
       const authHeaders = await journalAuthHeaders(emailOrUid);
       if (!authHeaders) return;
@@ -234,13 +299,16 @@ export async function subscribeUserForexJournal(emailOrUid, callback) {
         if (updatedAt && updatedAt !== lastUpdated) {
           lastUpdated = updatedAt;
           const raw = doc?.fields?.payload?.stringValue;
-          if (raw) {
-            callback(JSON.parse(raw));
-          }
+          if (raw) callback(JSON.parse(raw));
         }
       }
     } catch { /* ignore */ }
-  }, 20000); // 20s poll
-
-  return () => clearInterval(interval);
+  };
+  const interval = setInterval(poll, 60000);
+  const onVisible = () => poll();
+  document.addEventListener("visibilitychange", onVisible);
+  return () => {
+    clearInterval(interval);
+    document.removeEventListener("visibilitychange", onVisible);
+  };
 }

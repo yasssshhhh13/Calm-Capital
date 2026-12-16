@@ -16,7 +16,7 @@ import ResponsiveModal from "../ui/ResponsiveModal.jsx";
 import JournalAnalytics, { PnlCalendar, money } from "./JournalAnalytics.jsx";
 import { useAuth } from "../../auth.jsx";
 import {
-  saveUserForexJournal,
+  syncUserForexJournal,
   loadUserForexJournal,
   subscribeUserForexJournal
 } from "../../firebase.js";
@@ -272,6 +272,7 @@ export default function ForexJournalTab({ dark }) {
   const { user, isLoggedIn, openAuthModal, signInWithGoogle, cloudLinked, cloudChecked } = useAuth();
   const userGmailKey = user ? (user.email || user.uid) : null;
   const storageKey = userGmailKey ? `calm_capital_forex_trades_v7_${userGmailKey}` : LOCAL_STORAGE_KEY;
+  const rulesStorageKey = userGmailKey ? `calmcapital_forex_checklist_rules_${userGmailKey}` : "calmcapital_forex_checklist_rules";
   const accountStorageKey = userGmailKey ? `calm_capital_forex_accounts_v7_${userGmailKey}` : "calm_capital_forex_accounts_v7_clean";
 
   // Trades state: Starts completely EMPTY (0 auto numbers, 0 fake trades)
@@ -295,7 +296,7 @@ export default function ForexJournalTab({ dark }) {
   // Pre-Trade Checklist State (User Customizable with LocalStorage persistence)
   const [checklistRules, setChecklistRules] = useState(() => {
     try {
-      const saved = localStorage.getItem("calmcapital_forex_checklist_rules");
+      const saved = localStorage.getItem(rulesStorageKey) || (userGmailKey ? null : localStorage.getItem("calmcapital_forex_checklist_rules"));
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -321,9 +322,9 @@ export default function ForexJournalTab({ dark }) {
   const readMeta = (key) => {
     try {
       const m = JSON.parse(localStorage.getItem(key) || "null");
-      if (m && typeof m === "object") return { updatedAt: m.updatedAt || 0, deletedTradeIds: m.deletedTradeIds || [], deletedAccountIds: m.deletedAccountIds || [] };
+      if (m && typeof m === "object") return { updatedAt: m.updatedAt || 0, rulesUpdatedAt: m.rulesUpdatedAt || 0, deletedTradeIds: m.deletedTradeIds || [], deletedAccountIds: m.deletedAccountIds || [] };
     } catch { /* ignore */ }
-    return { updatedAt: 0, deletedTradeIds: [], deletedAccountIds: [] };
+    return { updatedAt: 0, rulesUpdatedAt: 0, deletedTradeIds: [], deletedAccountIds: [] };
   };
   const metaRef = useRef(readMeta(metaKey));
   const saveMeta = () => {
@@ -335,6 +336,7 @@ export default function ForexJournalTab({ dark }) {
     metaRef.current = {
       ...m,
       updatedAt: Date.now(),
+      rulesUpdatedAt: extra.rules ? Date.now() : m.rulesUpdatedAt || 0,
       deletedTradeIds: [...m.deletedTradeIds, ...(extra.deletedTradeIds || [])].slice(-1000),
       deletedAccountIds: [...m.deletedAccountIds, ...(extra.deletedAccountIds || [])].slice(-1000),
     };
@@ -370,6 +372,12 @@ export default function ForexJournalTab({ dark }) {
       if (a) nextAccounts = sanitizeLoadedAccounts(JSON.parse(a));
     } catch { /* ignore */ }
     metaRef.current = readMeta(metaKey);
+    let nextRules = DEFAULT_PRE_TRADE_RULES;
+    try {
+      const r = JSON.parse(localStorage.getItem(rulesStorageKey) || "null");
+      if (Array.isArray(r) && r.length) nextRules = r;
+    } catch { /* ignore */ }
+    setChecklistRules(nextRules); // each account has its own checklist
     setTrades(nextTrades);
     setAccounts(nextAccounts);
     setStateKey(storageKey); // batched with the two updates above
@@ -394,6 +402,7 @@ export default function ForexJournalTab({ dark }) {
     });
     metaRef.current = {
       updatedAt: merged.updatedAt,
+      rulesUpdatedAt: merged.rulesUpdatedAt || 0,
       deletedTradeIds: merged.deletedTradeIds,
       deletedAccountIds: merged.deletedAccountIds,
     };
@@ -408,10 +417,14 @@ export default function ForexJournalTab({ dark }) {
   const pushToCloud = () => {
     if (!userGmailKey) return Promise.resolve(false);
     setCloudSyncStatus("saving");
-    return saveUserForexJournal(userGmailKey, {
-      email: user?.email || userGmailKey,
-      ...currentJournal(),
-    }).then((ok) => {
+    // Read-merge-write with a precondition (see firebase.js): never
+    // overwrites another device's newer trades or deletions.
+    return syncUserForexJournal(
+      userGmailKey,
+      { email: user?.email || userGmailKey, ...currentJournal() },
+      mergeJournals
+    ).then(({ ok, merged }) => {
+      if (ok && merged) applyRemote(merged);
       setCloudSyncStatus(ok ? "synced" : "offline");
       return ok;
     });
@@ -447,7 +460,8 @@ export default function ForexJournalTab({ dark }) {
       if (!isMounted || !liveData || !isInitialCloudLoadDone.current) return;
       applyRemote(liveData);
     }).then((unsub) => {
-      unsubscribe = unsub;
+      if (isMounted) unsubscribe = unsub;
+      else unsub(); // unmounted before the subscription was ready: stop it now
     });
 
     return () => {
@@ -463,6 +477,7 @@ export default function ForexJournalTab({ dark }) {
     try {
       localStorage.setItem(storageKey, JSON.stringify(trades));
       localStorage.setItem(accountStorageKey, JSON.stringify(accounts));
+      localStorage.setItem(rulesStorageKey, JSON.stringify(checklistRules));
     } catch { /* ignore */ }
     saveMeta();
 
@@ -551,10 +566,10 @@ export default function ForexJournalTab({ dark }) {
   }, [checklistRules.length]);
 
   const saveCustomRules = (newRules) => {
-    touchJournal();
+    touchJournal({ rules: true });
     setChecklistRules(newRules);
     try {
-      localStorage.setItem("calmcapital_forex_checklist_rules", JSON.stringify(newRules));
+      localStorage.setItem(rulesStorageKey, JSON.stringify(newRules));
     } catch { /* ignore */ }
   };
 
