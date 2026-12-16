@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T09:40:17.798Z"
+      "extractedAt": "2026-12-16T10:09:59.480Z"
     },
     "airpro-technology": {
       "source": {
@@ -330,7 +330,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T09:42:27.733Z"
+      "extractedAt": "2026-12-16T10:12:24.886Z"
     },
     "appl-containers": {
       "source": {
@@ -673,7 +673,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T09:40:57.471Z"
+      "extractedAt": "2026-12-16T10:10:43.419Z"
     },
     "crystal-crop-protection": {
       "source": {
@@ -1814,6 +1814,120 @@
       },
       "status": "verified"
     },
+    "krishna-buildspace": {
+      "source": {
+        "docType": "RHP",
+        "title": "Krishna Buildspace Limited - RHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/KBL_Annexure%20II_Abridged%20Prospectus_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/krishna-buildspace-limited-rhp_106295.html",
+        "filedDate": "2026-12-16",
+        "exchange": null
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "millions",
+      "heading": "6. Summary of Restated Consolidated Financial Information",
+      "periods": [
+        {
+          "label": "Sep 2026",
+          "fy": "FY2027",
+          "months": 6,
+          "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          95.4,
+          81.62,
+          46.07,
+          29.8
+        ],
+        "revenueOps": [
+          157.99,
+          255.81,
+          183.29,
+          172.08
+        ],
+        "ebitda": [
+          25.27,
+          42.51,
+          28.41,
+          22.52
+        ],
+        "pat": [
+          14,
+          25.08,
+          15.1,
+          11.3
+        ],
+        "epsBasic": [
+          4.45,
+          8.29,
+          5.13,
+          3.82
+        ],
+        "epsDiluted": [
+          4.45,
+          8.29,
+          5.13,
+          3.82
+        ],
+        "ronw": [
+          14.67,
+          30.73,
+          32.78,
+          37.93
+        ],
+        "nav": [
+          31.33,
+          27.65,
+          15.88,
+          10.27
+        ],
+        "borrowings": [
+          89.33,
+          77.4,
+          59.46,
+          52.17
+        ]
+      },
+      "labels": {
+        "netWorth": "Net worth",
+        "revenueOps": "Revenue from Operations",
+        "ebitda": "EBITDA",
+        "pat": "Profit after Tax",
+        "epsBasic": "Earnings per share (basic) (in )",
+        "epsDiluted": "Earnings per share (diluted) (in )",
+        "ronw": "Return on net worth",
+        "nav": "Net Asset Value per equity share (in )",
+        "borrowings": "Total borrowings"
+      },
+      "latestFullYear": 1,
+      "nameVerified": true,
+      "extractedAt": "2026-12-16T10:08:36.888Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
     "lalbaba-engineering": {
       "source": {
         "docType": "DRHP",
@@ -2602,7 +2716,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T09:39:00.044Z"
+      "extractedAt": "2026-12-16T10:08:30.741Z"
     },
     "neptune-holidays": {
       "source": {
@@ -2617,7 +2731,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T09:42:55.503Z"
+      "extractedAt": "2026-12-16T10:12:56.258Z"
     },
     "oyo": {
       "source": {
@@ -2632,7 +2746,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T09:37:33.043Z"
+      "extractedAt": "2026-12-16T10:07:24.437Z"
     },
     "paptech": {
       "source": {
@@ -2647,7 +2761,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T09:41:56.904Z"
+      "extractedAt": "2026-12-16T10:11:50.141Z"
     },
     "shree-balajee-tapes-packaging": {
       "source": {
@@ -2992,7 +3106,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-16T09:41:25.686Z"
+      "extractedAt": "2026-12-16T10:11:14.608Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -4128,7 +4242,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-16T09:39:41.257Z",
+      "extractedAt": "2026-12-16T10:09:17.067Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -4138,5 +4252,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-16T09:42:55.503Z"
+  "generatedAt": "2026-12-16T10:12:56.259Z"
 }
