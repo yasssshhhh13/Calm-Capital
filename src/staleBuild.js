@@ -35,9 +35,16 @@ export function hardReload() {
 }
 
 /** Reload into the new version unless we already tried twice recently. Returns true if reloading. */
+let memReloads = []; // fallback cap when sessionStorage is blocked
+
 export function reloadForNewVersion() {
+  // Offline, a module load fails with the same message; reloading would just
+  // land the user on the browser's offline page.
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
   const list = recentReloads();
-  if (list.length >= MAX_TRIES) return false;
+  memReloads = memReloads.filter((t) => Date.now() - t < WINDOW_MS);
+  if (list.length >= MAX_TRIES || memReloads.length >= MAX_TRIES) return false;
+  memReloads.push(Date.now());
   try { sessionStorage.setItem(KEY, JSON.stringify([...list, Date.now()])); } catch { /* storage blocked */ }
   hardReload();
   return true;

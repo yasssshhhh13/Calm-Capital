@@ -23,6 +23,7 @@ import {
   displayIpoName,
   isIpoVisible,
   ALLOTMENT_FAQS,
+  istTodayYmd,
 } from "./seo.js";
 import DocFinancials from "./components/ipo/DocFinancials.jsx";
 
@@ -359,8 +360,9 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
   // - Recent Upcoming: Only if coming in next 7 days
   // - Listed: Remove listed IPOs listed more than 15 days ago
   const allScored = useMemo(() => {
-    const now = new Date();
-    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    // Day counts in IST (users abroad were off by a day near the cut-offs).
+    const todayYmd = istTodayYmd();
+    const ymd = (s) => (/^\d{4}-\d{2}-\d{2}/.test(String(s || "")) ? String(s).slice(0, 10) : null);
 
     return (allIpos || [])
       .map((ipo) => {
@@ -373,19 +375,17 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
       .filter(({ ipo, computedStatus }) => {
         // Recent upcoming: only if opening in next 7 days
         if (computedStatus === "Upcoming") {
-          if (!ipo.open) return false;
-          const openD = new Date(ipo.open);
-          const diffDays = (openD - todayMidnight) / (1000 * 60 * 60 * 24);
+          const openYmd = ymd(ipo.open);
+          if (!openYmd) return false;
+          const diffDays = daysBetweenYmd(todayYmd, openYmd);
           if (diffDays < 0 || diffDays > 7) return false;
         }
 
         // Listed: remove if listed more than 15 days ago
         if (computedStatus === "Listed") {
-          const listStr = ipo.listing || ipo.close;
-          if (!listStr) return false;
-          const listD = new Date(listStr);
-          const diffDays = (todayMidnight - listD) / (1000 * 60 * 60 * 24);
-          if (diffDays > 15) return false;
+          const listYmd = ymd(ipo.listing || ipo.close);
+          if (!listYmd) return false;
+          if (daysBetweenYmd(listYmd, todayYmd) > 15) return false;
         }
 
         return true;
@@ -1227,7 +1227,9 @@ function getLiveIPOS() {
           merged.sub = { ...(existing.sub || {}), ...patch.sub };
         }
         baseMap.set(id, merged);
-      } else {
+      } else if (IPOS_BASE.length > 0) {
+        // Only once /ipos.json is in: before that every IPO would land here
+        // and be shown with a guessed type (mainboard IPOs labelled SME).
         let merged = { id, company: patch.company || patch.name || id, type: patch.type || "SME", ...patch };
         merged.company = cleanCompanyName(merged.company);
         merged.name = cleanCompanyName(merged.name);
@@ -2064,7 +2066,8 @@ function NotificationBell({ hook, onOpenIpo }) {
 async function fetchLiveData(rawUrl) {
   if (!rawUrl) return false;
   try {
-    const res = await fetch(`${rawUrl}${rawUrl.includes("?") ? "&" : "?"}t=${Date.now()}`, { cache: "no-store" });
+    // no-cache = always revalidate, but an unchanged file comes back as a tiny 304.
+    const res = await fetch(rawUrl, { cache: "no-cache" });
     if (!res.ok) return false;
     const json = await res.json();
     if (!json || typeof json.ipos !== "object") return false;
@@ -2111,9 +2114,24 @@ function useWatchlist() {
   useEffect(() => {
     try {
       const raw = localStorage.getItem("ipo-watchlist");
-      if (raw) setIds(JSON.parse(raw));
+      const parsed = raw ? JSON.parse(raw) : [];
+      // A corrupt value (e.g. null) used to crash every .includes() call.
+      if (Array.isArray(parsed)) setIds(parsed.filter((x) => typeof x === "string" || typeof x === "number"));
     } catch { /* no saved watchlist yet, or storage unavailable (e.g. private browsing) */ }
     setReady(true);
+  }, []);
+
+  // Keep several open tabs in step (otherwise the last tab to write wins).
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key !== "ipo-watchlist") return;
+      try {
+        const v = JSON.parse(e.newValue || "[]");
+        if (Array.isArray(v)) setIds(v);
+      } catch { /* ignore */ }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   const toggle = useCallback((id) => {
@@ -7132,7 +7150,7 @@ const DocumentsTab = React.memo(function DocumentsTab({ onOpen, query, tick }) {
 /* =====================================================================
    WATCHLIST TAB
 ===================================================================== */
-const WatchlistTab = React.memo(function WatchlistTab({ watchlist, onOpen, dark, query }) {
+const WatchlistTab = React.memo(function WatchlistTab({ watchlist, onOpen, dark, query, tick }) {
   const items = useMemo(() => {
     const q = (query || "").trim().toLowerCase();
     const filtered = getLiveIPOS().filter(
@@ -7143,7 +7161,7 @@ const WatchlistTab = React.memo(function WatchlistTab({ watchlist, onOpen, dark,
           (i.sector || "").toLowerCase().includes(q))
     );
     return sortIposLogically(filtered);
-  }, [watchlist.ids, query]);
+  }, [watchlist.ids, query, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!watchlist.ready) return <p className="text-sm text-slate-400">Loading watchlist…</p>;
   
   if (items.length === 0) {
@@ -7642,32 +7660,37 @@ export default function App() {
     });
   }, []);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
-
-    fetch(`/ipos.json?t=${Date.now()}`, { signal: controller.signal })
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          IPOS_BASE = data.map(ipo => ({
-            ...ipo,
-            company: cleanCompanyName(ipo.company || ipo.name),
-            name: cleanCompanyName(ipo.name || ipo.company)
-          }));
-          invalidateLiveIposCache();
-          setTick((t) => t + 1);
-          setLiveDataVersion((v) => v + 1);
+  // Base IPO list. Retries with backoff: on a slow phone the old 5-second
+  // abort left the dashboard empty until the user switched tabs.
+  const loadBaseIpos = useCallback(async ({ attempts = 1 } = {}) => {
+    for (let i = 0; i < attempts; i++) {
+      try {
+        const res = await fetch("/ipos.json", { cache: "no-cache", signal: AbortSignal.timeout?.(30000) });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            IPOS_BASE = data.map(ipo => ({
+              ...ipo,
+              company: cleanCompanyName(ipo.company || ipo.name),
+              name: cleanCompanyName(ipo.name || ipo.company)
+            }));
+            invalidateLiveIposCache();
+            setTick((t) => t + 1);
+            setLiveDataVersion((v) => v + 1);
+            return true;
+          }
         }
-      })
-      .catch((err) => {
-        console.warn("Background fetch of ipos.json skipped/timed out:", err?.message);
-      })
-      .finally(() => {
-        clearTimeout(timeoutId);
-        setLoadingDb(false);
-      });
+      } catch (err) {
+        console.warn("ipos.json fetch failed:", err?.message);
+      }
+      if (i < attempts - 1) await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+    }
+    return false;
   }, []);
+
+  useEffect(() => {
+    loadBaseIpos({ attempts: 4 }).finally(() => setLoadingDb(false));
+  }, [loadBaseIpos]);
 
 
   const isMobile = () => typeof window !== "undefined" && window.innerWidth < 768;
@@ -7846,31 +7869,29 @@ export default function App() {
     if (ok) setLiveDataVersion((v) => v + 1);
   }, [dataUrl]);
 
-  // Real-time live sync: 60-sec auto-poll + instant re-sync on tab focus / visibility change
+  // Live sync: every 60 s while the tab is visible, plus a catch-up when the
+  // user comes back (throttled; focus + visibilitychange fire together).
+  // Hidden tabs only advance the clock (Open -> Closed at the cut-off).
   useEffect(() => {
     if (dataUrl) syncNow(dataUrl);
-    // Statuses (Open → Closed at the cut-off, etc.) depend on the clock, so drop the
-    // cached list every minute even when the data itself has not changed.
-    const periodic = setInterval(() => { invalidateLiveIposCache(); syncNow(); setTick((t) => t + 1); }, 60 * 1000);
+    let lastCatchUp = Date.now();
+    let lastBase = Date.now();
+    const visible = () => document.visibilityState === "visible";
+
+    const periodic = setInterval(() => {
+      invalidateLiveIposCache();
+      setTick((t) => t + 1);
+      if (!visible()) return;
+      syncNow();
+      if (Date.now() - lastBase > 10 * 60 * 1000) { lastBase = Date.now(); loadBaseIpos(); }
+    }, 60 * 1000);
 
     const handleFocusOrVisible = () => {
-      if (document.visibilityState === "visible") {
-        syncNow();
-        fetch(`/ipos.json?t=${Date.now()}`)
-          .then((res) => res.json())
-          .then((data) => {
-            if (Array.isArray(data) && data.length > 0) {
-              IPOS_BASE = data.map(ipo => ({
-                ...ipo,
-                company: cleanCompanyName(ipo.company || ipo.name),
-                name: cleanCompanyName(ipo.name || ipo.company)
-              }));
-              invalidateLiveIposCache();
-              setTick((t) => t + 1);
-            }
-          })
-          .catch(() => {});
-      }
+      if (!visible() || Date.now() - lastCatchUp < 30 * 1000) return;
+      lastCatchUp = Date.now();
+      lastBase = Date.now();
+      syncNow();
+      loadBaseIpos();
     };
 
     window.addEventListener("focus", handleFocusOrVisible);
@@ -7881,7 +7902,7 @@ export default function App() {
       window.removeEventListener("focus", handleFocusOrVisible);
       document.removeEventListener("visibilitychange", handleFocusOrVisible);
     };
-  }, [dataUrl, syncNow]);
+  }, [dataUrl, syncNow, loadBaseIpos]);
 
   // (Removed: simulated ±0.25% price ticks on listed IPOs — prices shown are the last scraped values.)
 
@@ -7943,28 +7964,18 @@ export default function App() {
     }
 
     // Always fetch latest ipos.json and sync live data silently
+    let refreshedOk = false;
     try {
-      const dbRes = await fetch(`/ipos.json?t=${Date.now()}`);
-      if (dbRes.ok) {
-        const dbData = await dbRes.json();
-        IPOS_BASE = dbData.map(ipo => ({
-          ...ipo,
-          company: cleanCompanyName(ipo.company || ipo.name),
-          name: cleanCompanyName(ipo.name || ipo.company)
-        }));
-        invalidateLiveIposCache();
-      }
-      
+      refreshedOk = await loadBaseIpos();
       await syncNow();
       setTick((t) => t + 1);
-      setLiveDataVersion((v) => v + 1);
     } catch (err) {
       console.error("[Refresh] Data reload failed:", err);
     }
 
     await minDelay;
     setRefreshing(false);
-    setToastMessage("IPO data refreshed");
+    setToastMessage(refreshedOk ? "IPO data refreshed" : "Couldn't reach the server — showing the last loaded data");
     setTimeout(() => {
       setToastMessage(null);
     }, 2200);
@@ -8557,10 +8568,24 @@ export default function App() {
           </header>
 
           <main ref={mainScrollRef} className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 max-w-6xl 2xl:max-w-7xl w-full mx-auto" style={{ overflowAnchor: "none" }}>
+            {(() => {
+              // Honest freshness: if the 30-min data pipeline stalls, say so
+              // instead of presenting old figures as live.
+              const ts = lastSync ? Date.parse(lastSync) : NaN;
+              const mins = Number.isFinite(ts) ? Math.floor((Date.now() - ts) / 60000) : null;
+              if (mins == null || mins < 90 || tab === "forex") return null;
+              const ago = mins < 120 ? `${mins} min` : mins < 2880 ? `${Math.round(mins / 60)} hours` : `${Math.round(mins / 1440)} days`;
+              return (
+                <div className="mb-4 flex items-center gap-2 rounded-2xl border border-amber-300/50 bg-amber-50 dark:bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-800 dark:text-amber-200">
+                  <AlertTriangle size={14} className="shrink-0" />
+                  Live figures were last updated {ago} ago. They refresh automatically; numbers may be out of date until then.
+                </div>
+              );
+            })()}
             {selected && viewMode === "full" ? (
               <IpoErrorBoundary onBack={() => handleSelectIpo(null)}>
                 <IPODetailFullPage
-                  ipo={selected}
+                  ipo={getLiveIPOS().find((i) => i.id === selected.id) || selected}
                   onClose={() => handleSelectIpo(null)}
                   watchlist={watchlist}
                   dark={dark}
@@ -8605,7 +8630,8 @@ export default function App() {
                 )}
               </div>
             ) : (
-              <div key={tab} className="tab-enter">
+              <TabErrorBoundary key={tab} onHome={() => navigateToTab("overview")}>
+              <div className="tab-enter">
                 {query.trim() && !isDedicatedTab ? (
                   <div className="space-y-6 animate-fade-in">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-line pb-4">
@@ -9523,7 +9549,7 @@ export default function App() {
             {tab === "financials" && <FinancialsTab onOpen={handleSelectIpo} dark={dark} query={query} tick={tick} />}
             {tab === "docs" && <DocumentsTab onOpen={handleSelectIpo} query={query} tick={tick} />}
             {tab === "calculator" && <CalculatorTab tick={tick} onOpen={handleSelectIpo} />}
-            {tab === "watchlist" && <WatchlistTab watchlist={watchlist} onOpen={handleSelectIpo} dark={dark} query={query} />}
+            {tab === "watchlist" && <WatchlistTab watchlist={watchlist} onOpen={handleSelectIpo} dark={dark} query={query} tick={tick} />}
             {tab === "demat" && <DematTab dark={dark} />}
             {tab === "forex" && (
               <React.Suspense fallback={<SectionSkeleton />}>
@@ -9544,6 +9570,7 @@ export default function App() {
                   </>
                 )}
               </div>
+              </TabErrorBoundary>
             )}
             <Footer dark={dark} navigateToTab={navigateToTab} setOverviewType={setOverviewType} />
           </main>
@@ -9821,6 +9848,52 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
 /* =====================================================================
    REACT ERROR BOUNDARY FOR IPO DETAILS
 ===================================================================== */
+// One section crashing must not take down the whole app (and, because the
+// last tab is restored on reload, keep crashing after "Reload"). Keyed by
+// tab, so switching sections clears the error.
+class TabErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error, errorInfo) {
+    console.error("[TabErrorBoundary] Caught error:", error, errorInfo);
+    if (isStaleBuildError(error)) reloadForNewVersion();
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children;
+    return (
+      <div className="bg-panel border border-line rounded-3xl p-10 text-center space-y-4 my-6 shadow-sm">
+        <AlertTriangle size={42} className="mx-auto text-amber-500" />
+        <h2 className="text-xl font-bold text-slate-800 dark:text-white tracking-tight">This section hit a problem</h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed font-medium">
+          The rest of Calm Capital is working. Try this section again, or head back to the overview.
+        </p>
+        <div className="flex items-center justify-center gap-3 pt-2">
+          <button
+            onClick={() => this.setState({ hasError: false })}
+            className="px-5 py-2.5 rounded-xl bg-[#1c9bda] text-white text-xs font-bold shadow-md hover:brightness-110 cursor-pointer border-0"
+          >
+            Try again
+          </button>
+          <button
+            onClick={() => { this.setState({ hasError: false }); this.props.onHome?.(); }}
+            className="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-white text-xs font-bold hover:bg-slate-200 cursor-pointer border border-line"
+          >
+            Go to Overview
+          </button>
+        </div>
+      </div>
+    );
+  }
+}
+
 class IpoErrorBoundary extends Component {
   constructor(props) {
     super(props);

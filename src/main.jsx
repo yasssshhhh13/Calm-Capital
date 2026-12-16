@@ -115,6 +115,9 @@ class GlobalErrorBoundary extends Component {
               onClick={() => {
                 // Never clear storage here: it holds the user's sign-in and
                 // journal trades that may not have reached the cloud yet.
+                // Only forget the last-open section, so a section that keeps
+                // crashing isn't restored straight back after the reload.
+                try { localStorage.removeItem("calmcapital-tab"); } catch { /* ignore */ }
                 hardReload();
               }}
               style={{
