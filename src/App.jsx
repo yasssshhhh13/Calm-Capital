@@ -159,7 +159,12 @@ export function validMarketDemand(ipo) {
   if (ipo.status === "Listed") return null;
   const price = ipo.priceMax || ipo.priceMin;
   const pct = price ? Math.round((md.value / price) * 10000) / 100 : null;
-  return { value: md.value, pct, agree: md.agree, of: md.of || md.agree, at: md.at };
+  // Estimates only (labelled "est." everywhere): issue price + Market Demand,
+  // and Market Demand x shares in one lot.
+  const estListing = price ? Math.round((price + md.value) * 100) / 100 : null;
+  const lot = Number(ipo.lot) > 0 ? Number(ipo.lot) : null;
+  const lotProfit = lot ? Math.round(md.value * lot) : null;
+  return { value: md.value, pct, agree: md.agree, of: md.of || md.agree, at: md.at, estListing, lot, lotProfit };
 }
 const mdTime = (iso) => { try { return new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }); } catch { return ""; } };
 const mdSign = (v) => (v > 0 ? "+" : v < 0 ? "−" : "");
@@ -2977,9 +2982,43 @@ const IPOCard = React.memo(function IPOCard({ ipo, onOpen, watchlist, dark }) {
                   </div>
                 </>
               )}
-              {ipo.marketDemand && (
-                <div className="mt-2"><MarketDemandLine md={ipo.marketDemand} compact /></div>
-              )}
+              {ipo.marketDemand && (() => {
+                const md = ipo.marketDemand;
+                const up = md.value >= 0;
+                const tone = md.value > 0 ? "text-up" : md.value < 0 ? "text-down" : "text-muted";
+                return (
+                  <div className="mt-3 pt-3 border-t border-line">
+                    <div className="flex items-end justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-muted flex items-center gap-2">
+                          <span className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${up ? "bg-up/10 text-up" : "bg-down/10 text-down"}`}>{up ? <TrendingUp size={13} strokeWidth={2.2} /> : <TrendingDown size={13} strokeWidth={2.2} />}</span>
+                          Market Demand <span className="text-subtle">· unofficial</span>
+                        </p>
+                        <p className="mt-0.5 flex items-baseline gap-2 tabular-nums">
+                          <span className={`font-display text-xl font-semibold ${tone}`}>{mdSign(md.value)}₹{formatDecimal(Math.abs(md.value))}</span>
+                          {md.pct != null && <span className={`text-xs font-semibold ${tone}`}>{mdSign(md.pct)}{Math.abs(md.pct).toFixed(2)}%</span>}
+                        </p>
+                      </div>
+                      {md.estListing != null && (
+                        <div className="text-right shrink-0">
+                          <p className="text-[11px] text-subtle">Est. listing</p>
+                          <p className="text-sm font-semibold text-ink tabular-nums">₹{formatDecimal(md.estListing)}</p>
+                        </div>
+                      )}
+                    </div>
+                    {md.value !== 0 && md.lotProfit != null && (
+                      <div className={`mt-2.5 flex items-center justify-between gap-3 rounded-lg px-3 py-2 ring-1 ${up ? "bg-up/[0.07] ring-up/20" : "bg-down/[0.07] ring-down/20"}`}>
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${up ? "bg-up/15 text-up" : "bg-down/15 text-down"}`}><CircleDollarSign size={13} strokeWidth={2.2} /></span>
+                          <span className="text-xs font-medium text-ink whitespace-nowrap">{up ? "Est. profit" : "Est. loss"} / lot</span>
+                          <span className="text-[11px] text-subtle truncate">{md.lot.toLocaleString("en-IN")} shares</span>
+                        </span>
+                        <span className={`font-display text-base font-semibold tabular-nums whitespace-nowrap ${up ? "text-up" : "text-down"}`}>{mdSign(md.lotProfit)}{rupee(Math.abs(md.lotProfit))}</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -3636,7 +3675,23 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
           {ipo.marketDemand && (
             <div className="pt-3 border-t border-line space-y-1">
               <MarketDemandLine md={ipo.marketDemand} />
-              <p className="text-[10px] text-subtle leading-relaxed">Unofficial premium from public IPO trackers. Not an exchange price and not used in the Calm Capital Score.</p>
+              {(ipo.marketDemand.estListing != null || ipo.marketDemand.lotProfit != null) && (
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  {ipo.marketDemand.estListing != null && (
+                    <div className="rounded-lg bg-panel-2/60 ring-1 ring-line px-2.5 py-2">
+                      <p className="text-[10px] text-subtle">Est. listing price</p>
+                      <p className="text-sm font-semibold text-ink tabular-nums">₹{formatDecimal(ipo.marketDemand.estListing)}</p>
+                    </div>
+                  )}
+                  {ipo.marketDemand.lotProfit != null && (
+                    <div className="rounded-lg bg-panel-2/60 ring-1 ring-line px-2.5 py-2">
+                      <p className="text-[10px] text-subtle">Est. profit / lot ({ipo.marketDemand.lot} shares)</p>
+                      <p className={`text-sm font-semibold tabular-nums ${ipo.marketDemand.lotProfit > 0 ? "text-up" : ipo.marketDemand.lotProfit < 0 ? "text-down" : "text-ink"}`}>{ipo.marketDemand.lotProfit > 0 ? "+" : ""}{rupee(ipo.marketDemand.lotProfit)}</p>
+                    </div>
+                  )}
+                </div>
+              )}
+              <p className="text-[10px] text-subtle leading-relaxed">Unofficial premium from public IPO trackers. Estimates = issue price + Market Demand; profit = Market Demand × lot size. Not an exchange price, not a guarantee, and not used in the Calm Capital Score.</p>
             </div>
           )}
         </div>
@@ -4882,7 +4937,7 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
                       />
                     </div>
                     {ipo.priceMax ? (
-                      <p className="text-[10px] text-subtle mt-1 tabular-nums">Issue price ₹{formatDecimal(ipo.priceMax)}</p>
+                      <p className="text-[10px] text-subtle mt-1 tabular-nums">Issue ₹{formatDecimal(ipo.priceMax)}{ipo.marketDemand.estListing != null ? <> → est. listing ₹{formatDecimal(ipo.marketDemand.estListing)}</> : null}{ipo.marketDemand.lotProfit != null ? <> · est. profit <span className={ipo.marketDemand.lotProfit > 0 ? "text-up" : ipo.marketDemand.lotProfit < 0 ? "text-down" : ""}>{ipo.marketDemand.lotProfit > 0 ? "+" : ""}{rupee(ipo.marketDemand.lotProfit)}</span> / lot</> : null}</p>
                     ) : null}
                   </div>
 
@@ -4893,6 +4948,7 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
                   <div className="hidden lg:block text-right">
                     <p className={`font-display text-base font-semibold tabular-nums ${neg ? "text-down" : r.pct > 0 ? "text-up" : "text-muted"}`}>{sign(r.pct)}{Math.abs(r.pct).toFixed(2)}%</p>
                     <p className="text-xs text-muted tabular-nums">{sign(ipo.marketDemand.value)}₹{formatDecimal(Math.abs(ipo.marketDemand.value))} / share</p>
+                    {ipo.marketDemand.lotProfit != null && <p className="text-[11px] text-subtle tabular-nums">est. {sign(ipo.marketDemand.lotProfit)}{rupee(Math.abs(ipo.marketDemand.lotProfit))} / lot</p>}
                   </div>
                 </button>
               </React.Fragment>
@@ -4901,7 +4957,7 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
         </div>
       )}
 
-      <p className="text-[11px] text-subtle px-1">Market demand is an unofficial, indicative estimate of investor interest before listing. It is not an exchange price and can change quickly.</p>
+      <p className="text-[11px] text-subtle px-1">Market demand is an unofficial, indicative estimate of investor interest before listing. Est. listing = issue price + Market Demand; est. profit = Market Demand × shares in one lot. These are estimates, not exchange prices or guarantees, and can change quickly. Not investment advice.</p>
     </div>
   );
 });
@@ -8906,6 +8962,9 @@ export default function App() {
                                     }`}>
                                       {isPos ? "+" : ""}{gmpPct}%
                                     </span>
+                                    {ipo.marketDemand.lotProfit != null && (
+                                      <span className="block text-[10px] text-slate-500 dark:text-slate-400 mt-1 tabular-nums">est. {ipo.marketDemand.lotProfit > 0 ? "+" : ""}{rupee(ipo.marketDemand.lotProfit)}/lot</span>
+                                    )}
                                   </div>
                                 </div>
                               </Card3DTilt>
