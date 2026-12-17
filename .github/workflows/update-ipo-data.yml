@@ -116,6 +116,8 @@ jobs:
           step "Registrar lists"      node scripts/sync-registrar-ipos.mjs
           step "Scrape IPO data"      node scripts/scrape-ipo-data.mjs
           step "Discover new IPOs"    node scripts/discover-new-ipos.mjs
+          # Market Demand: shown only when 3+ of 5 public trackers agree. Kill switch: set MARKET_DEMAND=off.
+          MARKET_DEMAND=on step "Market demand"  node scripts/update-market-demand.mjs
           step "Forex calendar"       node scripts/sync-forex-news.mjs
           # Visible IPOs: re-check every hard fact against the offer document (validated).
           step "IPO facts check"      node scripts/sync-visible-facts.mjs

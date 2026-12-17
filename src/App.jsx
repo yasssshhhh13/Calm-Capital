@@ -149,6 +149,34 @@ export function subscriptionDemand(ipo) {
   const passed = nii != null && retail != null && nii >= DEMAND_NII_MIN && retail >= DEMAND_RETAIL_MIN;
   return { has, nii, retail, total, qib, passed };
 }
+// Market Demand (unofficial): the pipeline's consensus of public trackers.
+// Valid only with 3+ agreeing sources, a numeric value, < 26 h old, not listed.
+export function validMarketDemand(ipo) {
+  const md = ipo?.marketDemand;
+  if (!md || typeof md.value !== "number" || !Number.isFinite(md.value) || !(md.agree >= 3)) return null;
+  const age = Date.now() - Date.parse(md.at || 0);
+  if (!(age >= 0 && age < 26 * 3600e3)) return null;
+  if (ipo.status === "Listed") return null;
+  const price = ipo.priceMax || ipo.priceMin;
+  const pct = price ? Math.round((md.value / price) * 10000) / 100 : null;
+  return { value: md.value, pct, agree: md.agree, of: md.of || md.agree, at: md.at };
+}
+const mdTime = (iso) => { try { return new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }); } catch { return ""; } };
+const mdSign = (v) => (v > 0 ? "+" : v < 0 ? "−" : "");
+// Compact "Market Demand" line used on cards, the demand board and the detail page.
+export function MarketDemandLine({ md, compact = false }) {
+  if (!md) return null;
+  const tone = md.value > 0 ? "text-up" : md.value < 0 ? "text-down" : "text-muted";
+  return (
+    <div className={`flex items-center justify-between gap-2 ${compact ? "text-[11px]" : "text-xs"}`} title={`Unofficial. ${md.agree} of ${md.of} public trackers agree · updated ${mdTime(md.at)} IST. Not an exchange price.`}>
+      <span className="text-muted">Market Demand <span className="text-subtle">· unofficial</span></span>
+      <span className={`font-semibold tabular-nums ${tone}`}>
+        {mdSign(md.value)}₹{formatDecimal(Math.abs(md.value))}{md.pct != null ? ` (${mdSign(md.pct)}${Math.abs(md.pct).toFixed(1)}%)` : ""}
+        <span className="text-subtle font-normal"> · {md.agree}/{md.of} agree</span>
+      </span>
+    </div>
+  );
+}
 const _scoreCache = new WeakMap();
 
 export function calculateCalmCapitalScore(ipo) {
@@ -1231,11 +1259,13 @@ function getLiveIPOS() {
       finalIpo.listedAt = null;
       finalIpo.currentPrice = null;
     }
-    // GMP is no longer published by any source (SEBI advisory, 16-Dec-2026):
-    // drop it, and everything derived from it, for every IPO.
+    // Raw GMP fields are never used. Market Demand is shown only as the
+    // pipeline's consensus (3+ of 5 trackers agree), only while fresh, and
+    // never once listed.
     finalIpo.gmp = null;
     finalIpo.estListing = null;
     finalIpo.gmpHistory = [];
+    finalIpo.marketDemand = validMarketDemand(finalIpo);
     if (finalIpo.fin) {
       finalIpo.fin = validateFinancials(finalIpo);
     }
@@ -2854,6 +2884,9 @@ const IPOCard = React.memo(function IPOCard({ ipo, onOpen, watchlist, dark }) {
                   </div>
                 </>
               )}
+              {ipo.marketDemand && (
+                <div className="mt-2"><MarketDemandLine md={ipo.marketDemand} compact /></div>
+              )}
             </div>
           )}
 
@@ -3507,6 +3540,12 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
               </div>
             );
           })()}
+          {ipo.marketDemand && (
+            <div className="pt-3 border-t border-line space-y-1">
+              <MarketDemandLine md={ipo.marketDemand} />
+              <p className="text-[10px] text-subtle leading-relaxed">Unofficial premium reported by public IPO trackers — shown only when at least 3 of them agree. Not an exchange price and not used in the Calm Capital Score.</p>
+            </div>
+          )}
         </div>
 
         {/* At a Glance Summary Card */}
@@ -4766,6 +4805,7 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
                     ) : (
                       <p className="text-[11px] text-subtle">{r.status === "Upcoming" ? (when || "Bidding not open yet") : "Subscription figures not published yet"}</p>
                     )}
+                    {ipo.marketDemand && <div className="mt-2"><MarketDemandLine md={ipo.marketDemand} compact /></div>}
                   </div>
 
                   {/* Total (desktop) */}
@@ -4780,7 +4820,7 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
         </div>
       )}
 
-      <p className="text-[11px] text-subtle px-1">Subscription = shares bid for ÷ shares on offer, as published by NSE/BSE. "Strong demand" means NII (HNI) bids ≥ 25× and retail ≥ 10×. Figures update during bidding and are final after the issue closes. Not investment advice.</p>
+      <p className="text-[11px] text-subtle px-1">Subscription = shares bid for ÷ shares on offer, as published by NSE/BSE. "Strong demand" means NII (HNI) bids ≥ 25× and retail ≥ 10×. Figures update during bidding and are final after the issue closes. Market Demand is an unofficial premium from public IPO trackers, shown only when at least 3 of 5 agree; it is not an exchange price. Not investment advice.</p>
     </div>
   );
 });

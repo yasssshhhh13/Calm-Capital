@@ -214,7 +214,16 @@ export function sanitizeAndSync() {
         }
       }
 
-      // No GMP / GMP-derived estimates in the live overlay either.
+      // Market Demand: only a fresh (< 26 h) consensus of 3+ trackers, never for listed IPOs.
+      if (patch.marketDemand) {
+        const md = patch.marketDemand;
+        const age = Date.now() - Date.parse(md.at || 0);
+        if (!(md.agree >= 3) || !(typeof md.value === "number") || !(age >= 0 && age < 26 * 3600e3) || baseIpo.status === "Listed") {
+          delete patch.marketDemand;
+          liveCleanups++;
+        }
+      }
+      // Raw GMP fields are never stored (only the consensus object above).
       if ("gmp" in patch || "estListing" in patch || "gmpHistory" in patch) {
         delete patch.gmp;
         delete patch.estListing;
