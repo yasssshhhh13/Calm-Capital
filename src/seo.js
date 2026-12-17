@@ -116,9 +116,9 @@ export const SECTION_META = {
     path: "/listed",
   },
   gmp: {
-    title: "Live IPO Subscription Status Today | Calm Capital",
+    title: "IPO Market Demand & Live Subscription Today | Calm Capital",
     description:
-      "Check live IPO subscription today — QIB, NII (HNI) and retail bids for every open issue, from official NSE/BSE figures, on Calm Capital.",
+      "IPO Market Demand (unofficial, shown only when 3 of 5 public trackers agree) plus live official NSE/BSE subscription by QIB, NII (HNI) and retail, on Calm Capital.",
     path: "/market-demand",
   },
   subscriptions: {
@@ -533,7 +533,7 @@ export function buildWebsiteSchema(siteUrl) {
       {
         "@type": "WebPage",
         "@id": `${base}/market-demand#live-market-demand`,
-        name: "Live IPO Subscription Today",
+        name: "IPO Market Demand & Live Subscription",
         url: `${base}/market-demand`,
         description: "Live official subscription by investor category for open IPOs.",
       },
@@ -586,7 +586,7 @@ export function buildSiteNavigationSchema(siteUrl) {
       {
         "@type": "SiteNavigationElement",
         position: 3,
-        name: "Live IPO Subscription Today",
+        name: "IPO Market Demand & Live Subscription",
         description: "Live official subscription by investor category for open IPOs.",
         url: `${base}/market-demand`,
       },

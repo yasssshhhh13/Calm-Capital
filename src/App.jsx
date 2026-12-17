@@ -4718,6 +4718,63 @@ function demandWhen(ipo) {
 const demandBarWidth = (x) => (x == null || x <= 0 ? 0 : Math.max(2.5, Math.min(100, 20 + Math.log10(x) * 35)));
 const fmtX = (x) => (x == null ? "—" : `${x >= 100 ? Math.round(x) : formatDecimal(Math.round(x * 100) / 100)}×`);
 
+// Market Demand table: only IPOs whose pipeline consensus is valid
+// (3+ of 5 public trackers agree, fresh, not listed). Unofficial.
+function MarketDemandBoard({ rows, onOpen }) {
+  const list = rows
+    .filter((r) => r.ipo.marketDemand)
+    .sort((a, b) => (DEMAND_STATUS_ORDER[a.status] - DEMAND_STATUS_ORDER[b.status]) || ((b.ipo.marketDemand.pct ?? -1e9) - (a.ipo.marketDemand.pct ?? -1e9)));
+  const latest = list.reduce((t, r) => (r.ipo.marketDemand.at > t ? r.ipo.marketDemand.at : t), "");
+  return (
+    <div className="rounded-2xl border border-line bg-panel overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b border-line bg-panel-2/60">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-violet-500/10 text-violet-500"><Activity size={16} strokeWidth={2.2} /></span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-ink">Market Demand <span className="text-xs font-normal text-subtle">· unofficial</span></p>
+            <p className="text-[11px] text-muted">Shown only when at least 3 of 5 public IPO trackers agree{latest ? ` · updated ${mdTime(latest)} IST` : ""}</p>
+          </div>
+        </div>
+        <span className="text-[11px] text-subtle tabular-nums">{list.length} IPO{list.length === 1 ? "" : "s"}</span>
+      </div>
+      {list.length === 0 ? (
+        <p className="px-5 py-6 text-center text-xs text-muted">No IPO has 3 or more trackers agreeing on a figure right now. Check back soon (updates every 30 minutes).</p>
+      ) : (
+        <>
+          <div className="hidden md:grid grid-cols-[minmax(0,1.6fr)_110px_100px_150px_90px] gap-3 px-5 py-2 text-[11px] font-medium text-subtle border-b border-line">
+            <span>IPO</span><span>Status</span><span className="text-right">Issue price</span><span className="text-right">Market Demand</span><span className="text-right">Agree</span>
+          </div>
+          {list.map((r) => {
+            const ipo = r.ipo; const md = ipo.marketDemand; const st = DEMAND_STATUS[r.status] || DEMAND_STATUS.Closed;
+            const tone = md.value > 0 ? "text-up" : md.value < 0 ? "text-down" : "text-ink";
+            const price = ipo.priceMax || ipo.priceMin;
+            return (
+              <button key={ipo.id} type="button" onClick={() => onOpen?.(ipo)} title={`Unofficial. ${md.agree} of ${md.of} trackers agree · updated ${mdTime(md.at)} IST. Not an exchange price; not part of the CalmCapital Score.`}
+                className="group w-full text-left grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1.6fr)_110px_100px_150px_90px] items-center gap-x-3 gap-y-1 px-4 sm:px-5 py-3 border-b border-line last:border-b-0 hover:bg-panel-2/60 transition-colors cursor-pointer">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="rounded-xl ring-1 ring-line bg-panel p-0.5 shrink-0"><CompanyAvatar name={ipo.company} logoUrl={ipo.logoUrl} size={30} website={ipo.website} /></div>
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-semibold text-ink truncate group-hover:text-brand transition-colors">{ipo.company}</p>
+                    <p className="text-[11px] text-subtle truncate md:hidden flex items-center gap-1"><span className={`w-1.5 h-1.5 rounded-full shrink-0 ${st.dot}`} title={st.label} />{ipo.type === "SME" ? "SME" : "Mainboard"}{price ? ` · ₹${formatDecimal(price)}` : ""}</p>
+                    <p className="text-[11px] text-subtle truncate hidden md:block">{ipo.type === "SME" ? "SME" : "Mainboard"}</p>
+                  </div>
+                </div>
+                <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-muted"><span className={`w-2 h-2 rounded-full ${st.dot}`} />{st.label}</span>
+                <span className="hidden md:block text-right text-xs text-ink tabular-nums">{price ? `₹${formatDecimal(price)}` : "—"}</span>
+                <span className="text-right">
+                  <span className={`block font-mono text-sm font-semibold tabular-nums ${tone}`}>{mdSign(md.value)}₹{formatDecimal(Math.abs(md.value))}</span>
+                  <span className={`block text-[11px] tabular-nums ${tone}`}>{md.pct != null ? `${mdSign(md.pct)}${Math.abs(md.pct).toFixed(1)}%` : ""}<span className="md:hidden text-subtle"> · {md.agree}/{md.of} agree</span></span>
+                </span>
+                <span className="hidden md:block text-right text-xs text-muted tabular-nums">{md.agree}/{md.of}</span>
+              </button>
+            );
+          })}
+        </>
+      )}
+    </div>
+  );
+}
+
 // Live subscription demand board (route /market-demand). Official exchange
 // subscription figures only — grey-market premiums are no longer published.
 const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
@@ -4765,8 +4822,8 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
           <div className="flex items-center gap-3">
             {tile(TrendingUp, "bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-[0_6px_16px_rgb(16_185_129/0.35)]")}
             <div>
-              <h1 className="font-display text-xl font-semibold text-ink tracking-tight">Live investor demand</h1>
-              <p className="text-xs text-muted mt-0.5">Official exchange subscription by investor category · tap any IPO for details</p>
+              <h1 className="font-display text-xl font-semibold text-ink tracking-tight">Market Demand</h1>
+              <p className="text-xs text-muted mt-0.5">Unofficial Market Demand (3 of 5 trackers must agree) and official exchange subscription · tap any IPO for details</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -4821,6 +4878,13 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
             </div>
           </div>
         )}
+      </div>
+
+      <MarketDemandBoard rows={rows} onOpen={onOpen} />
+
+      <div className="flex items-center gap-2 px-1 pt-1">
+        <Users size={15} className="text-brand" />
+        <h2 className="text-sm font-semibold text-ink">Live subscription <span className="text-xs font-normal text-subtle">· official NSE/BSE</span></h2>
       </div>
 
       {/* Rows */}
@@ -7317,7 +7381,7 @@ const StatCard = React.memo(function StatCard({ icon: Icon, label, value, onClic
 const IPO_NAV = [
   { id: "overview", label: "Overview", icon: Home },
   { id: "score", label: "CalmCapital Score", icon: ShieldCheck },
-  { id: "gmp", label: "Live Investor Demand", icon: TrendingUp },
+  { id: "gmp", label: "Market Demand", icon: TrendingUp },
   { id: "open", label: "Open IPOs", icon: CircleDollarSign },
   { id: "upcoming", label: "Upcoming IPOs", icon: Calendar },
   { id: "closed", label: "Closed IPOs", icon: Clock },
@@ -8722,7 +8786,7 @@ export default function App() {
                           onClick={() => navigateToTab("gmp")}
                           className="px-5 py-2.5 rounded-xl text-xs font-bold transition-all border border-white/20 bg-white/10 hover:bg-white/15 text-white hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
                         >
-                          View Live Investor Demand
+                          View Market Demand
                         </button>
                       </div>
                     </div>
@@ -8818,7 +8882,7 @@ export default function App() {
                               <TrendingUp size={15} />
                             </div>
                             <h3 className="text-sm font-bold text-[#0B1F33] dark:text-white">
-                              Live investor demand
+                              Market Demand &amp; subscription
                             </h3>
                             <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
                               <span className="relative flex h-1.5 w-1.5">
@@ -8879,8 +8943,9 @@ export default function App() {
                               <Card3DTilt key={ipo.id} maxTilt={enable3D ? 8 : 0} scale={enable3D ? 1.02 : 1}>
                                 <div
                                   onClick={() => handleSelectIpo(ipo)}
-                                  className="p-3.5 rounded-2xl border border-line bg-slate-50/50 dark:bg-white/[0.01] hover:border-[#1C9BDA]/40 hover:shadow-md transition-all cursor-pointer flex items-center justify-between"
+                                  className="p-3.5 rounded-2xl border border-line bg-slate-50/50 dark:bg-white/[0.01] hover:border-[#1C9BDA]/40 hover:shadow-md transition-all cursor-pointer"
                                 >
+                                  <div className="flex items-center justify-between gap-2">
                                   <div className="flex items-center gap-3 min-w-0">
                                     <CompanyAvatar name={ipo.company} logoUrl={ipo.logoUrl} size={38} website={ipo.website} />
                                     <div className="min-w-0">
@@ -8906,6 +8971,8 @@ export default function App() {
                                       {isPos ? "Strong demand" : status === "Open" ? "Building" : "Subscribed"}
                                     </span>
                                   </div>
+                                  </div>
+                                  {ipo.marketDemand && <div className="mt-2.5 pt-2 border-t border-line"><MarketDemandLine md={ipo.marketDemand} compact /></div>}
                                 </div>
                               </Card3DTilt>
                             );
@@ -9111,7 +9178,7 @@ export default function App() {
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3">
                     {[
-                      { label: "Live Investor Demand", icon: TrendingUp, tabId: "gmp" },
+                      { label: "Market Demand", icon: TrendingUp, tabId: "gmp" },
                       { label: "IPO Subscription", icon: LayoutGrid, tabId: "subscriptions" },
                       { label: "IPO Comparison", icon: ArrowLeftRight, tabId: "compare" },
                       { label: "IPO Allotment", icon: BookmarkCheck, tabId: "allotment" },
@@ -9639,7 +9706,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
           <h4 className="font-bold text-[#102A43] dark:text-white text-xs">Tools</h4>
           <ul className="space-y-2.5 p-0 m-0 list-none text-[14px]">
             {[
-              { label: "Live Investor Demand", tabId: "gmp" },
+              { label: "Market Demand", tabId: "gmp" },
               { label: "IPO Comparison", tabId: "compare" },
               { label: "IPO Subscription", tabId: "subscriptions" },
               { label: "Financials", tabId: "financials" },
@@ -9663,7 +9730,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
               { label: "DRHP / RHP", tabId: "docs" },
               { label: "IPO Subscriptions", tabId: "subscriptions" },
               { label: "Financial Analysis", tabId: "financials" },
-              { label: "Live Investor Demand", tabId: "gmp" },
+              { label: "Market Demand", tabId: "gmp" },
             ].map(lnk => (
               <li key={lnk.label}>
                 <button onClick={() => navigateToTab(lnk.tabId)} className="bg-transparent border-0 p-0 text-[#52667A] hover:text-[#1c9bda] dark:text-slate-400 dark:hover:text-[#1c9bda] transition-colors cursor-pointer text-left text-[14px] font-medium">
