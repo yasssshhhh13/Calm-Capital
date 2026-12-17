@@ -121,6 +121,8 @@ jobs:
           step "Forex calendar"       node scripts/sync-forex-news.mjs
           # Visible IPOs: re-check every hard fact against the offer document (validated).
           step "IPO facts check"      node scripts/sync-visible-facts.mjs
+          # Listing prices: NSE official listing-day open always wins (BSE-only listings untouched).
+          step "Listing price check"  node scripts/check-listing-prices.mjs --fix --days=45
 
       # Sanitize must succeed: it recomputes Upcoming/Open/Closed/Listed from IST dates.
       - name: Sanitize & sync
