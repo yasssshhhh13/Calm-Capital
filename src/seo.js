@@ -6,9 +6,9 @@
 const DEFAULT_SITE_NAME = "Calm Capital";
 const DEFAULT_OG_PATH = "/og-image.png";
 
-const HOME_TITLE = "Calm Capital — IPO Market Demand, Allotment Status & Forex Desk";
+const HOME_TITLE = "Calm Capital — IPO Subscription, Allotment Status & Forex Desk";
 const HOME_DESCRIPTION =
-  "Dual-market financial intelligence platform: Analyze Indian IPOs with live market demand, subscription odds, and allotment status, or trade global Forex with real-time macro calendars, position calculators, and cloud discipline journals.";
+  "Dual-market financial intelligence platform: Analyze Indian IPOs with live subscription, allotment chances and allotment status, or trade global Forex with real-time macro calendars, position calculators, and cloud discipline journals.";
 
 /** Tab id → public path (no trailing slash except root). */
 export const TAB_PATHS = {
@@ -68,7 +68,7 @@ export const PATH_TO_TAB = {
 export const SECTION_META = {
   compare: {
     title: "Side-by-Side IPO Comparison Tool | Calm Capital",
-    description: "Compare two IPOs side-by-side with live market demand, financials, subscription status, issue structure, valuation metrics and allotment odds on Calm Capital.",
+    description: "Compare two IPOs side-by-side with Calm Capital Score, financials, subscription status, issue structure, valuation metrics and allotment odds on Calm Capital.",
     path: "/compare",
   },
   forex: {
@@ -92,15 +92,15 @@ export const SECTION_META = {
     path: "/score",
   },
   open: {
-    title: "Open IPOs | Live Market Demand & Subscription | Calm Capital",
+    title: "Open IPOs | Live Subscription & Allotment Chances | Calm Capital",
     description:
-      "Track open IPOs with live market demand, subscription status, allotment chances and key dates on Calm Capital.",
+      "Track open IPOs with live subscription by investor category, allotment chances and key dates on Calm Capital.",
     path: "/open",
   },
   upcoming: {
-    title: "Upcoming IPOs | Calendar & Market Demand | Calm Capital",
+    title: "Upcoming IPOs | Calendar, Price Band & Dates | Calm Capital",
     description:
-      "See upcoming IPOs, expected open dates, market demand trends and issue details on Calm Capital.",
+      "See upcoming IPOs, expected open dates, price bands and issue details on Calm Capital.",
     path: "/upcoming",
   },
   closed: {
@@ -110,15 +110,15 @@ export const SECTION_META = {
     path: "/closed",
   },
   listed: {
-    title: "Listed IPOs | Performance & Market Demand | Calm Capital",
+    title: "Listed IPOs | Listing Gains & Performance | Calm Capital",
     description:
-      "Track listed IPO performance, listing gains, current price and historical Market Demand on Calm Capital.",
+      "Track listed IPO performance, listing gains and current price on Calm Capital.",
     path: "/listed",
   },
   gmp: {
-    title: "Live IPO Market Demand Today | Calm Capital",
+    title: "Live IPO Subscription Status Today | Calm Capital",
     description:
-      "Check live IPO Market Demand today for open and upcoming issues, estimated listing price and trends on Calm Capital.",
+      "Check live IPO subscription today — QIB, NII (HNI) and retail bids for every open issue, from official NSE/BSE figures, on Calm Capital.",
     path: "/market-demand",
   },
   subscriptions: {
@@ -148,12 +148,12 @@ export const SECTION_META = {
   calculator: {
     title: "IPO Profit Calculator | Calm Capital",
     description:
-      "Calculate IPO investment amount, market demand profit estimates, and returns by lot size.",
+      "Calculate IPO investment amount by lot size, and profit or loss at any listing price.",
     path: "/calculator",
   },
   watchlist: {
     title: "IPO Watchlist | Calm Capital",
-    description: "Your saved IPOs for quick Market Demand, subscription and allotment tracking on Calm Capital.",
+    description: "Your saved IPOs for quick subscription and allotment tracking on Calm Capital.",
     path: "/watchlist",
   },
   demat: {
@@ -321,7 +321,7 @@ export function buildIpoTitle(ipo, now = new Date()) {
     const d = shortDate(ipo.allotment);
     return `${name} IPO Allotment Status${d ? ` (${d})` : ""} – ${supportsMultiPanCheck(ipo) ? "Check All PANs" : "Registrar Link & Dates"} | Calm Capital`;
   }
-  return `${name} IPO Market Demand Today | Subscription | Allotment | Calm Capital`;
+  return `${name} IPO Subscription Status | Allotment | Calm Capital`;
 }
 
 export function buildIpoDescription(ipo, now = new Date()) {
@@ -334,9 +334,9 @@ export function buildIpoDescription(ipo, now = new Date()) {
     const how = supportsMultiPanCheck(ipo)
       ? "Check allotment for all your family's PANs in one click"
       : "Check allotment on the official registrar portal";
-    return `${name} IPO allotment status${when}. ${how}, plus Market Demand, subscription and refund details on Calm Capital.`;
+    return `${name} IPO allotment status${when}. ${how}, plus subscription and refund details on Calm Capital.`;
   }
-  return `Check ${name} IPO Market Demand, subscription status, allotment chances, financials, review, DRHP, RHP, listing dates and more on Calm Capital.`;
+  return `Check ${name} IPO subscription status, Calm Capital Score, allotment chances, financials, review, DRHP, RHP, listing dates and more on Calm Capital.`;
 }
 
 /** Visible + structured-data FAQs for the /allotment page. Keep factual. */
@@ -443,13 +443,11 @@ export function buildIpoFaqs(ipo) {
   }
 
   faqs.push({
-    question: `What is the latest market demand of ${name} IPO?`,
+    question: `What is the subscription status of ${name} IPO?`,
     answer:
-      ipo.gmp != null && ipo.gmp !== ""
-        ? `The latest market demand for ${name} IPO is ₹${ipo.gmp}${
-            ipo.estListing != null ? ` with an estimated listing around ₹${ipo.estListing}` : ""
-          }. Market demand is indicative and can change frequently.`
-        : `Live Market Demand for ${name} IPO is tracked on Calm Capital as soon as market demand data is available.`,
+      (ipo.sub && (ipo.sub.overall ?? ipo.sub.total)) != null
+        ? `${name} IPO has been subscribed ${(ipo.sub && (ipo.sub.overall ?? ipo.sub.total))}× overall${ipo.sub.qib != null ? `, with QIBs at ${ipo.sub.qib}×` : ""}${(ipo.sub.nii ?? ipo.sub.hni) != null ? `, NIIs at ${ipo.sub.nii ?? ipo.sub.hni}×` : ""}${ipo.sub.retail != null ? ` and retail at ${ipo.sub.retail}×` : ""}, as per exchange data on Calm Capital.`
+        : `Live subscription for ${name} IPO is shown on Calm Capital once bidding opens.`,
   });
 
   if (ipo.allotment || ipo.listing) {
@@ -523,7 +521,7 @@ export function buildWebsiteSchema(siteUrl) {
         "@id": `${base}/#primary-markets`,
         name: "Indian IPO Intelligence",
         url: `${base}/`,
-        description: "Comprehensive Indian IPO analysis, live market demand, QIB institutional subscription tracking, and multi-PAN allotment checking.",
+        description: "Comprehensive Indian IPO analysis, live QIB, NII and retail subscription tracking, and multi-PAN allotment checking.",
       },
       {
         "@type": "WebPage",
@@ -535,9 +533,9 @@ export function buildWebsiteSchema(siteUrl) {
       {
         "@type": "WebPage",
         "@id": `${base}/market-demand#live-market-demand`,
-        name: "Live IPO Market Demand Today",
+        name: "Live IPO Subscription Today",
         url: `${base}/market-demand`,
-        description: "Real-time Market Demand, estimated listing prices, and momentum trends.",
+        description: "Live official subscription by investor category for open IPOs.",
       },
       {
         "@type": "WebPage",
@@ -582,14 +580,14 @@ export function buildSiteNavigationSchema(siteUrl) {
         "@type": "SiteNavigationElement",
         position: 2,
         name: "Indian IPO Intelligence",
-        description: "Primary equity market intelligence, live market demand, subscription status, and financials.",
+        description: "Primary equity market intelligence, live subscription status, and financials.",
         url: `${base}/`,
       },
       {
         "@type": "SiteNavigationElement",
         position: 3,
-        name: "Live IPO Market Demand Today",
-        description: "Real-time Market Demand estimates and expected listing prices.",
+        name: "Live IPO Subscription Today",
+        description: "Live official subscription by investor category for open IPOs.",
         url: `${base}/market-demand`,
       },
       {
@@ -624,7 +622,7 @@ export function buildFinancialServiceSchema(siteUrl) {
     "@id": `${base}/#service`,
     name: DEFAULT_SITE_NAME,
     url: `${base}/`,
-    description: "Institutional-grade dual-market intelligence: Indian IPO analysis, live market demand, subscription tracking, allotment tools, and global Forex macroeconomic desk.",
+    description: "Institutional-grade dual-market intelligence: Indian IPO analysis, live subscription tracking, allotment tools, and global Forex macroeconomic desk.",
     provider: { "@id": `${base}/#organization` },
     areaServed: ["IN", "US", "GB", "EU", "AE", "SG"],
     serviceType: [
@@ -874,7 +872,7 @@ export function buildIpoCrawlSummaryHtml(ipo) {
   <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="${escapeHtml(
     TAB_PATHS[String(ipo.status || "").toLowerCase()] || "/"
   )}">${escapeHtml(ipo.status || "IPO")}</a> / <span>${name}</span></nav>
-  <h1>${isInAllotmentWindow(ipo) ? `${company} IPO Allotment Status` : `${company} IPO Market Demand, Subscription &amp; Allotment`}</h1>
+  <h1>${isInAllotmentWindow(ipo) ? `${company} IPO Allotment Status` : `${company} IPO Subscription &amp; Allotment`}</h1>
   <p>${escapeHtml(buildIpoDescription(ipo))}</p>
   <ul>
     <li>Status: ${escapeHtml(ipo.status || "—")}</li>
@@ -884,7 +882,7 @@ export function buildIpoCrawlSummaryHtml(ipo) {
     <li>Close: ${escapeHtml(ipo.close || "TBA")}</li>
     <li>Allotment: ${escapeHtml(ipo.allotment || "TBA")}</li>
     <li>Listing: ${escapeHtml(ipo.listing || "TBA")}</li>
-    <li>Market Demand: ${ipo.gmp != null ? `₹${escapeHtml(ipo.gmp)}` : "—"}</li>
+    <li>Subscription: ${(ipo.sub && (ipo.sub.overall ?? ipo.sub.total)) != null ? `${escapeHtml((ipo.sub && (ipo.sub.overall ?? ipo.sub.total)))}×` : "—"}</li>
     <li>Price band: ${
       ipo.priceMin != null && ipo.priceMax != null
         ? (ipo.priceMin === ipo.priceMax ? `₹${escapeHtml(ipo.priceMax)}` : `₹${escapeHtml(ipo.priceMin)}–₹${escapeHtml(ipo.priceMax)}`)
@@ -899,7 +897,7 @@ export function buildIpoCrawlSummaryHtml(ipo) {
   <h2>FAQ</h2>
   ${faqHtml}
   <p>
-    <a href="/market-demand">Live Market Demand</a> ·
+    <a href="/market-demand">Live IPO Subscription</a> ·
     <a href="/subscriptions">Subscription</a> ·
     <a href="/allotment">Allotment</a> ·
     <a href="/financials">Financials</a>

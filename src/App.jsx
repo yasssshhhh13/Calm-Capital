@@ -49,8 +49,10 @@ import AutoPauseVideo from "./components/AutoPauseVideo.jsx";
 const BRAND = { blue: "#1c9bda", green: "#aed768", white: "#ffffff" };
 
 /* =====================================================================
-   DATA — real, researched figures. Data as of July 3, 2026.
-   Estimated profit = Market Demand × lot size.
+   DATA — real, researched figures.
+   Grey-market premiums (GMP) are no longer used anywhere: sources stopped
+   publishing them after SEBI's 16-Dec-2026 advisory. Demand = exchange
+   subscription figures only.
 ===================================================================== */
 const cleanCompanyName = (name) => {
   if (!name) return "";
@@ -120,9 +122,7 @@ const formatDate = (dateStr) => {
   return c;
 };
 const price = (i) => i.priceMax || i.priceMin;
-const profitPerLot = (i) => (!i.lot || !i.gmp) ? 0 : i.gmp * i.lot;
 const investment = (i) => { const p = price(i); return (p && i.lot) ? p * i.lot : null; };
-const gainPct = (i) => { const p = price(i); return p ? (i.gmp / p) * 100 : 0; };
 const listingGainPct = (i) => (i.listedAt && i.priceMax) ? ((i.listedAt - i.priceMax) / i.priceMax) * 100 : null;
 const currentReturnPct = (i) => (i.currentPrice && i.priceMax) ? ((i.currentPrice - i.priceMax) / i.priceMax) * 100 : null;
 const listingProfitLossPerLot = (i) => (i.listedAt && i.priceMax && i.lot) ? (i.listedAt - i.priceMax) * i.lot : null;
@@ -130,30 +130,45 @@ const listingProfitLossPerLot = (i) => (i.listedAt && i.priceMax && i.lot) ? (i.
 /* =====================================================================
    CALMCAPITAL SCORE CALCULATION & COMPONENTS
    Evaluates an IPO out of 100% based on 3 core quantitative parameters (33.33% each):
-   1. Market Demand > 20% (+33.33%)
+   1. Investor demand: NII (HNI) subscription >= 25x AND Retail >= 10x (+33.33%)
+      (official exchange subscription; backtest on 202 listed IPOs: 85% listed
+      above issue price when passing vs 53% when not)
    2. Good Financials & Reasonable Valuation (+33.33%) (PAT > 0, Margin >= 8%/ROE >= 12%, PE <= 45x)
    3. QIB Subscription >= 50X (+33.33%)
 ===================================================================== */
+export const DEMAND_NII_MIN = 25;
+export const DEMAND_RETAIL_MIN = 10;
+const subNum = (v) => (v != null && Number.isFinite(Number(v)) ? Number(v) : null);
+export function subscriptionDemand(ipo) {
+  const sub = ipo?.sub || {};
+  const nii = subNum(sub.hni ?? sub.nii);
+  const retail = subNum(sub.retail);
+  const total = subNum(sub.overall ?? sub.total);
+  const qib = subNum(sub.qib);
+  const has = nii != null || retail != null || total != null;
+  const passed = nii != null && retail != null && nii >= DEMAND_NII_MIN && retail >= DEMAND_RETAIL_MIN;
+  return { has, nii, retail, total, qib, passed };
+}
 const _scoreCache = new WeakMap();
 
 export function calculateCalmCapitalScore(ipo) {
   if (!ipo) {
     return {
       score: 0,
-      breakdown: { gmpPassed: false, gmpPct: 0, finPassed: false, finReason: "", peVal: null, qibPassed: false, qibVal: 0 }
+      breakdown: { demandPassed: false, demandNii: null, demandRetail: null, finPassed: false, finReason: "", peVal: null, qibPassed: false, qibVal: 0 }
     };
   }
 
   const cached = _scoreCache.get(ipo);
-  if (cached && cached._gmp === ipo.gmp && cached._sub === ipo.sub?.qib && cached._fin === ipo.fin) {
+  if (cached && cached._sub === ipo.sub && cached._fin === ipo.fin) {
     return cached.result;
   }
 
   let score = 0;
   const cutoff = ipo.priceMax || (typeof price === "function" ? price(ipo) : 0);
-  const gmpPct = (ipo.gmp != null && cutoff > 0) ? (ipo.gmp / cutoff) * 100 : 0;
-  const gmpPassed = gmpPct >= 20;
-  if (gmpPassed) score += 33.33;
+  const demand = subscriptionDemand(ipo);
+  const demandPassed = demand.passed;
+  if (demandPassed) score += 33.33;
 
   let finPassed = false;
   let finReason = "";
@@ -191,8 +206,9 @@ export function calculateCalmCapitalScore(ipo) {
   const result = {
     score: finalScore,
     breakdown: {
-      gmpPassed,
-      gmpPct: Math.round(gmpPct * 10) / 10,
+      demandPassed,
+      demandNii: demand.nii != null ? Math.round(demand.nii * 10) / 10 : null,
+      demandRetail: demand.retail != null ? Math.round(demand.retail * 10) / 10 : null,
       finPassed,
       finReason,
       finPending: finReason === "Financials pending verification",
@@ -202,7 +218,7 @@ export function calculateCalmCapitalScore(ipo) {
     }
   };
 
-  _scoreCache.set(ipo, { _gmp: ipo.gmp, _sub: ipo.sub?.qib, _fin: ipo.fin, result });
+  _scoreCache.set(ipo, { _sub: ipo.sub, _fin: ipo.fin, result });
   return result;
 }
 
@@ -211,12 +227,11 @@ export function isFinalScoreReady(ipo) {
   const status = typeof getComputedStatus === "function" ? getComputedStatus(ipo) : (ipo.status || "Upcoming");
   if (status === "Closed" || status === "Listed") return true;
 
-  // Real-time evaluation: If QIB subscription is scraped & present (>0), mark score as final immediately!
-  if (ipo.sub?.qib != null && ipo.sub.qib > 0) return true;
-
+  // Demand and QIB both come from subscription, which keeps moving until
+  // bidding closes - so the score is provisional until then.
   if (!ipo.close) return false;
   const now = new Date();
-  const closeDeadline = new Date(ipo.close + "T15:00:00+05:30");
+  const closeDeadline = new Date(ipo.close + "T17:00:00+05:30");
   return now >= closeDeadline;
 }
 
@@ -250,10 +265,12 @@ function ScoreRing({ score, tone, size = 52 }) {
 function ScoreParams({ breakdown, finalReady }) {
   const items = [
     {
-      label: "Demand",
+      label: "NII/Retail",
       icon: TrendingUp,
-      state: breakdown.gmpPassed ? "pass" : "fail",
-      value: breakdown.gmpPct > 0 ? `+${breakdown.gmpPct}%` : "Low",
+      state: breakdown.demandPassed ? "pass" : !finalReady ? "pending" : "fail",
+      value: breakdown.demandNii != null || breakdown.demandRetail != null
+        ? `${breakdown.demandNii ?? "–"}× / ${breakdown.demandRetail ?? "–"}×`
+        : !finalReady ? "Live" : "Low",
     },
     {
       label: "Fin & P/E",
@@ -265,7 +282,7 @@ function ScoreParams({ breakdown, finalReady }) {
       label: "QIB",
       icon: Building2,
       state: breakdown.qibPassed ? "pass" : !finalReady ? "pending" : "fail",
-      value: breakdown.qibVal > 0 ? `${breakdown.qibVal}×` : !finalReady ? "3 PM" : "Low",
+      value: breakdown.qibVal > 0 ? `${breakdown.qibVal}×` : !finalReady ? "Live" : "Low",
     },
   ];
   return (
@@ -418,45 +435,45 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
         const smeB = b.ipo.type === "SME" ? 1 : 0;
         if (smeA !== smeB) return smeA - smeB;
 
-        // 3. For Open: score descending, then GMP, then offer close date
+        // 3. For Open: score descending, then total subscription, then offer close date
         if (a.computedStatus === "Open") {
           if (b.score !== a.score) return b.score - a.score;
-          const gmpDiff = (b.ipo.gmp || 0) - (a.ipo.gmp || 0);
-          if (gmpDiff !== 0) return gmpDiff;
+          const subDiff = (subscriptionDemand(b.ipo).total || 0) - (subscriptionDemand(a.ipo).total || 0);
+          if (subDiff !== 0) return subDiff;
           const da = a.ipo.close || a.ipo.open || "";
           const db = b.ipo.close || b.ipo.open || "";
           return da.localeCompare(db);
         }
 
-        // 4. For Closed: most recently closed first, then score, then GMP
+        // 4. For Closed: most recently closed first, then score, then subscription
         if (a.computedStatus === "Closed") {
           const da = a.ipo.close || "";
           const db = b.ipo.close || "";
           if (da !== db) return db.localeCompare(da);
           if (b.score !== a.score) return b.score - a.score;
-          return (b.ipo.gmp || 0) - (a.ipo.gmp || 0);
+          return (subscriptionDemand(b.ipo).total || 0) - (subscriptionDemand(a.ipo).total || 0);
         }
 
-        // 5. For Upcoming (next 7 days): opening soonest first, then score, then GMP
+        // 5. For Upcoming (next 7 days): opening soonest first, then score, then subscription
         if (a.computedStatus === "Upcoming") {
           const da = a.ipo.open || "";
           const db = b.ipo.open || "";
           if (da !== db) return da.localeCompare(db);
           if (b.score !== a.score) return b.score - a.score;
-          return (b.ipo.gmp || 0) - (a.ipo.gmp || 0);
+          return (subscriptionDemand(b.ipo).total || 0) - (subscriptionDemand(a.ipo).total || 0);
         }
 
-        // 6. For Listed (last 15 days): most recently listed first, then score, then GMP
+        // 6. For Listed (last 15 days): most recently listed first, then score, then subscription
         if (a.computedStatus === "Listed") {
           const dateA = a.ipo.listing || a.ipo.close || "";
           const dateB = b.ipo.listing || b.ipo.close || "";
           if (dateA !== dateB) return dateB.localeCompare(dateA);
           if (b.score !== a.score) return b.score - a.score;
-          return (b.ipo.gmp || 0) - (a.ipo.gmp || 0);
+          return (subscriptionDemand(b.ipo).total || 0) - (subscriptionDemand(a.ipo).total || 0);
         }
 
         if (b.score !== a.score) return b.score - a.score;
-        return (b.ipo.gmp || 0) - (a.ipo.gmp || 0);
+        return (subscriptionDemand(b.ipo).total || 0) - (subscriptionDemand(a.ipo).total || 0);
       });
   }, [allScored, marketFilter, statusFilter, tierFilter, deferredSearchTerm]);
 
@@ -477,7 +494,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
   }, [pool]); // eslint-disable-line react-hooks/exhaustive-deps
   const avgScore = pool.length ? Math.round(pool.reduce((s, r) => s + r.score, 0) / pool.length) : 0;
   const passes = {
-    demand: pool.filter((r) => r.breakdown.gmpPassed).length,
+    demand: pool.filter((r) => r.breakdown.demandPassed).length,
     fin: pool.filter((r) => r.breakdown.finPassed).length,
     qib: pool.filter((r) => r.breakdown.qibPassed).length,
   };
@@ -485,7 +502,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
     { id: "Strong", label: "Strong", hint: "80 and above", icon: Award, tile: "bg-up/10 text-up", bar: "bg-up", ring: "ring-up/40" },
     { id: "Moderate", label: "Moderate", hint: "50 to 79", icon: Activity, tile: "bg-warn/10 text-warn", bar: "bg-warn", ring: "ring-warn/40" },
     { id: "Risk", label: "High risk", hint: "Below 50", icon: AlertTriangle, tile: "bg-down/10 text-down", bar: "bg-down", ring: "ring-down/40" },
-    { id: "Provisional", label: "Provisional", hint: "QIB pending", icon: Clock, tile: "bg-brand/10 text-brand", bar: "bg-brand", ring: "ring-brand/40" },
+    { id: "Provisional", label: "Provisional", hint: "Bidding still open", icon: Clock, tile: "bg-brand/10 text-brand", bar: "bg-brand", ring: "ring-brand/40" },
   ];
   const avgTone = scoreTone(avgScore, true);
 
@@ -563,9 +580,9 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
       {/* ── How the score works (live pass rates) ── */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {[
-          { key: "demand", icon: TrendingUp, grad: "from-emerald-500 to-teal-500", glow: "16 185 129", title: "Market demand ≥ 20%", body: "Demand at least 20% above the top of the price band." },
+          { key: "demand", icon: TrendingUp, grad: "from-emerald-500 to-teal-500", glow: "16 185 129", title: "Investor demand: NII ≥ 25x, retail ≥ 10x", body: "Official exchange subscription: HNIs bid 25x or more and retail 10x or more." },
           { key: "fin", icon: BarChart3, grad: "from-sky-500 to-brand", glow: "28 155 218", title: "Financials & valuation", body: "Profitable, ROE ≥ 12% or margin ≥ 8%, and P/E ≤ 45x." },
-          { key: "qib", icon: Building2, grad: "from-violet-500 to-fuchsia-500", glow: "139 92 246", title: "QIB demand ≥ 50x", body: "Institutions bid 50x or more. Final by 3:00 PM IST, last day." },
+          { key: "qib", icon: Building2, grad: "from-violet-500 to-fuchsia-500", glow: "139 92 246", title: "QIB demand ≥ 50x", body: "Institutions bid 50x or more. Final when bidding closes on the last day." },
         ].map((t, i) => {
           const Icon = t.icon;
           const pct = pool.length ? Math.round((passes[t.key] / pool.length) * 100) : 0;
@@ -678,7 +695,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
                 <div className="flex items-center justify-between pt-3 border-t border-line text-xs w-full mt-auto">
                   <span className="flex items-center gap-1.5 min-w-0">
                     <span className={`text-[11px] font-medium px-2 py-0.5 rounded-md ${tone.soft}`}>{tone.label}</span>
-                    <span className="text-[11px] text-subtle truncate">{finalReady ? "Final" : "Final by 3 PM, last day"}</span>
+                    <span className="text-[11px] text-subtle truncate">{finalReady ? "Final" : "Final when bidding closes"}</span>
                   </span>
                   <span className="text-xs font-medium text-brand flex items-center gap-0.5 shrink-0">
                     Analyse <ChevronRight size={13} />
@@ -854,43 +871,7 @@ function getComputedStatus(ipo, now) {
   return liveStatus(ipo, now || new Date());
 }
 
-/**
- * Automated Sentiment Resolver based on GMP %:
- * - GMP % ≤ 0% → 🔴 Bearish
- * - 0% < GMP % ≤ 10% → 🟡 Neutral
- * - GMP % > 10% → 🟢 Bullish
- * - Missing/invalid GMP → null
- */
-function getSentiment(ipo) {
-  if (!ipo) return null;
-  const gmpVal = ipo.gmp;
-  if (gmpVal == null || isNaN(gmpVal)) return null;
-  const p = ipo.priceMax || ipo.priceMin;
-  if (!p || isNaN(p) || p <= 0) return null;
-  const gmpPct = (gmpVal / p) * 100;
-  if (gmpPct < 0) {
-    return {
-      label: "Bearish",
-      emoji: "🔴",
-      color: "text-rose-600 dark:text-rose-400",
-      badge: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
-    };
-  }
-  if (gmpPct <= 10) {
-    return {
-      label: "Neutral",
-      emoji: "🟡",
-      color: "text-amber-600 dark:text-amber-400",
-      badge: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
-    };
-  }
-  return {
-    label: "Bullish",
-    emoji: "🟢",
-    color: "text-emerald-600 dark:text-emerald-400",
-    badge: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-  };
-}
+
 
 /** IST calendar Y-M-D parts for a Date. */
 function istYmdParts(date = new Date()) {
@@ -1250,10 +1231,11 @@ function getLiveIPOS() {
       finalIpo.listedAt = null;
       finalIpo.currentPrice = null;
     }
-    if (finalIpo.gmp === 0 && (finalIpo.priceMax == null || finalIpo.open == null)) {
-      finalIpo.gmp = null;
-      finalIpo.estListing = null;
-    }
+    // GMP is no longer published by any source (SEBI advisory, 16-Dec-2026):
+    // drop it, and everything derived from it, for every IPO.
+    finalIpo.gmp = null;
+    finalIpo.estListing = null;
+    finalIpo.gmpHistory = [];
     if (finalIpo.fin) {
       finalIpo.fin = validateFinancials(finalIpo);
     }
@@ -1286,12 +1268,13 @@ export function normalizeIPO(raw) {
     status,
     strengths: Array.isArray(raw.strengths) ? raw.strengths : [],
     risks: Array.isArray(raw.risks) ? raw.risks : [],
-    gmpHistory: Array.isArray(raw.gmpHistory) ? raw.gmpHistory : [],
+    gmpHistory: [],
     about: typeof raw.about === "string" ? raw.about : "",
     priceMin: raw.priceMin != null ? Number(raw.priceMin) : null,
     priceMax: raw.priceMax != null ? Number(raw.priceMax) : null,
     lot: raw.lot != null ? Number(raw.lot) : null,
-    gmp: raw.gmp != null ? Number(raw.gmp) : null,
+    gmp: null,
+    estListing: null,
     issueSize: raw.issueSize != null ? Number(raw.issueSize) : (raw.freshIssue != null ? Number(raw.freshIssue) + Number(raw.ofs || 0) : null),
     freshIssue: raw.freshIssue != null ? Number(raw.freshIssue) : null,
     ofs: raw.ofs != null ? Number(raw.ofs) : null,
@@ -2078,10 +2061,10 @@ async function fetchLiveData(rawUrl) {
     if (!json.updatedAt || Object.keys(json.ipos).length === 0) return false;
     // Extra sanity check: a scrape can "succeed" (valid JSON, real
     // timestamp, non-empty ipos object) while every entry is still missing
-    // actual GMP data — e.g. a column-mapping bug in the scraper. That's
+    // real data (subscription, status or dates) — e.g. a column-mapping bug in the scraper. That's
     // not a real sync even though nothing technically errored, so don't
     // report it as one.
-    const hasRealData = Object.values(json.ipos).some((patch) => patch && typeof patch.gmp === "number");
+    const hasRealData = Object.values(json.ipos).some((patch) => patch && ((patch.sub && typeof patch.sub === "object" && Object.values(patch.sub).some((v) => typeof v === "number")) || typeof patch.status === "string" || typeof patch.open === "string"));
     if (!hasRealData) return false;
     _liveOverlay = { updatedAt: json.updatedAt, byId: json.ipos };
     invalidateLiveIposCache();
@@ -2202,6 +2185,8 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
     return allIpos[0]?.id || "";
   });
   const [lots, setLots] = useState(1);
+  const [assumed, setAssumed] = useState("");
+  useEffect(() => { setAssumed(""); }, [ipoId]);
   const [search, setSearch] = useState("");
   const [listOpen, setListOpen] = useState(false);
   const [calcFilter, setCalcFilter] = useState(null); // null = All
@@ -2256,8 +2241,11 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
   const p = price(ipo);
   const shares = (ipo.lot || 0) * lots;
   const inv = p * shares;
-  const estListingValue = (ipo.estListing || p) * shares;
-  const profit = estListingValue - inv;
+  const actualListing = ipo.listedAt && p ? Number(ipo.listedAt) : null;
+  const assumedNum = Number(String(assumed).replace(/,/g, ""));
+  const listingPrice = actualListing || (assumedNum > 0 ? assumedNum : null);
+  const estListingValue = listingPrice != null ? listingPrice * shares : null;
+  const profit = estListingValue != null ? estListingValue - inv : 0;
   const roi = inv ? (profit / inv) * 100 : 0;
   const breakeven = p;
 
@@ -2270,7 +2258,7 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
         </div>
         <div>
           <h1 className="text-base font-extrabold text-[#0B1F33] dark:text-white tracking-tight">IPO Profit Calculator</h1>
-          <p className="text-[11px] text-slate-455 dark:text-slate-500">Estimate your estimated listing returns before applying to any IPO</p>
+          <p className="text-[11px] text-slate-455 dark:text-slate-500">Work out your investment, and profit or loss at any listing price</p>
         </div>
       </div>
       
@@ -2428,8 +2416,8 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
               <span className="font-mono text-slate-805 dark:text-slate-200 font-bold">{ipo.lot ? `${ipo.lot} shares` : "—"}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-slate-550 dark:text-slate-400">Current Market Demand</span>
-              <span className="font-mono text-slate-805 dark:text-slate-200 font-bold">{ipo.gmp != null ? rupee(ipo.gmp) : "—"}</span>
+              <span className="text-slate-550 dark:text-slate-400">Subscription (total)</span>
+              <span className="font-mono text-slate-805 dark:text-slate-200 font-bold">{(ipo.sub?.overall ?? ipo.sub?.total) != null ? `${formatDecimal(ipo.sub?.overall ?? ipo.sub?.total)}×` : "—"}</span>
             </div>
           </div>
 
@@ -2454,6 +2442,25 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
               </button>
             </div>
           </div>
+
+          {/* Listing price to test (no estimate is shown: GMP is no longer published) */}
+          <div className="border-t border-slate-150 dark:border-slate-800 pt-4">
+            {actualListing ? (
+              <p className="text-sm text-slate-600 dark:text-slate-300">Listed at <span className="font-mono font-bold">{rupee(actualListing)}</span>. Results below use the actual listing price.</p>
+            ) : (
+              <label className="block">
+                <span className="text-[11px] text-slate-450 dark:text-slate-500 font-bold">Listing price to test (₹ per share)</span>
+                <input
+                  type="number" inputMode="decimal" min="0" step="0.05"
+                  value={assumed}
+                  onChange={(e) => setAssumed(e.target.value)}
+                  placeholder={p ? `e.g. ${Math.round(p * 1.1)}` : "Enter a price"}
+                  className="mt-2 w-full h-12 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-panel px-4 font-mono text-lg text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                />
+                <span className="block text-[10px] text-slate-400 dark:text-slate-500 mt-1.5">Your own assumption — we don't predict listing prices.</span>
+              </label>
+            )}
+          </div>
         </div>
 
         {/* ── Result Card ── */}
@@ -2464,8 +2471,8 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
               ["Shares allotted", shares.toLocaleString("en-IN")],
               ["Investment amount", rupee(inv)],
               ["Break-even price / share", rupee(breakeven)],
-              ["Est. listing price / share", rupee(ipo.estListing || p)],
-              ["Est. listing value", rupee(estListingValue)],
+              [actualListing ? "Listing price / share" : "Your listing price / share", listingPrice != null ? rupee(listingPrice) : "—"],
+              ["Value at that price", estListingValue != null ? rupee(estListingValue) : "—"],
             ].map(([l, v]) => (
               <div key={l} className="flex justify-between text-sm pb-3 border-b border-slate-150/60 dark:border-slate-800/60 last:border-b-0 last:pb-0">
                 <span className="text-slate-550 dark:text-slate-400">{l}</span>
@@ -2476,10 +2483,10 @@ const CalculatorTab = React.memo(function CalculatorTab({ tick, onOpen }) {
           
           <div className="border-t border-slate-150 dark:border-slate-800 pt-4 mt-6">
             <p className={`font-bold text-lg tracking-tight ${profit >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-500 dark:text-red-400"}`}>
-              {profit >= 0 ? `Estimated Profit: +${rupee(profit)} (+${roi.toFixed(1)}%)` : `Estimated Loss: ${rupee(profit)} (${roi.toFixed(1)}%)`}
+              {listingPrice == null ? "Enter a listing price to see profit or loss" : profit >= 0 ? `${actualListing ? "Listing" : "Profit"} gain: +${rupee(profit)} (+${roi.toFixed(1)}%)` : `${actualListing ? "Listing" : ""} Loss: ${rupee(profit)} (${roi.toFixed(1)}%)`.trim()}
             </p>
             <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-2 font-medium leading-relaxed">
-              Market Demand figures are unofficial, indicative estimates and do not guarantee listing price or profitability.
+              {actualListing ? "Based on the official listing price on listing day, before brokerage and taxes." : "Calculated from the price you enter — not a prediction. Brokerage and taxes not included."}
             </p>
           </div>
         </div>
@@ -2656,31 +2663,6 @@ const CARD_TONE = {
 const istDay = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400e3);
 
-function DemandSparkline({ points, up }) {
-  const uid = React.useId().replace(/:/g, "");
-  const vals = (points || []).map((p) => Number(p?.v)).filter((v) => Number.isFinite(v));
-  if (vals.length < 2) return null;
-  const w = 96, h = 32, pad = 2;
-  const min = Math.min(...vals), max = Math.max(...vals), span = max - min || 1;
-  const xy = vals.map((v, i) => [pad + (i * (w - pad * 2)) / (vals.length - 1), h - pad - ((v - min) / span) * (h - pad * 2)]);
-  const line = xy.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  const area = `${line} L${xy[xy.length - 1][0].toFixed(1)},${h} L${xy[0][0].toFixed(1)},${h} Z`;
-  const color = up ? "rgb(var(--cc-up))" : "rgb(var(--cc-down))";
-  const id = `spark${uid}`;
-  return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="shrink-0" aria-hidden="true">
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" style={{ stopColor: color, stopOpacity: 0.28 }} />
-          <stop offset="100%" style={{ stopColor: color, stopOpacity: 0 }} />
-        </linearGradient>
-      </defs>
-      <path d={area} fill={`url(#${id})`} />
-      <path d={line} fill="none" style={{ stroke: color }} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={xy[xy.length - 1][0]} cy={xy[xy.length - 1][1]} r="2.6" style={{ fill: color }} />
-    </svg>
-  );
-}
 
 function IpoTimeline({ ipo }) {
   const today = istDay();
@@ -2731,12 +2713,9 @@ const IPOCard = React.memo(function IPOCard({ ipo, onOpen, watchlist, dark }) {
   const tone = CARD_TONE[ipo.status] || CARD_TONE.Listed;
   const today = istDay();
 
-  const gmpVal = ipo.gmp;
-  const hasGmp = gmpVal != null;
-  const gmpPct = hasGmp && ipo.priceMax ? (gmpVal / ipo.priceMax) * 100 : null;
-  const gmpUp = !hasGmp || gmpVal >= 0;
-  const gmpTone = !hasGmp || gmpVal === 0 ? "text-muted" : gmpVal > 0 ? "text-up" : "text-down";
+  const demand = subscriptionDemand(ipo);
   const sign = (v) => (v > 0 ? "+" : v < 0 ? "−" : "");
+  const fx = (v) => (v == null ? "—" : `${v >= 100 ? Math.round(v) : v.toFixed(2)}×`);
 
   const listGain = isListed && ipo.listedAt ? listingGainPct(ipo) : null;
   const listPnl = isListed && ipo.listedAt ? listingProfitLossPerLot(ipo) : null;
@@ -2821,7 +2800,7 @@ const IPOCard = React.memo(function IPOCard({ ipo, onOpen, watchlist, dark }) {
           </button>
         </div>
 
-        {/* Headline: listing result (listed) or Market Demand with its real trend */}
+        {/* Headline: listing result (listed) or exchange subscription demand */}
         <div className="rounded-xl bg-gradient-to-br from-panel-2 to-panel ring-1 ring-line px-4 py-3">
           {isListed && ipo.listedAt ? (
             <div className="flex items-end justify-between gap-3">
@@ -2841,45 +2820,47 @@ const IPOCard = React.memo(function IPOCard({ ipo, onOpen, watchlist, dark }) {
               </div>
             </div>
           ) : (
-            <>
-            <div className="flex items-end justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-[11px] text-muted flex items-center gap-2"><span className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${gmpUp ? "bg-up/10 text-up" : "bg-down/10 text-down"}`}>{gmpUp ? <TrendingUp size={13} strokeWidth={2.2} /> : <TrendingDown size={13} strokeWidth={2.2} />}</span>Market demand</p>
-                {hasGmp ? (
-                  <p className="mt-0.5 flex items-baseline gap-2 tabular-nums">
-                    <span className={`font-display text-2xl font-semibold ${gmpTone}`}>{sign(gmpVal)}₹{Math.abs(gmpVal)}</span>
-                    {gmpPct != null && <span className={`text-xs font-semibold ${gmpTone}`}>{sign(gmpPct)}{Math.abs(gmpPct).toFixed(2)}%</span>}
-                  </p>
-                ) : (
-                  <p className="font-display text-2xl font-semibold text-subtle mt-0.5">—</p>
-                )}
-                {hasGmp && ipo.estListing ? <p className="text-[11px] text-subtle mt-0.5">Est. listing ₹{formatDecimal(ipo.estListing)}</p> : null}
-              </div>
-              <DemandSparkline points={ipo.gmpHistory} up={gmpUp} />
-            </div>
-
-            {/* Est. profit (or loss) for one lot at today's market demand */}
-            {hasGmp && gmpVal !== 0 && ipo.lot > 0 && (
-              <div className={`mt-3 flex items-center justify-between gap-3 rounded-lg px-3 py-2 ring-1 ${gmpUp ? "bg-up/[0.07] ring-up/20" : "bg-down/[0.07] ring-down/20"}`}>
-                <span className="flex items-center gap-2 min-w-0">
-                  <span className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${gmpUp ? "bg-up/15 text-up" : "bg-down/15 text-down"}`}>
-                    <CircleDollarSign size={13} strokeWidth={2.2} />
+            <div>
+              <div className="flex items-end justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[11px] text-muted flex items-center gap-2"><span className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 bg-brand/10 text-brand"><Users size={13} strokeWidth={2.2} /></span>Investor demand</p>
+                  {hasSub ? (
+                    <p className="mt-0.5 flex items-baseline gap-2 tabular-nums">
+                      <span className="font-display text-2xl font-semibold text-ink">{fx(subX)}</span>
+                      <span className="text-xs text-muted">subscribed</span>
+                    </p>
+                  ) : (
+                    <p className="font-display text-lg font-semibold text-subtle mt-0.5">{ipo.status === "Upcoming" ? "Bidding not open yet" : "Awaiting figures"}</p>
+                  )}
+                </div>
+                {hasSub && (
+                  <span className={`shrink-0 text-[10px] font-semibold px-2 py-1 rounded-md ring-1 ${demand.passed ? "bg-up/10 text-up ring-up/25" : "bg-panel-2 text-muted ring-line"}`} title={`Demand test: NII ≥ ${DEMAND_NII_MIN}× and Retail ≥ ${DEMAND_RETAIL_MIN}×`}>
+                    {demand.passed ? "Strong demand" : ipo.status === "Open" ? "Building" : "Below test"}
                   </span>
-                  <span className="text-xs font-medium text-ink whitespace-nowrap">{gmpUp ? "Est. profit" : "Est. loss"} / lot</span>
-                  <span className="text-[11px] text-subtle truncate">{ipo.lot.toLocaleString("en-IN")} shares</span>
-                </span>
-                <span className={`font-display text-base font-semibold tabular-nums whitespace-nowrap ${gmpUp ? "text-up" : "text-down"}`}>
-                  {sign(gmpVal)}{rupee(Math.abs(gmpVal * ipo.lot))}
-                </span>
+                )}
               </div>
-            )}
-            </>
+              {hasSub && (
+                <>
+                  <div className="mt-2 h-1.5 rounded-full bg-line overflow-hidden">
+                    <div className="h-full rounded-full bg-gradient-to-r from-brand to-up" style={{ width: `${Math.max(4, subPct)}%` }} />
+                  </div>
+                  <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
+                    {[["QIB", demand.qib], ["NII", demand.nii], ["Retail", demand.retail]].map(([k, v]) => (
+                      <div key={k} className="rounded-md bg-panel ring-1 ring-line px-1.5 py-1">
+                        <p className="text-[10px] text-subtle">{k}</p>
+                        <p className="text-xs font-semibold text-ink tabular-nums">{fx(v)}</p>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
           )}
 
-          {/* Live context: subscription meter or countdown */}
-          {(hasSub || context) && (
+          {/* Live context: subscription meter (listed) or countdown */}
+          {((hasSub && isListed) || context) && (
             <div className="mt-3 pt-3 border-t border-line">
-              {hasSub ? (
+              {hasSub && isListed ? (
                 <div>
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="text-muted flex items-center gap-1.5"><Users size={13} className="text-brand" />Subscribed{context ? <> · {context}</> : null}</span>
@@ -3242,27 +3223,6 @@ const IPODetail = React.memo(function IPODetail({ ipo, onClose, watchlist, dark,
           </div>
         </div>
 
-        {/* GMP Card (where applicable) */}
-        {ipo.gmp != null && (
-          <div className="px-6 py-2">
-            <div className="rounded-xl border p-3.5 bg-emerald-500/[0.04] dark:bg-emerald-500/[0.07] border-emerald-500/20 dark:border-emerald-500/10 flex items-center justify-between">
-              <div>
-                <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                  <Sparkles size={10} /> Market demand today
-                </p>
-                <div className="flex items-baseline gap-1.5 mt-1">
-                  <span className="text-lg font-black font-mono text-slate-850 dark:text-white">
-                    {ipo.gmp >= 0 ? "+" : "-"}₹{Math.abs(ipo.gmp)}
-                  </span>
-                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">
-                    ({((ipo.gmp / cutoffPrice) * 100).toFixed(2)}%)
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* About Company summary */}
         <div className="px-6 py-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
           <p>{summaryText}</p>
@@ -3484,80 +3444,69 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
         ))}
       </div>
 
-      {/* ── 3. GMP & Overview Row ── */}
+      {/* ── 3. Demand & Overview Row ── */}
       <div className="grid md:grid-cols-12 gap-6">
-        {/* Market Demand card */}
+        {/* Investor demand card (exchange subscription figures) */}
         <div className="md:col-span-6 bg-panel border border-line rounded-2xl p-5 sm:p-6 space-y-4">
-          <h3 className="text-sm font-semibold text-ink flex items-center gap-2 pb-3 border-b border-line">
-            <CircleDollarSign size={16} className="text-brand" /> Market demand today
+          <h3 className="text-sm font-semibold text-ink flex items-center justify-between gap-2 pb-3 border-b border-line">
+            <span className="flex items-center gap-2"><Users size={16} className="text-brand" /> Investor demand</span>
+            <span className="text-[11px] font-normal text-subtle">Exchange subscription</span>
           </h3>
 
-          {ipo.gmp != null ? (() => {
-            const gmpUp = ipo.gmp >= 0;
-            const sign = gmpUp ? "+" : "−";
-            const pct = gainPct(ipo);
+          {(() => {
+            const d = subscriptionDemand(ipo);
+            const fx = (v) => (v == null ? "—" : `${v >= 100 ? Math.round(v) : v.toFixed(2)}×`);
+            const bar = (v) => (v == null ? 0 : Math.max(3, Math.min(100, (Math.log10(1 + v) / Math.log10(201)) * 100)));
+            if (!d.has) {
+              return (
+                <div className="rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">
+                  {getComputedStatus(ipo) === "Upcoming"
+                    ? `Live subscription appears here once bidding opens${ipo.open ? ` on ${formatDate(ipo.open)}` : ""}.`
+                    : "Subscription figures aren't available for this IPO yet."}
+                </div>
+              );
+            }
+            const rows = [
+              ["QIB (institutions)", d.qib, "bg-violet-500"],
+              ["NII (HNIs)", d.nii, "bg-brand"],
+              ["Retail", d.retail, "bg-up"],
+            ];
+            const live = getComputedStatus(ipo) === "Open";
             return (
               <div className="space-y-4">
-                <div>
-                  <span className="block text-xs text-muted">Demand premium</span>
-                  <div className="mt-1 flex items-baseline gap-2.5 flex-wrap">
-                    <span className={`font-mono text-[28px] leading-none font-semibold whitespace-nowrap ${gmpUp ? "text-ink" : "text-down"}`}>
-                      {sign}₹{Math.abs(ipo.gmp)}
-                    </span>
-                    <span className={`font-mono text-sm font-semibold px-2 py-0.5 rounded-md whitespace-nowrap ${gmpUp ? "bg-up/10 text-up" : "bg-down/10 text-down"}`}>
-                      {sign}{Math.abs(pct).toFixed(2)}% est. listing
-                    </span>
-                  </div>
-                </div>
-
-                {/* Issue price → premium → est. listing */}
-                <div className="grid grid-cols-3 rounded-xl border border-line divide-x divide-line text-center">
-                  <div className="py-2.5 px-1">
-                    <span className="block text-[11px] text-muted">Issue price</span>
-                    <span className="block font-mono text-sm font-semibold text-ink mt-0.5">₹{cutoffPrice}</span>
-                  </div>
-                  <div className="py-2.5 px-1 bg-panel-2">
-                    <span className="block text-[11px] text-muted">Premium</span>
-                    <span className={`block font-mono text-sm font-semibold mt-0.5 ${gmpUp ? "text-up" : "text-down"}`}>{sign}₹{Math.abs(ipo.gmp)}</span>
-                  </div>
-                  <div className="py-2.5 px-1">
-                    <span className="block text-[11px] text-muted">Est. listing</span>
-                    <span className="block font-mono text-sm font-semibold text-ink mt-0.5">₹{cutoffPrice + ipo.gmp}</span>
-                  </div>
-                </div>
-
-                {/* Strength bar */}
-                <div className="space-y-1.5">
-                  <div className="flex justify-between text-xs text-muted">
-                    <span>Demand strength</span>
-                    <span className={`font-mono font-semibold ${gmpUp ? "text-up" : "text-down"}`}>{sign}{Math.abs(pct).toFixed(2)}%</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-panel-2 rounded-full overflow-hidden">
-                    <div className={`h-full rounded-full transition-all duration-500 ${gmpUp ? "bg-up" : "bg-down"}`} style={{ width: `${Math.min(Math.abs(pct), 100)}%` }} />
-                  </div>
-                </div>
-
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm pt-3 border-t border-line">
+                <div className="flex items-end justify-between gap-3 flex-wrap">
                   <div>
-                    <dt className="text-xs text-muted">Est. listing price</dt>
-                    <dd className="font-mono font-semibold text-ink mt-0.5">{rupee(cutoffPrice + ipo.gmp)}</dd>
+                    <span className="block text-xs text-muted">Total subscribed{live ? " so far" : ""}</span>
+                    <span className="block font-mono text-[28px] leading-none font-semibold text-ink mt-1">{fx(d.total)}</span>
                   </div>
-                  <div>
-                    <dt className="text-xs text-muted">Est. gain / lot</dt>
-                    <dd className={`font-mono font-semibold mt-0.5 ${gmpUp ? "text-ink" : "text-down"}`}>{ipo.lot ? rupee(ipo.gmp * ipo.lot) : "—"}</dd>
-                  </div>
-                </dl>
+                  <span
+                    className={`text-xs font-semibold px-2.5 py-1 rounded-md ring-1 ${d.passed ? "bg-up/10 text-up ring-up/25" : "bg-panel-2 text-muted ring-line"}`}
+                    title={`Score test: NII ≥ ${DEMAND_NII_MIN}× and Retail ≥ ${DEMAND_RETAIL_MIN}×`}
+                  >
+                    {d.passed ? "Passes demand test" : live ? "Demand still building" : "Below demand test"}
+                  </span>
+                </div>
+
+                <div className="space-y-2.5">
+                  {rows.map(([label, v, color]) => (
+                    <div key={label}>
+                      <div className="flex justify-between text-xs">
+                        <span className="text-muted">{label}</span>
+                        <span className="font-mono font-semibold text-ink">{fx(v)}</span>
+                      </div>
+                      <div className="mt-1 w-full h-1.5 bg-panel-2 rounded-full overflow-hidden">
+                        <div className={`h-full rounded-full transition-all duration-500 ${color}`} style={{ width: `${bar(v)}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
 
                 <p className="text-[11px] text-subtle leading-relaxed">
-                  Market Demand is an unofficial, indicative estimate of investor interest before listing. It is not an exchange price and can change quickly.
+                  Times each category's reserved shares were bid for, from exchange bid data.{live ? " Figures update during bidding and are final after the issue closes." : ""} The demand test (NII ≥ {DEMAND_NII_MIN}× and retail ≥ {DEMAND_RETAIL_MIN}×) is one third of the CalmCapital Score.
                 </p>
               </div>
             );
-          })() : (
-            <div className="rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">
-              Market Demand isn't available for this IPO yet.
-            </div>
-          )}
+          })()}
         </div>
 
         {/* At a Glance Summary Card */}
@@ -3592,9 +3541,9 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
                     <td className="p-2.5 font-mono font-bold text-slate-850 dark:text-white">{minInvestment ? rupee(minInvestment) : "—"}</td>
                   </tr>
                   <tr className="border-b border-line">
-                    <td className="p-2.5 font-medium text-slate-500">Market Demand Today:</td>
-                    <td className="p-2.5 font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                      {ipo.gmp != null ? `+₹${ipo.gmp} (${((ipo.gmp / cutoffPrice) * 100).toFixed(2)}%)` : "—"}
+                    <td className="p-2.5 font-medium text-slate-500">Subscription:</td>
+                    <td className="p-2.5 font-mono font-bold text-slate-850 dark:text-white">
+                      {subscriptionDemand(ipo).total != null ? `${subscriptionDemand(ipo).total.toFixed(2)}×` : "—"}
                     </td>
                   </tr>
                   <tr>
@@ -4107,7 +4056,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
           Calm Capital Risk Warning & SEBI Disclaimer
         </p>
         <p className="text-slate-600 dark:text-slate-350 leading-[1.75]" style={{ fontSize: "14px" }}>
-          Calm Capital is a platform focused on making IPO information easy to understand. We are <strong>NOT</strong> a SEBI-registered investment adviser. Financial details, subscription multiples, and market demand indicators are collected from public records and compiled for educational purposes only. Market Demand figures are unofficial, indicative estimates that can change quickly and are not regulated or exchange-traded prices. Before applying for any IPO, please review the complete Draft Red Herring Prospectus (DRHP) filed with the Securities and Exchange Board of India (SEBI) and consult with a certified financial advisor. Nothing on this platform constitutes investment advice or a recommendation.
+          Calm Capital is a platform focused on making IPO information easy to understand. We are <strong>NOT</strong> a SEBI-registered investment adviser. Financial details and subscription multiples are collected from public records (company offer documents and NSE/BSE data) and compiled for educational purposes only. Subscription figures change during bidding and are final only after the issue closes. Before applying for any IPO, please review the complete Draft Red Herring Prospectus (DRHP) filed with the Securities and Exchange Board of India (SEBI) and consult with a certified financial advisor. Nothing on this platform constitutes investment advice or a recommendation.
         </p>
       </div>
     </div>
@@ -4146,8 +4095,8 @@ function getEligibleCompareIPOS(marketType) {
       const s = ipo.status || getComputedStatus(ipo);
       if (s === "Open" || s === "Closed") return true;
       if (s === "Upcoming") {
-        // Upcoming IPOs ONLY IF CURRENT GMP IS AVAILABLE
-        return ipo.gmp != null && !isNaN(ipo.gmp);
+        // Upcoming IPOs only once the price band is out (otherwise nothing to compare)
+        return !!(ipo.priceMax || ipo.priceMin);
       }
       return false;
     })
@@ -4302,21 +4251,14 @@ const CompareTab = React.memo(function CompareTab({ onOpen, tick }) {
   }
 
   // Metrics extractors for IPO 1 and IPO 2
-  const gmpVal1 = ipo1?.gmp;
-  const gmpVal2 = ipo2?.gmp;
   const price1 = ipo1 ? (ipo1.priceMax || ipo1.priceMin) : null;
   const price2 = ipo2 ? (ipo2.priceMax || ipo2.priceMin) : null;
-  const gmpPct1 = gmpVal1 != null && price1 ? (gmpVal1 / price1) * 100 : null;
-  const gmpPct2 = gmpVal2 != null && price2 ? (gmpVal2 / price2) * 100 : null;
-
-  const profit1 = profitPerLot(ipo1);
-  const profit2 = profitPerLot(ipo2);
 
   const freshPct1 = ipo1?.freshIssue && ipo1?.issueSize ? (ipo1.freshIssue / ipo1.issueSize) * 100 : null;
   const freshPct2 = ipo2?.freshIssue && ipo2?.issueSize ? (ipo2.freshIssue / ipo2.issueSize) * 100 : null;
 
-  const sent1 = getSentiment(ipo1);
-  const sent2 = getSentiment(ipo2);
+  const score1 = calculateCalmCapitalScore(ipo1);
+  const score2 = calculateCalmCapitalScore(ipo2);
 
   return (
     <div className="space-y-6">
@@ -4384,11 +4326,6 @@ const CompareTab = React.memo(function CompareTab({ onOpen, tick }) {
                       {ipo1.type}
                     </span>
                     <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{getComputedStatus(ipo1)}</span>
-                    {ipo1.gmp != null && (
-                      <span className="text-[10px] font-bold font-mono text-emerald-600 dark:text-emerald-400">
-                        Demand +₹{ipo1.gmp} ({gmpPct1 != null ? `${gmpPct1.toFixed(1)}%` : ""})
-                      </span>
-                    )}
                   </div>
                 </div>
               </>
@@ -4435,11 +4372,6 @@ const CompareTab = React.memo(function CompareTab({ onOpen, tick }) {
                       {ipo2.type}
                     </span>
                     <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{getComputedStatus(ipo2)}</span>
-                    {ipo2.gmp != null && (
-                      <span className="text-[10px] font-bold font-mono text-emerald-600 dark:text-emerald-400">
-                        Demand +₹{ipo2.gmp} ({gmpPct2 != null ? `${gmpPct2.toFixed(1)}%` : ""})
-                      </span>
-                    )}
                   </div>
                 </div>
               </>
@@ -4486,11 +4418,6 @@ const CompareTab = React.memo(function CompareTab({ onOpen, tick }) {
                       <p className="text-[10px] text-slate-400">{getComputedStatus(item)} · {formatPriceBand(item.priceMin, item.priceMax)}</p>
                     </div>
                   </div>
-                  {item.gmp != null && (
-                    <span className="text-xs font-bold font-mono text-emerald-600 dark:text-emerald-400 shrink-0 ml-2">
-                      +₹{item.gmp}
-                    </span>
-                  )}
                 </button>
               ))}
               {filtered1.length === 0 && <p className="text-xs text-slate-400 text-center py-6">No eligible IPOs found</p>}
@@ -4533,11 +4460,6 @@ const CompareTab = React.memo(function CompareTab({ onOpen, tick }) {
                       <p className="text-[10px] text-slate-400">{getComputedStatus(item)} · {formatPriceBand(item.priceMin, item.priceMax)}</p>
                     </div>
                   </div>
-                  {item.gmp != null && (
-                    <span className="text-xs font-bold font-mono text-emerald-600 dark:text-emerald-400 shrink-0 ml-2">
-                      +₹{item.gmp}
-                    </span>
-                  )}
                 </button>
               ))}
               {filtered2.length === 0 && <p className="text-xs text-slate-400 text-center py-6">No eligible IPOs found</p>}
@@ -4584,10 +4506,8 @@ const CompareTab = React.memo(function CompareTab({ onOpen, tick }) {
             <table className="w-full text-left border-collapse">
               <tbody>
                 {/* ── Section A: MARKET SIGNALS ── */}
-                {renderSectionHeader("Market Signals & Returns", TrendingUp)}
-                {renderMetricRow("Current Market Demand", gmpVal1 != null ? rupee(gmpVal1) : "—", gmpVal2 != null ? rupee(gmpVal2) : "—", { higherIsBetter: true, rawA: gmpVal1, rawB: gmpVal2 })}
-                {renderMetricRow("Demand %", gmpPct1 != null ? `${gmpPct1.toFixed(2)}%` : "—", gmpPct2 != null ? `${gmpPct2.toFixed(2)}%` : "—", { higherIsBetter: true, rawA: gmpPct1, rawB: gmpPct2 })}
-                {renderMetricRow("Est. Profit (1 Lot)", profit1 > 0 ? `+${rupee(profit1)}` : "—", profit2 > 0 ? `+${rupee(profit2)}` : "—", { higherIsBetter: true, rawA: profit1, rawB: profit2 })}
+                {renderSectionHeader("Calm Capital Score", TrendingUp)}
+                {renderMetricRow("Score", `${score1.score}/100${isFinalScoreReady(ipo1) ? "" : " (provisional)"}`, `${score2.score}/100${isFinalScoreReady(ipo2) ? "" : " (provisional)"}`, { higherIsBetter: true, rawA: score1.score, rawB: score2.score })}
 
                 {/* ── Section B: IPO STRUCTURE ── */}
                 {renderSectionHeader("IPO Structure & Valuation", Building2)}
@@ -4627,36 +4547,8 @@ const CompareTab = React.memo(function CompareTab({ onOpen, tick }) {
                 {renderMetricRow("EPS", ipo1.fin?.eps != null ? `₹${ipo1.fin.eps}` : "—", ipo2.fin?.eps != null ? `₹${ipo2.fin.eps}` : "—", { higherIsBetter: true, rawA: ipo1.fin?.eps, rawB: ipo2.fin?.eps })}
 
                 {/* ── Section F: VALUATION & SENTIMENT ── */}
-                {renderSectionHeader("Valuation & Market Sentiment", Award)}
+                {renderSectionHeader("Valuation", Award)}
                 {renderMetricRow("IPO PE Ratio", ipo1.fin?.pe != null ? `${ipo1.fin.pe}x` : "—", ipo2.fin?.pe != null ? `${ipo2.fin.pe}x` : "—", { lowerIsBetter: true, rawA: ipo1.fin?.pe, rawB: ipo2.fin?.pe })}
-                <tr className="border-b border-line hover:bg-slate-50/50 dark:hover:bg-white/[0.015] transition-colors">
-                  <td className="py-3 px-4 text-xs font-bold text-slate-700 dark:text-slate-300 w-1/3 min-w-[140px]">
-                    <div className="flex flex-col">
-                      <span>Sentiment</span>
-                      <span className="text-[10px] font-normal text-slate-400 dark:text-slate-500">Based on Demand %</span>
-                    </div>
-                  </td>
-                  <td className="py-3 px-4 text-xs font-mono font-bold w-1/3 text-center">
-                    {sent1 ? (
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${sent1.badge}`}>
-                        <span>{sent1.emoji}</span>
-                        <span>{sent1.label}</span>
-                      </span>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                  <td className="py-3 px-4 text-xs font-mono font-bold w-1/3 text-center">
-                    {sent2 ? (
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${sent2.badge}`}>
-                        <span>{sent2.emoji}</span>
-                        <span>{sent2.label}</span>
-                      </span>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                </tr>
               </tbody>
             </table>
           </div>
@@ -4672,13 +4564,13 @@ const CompareTab = React.memo(function CompareTab({ onOpen, tick }) {
 });
 
 /* =====================================================================
-   Market Demand TRENDS TAB
+   LIVE INVESTOR DEMAND TAB (official subscription)
 ===================================================================== */
-const GMP_STATUS_ORDER = { Open: 1, Upcoming: 2, Closed: 3 };
+const DEMAND_STATUS_ORDER = { Open: 1, Closed: 2, Upcoming: 3 };
 const DEMAND_STATUS = {
-  Open:     { label: "Open now", dot: "bg-emerald-500", chip: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/25", bar: "from-emerald-600 via-emerald-500 to-teal-400", glow: "16 185 129" },
-  Upcoming: { label: "Upcoming", dot: "bg-orange-500",  chip: "bg-orange-500/10 text-orange-600 dark:text-orange-400 ring-orange-500/25",   bar: "from-orange-600 via-orange-500 to-amber-400", glow: "249 115 22" },
-  Closed:   { label: "Closed",   dot: "bg-sky-500",     chip: "bg-sky-500/10 text-sky-600 dark:text-sky-400 ring-sky-500/25",               bar: "from-sky-600 via-sky-500 to-cyan-400",       glow: "14 165 233" },
+  Open:     { label: "Bidding open", dot: "bg-emerald-500", chip: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/25", bar: "from-emerald-600 via-emerald-500 to-teal-400", glow: "16 185 129" },
+  Closed:   { label: "Bidding closed", dot: "bg-sky-500",   chip: "bg-sky-500/10 text-sky-600 dark:text-sky-400 ring-sky-500/25",               bar: "from-sky-600 via-sky-500 to-cyan-400",       glow: "14 165 233" },
+  Upcoming: { label: "Upcoming", dot: "bg-orange-500",      chip: "bg-orange-500/10 text-orange-600 dark:text-orange-400 ring-orange-500/25",   bar: "from-orange-600 via-orange-500 to-amber-400", glow: "249 115 22" },
 };
 
 function demandWhen(ipo) {
@@ -4689,6 +4581,12 @@ function demandWhen(ipo) {
   return null;
 }
 
+// Bar length on a log scale: 1x ≈ 20%, 10x ≈ 55%, 100x+ ≈ 90-100%.
+const demandBarWidth = (x) => (x == null || x <= 0 ? 0 : Math.max(2.5, Math.min(100, 20 + Math.log10(x) * 35)));
+const fmtX = (x) => (x == null ? "—" : `${x >= 100 ? Math.round(x) : formatDecimal(Math.round(x * 100) / 100)}×`);
+
+// Live subscription demand board (route /market-demand). Official exchange
+// subscription figures only — grey-market premiums are no longer published.
 const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
   const [market, setMarket] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -4699,14 +4597,14 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
       .filter((i) => {
         const s = i.status || getComputedStatus(i);
         const matchesSearch = !q || (i.company || i.name || "").toLowerCase().includes(q) || (i.sector || "").toLowerCase().includes(q);
-        return matchesSearch && (s === "Open" || s === "Upcoming" || s === "Closed") && i.gmp != null && !isNaN(i.gmp);
+        return matchesSearch && (s === "Open" || s === "Upcoming" || s === "Closed");
       })
-      .map((i) => ({ ipo: i, status: i.status || getComputedStatus(i), pct: Number(gainPct(i).toFixed(2)) }));
+      .map((i) => ({ ipo: i, status: i.status || getComputedStatus(i), d: subscriptionDemand(i) }));
   }, [tick, query]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const rows = useMemo(() => all
     .filter((r) => (market === "All" || r.ipo.type === market) && (statusFilter === "All" || r.status === statusFilter))
-    .sort((a, b) => (GMP_STATUS_ORDER[a.status] - GMP_STATUS_ORDER[b.status]) || (b.pct - a.pct)), [all, market, statusFilter]);
+    .sort((a, b) => (DEMAND_STATUS_ORDER[a.status] - DEMAND_STATUS_ORDER[b.status]) || ((b.d.total ?? -1) - (a.d.total ?? -1)) || String(a.ipo.open || "").localeCompare(String(b.ipo.open || ""))), [all, market, statusFilter]);
 
   const counts = useMemo(() => {
     const c = { Open: 0, Upcoming: 0, Closed: 0 };
@@ -4714,11 +4612,9 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
     return c;
   }, [all, market]);
 
-  const maxAbs = Math.max(1, ...rows.map((r) => Math.abs(r.pct)));
-  const top = rows.reduce((b, r) => (!b || r.pct > b.pct ? r : b), null);
-  const avg = rows.length ? rows.reduce((s, r) => s + r.pct, 0) / rows.length : 0;
-  const positive = rows.filter((r) => r.pct > 0).length;
-  const sign = (v) => (v > 0 ? "+" : v < 0 ? "−" : "");
+  const withSub = rows.filter((r) => r.d.total != null);
+  const top = withSub.reduce((b, r) => (!b || r.d.total > b.d.total ? r : b), null);
+  const passing = withSub.filter((r) => r.d.passed).length;
 
   const tile = (Icon, cls) => (
     <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${cls}`}><Icon size={17} strokeWidth={2.1} /></span>
@@ -4731,13 +4627,13 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
       {/* Header */}
       <div className="relative overflow-hidden rounded-2xl border border-line bg-panel p-5 sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full" style={{ background: "radial-gradient(closest-side, rgb(16 185 129 / 0.12), transparent)" }} />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 left-1/3 w-72 h-72 rounded-full" style={{ background: "radial-gradient(closest-side, rgb(249 115 22 / 0.10), transparent)" }} />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 left-1/3 w-72 h-72 rounded-full" style={{ background: "radial-gradient(closest-side, rgb(14 165 233 / 0.10), transparent)" }} />
         <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             {tile(TrendingUp, "bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-[0_6px_16px_rgb(16_185_129/0.35)]")}
             <div>
-              <h1 className="font-display text-xl font-semibold text-ink tracking-tight">Market demand trends</h1>
-              <p className="text-xs text-muted mt-0.5">Live demand premium over the issue price · tap any IPO for details</p>
+              <h1 className="font-display text-xl font-semibold text-ink tracking-tight">Live investor demand</h1>
+              <p className="text-xs text-muted mt-0.5">Official exchange subscription by investor category · tap any IPO for details</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -4747,7 +4643,7 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
                   className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${market === m ? "bg-panel text-ink shadow-card ring-1 ring-line" : "text-muted hover:text-ink"}`}>{m}</button>
               ))}
             </div>
-            {["Open", "Upcoming", "Closed"].map((s) => (
+            {["Open", "Closed", "Upcoming"].map((s) => (
               <button key={s} type="button" onClick={() => setStatusFilter(statusFilter === s ? "All" : s)}
                 className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ring-1 transition-all cursor-pointer ${DEMAND_STATUS[s].chip} ${statusFilter !== "All" && statusFilter !== s ? "opacity-40" : ""}`}>
                 <span className={`w-2 h-2 rounded-full ${DEMAND_STATUS[s].dot}`} />
@@ -4764,30 +4660,30 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
             <div className="rounded-xl bg-panel-2/70 ring-1 ring-line p-3.5 flex items-center gap-3 min-w-0">
               {tile(Award, "bg-emerald-500/10 text-emerald-500")}
               <div className="min-w-0">
-                <p className="text-[11px] text-muted">Highest demand</p>
-                <p className="text-sm font-semibold text-ink truncate">{top?.ipo.company}</p>
-                <p className="text-xs font-semibold text-up tabular-nums">{sign(top?.pct)}{Math.abs(top?.pct ?? 0).toFixed(2)}%</p>
+                <p className="text-[11px] text-muted">Most subscribed</p>
+                <p className="text-sm font-semibold text-ink truncate">{top ? top.ipo.company : "—"}</p>
+                <p className="text-xs font-semibold text-up tabular-nums">{top ? fmtX(top.d.total) : ""}</p>
               </div>
             </div>
             <div className="rounded-xl bg-panel-2/70 ring-1 ring-line p-3.5 flex items-center gap-3">
               {tile(Activity, "bg-brand/10 text-brand")}
               <div>
-                <p className="text-[11px] text-muted">Average demand</p>
-                <p className={`font-display text-lg font-semibold tabular-nums ${avg >= 0 ? "text-up" : "text-down"}`}>{sign(avg)}{Math.abs(avg).toFixed(2)}%</p>
+                <p className="text-[11px] text-muted">Bidding open now</p>
+                <p className="font-display text-lg font-semibold text-ink tabular-nums">{counts.Open || 0}</p>
               </div>
             </div>
             <div className="rounded-xl bg-panel-2/70 ring-1 ring-line p-3.5 flex items-center gap-3">
-              {tile(ArrowUpRight, "bg-violet-500/10 text-violet-500")}
+              {tile(ShieldCheck, "bg-violet-500/10 text-violet-500")}
               <div>
-                <p className="text-[11px] text-muted">Trading at a premium</p>
-                <p className="font-display text-lg font-semibold text-ink tabular-nums">{positive}<span className="text-sm text-muted font-normal"> of {rows.length}</span></p>
+                <p className="text-[11px] text-muted">Pass the demand test</p>
+                <p className="font-display text-lg font-semibold text-ink tabular-nums">{passing}<span className="text-sm text-muted font-normal"> of {withSub.length}</span></p>
               </div>
             </div>
             <div className="rounded-xl bg-panel-2/70 ring-1 ring-line p-3.5 flex items-center gap-3">
               {tile(Calendar, "bg-orange-500/10 text-orange-500")}
               <div>
-                <p className="text-[11px] text-muted">Open · Upcoming</p>
-                <p className="font-display text-lg font-semibold text-ink tabular-nums">{counts.Open || 0} <span className="text-subtle font-normal">·</span> {counts.Upcoming || 0}</p>
+                <p className="text-[11px] text-muted">Upcoming</p>
+                <p className="font-display text-lg font-semibold text-ink tabular-nums">{counts.Upcoming || 0}</p>
               </div>
             </div>
           </div>
@@ -4798,7 +4694,7 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
       {rows.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-panel p-10 text-center">
           <TrendingUp size={28} className="mx-auto text-subtle mb-2" />
-          <p className="text-sm font-medium text-ink">No market demand data for these filters</p>
+          <p className="text-sm font-medium text-ink">No IPOs for these filters</p>
           <p className="text-xs text-muted mt-1">Try All or another category.</p>
         </div>
       ) : (
@@ -4806,11 +4702,15 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
           {rows.map((r) => {
             const st = DEMAND_STATUS[r.status] || DEMAND_STATUS.Closed;
             const ipo = r.ipo;
-            const neg = r.pct < 0;
-            const width = Math.max((Math.abs(r.pct) / maxAbs) * 100, r.pct !== 0 ? 2.5 : 0);
+            const d = r.d;
             const header = r.status !== lastStatus;
             lastStatus = r.status;
             const when = demandWhen(ipo);
+            const verdict = d.total == null ? null : d.passed
+              ? { t: "Strong demand", c: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/25" }
+              : r.status === "Open"
+              ? { t: "Building", c: "bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-amber-500/25" }
+              : { t: "Below test", c: "bg-slate-500/10 text-muted ring-line" };
             return (
               <React.Fragment key={ipo.id}>
                 {header && (
@@ -4823,7 +4723,7 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
                 <button
                   type="button"
                   onClick={() => onOpen?.(ipo)}
-                  className="group relative w-full text-left grid grid-cols-[1fr_auto] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.6fr)_96px_120px] items-center gap-x-4 gap-y-2.5 px-4 sm:px-5 py-3.5 border-b border-line last:border-b-0 hover:bg-panel-2/60 transition-colors cursor-pointer"
+                  className="group relative w-full text-left grid grid-cols-[1fr_auto] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.6fr)_120px] items-center gap-x-4 gap-y-2.5 px-4 sm:px-5 py-3.5 border-b border-line last:border-b-0 hover:bg-panel-2/60 transition-colors cursor-pointer"
                 >
                   <span aria-hidden="true" className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full opacity-0 group-hover:opacity-100 transition-opacity" style={{ background: `rgb(${st.glow})` }} />
                   {/* Company */}
@@ -4834,43 +4734,44 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
                     <div className="min-w-0">
                       <p className="text-[13px] font-semibold text-ink truncate group-hover:text-brand transition-colors">{ipo.company}</p>
                       <div className="flex items-center gap-1.5 mt-1 min-w-0">
-                        <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full ring-1 whitespace-nowrap ${st.chip}`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />{st.label}
-                        </span>
                         <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full ring-1 ring-line text-muted whitespace-nowrap">{ipo.type === "SME" ? "SME" : "Mainboard"}</span>
+                        {verdict && <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ring-1 whitespace-nowrap ${verdict.c}`}>{verdict.t}</span>}
                         {when && <span className="hidden sm:inline text-[11px] text-subtle truncate">{when}</span>}
                       </div>
                     </div>
                   </div>
 
-                  {/* Value (mobile: right of name) */}
+                  {/* Total (mobile: right of name) */}
                   <div className="text-right lg:hidden">
-                    <p className={`text-sm font-semibold tabular-nums ${neg ? "text-down" : r.pct > 0 ? "text-up" : "text-muted"}`}>{sign(r.pct)}{Math.abs(r.pct).toFixed(1)}%</p>
-                    <p className="text-[11px] text-muted tabular-nums">{sign(ipo.gmp)}₹{Math.abs(ipo.gmp)}</p>
+                    <p className="text-sm font-semibold tabular-nums text-ink">{d.total != null ? fmtX(d.total) : "—"}</p>
+                    <p className="text-[11px] text-muted">{d.total != null ? "subscribed" : r.status === "Upcoming" ? "not open yet" : "awaiting figures"}</p>
                   </div>
 
-                  {/* Bar */}
+                  {/* Category bars */}
                   <div className="col-span-2 lg:col-span-1 min-w-0">
-                    <div className="relative h-3 rounded-full bg-panel-2 ring-1 ring-line overflow-hidden">
-                      <div
-                        className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r ${neg ? "from-rose-600 to-rose-400" : st.bar} transition-[width] duration-700 ease-out`}
-                        style={{ width: `${width}%`, boxShadow: `0 0 12px rgb(${neg ? "244 63 94" : st.glow} / 0.35)` }}
-                      />
-                    </div>
-                    {ipo.estListing && ipo.priceMax ? (
-                      <p className="text-[10px] text-subtle mt-1 tabular-nums">Issue ₹{formatDecimal(ipo.priceMax)} → est. listing ₹{formatDecimal(ipo.estListing)}</p>
-                    ) : null}
+                    {d.total != null ? (
+                      <div className="grid grid-cols-3 gap-3">
+                        {[["QIB", d.qib], ["NII", d.nii], ["Retail", d.retail]].map(([k, v]) => (
+                          <div key={k} className="min-w-0">
+                            <div className="flex items-baseline justify-between gap-1">
+                              <span className="text-[10px] text-muted">{k}</span>
+                              <span className="text-[11px] font-semibold tabular-nums text-ink">{fmtX(v)}</span>
+                            </div>
+                            <div className="relative h-2 mt-1 rounded-full bg-panel-2 ring-1 ring-line overflow-hidden">
+                              <div className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r ${st.bar}`} style={{ width: `${demandBarWidth(v)}%` }} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-subtle">{r.status === "Upcoming" ? (when || "Bidding not open yet") : "Subscription figures not published yet"}</p>
+                    )}
                   </div>
 
-                  {/* Trend */}
-                  <div className="hidden lg:flex justify-center">
-                    <DemandSparkline points={ipo.gmpHistory} up={!neg} />
-                  </div>
-
-                  {/* Value (desktop) */}
+                  {/* Total (desktop) */}
                   <div className="hidden lg:block text-right">
-                    <p className={`font-display text-base font-semibold tabular-nums ${neg ? "text-down" : r.pct > 0 ? "text-up" : "text-muted"}`}>{sign(r.pct)}{Math.abs(r.pct).toFixed(2)}%</p>
-                    <p className="text-xs text-muted tabular-nums">{sign(ipo.gmp)}₹{Math.abs(ipo.gmp)} / share</p>
+                    <p className="font-display text-base font-semibold tabular-nums text-ink">{d.total != null ? fmtX(d.total) : "—"}</p>
+                    <p className="text-xs text-muted">{d.total != null ? "total subscribed" : r.status === "Upcoming" ? "not open yet" : "awaiting figures"}</p>
                   </div>
                 </button>
               </React.Fragment>
@@ -4879,7 +4780,7 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
         </div>
       )}
 
-      <p className="text-[11px] text-subtle px-1">Market demand is an unofficial, indicative estimate of investor interest before listing. It is not an exchange price and can change quickly.</p>
+      <p className="text-[11px] text-subtle px-1">Subscription = shares bid for ÷ shares on offer, as published by NSE/BSE. "Strong demand" means NII (HNI) bids ≥ 25× and retail ≥ 10×. Figures update during bidding and are final after the issue closes. Not investment advice.</p>
     </div>
   );
 });
@@ -5056,43 +4957,6 @@ function SubscriptionDetailsList({ ipo, dark }) {
   // 8.5. Policyholder (if applicable)
   if (s.policyholder !== undefined && s.policyholder !== null) {
     lines.push(renderCategoryLine("Policyholder", s.policyholder, s.policyholder_apps));
-  }
-
-  // 9. GMP (if available)
-  if (ipo.gmp !== undefined && ipo.gmp !== null) {
-    const gmpVal = ipo.gmp;
-    const gmpPct = ipo.priceMax ? (gmpVal / ipo.priceMax) * 100 : null;
-    const isPos = gmpVal > 0;
-    const isNeg = gmpVal < 0;
-    const gmpTone = isPos
-      ? "text-emerald-800 dark:text-emerald-300"
-      : isNeg
-      ? "text-rose-700 dark:text-rose-300"
-      : "text-slate-700 dark:text-slate-200";
-    lines.push(
-      <div key="Market Demand" className="flex justify-between items-center py-2.5 border-b border-line last:border-0">
-        <span className="text-slate-600 dark:text-slate-300 font-bold text-xs">Market Demand</span>
-        <span className={`font-mono font-black text-[15px] tabular-nums flex items-center gap-1.5 ${gmpTone}`}>
-          <span>{isPos ? "+" : ""}{isNeg ? "-" : ""}{isNeg ? rupee(Math.abs(gmpVal)) : rupee(gmpVal)}</span>
-          {gmpPct != null && (
-            <span className="text-sm font-black">
-              ({isPos ? "+" : ""}{gmpPct.toFixed(2)}%)
-            </span>
-          )}
-        </span>
-      </div>
-    );
-  }
-
-  // 10. Estimated Listing Price (if available)
-  const estListing = ipo.estListing || (ipo.priceMax && ipo.gmp != null ? ipo.priceMax + ipo.gmp : null);
-  if (estListing !== undefined && estListing !== null) {
-    lines.push(
-      <div key="EstListing" className="flex justify-between items-center py-2.5 border-b border-line last:border-0">
-        <span className="text-slate-500 dark:text-slate-400 font-semibold text-xs font-semibold">Estimated Listing Price</span>
-        <span className="font-mono font-bold text-slate-850 dark:text-white text-sm">{rupee(estListing)}</span>
-      </div>
-    );
   }
 
   return (
@@ -5802,7 +5666,8 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
     .filter(o => o.outcome?.status === "Allotted")
     .reduce((sum, o) => sum + (Number(o.outcome?.lots) || 1), 0);
   const totalApplied = currentOutcomes.filter(o => o.outcome?.status === "Allotted" || o.outcome?.status === "Not Allotted").length;
-  const estimatedProfitPerLot = (ipo.gmp && (ipo.lot || ipo.lotSize)) ? (ipo.gmp * (ipo.lot || ipo.lotSize)) : 0;
+  // Actual listing-day gain per lot once listed (no pre-listing estimates).
+  const estimatedProfitPerLot = listingProfitLossPerLot(ipo) || 0;
   const totalEstProfit = totalAllottedLots * estimatedProfitPerLot;
 
   const handleLiveBatchCheck = async () => {
@@ -5827,7 +5692,6 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
           company: ipo.company,
           registrar: ipo.registrar,
           lotSize: ipo.lot || ipo.lotSize || 1,
-          gmp: ipo.gmp || 0,
           pans: pansList,
           captchaToken,
           captchaAnswer: captchaAnswer.trim()
@@ -6052,9 +5916,9 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
                   <span className="text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5 block">{totalAllottedLots}</span>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/20 text-center">
-                  <span className="text-[11px] font-bold text-[#1c9bda] dark:text-[#52b1e4] block">Est. Listing Gain</span>
+                  <span className="text-[11px] font-bold text-[#1c9bda] dark:text-[#52b1e4] block">Listing Gain</span>
                   <span className="text-lg font-black text-slate-800 dark:text-white mt-0.5 block">
-                    {totalEstProfit > 0 ? `+${rupee(totalEstProfit)}` : "—"}
+                    {totalEstProfit !== 0 ? `${totalEstProfit > 0 ? "+" : "-"}${rupee(Math.abs(totalEstProfit))}` : "—"}
                   </span>
                 </div>
               </div>
@@ -6180,7 +6044,7 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
                             <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                               {isAllotted && (
                                 <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-                                  ALLOTTED • {lots} Lot ({shares} Shares){gain > 0 ? ` • +${rupee(gain)} est. gain` : ""}
+                                  ALLOTTED • {lots} Lot ({shares} Shares){gain !== 0 ? ` • ${gain > 0 ? "+" : "-"}${rupee(Math.abs(gain))} on listing day` : ""}
                                   {outcome.appNo && <span className="font-normal text-slate-400"> (App #{outcome.appNo})</span>}
                                 </span>
                               )}
@@ -7371,7 +7235,7 @@ const StatCard = React.memo(function StatCard({ icon: Icon, label, value, onClic
 const IPO_NAV = [
   { id: "overview", label: "Overview", icon: Home },
   { id: "score", label: "CalmCapital Score", icon: ShieldCheck },
-  { id: "gmp", label: "Market Demand Trends", icon: TrendingUp },
+  { id: "gmp", label: "Live Investor Demand", icon: TrendingUp },
   { id: "open", label: "Open IPOs", icon: CircleDollarSign },
   { id: "upcoming", label: "Upcoming IPOs", icon: Calendar },
   { id: "closed", label: "Closed IPOs", icon: Clock },
@@ -7945,7 +7809,6 @@ export default function App() {
       Closed: all.filter((i) => getComputedStatus(i) === "Closed").length,
       Upcoming: all.filter((i) => getComputedStatus(i) === "Upcoming").length,
       Listed: all.filter((i) => getComputedStatus(i) === "Listed").length,
-      avgGmpPct: (all.reduce((s, i) => s + gainPct(i), 0) / all.length).toFixed(1),
       totalIssue: all.reduce((s, i) => s + (i.issueSize || 0), 0),
     };
   }, [tick]);
@@ -8323,7 +8186,7 @@ export default function App() {
                         <ArrowRight size={13} className="text-emerald-500 group-hover:translate-x-1 transition-transform" />
                       </div>
                       <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-                        All 14 IPO analysis desks, Market Demand &amp; allotment.
+                        All 14 IPO analysis desks, live subscription &amp; allotment.
                       </p>
                     </button>
                   </div>
@@ -8757,12 +8620,12 @@ export default function App() {
                       <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-[1.18] text-white">
                         Calm Capital —{" "}
                         <span className="text-brand">
-                          Live Market Demand &amp; Institutional-Grade IPO Analysis
+                          Live Subscription &amp; Institutional-Grade IPO Analysis
                         </span>
                       </h1>
                       
                       <p className="text-xs sm:text-sm leading-relaxed text-slate-300 max-w-xl font-normal">
-                        Live Market Demand, IPO subscriptions, allotment chances, financials, DRHP/RHP, listing data and more, all in one place.
+                        Live IPO subscription by investor category, allotment chances, financials, DRHP/RHP, listing data and more, all in one place.
                       </p>
 
                       <div className="flex flex-wrap gap-3 pt-2">
@@ -8777,7 +8640,7 @@ export default function App() {
                           onClick={() => navigateToTab("gmp")}
                           className="px-5 py-2.5 rounded-xl text-xs font-bold transition-all border border-white/20 bg-white/10 hover:bg-white/15 text-white hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
                         >
-                          View Live Market Demand
+                          View Live Investor Demand
                         </button>
                       </div>
                     </div>
@@ -8819,17 +8682,17 @@ export default function App() {
                   <StatCard icon={ShieldCheck} label="CalmCapital Score" value="3 factors" className="col-span-2 sm:col-span-1" onClick={() => navigateToTab("score")} />
                 </div>
 
-                {/* 3. LIVE GMP STATUS SECTION (Immediately below status boxes) */}
+                {/* 3. LIVE SUBSCRIPTION DEMAND (official exchange figures) */}
                 {(() => {
                   // Priority: Open=1, Closed=2, Upcoming=3 — NEVER Listed
                   const STATUS_ORDER = { Open: 1, Closed: 2, Upcoming: 3 };
 
-                  // Step 1: filter by type (Mainboard/SME) and exclude Listed + no-GMP
+                  // Step 1: filter by type (Mainboard/SME); only IPOs with published subscription
                   const eligibleGmpIpos = filtered.filter((ipo) => {
                     const s = getComputedStatus(ipo);
-                    if (s !== "Open" && s !== "Closed" && s !== "Upcoming") return false;
+                    if (s !== "Open" && s !== "Closed") return false;
                     if (ipo.type !== gmpMarket) return false;
-                    return ipo.gmp != null && !isNaN(ipo.gmp);
+                    return subscriptionDemand(ipo).total != null;
                   });
 
                   // Step 2: deduplicate strictly by ipo.id / slug
@@ -8850,14 +8713,10 @@ export default function App() {
                     if (grouped[s]) grouped[s].push(ipo);
                   }
 
-                  // Step 4: within each group sort by GMP% descending
-                  const gmpPctOf = (ipo) => {
-                    const p = ipo.priceMax || ipo.priceMin || 0;
-                    return p ? (ipo.gmp / p) * 100 : 0;
-                  };
-                  grouped.Open.sort((a, b) => gmpPctOf(b) - gmpPctOf(a));
-                  grouped.Closed.sort((a, b) => gmpPctOf(b) - gmpPctOf(a));
-                  grouped.Upcoming.sort((a, b) => gmpPctOf(b) - gmpPctOf(a));
+                  // Step 4: within each group sort by total subscription, highest first
+                  const totalOf = (ipo) => subscriptionDemand(ipo).total ?? 0;
+                  grouped.Open.sort((a, b) => totalOf(b) - totalOf(a));
+                  grouped.Closed.sort((a, b) => totalOf(b) - totalOf(a));
 
                   // Step 5: concatenate Open -> Closed -> Upcoming (Listed excluded)
                   const uniqueGmpIpos = [
@@ -8877,7 +8736,7 @@ export default function App() {
                               <TrendingUp size={15} />
                             </div>
                             <h3 className="text-sm font-bold text-[#0B1F33] dark:text-white">
-                              Live market demand
+                              Live investor demand
                             </h3>
                             <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
                               <span className="relative flex h-1.5 w-1.5">
@@ -8917,7 +8776,7 @@ export default function App() {
                           onClick={() => navigateToTab("gmp")}
                           className="text-xs font-medium text-brand hover:underline flex items-center gap-1 cursor-pointer border-0 bg-transparent self-end sm:self-auto"
                         >
-                          View all market demand <ChevronRight size={13} />
+                          View all <ChevronRight size={13} />
                         </button>
                       </div>
 
@@ -8925,12 +8784,9 @@ export default function App() {
                       {uniqueGmpIpos.length > 0 ? (
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                           {uniqueGmpIpos.slice(0, 9).map((ipo) => {
-                            const cutoff = ipo.priceMax || price(ipo);
-                            const gmpPct = cutoff ? ((ipo.gmp / cutoff) * 100).toFixed(2) : "0.00";
                             const status = getComputedStatus(ipo);
-
-                            const isPos = ipo.gmp > 0;
-                            const isNeg = ipo.gmp < 0;
+                            const dm = subscriptionDemand(ipo);
+                            const isPos = dm.passed;
 
                             const statusDotColor =
                               status === "Open" ? "text-emerald-500" :
@@ -8958,19 +8814,14 @@ export default function App() {
                                     </div>
                                   </div>
                                   <div className="text-right shrink-0">
-                                    <span className={`font-mono font-bold text-sm block ${
-                                      isPos ? "text-emerald-600 dark:text-emerald-400" :
-                                      isNeg ? "text-[#DC2626] dark:text-rose-400" :
-                                      "text-slate-500 dark:text-slate-450"
-                                    }`}>
-                                      {ipo.gmp > 0 ? "+" : ipo.gmp < 0 ? "-" : ""}₹{Math.abs(ipo.gmp || 0)}
+                                    <span className="font-mono font-bold text-sm block text-[#0B1F33] dark:text-white">
+                                      {dm.total >= 100 ? Math.round(dm.total) : formatDecimal(Math.round(dm.total * 100) / 100)}×
                                     </span>
-                                    <span className={`text-[10px] font-semibold font-mono px-1.5 py-0.5 rounded ${
+                                    <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
                                       isPos ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" :
-                                      isNeg ? "bg-rose-50 dark:bg-rose-500/10 text-[#DC2626] dark:text-rose-400" :
                                       "bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400"
                                     }`}>
-                                      {isPos ? "+" : ""}{gmpPct}%
+                                      {isPos ? "Strong demand" : status === "Open" ? "Building" : "Subscribed"}
                                     </span>
                                   </div>
                                 </div>
@@ -8980,7 +8831,7 @@ export default function App() {
                         </div>
                       ) : (
                         <div className="bg-slate-50/50 dark:bg-white/[0.01] border border-dashed border-line rounded-2xl p-6 text-center text-xs text-slate-400 dark:text-slate-500">
-                          No live market demand data available for active/upcoming/closed {gmpMarket} IPOs right now.
+                          No {gmpMarket} IPO is taking bids or awaiting listing right now.
                         </div>
                       )}
                     </div>
@@ -9178,8 +9029,7 @@ export default function App() {
                   </h3>
                   <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3">
                     {[
-                      { label: "Live Market Demand", icon: TrendingUp, tabId: "gmp" },
-                      { label: "Market Demand Trends", icon: BarChart3, tabId: "gmp" },
+                      { label: "Live Investor Demand", icon: TrendingUp, tabId: "gmp" },
                       { label: "IPO Subscription", icon: LayoutGrid, tabId: "subscriptions" },
                       { label: "IPO Comparison", icon: ArrowLeftRight, tabId: "compare" },
                       { label: "IPO Allotment", icon: BookmarkCheck, tabId: "allotment" },
@@ -9207,9 +9057,9 @@ export default function App() {
                   let bodyText = "";
                   if (openIpos.length > 0) {
                     const openNames = openIpos.map(i => i.name || i.company).join(", ");
-                    bodyText = `${openIpos.length} IPO${openIpos.length > 1 ? 's are' : ' is'} open for bidding in India today: ${openNames}. Each issue shows live market demand, subscription status and allotment chances. Click any IPO card above to see detailed allotment chances, price band, lot size and listing date.`;
+                    bodyText = `${openIpos.length} IPO${openIpos.length > 1 ? 's are' : ' is'} open for bidding in India today: ${openNames}. Each issue shows live subscription by investor category and allotment chances. Click any IPO card above to see detailed allotment chances, price band, lot size and listing date.`;
                   } else {
-                    bodyText = `There are no IPOs open for bidding today in India. However, there are ${counts.Upcoming} upcoming IPOs currently announced on Calm Capital. Click any upcoming IPO to check its expected timeline, price band, lot size and market demand trends.`;
+                    bodyText = `There are no IPOs open for bidding today in India. However, there are ${counts.Upcoming} upcoming IPOs currently announced on Calm Capital. Click any upcoming IPO to check its expected timeline, price band, lot size and financials.`;
                   }
                   
                   return (
@@ -9707,7 +9557,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
           <h4 className="font-bold text-[#102A43] dark:text-white text-xs">Tools</h4>
           <ul className="space-y-2.5 p-0 m-0 list-none text-[14px]">
             {[
-              { label: "Live Market Demand", tabId: "gmp" },
+              { label: "Live Investor Demand", tabId: "gmp" },
               { label: "IPO Comparison", tabId: "compare" },
               { label: "IPO Subscription", tabId: "subscriptions" },
               { label: "Financials", tabId: "financials" },
@@ -9731,7 +9581,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
               { label: "DRHP / RHP", tabId: "docs" },
               { label: "IPO Subscriptions", tabId: "subscriptions" },
               { label: "Financial Analysis", tabId: "financials" },
-              { label: "Live Market Demand Trends", tabId: "gmp" },
+              { label: "Live Investor Demand", tabId: "gmp" },
             ].map(lnk => (
               <li key={lnk.label}>
                 <button onClick={() => navigateToTab(lnk.tabId)} className="bg-transparent border-0 p-0 text-[#52667A] hover:text-[#1c9bda] dark:text-slate-400 dark:hover:text-[#1c9bda] transition-colors cursor-pointer text-left text-[14px] font-medium">
@@ -9843,7 +9693,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
       </div>
 
       <p className="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed mt-4 border-t pt-4" style={{ borderColor: dark ? "rgba(255,255,255,0.04)" : "#D9E4EC" }}>
-        Calm Capital is an informational platform providing IPO-related data and research tools. Information including Market Demand and market estimates may be unofficial or subject to change. Nothing on this platform constitutes investment advice or a recommendation to buy or sell securities.
+        Calm Capital is an informational platform providing IPO-related data and research tools. Information such as live subscription figures may change until the issue closes. Nothing on this platform constitutes investment advice or a recommendation to buy or sell securities.
       </p>
     </footer>
   );
@@ -9980,16 +9830,16 @@ function AboutPage({ navigateToTab }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
           {[
-            "Live Market Demand estimates",
-            "IPO subscription data",
+            "Calm Capital Score (backtested checklist)",
+            "Live subscription by investor category",
             "Allotment information & registrar links",
             "IPO timelines & important dates",
             "Company overview & business highlights",
-            "Verified financial performance metrics",
+            "Financial performance from offer documents",
             "IPO structure & share allocation",
             "Official DRHP / RHP documents",
             "Interactive IPO lot size calculator",
-            "market demand trends & historical performance",
+            "Listing-day performance of past IPOs",
             "Mainboard & SME IPO tracking",
             "IPO comparison & research tools",
           ].map((item, idx) => (
@@ -10194,7 +10044,7 @@ function TermsPage({ onBack }) {
         <div className="space-y-3">
           <h2 className="text-lg font-bold text-slate-800 dark:text-white">1. Informational Nature of Platform</h2>
           <p>
-            Calm Capital is a platform designed purely for educational and informational purposes. All information provided, including market demand figures, subscription multiples, allotment schedules, and financial summaries, is compiled from publicly available data sources. We do not provide investment, tax, or legal advice.
+            Calm Capital is a platform designed purely for educational and informational purposes. All information provided, including subscription multiples, allotment schedules, and financial summaries, is compiled from publicly available data sources. We do not provide investment, tax, or legal advice.
           </p>
         </div>
 
@@ -10208,7 +10058,7 @@ function TermsPage({ onBack }) {
         <div className="space-y-3">
           <h2 className="text-lg font-bold text-slate-800 dark:text-white">3. Data Accuracy & Limitations</h2>
           <p>
-            While we strive to keep all metrics up to date and correct, we do not guarantee the completeness, accuracy, reliability, or availability of the information on the website. Metrics such as Market Demand are unofficial, highly volatile indicators of market sentiment and are subject to immediate change without notice.
+            While we strive to keep all metrics up to date and correct, we do not guarantee the completeness, accuracy, reliability, or availability of the information on the website. Live metrics such as subscription figures change during bidding and are final only after the issue closes.
           </p>
         </div>
 
@@ -10286,14 +10136,14 @@ function DisclaimerPage({ onBack }) {
         <div className="space-y-3">
           <h2 className="text-lg font-bold text-slate-800 dark:text-white">1. Informational & Educational Scope</h2>
           <p>
-            All materials published on Calm Capital—including financial highlights, debt ratios, allotment timelines, subscription counts, and Market Demand figures—are for informational and educational purposes only. They are not intended as financial advisory, nor do they constitute a solicitation or offer to buy or sell securities.
+            All materials published on Calm Capital—including financial highlights, debt ratios, allotment timelines, subscription counts, and Calm Capital Scores—are for informational and educational purposes only. They are not intended as financial advisory, nor do they constitute a solicitation or offer to buy or sell securities.
           </p>
         </div>
 
         <div className="space-y-3">
-          <h2 className="text-lg font-bold text-slate-800 dark:text-white">2. Market Demand Disclaimer</h2>
+          <h2 className="text-lg font-bold text-slate-800 dark:text-white">2. Subscription &amp; Score Disclaimer</h2>
           <p>
-            Market Demand figures are compiled from publicly reported, unofficial sources solely as an indicator of investor interest before listing. They are not exchange prices, are not regulated by SEBI or any exchange, and can change quickly. Calm Capital does not facilitate or encourage any off-market trading of IPO shares. Listing gains are never guaranteed, and Market Demand should never be used as the sole criteria for applying for an IPO.
+            Subscription figures are the official bid-to-offer multiples published by NSE and BSE; they change during bidding and are final only after the issue closes. The Calm Capital Score is a rules-based checklist built from these figures and the company's offer document, tested on past IPOs. Past results do not guarantee future listings. Calm Capital does not publish grey-market premiums and does not facilitate or encourage any off-market trading of IPO shares. Listing gains are never guaranteed.
           </p>
         </div>
 

@@ -3,8 +3,8 @@
 // Ensures data integrity across public/ipos.json and public/live-data.json:
 // 1. Live IST Status calculation (Upcoming, Open, Closed, Listed)
 // 2. Protection against premature listing prices on unlisted IPOs
-// 3. Removal of false 0 GMPs for unpriced or draft IPOs
-// 4. Guaranteed chronology and mathematical consistency (priceMax + gmp = estListing)
+// 3. Removal of all GMP data (no longer published; SEBI advisory 16-Dec-2026)
+// 4. Guaranteed chronology
 
 import fs from "fs";
 import path from "path";
@@ -125,26 +125,13 @@ export function sanitizeAndSync() {
       }
     }
 
-    // 3. GMP Hygiene: Draft or unpriced IPOs must not have 0 GMP
-    if ((ipo.priceMax == null || ipo.open == null) && ipo.gmp === 0) {
+    // 3-4. Grey-market premiums are no longer published by any source (SEBI
+    // advisory, 16-Dec-2026). Never keep GMP or GMP-derived listing estimates.
+    if (ipo.gmp != null || ipo.estListing != null || (Array.isArray(ipo.gmpHistory) && ipo.gmpHistory.length)) {
       ipo.gmp = null;
       ipo.estListing = null;
-      ipo.trend = "stable";
+      ipo.gmpHistory = [];
       gmpCleanups++;
-    }
-
-    // 4. Mathematical Consistency: estListing = priceMax + gmp
-    if (ipo.priceMax != null && typeof ipo.gmp === "number") {
-      const expectedEst = ipo.priceMax + ipo.gmp;
-      if (ipo.estListing !== expectedEst) {
-        ipo.estListing = expectedEst;
-        estListingFixes++;
-      }
-    } else if (ipo.priceMax == null || ipo.gmp == null) {
-      if (ipo.status !== "Listed" && ipo.estListing != null) {
-        ipo.estListing = null;
-        estListingFixes++;
-      }
     }
 
     // 5. Issue Size Hygiene & Mathematical Integrity
@@ -227,16 +214,11 @@ export function sanitizeAndSync() {
         }
       }
 
-      if ((baseIpo.priceMax == null || baseIpo.open == null) && patch.gmp === 0) {
+      // No GMP / GMP-derived estimates in the live overlay either.
+      if ("gmp" in patch || "estListing" in patch || "gmpHistory" in patch) {
         delete patch.gmp;
         delete patch.estListing;
-        liveCleanups++;
-      }
-
-      // If base IPO has null GMP and patch has 0 GMP without estListing or with same priceMax, clear false 0
-      if (baseIpo.gmp == null && patch.gmp === 0) {
-        delete patch.gmp;
-        delete patch.estListing;
+        delete patch.gmpHistory;
         liveCleanups++;
       }
 
@@ -263,9 +245,8 @@ export function sanitizeAndSync() {
   console.log(`[SUMMARY]`);
   console.log(`  - Status synchronizations: ${statusChanges}`);
   console.log(`  - Listing price protections: ${listingPriceCleanups}`);
-  console.log(`  - False 0 GMP cleanups: ${gmpCleanups}`);
-  console.log(`  - EstListing recalculations: ${estListingFixes}`);
-  console.log(`  - Issue size synchronizations: ${issueSizeFixes}`);
+  console.log(`  - GMP fields removed: ${gmpCleanups}`);
+    console.log(`  - Issue size synchronizations: ${issueSizeFixes}`);
   console.log(`  - Verification unmaskings: ${verificationFixes}`);
   console.log(`  - Live overlay cleanups: ${liveCleanups}`);
   console.log("  Automated sanitization completed successfully.\n");

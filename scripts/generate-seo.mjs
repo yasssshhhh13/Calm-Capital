@@ -173,7 +173,7 @@ function sectionSummaryHtml(tabId) {
   <p>
     <a href="/">Home / Indian IPOs</a> ·
     <a href="/forex">Forex Desk</a> ·
-    <a href="/market-demand">Live Market Demand Today</a> ·
+    <a href="/market-demand">Live IPO Subscription Today</a> ·
     <a href="/allotment">IPO Allotment</a> ·
     <a href="/subscriptions">Subscription Status</a> ·
     <a href="/score">CalmCapital Score</a>
@@ -191,7 +191,7 @@ function sectionSummaryHtml(tabId) {
     <a href="/open">Open IPOs</a> ·
     <a href="/upcoming">Upcoming</a> ·
     <a href="/listed">Listed</a> ·
-    <a href="/market-demand">Live Market Demand</a> ·
+    <a href="/market-demand">Live IPO Subscription</a> ·
     <a href="/subscriptions">Subscription</a> ·
     <a href="/allotment">Allotment</a>
   </p>
