@@ -93,6 +93,25 @@ export function readVaultBase(email, storage = defaultStorage()) {
 }
 
 /**
+ * A user edit on this device (add / edit / delete). `fn` gets the CURRENT
+ * stored list (never a React copy that another tab may have made stale) and
+ * returns the new one. If this device has never synced, the list it started
+ * from becomes the base, so the merge knows these PANs were added here and
+ * keeps them (without a base the first sync lets the cloud win, which used to
+ * drop PANs added before that first sync finished).
+ * Returns the new list, or null when nothing changed.
+ */
+export function recordLocalEdit(email, fn, storage = defaultStorage()) {
+  if (!email) return null;
+  const current = readLocalPans(email, storage);
+  const next = cleanPanList(fn(current.map((p) => ({ ...p }))));
+  if (samePans(current, next)) return null;
+  if (!readVaultBase(email, storage)) writeJson(vaultBaseKey(email), { v: 0, pans: current }, storage);
+  writeJson(localPansKey(email), next, storage);
+  return next;
+}
+
+/**
  * One sync pass for `email`.
  * deps: fetchCloud(email) -> {status:"ok",user}|{status:"missing"}|{status:"error"}
  *       pushCloud(email, pans, baseVersion) -> {status:"ok"|"conflict", user}|{status:"error"}
@@ -103,6 +122,12 @@ export async function reconcileVaultOnce(email, { fetchCloud, pushCloud, storage
   const fetched = await fetchCloud(email);
   if (fetched.status === "error") return "offline"; // keep local; retried on next focus/interval
   let cloudUser = fetched.user || null;
+
+  // Versions only go up. A cloud copy OLDER than one this device already
+  // agreed on is a stale read (e.g. a lagging replica): merging against it
+  // would look like "deleted elsewhere" and wipe PANs. Keep local, retry later.
+  const knownBase = readVaultBase(email, storage);
+  if (cloudUser && knownBase && (Number(cloudUser.vaultVersion) || 0) < knownBase.v) return "stale";
 
   for (let attempt = 0; attempt < 5; attempt++) {
     if (!isActive(email)) return "inactive"; // signed out or switched account

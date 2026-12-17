@@ -5046,97 +5046,45 @@ function getRegistrarUrl(name) {
    FAMILY PAN & MULTI-ALLOTMENT ENGINE
 ===================================================================== */
 function useFamilyPans() {
-  const { user, syncPansToAccount } = useAuth();
-
-  const [pans, setPans] = useState(() => {
+  const { user, updatePans } = useAuth();
+  const signedIn = !!user?.email;
+  const GUEST_KEY = "calmcapital_family_pans_guest";
+  const readGuest = () => {
     try {
-      const userSession = localStorage.getItem("calmcapital_user_session");
-      if (userSession) {
-        const u = JSON.parse(userSession);
-        if (u && u.authProvider === "google" && Array.isArray(u?.savedPans)) {
-          return u.savedPans;
-        }
-      }
-      const guest = localStorage.getItem("calmcapital_family_pans_guest");
-      if (guest) {
-        const parsed = JSON.parse(guest);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch (e) {
-      console.error(e);
+      const v = JSON.parse(localStorage.getItem(GUEST_KEY) || "[]");
+      return Array.isArray(v) ? v : [];
+    } catch {
+      return [];
     }
-    return [];
-  });
+  };
+
+  // Signed in: the list IS the account's list (auth keeps it in step with this
+  // device's storage, other tabs and the cloud). No local copy, so a reload or
+  // a second tab can never push an older list as if it were an edit.
+  const [guestPans, setGuestPans] = useState(readGuest);
+  useEffect(() => {
+    if (!signedIn) setGuestPans(readGuest());
+  }, [signedIn]);
+  const pans = signedIn ? (Array.isArray(user.savedPans) ? user.savedPans : []) : guestPans;
 
   const [masked, setMasked] = useState(true);
 
-  // When user session changes, cleanly switch to this account's pans ONLY (NO CROSS-ACCOUNT MERGING)
-  const activeUserEmailRef = useRef(user?.email || null);
-  const lastUserPansRef = useRef(null);
-  const skipPersistRef = useRef(false);
-
-  useEffect(() => {
-    const nextEmail = user?.email ? user.email.toLowerCase() : null;
-    const accountChanged = activeUserEmailRef.current !== nextEmail;
-    activeUserEmailRef.current = nextEmail;
-
-    if (accountChanged) {
-      // The persist effect below runs in this same commit with the OLD
-      // account's list; it must not write that under the new owner (that
-      // leaked an account's PANs into guest storage on sign-out).
-      skipPersistRef.current = true;
-      // Switching accounts or logging in/out:
-      if (user) {
-        const accountPans = Array.isArray(user.savedPans) ? user.savedPans : [];
-        lastUserPansRef.current = JSON.stringify(accountPans);
-        setPans(accountPans);
-      } else {
-        // Logged out / guest mode
-        lastUserPansRef.current = null;
-        try {
-          const guest = localStorage.getItem("calmcapital_family_pans_guest");
-          setPans(guest ? JSON.parse(guest) : []);
-        } catch {
-          setPans([]);
-        }
-      }
+  // Every edit starts from the stored list (not this render's copy).
+  const mutate = (fn) => {
+    if (signedIn) {
+      updatePans(fn);
       return;
     }
-
-    // Same account: sync from cloud updates
-    if (user && Array.isArray(user.savedPans)) {
-      const userPansJson = JSON.stringify(user.savedPans);
-      if (lastUserPansRef.current === userPansJson) return;
-      lastUserPansRef.current = userPansJson;
-      setPans(user.savedPans);
-    }
-  }, [user?.email, user?.savedPans]);
-
-  // Persist strictly to this account's scoped storage and push to cloud
-  const lastSyncedPansRef = useRef(null);
-  useEffect(() => {
-    if (skipPersistRef.current) { skipPersistRef.current = false; return; }
-    try {
-      const pansJson = JSON.stringify(pans);
-      if (user?.email) {
-        localStorage.setItem(`calmcapital_family_pans_${user.email.toLowerCase()}`, pansJson);
-        if (lastSyncedPansRef.current !== pansJson) {
-          lastSyncedPansRef.current = pansJson;
-          syncPansToAccount(pans);
-        }
-      } else {
-        localStorage.setItem("calmcapital_family_pans_guest", pansJson);
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }, [pans, user?.email, syncPansToAccount]);
+    const next = fn(readGuest());
+    try { localStorage.setItem(GUEST_KEY, JSON.stringify(next)); } catch (e) { console.error(e); }
+    setGuestPans(next);
+  };
 
   const addPan = (item) => {
     const cleanPan = item.pan.trim().toUpperCase();
     const cleanName = item.name ? item.name.trim() : "";
     const cleanLabel = item.label || "Self";
-    setPans((prev) => [
+    mutate((prev) => [
       ...prev,
       {
         id: "pan-" + (globalThis.crypto?.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2, 8)),
@@ -5153,7 +5101,7 @@ function useFamilyPans() {
     const cleanName = (updated.name || "").trim();
     const cleanLabel = updated.label || "Self";
 
-    setPans((prev) =>
+    mutate((prev) =>
       prev.map((p) =>
         p.id === id
           ? { ...p, ...updated, pan: cleanPan, name: cleanName, label: cleanLabel }
@@ -5163,11 +5111,11 @@ function useFamilyPans() {
   };
 
   const deletePan = (id) => {
-    setPans((prev) => prev.filter((p) => p.id !== id));
+    mutate((prev) => prev.filter((p) => p.id !== id));
   };
 
   const clearAllPans = () => {
-    setPans([]);
+    mutate(() => []);
   };
 
   return {

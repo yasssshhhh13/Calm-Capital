@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { cleanPanList, samePans, readJson, writeJson, readLocalPans, readVaultBase, localPansKey, vaultBaseKey, reconcileVaultOnce } from "./vaultSync.js";
+import { cleanPanList, samePans, readJson, writeJson, readLocalPans, readVaultBase, localPansKey, vaultBaseKey, reconcileVaultOnce, recordLocalEdit } from "./vaultSync.js";
 import { signInWithFirebaseGoogle, signOutFirebase, getFirebaseIdToken, completeRedirectSignIn, onFirebaseAuthChange } from "./firebase.js";
 
 /**
@@ -68,6 +68,11 @@ function getStoredSession() {
       localStorage.removeItem(SESSION_STORAGE_KEY);
       return null;
     }
+    // The per-account list is the truth; the session copy can be older (another
+    // tab may have saved its session after this one edited the list).
+    const email = String(parsed.email).toLowerCase();
+    if (localStorage.getItem(localPansKey(email)) != null) parsed.savedPans = readLocalPans(email);
+    else writeJson(localPansKey(email), cleanPanList(parsed.savedPans));
     return parsed;
   } catch {
     localStorage.removeItem(SESSION_STORAGE_KEY);
@@ -367,22 +372,39 @@ export function AuthProvider({ children }) {
    * A local PAN edit (add / edit / delete / clear): save on this device at
    * once, then sync it to the cloud with the delete-safe merge.
    */
-  const syncPansToAccount = useCallback((newPans) => {
+  const updatePans = useCallback((fn) => {
     const currentUser = userRef.current;
     if (!currentUser || currentUser.authProvider !== "google" || !currentUser.email) return;
     const email = currentUser.email.toLowerCase();
-    const list = cleanPanList(newPans);
-    if (samePans(readLocalPans(email), list) && samePans(currentUser.savedPans, list)) return;
-
-    writeJson(localPansKey(email), list);
+    // Built from the stored list, never from a possibly stale React copy.
+    const next = recordLocalEdit(email, fn);
+    if (!next) return;
     setUser((prev) => {
-      if (!prev || prev.email !== currentUser.email) return prev;
-      const updated = { ...prev, savedPans: list, vaultUpdatedAt: new Date().toISOString() };
-      saveStoredSession(updated);
-      return updated;
+      if (!prev || (prev.email || "").toLowerCase() !== email) return prev;
+      return { ...prev, savedPans: next, vaultUpdatedAt: new Date().toISOString() };
     });
     reconcileVault(email);
   }, [reconcileVault]);
+
+  // Kept for older callers: replace the whole list.
+  const syncPansToAccount = useCallback((newPans) => updatePans(() => newPans), [updatePans]);
+
+  // Another tab changed this account's PAN list: show it here too, so this tab
+  // never edits (and re-uploads) an older copy.
+  useEffect(() => {
+    if (!user?.email) return;
+    const email = user.email.toLowerCase();
+    const onStorage = (e) => {
+      if (e.key !== localPansKey(email)) return;
+      const list = readLocalPans(email);
+      setUser((prev) => {
+        if (!prev || (prev.email || "").toLowerCase() !== email || samePans(prev.savedPans, list)) return prev;
+        return { ...prev, savedPans: list };
+      });
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [user?.email]);
 
   /**
    * Sync Allotments to active Google account (never touches the PAN list).
@@ -432,6 +454,7 @@ export function AuthProvider({ children }) {
     signUp,
     signOut,
     syncPansToAccount,
+    updatePans,
     syncAllotmentsToAccount,
     refreshFromCloud,
     cloudLinked,
@@ -448,6 +471,7 @@ export function AuthProvider({ children }) {
     signUp,
     signOut,
     syncPansToAccount,
+    updatePans,
     syncAllotmentsToAccount,
     refreshFromCloud,
     cloudLinked,

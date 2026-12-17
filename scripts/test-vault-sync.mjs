@@ -1,7 +1,7 @@
 // Cross-device PAN vault sync test: two (or three) simulated devices against a
 // simulated server that applies the same version rule as api/auth.js.
 // Run: node scripts/test-vault-sync.mjs
-import { reconcileVaultOnce, readLocalPans, writeJson, localPansKey, cleanPanList } from "../src/vaultSync.js";
+import { reconcileVaultOnce, readLocalPans, writeJson, localPansKey, cleanPanList, recordLocalEdit } from "../src/vaultSync.js";
 
 const EMAIL = "user@example.com";
 let fails = 0;
@@ -26,6 +26,7 @@ function makeDevice(server) {
   const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => map.set(k, String(v)), removeItem: (k) => map.delete(k) };
   const dev = { storage, active: true, applied: null };
   dev.edit = (fn) => writeJson(localPansKey(EMAIL), fn(readLocalPans(EMAIL, storage)), storage);
+  dev.userEdit = (fn) => recordLocalEdit(EMAIL, fn, storage); // what the app does on add/edit/delete
   dev.sync = (hooks = {}) => reconcileVaultOnce(EMAIL, {
     fetchCloud: hooks.fetchCloud || server.get,
     pushCloud: hooks.pushCloud || server.post,
@@ -122,6 +123,49 @@ console.log("9. Signed out mid-sync: nothing applied");
   a.edit(() => [P("AAAAA1111A")]); await a.sync();
   a.applied = null; a.active = false;
   ok((await a.sync()) === "inactive" && a.applied === null, "no state applied after sign-out");
+}
+
+console.log("10. PANs added on a device BEFORE its first successful sync are kept (reported: 2 PANs gone after refresh)");
+{
+  const srv = makeServer(); const laptop = makeDevice(srv);
+  laptop.edit(() => [P("AAAAA1111A")]); await laptop.sync();
+  const phone = makeDevice(srv);
+  srv.online = false; await phone.sync(); // first sync fails (no token yet / network)
+  phone.userEdit((l) => [...l, P("BBBBB2222B")]); phone.userEdit((l) => [...l, P("CCCCC3333C")]);
+  srv.online = true; await phone.sync(); // e.g. after refresh
+  ok(pans(phone) === "AAAAA1111A,BBBBB2222B,CCCCC3333C", "phone keeps its 2 new PANs and gets the cloud one (" + pans(phone) + ")");
+  ok(srv.user.savedPans.length === 3, "cloud has all 3");
+}
+
+console.log("11. A stale (older-version) cloud read never wipes local PANs");
+{
+  const srv = makeServer(); const a = makeDevice(srv);
+  a.userEdit(() => [P("AAAAA1111A")]); await a.sync();
+  const old = structuredClone(srv.user);
+  a.userEdit((l) => [...l, P("BBBBB2222B"), P("CCCCC3333C")]); await a.sync();
+  const r = await a.sync({ fetchCloud: async () => ({ status: "ok", user: structuredClone(old) }) });
+  ok(r === "stale" && pans(a) === "AAAAA1111A,BBBBB2222B,CCCCC3333C", "stale read ignored (" + r + ", " + pans(a) + ")");
+  await a.sync();
+  ok(srv.user.savedPans.length === 3, "cloud still has all 3");
+}
+
+console.log("12. Two tabs on one device: each edit builds on the stored list, nothing overwritten");
+{
+  const srv = makeServer(); const a = makeDevice(srv);
+  a.userEdit(() => [P("AAAAA1111A")]); await a.sync();
+  a.userEdit((l) => [...l, P("BBBBB2222B")]); // tab 1
+  a.userEdit((l) => [...l, P("CCCCC3333C")]); // tab 2 (its React copy was older; the stored list is not)
+  await a.sync();
+  ok(pans(a) === "AAAAA1111A,BBBBB2222B,CCCCC3333C" && srv.user.savedPans.length === 3, "both tabs' adds kept");
+}
+
+console.log("13. Delete still works after an edit-before-first-sync");
+{
+  const srv = makeServer(); const laptop = makeDevice(srv);
+  laptop.edit(() => [P("AAAAA1111A"), P("BBBBB2222B")]); await laptop.sync();
+  const phone = makeDevice(srv); await phone.sync();
+  phone.userEdit((l) => l.filter((p) => p.pan !== "AAAAA1111A")); await phone.sync(); await laptop.sync();
+  ok(pans(laptop) === "BBBBB2222B" && pans(phone) === "BBBBB2222B", "delete propagated");
 }
 
 console.log(fails ? `\n${fails} FAILED` : "\nALL PASSED");
