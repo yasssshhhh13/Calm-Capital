@@ -106,6 +106,9 @@ export function resolveId(rawName) {
 // Extends extractTable to return { cells, href }
 export async function extractTable(page, label) {
   for (const sel of TABLE_SELECTOR_CANDIDATES) {
+    const headers = await page
+      .$$eval(sel + " thead th", (ths) => ths.map((th) => (th.innerText || "").split("\n")[0].trim()))
+      .catch(() => []);
     const rows = await page
       .$$eval(sel + " tbody tr", (trs) =>
         trs
@@ -121,12 +124,52 @@ export async function extractTable(page, label) {
       )
       .catch(() => []);
     if (rows.length > 3) {
-      console.log(`[${label}] matched selector "${sel}" - ${rows.length} rows`);
+      console.log(`[${label}] matched selector "${sel}" - ${rows.length} rows; columns: ${headers.join(" | ")}`);
+      rows.headers = headers;
       return rows;
     }
   }
   console.warn(`[${label}] WARNING: no table matched.`);
   return [];
+}
+
+// InvestorGain reorders/removes columns without notice (Dec 2026: the GMP
+// column was dropped and every later column shifted). Never read by position:
+// resolve each field from the header row, and treat a missing column as "no data".
+export function columnMap(headers) {
+  const norm = (h) => String(h || "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+  const H = (headers || []).map(norm);
+  const find = (test) => { const i = H.findIndex(test); return i >= 0 ? i : null; };
+  const cols = {
+    name: find((h) => h === "name" || h.startsWith("name") || h.startsWith("ipo name") || h === "ipo"),
+    gmp: find((h) => /\bgmp\b/.test(h)),
+    price: find((h) => h.startsWith("price") || h === "ipo price" || h === "issue price"),
+    size: find((h) => h.includes("size")),
+    lot: find((h) => h === "lot" || h.startsWith("lot")),
+    open: find((h) => h === "open" || h.startsWith("open")),
+    close: find((h) => h === "close" || h.startsWith("close")),
+    allotment: find((h) => h.startsWith("boa") || h.includes("allot")),
+    listing: find((h) => h === "listing" || h.startsWith("listing")),
+  };
+  return cols;
+}
+
+// Returns null when the header row can't be understood (then callers must not
+// use this table for facts at all).
+export function readRow(cells, cols) {
+  if (!cols || cols.name == null) return null;
+  const at = (k) => (cols[k] == null ? undefined : cells[cols[k]]);
+  return {
+    rawName: at("name") || "",
+    gmpCell: at("gmp"),
+    priceCell: at("price"),
+    sizeCell: at("size"),
+    lotCell: at("lot"),
+    openCell: at("open"),
+    closeCell: at("close"),
+    allotmentCell: at("allotment"),
+    listingCell: at("listing"),
+  };
 }
 
 export function parseGmpCell(text) {
@@ -432,8 +475,12 @@ export async function scrapeGmp(page, iposBase = []) {
   }
 
   const result = {};
+  const cols = columnMap(rows.headers);
+  if (cols.gmp == null) console.warn("[GMP] InvestorGain table has no GMP column - no GMP will be recorded this run.");
   for (const { cells } of rows) {
-    const rawName = cells[0];
+    const r = readRow(cells, cols);
+    if (!r) continue;
+    const rawName = r.rawName;
     const cleaned = cleanScrapedName(rawName || "");
     let id = resolveId(cleaned);
     if (!id && cleaned && Array.isArray(iposBase) && iposBase.length > 0) {
@@ -446,8 +493,8 @@ export async function scrapeGmp(page, iposBase = []) {
     }
     if (!id) continue;
 
-    const gmp = parseGmpCell(cells[1]);
-    const priceRaw = toNumber(cells[4]);
+    const gmp = parseGmpCell(r.gmpCell);
+    const priceRaw = toNumber(r.priceCell);
     const price = priceRaw && priceRaw > 0 ? priceRaw : undefined;
     const listing = parseListingInfo(rawName);
     if (gmp === undefined && price === undefined && !listing) continue;
@@ -468,19 +515,21 @@ export async function scrapeGmp(page, iposBase = []) {
  */
 export function collectFacts(rawGmpRows) {
   const facts = [];
+  const cols = columnMap(rawGmpRows.headers);
   for (const { cells } of rawGmpRows) {
-    const rawName = cells[0];
-    const name = cleanScrapedName(rawName || "");
+    const r = readRow(cells, cols);
+    if (!r) continue;
+    const name = cleanScrapedName(r.rawName || "");
     if (!name) continue;
-    const priceMax = toNumber(cells[4]);
+    const priceMax = toNumber(r.priceCell);
     const fields = {
       priceMax: priceMax && priceMax > 0 ? priceMax : null,
-      issueSize: toNumber(cells[5]) ?? null,
-      lot: toNumber(cells[6]) ?? null,
-      open: parseInvestorGainDate(cells[7]),
-      close: parseInvestorGainDate(cells[8]),
-      allotment: parseInvestorGainDate(cells[9]),
-      listing: parseInvestorGainDate(cells[10]),
+      issueSize: toNumber(r.sizeCell) ?? null,
+      lot: toNumber(r.lotCell) ?? null,
+      open: parseInvestorGainDate(r.openCell),
+      close: parseInvestorGainDate(r.closeCell),
+      allotment: parseInvestorGainDate(r.allotmentCell),
+      listing: parseInvestorGainDate(r.listingCell),
     };
     facts.push({ name, fields, meta: { source: "investorgain", url: GMP_URL, capturedAt: new Date().toISOString() } });
   }
@@ -511,9 +560,18 @@ export async function scrapeSubscription(page, iposBase) {
 
   const rows = await extractTable(page, "sub");
   const result = {};
+  // Resolve columns by header name; an unrecognised layout records nothing.
+  const SH = (rows.headers || []).map((h) => String(h).toLowerCase().replace(/[^a-z]/g, ""));
+  const sIdx = (k) => { const i = SH.indexOf(k); return i >= 0 ? i : null; };
+  const subCols = { name: sIdx("name"), total: sIdx("total"), qib: sIdx("qib"), snii: sIdx("shni") ?? sIdx("snii"), bnii: sIdx("bhni") ?? sIdx("bnii"), nii: sIdx("nii") ?? sIdx("hni"), retail: sIdx("rii") ?? sIdx("retail") };
+  if (subCols.name == null || subCols.total == null) {
+    console.warn("[Subscription] Unrecognised table headers - skipping:", (rows.headers || []).join(" | "));
+    return result;
+  }
+  const sc = (cells, k) => (subCols[k] == null ? undefined : cells[subCols[k]]);
 
   for (const { cells, href } of rows) {
-    const rawName = cleanScrapedName(cells[0] || "");
+    const rawName = cleanScrapedName(sc(cells, "name") || "");
     let id = resolveId(rawName);
     if (!id && rawName) {
       const generatedId = normalizeName(rawName).replace(/\s+/g, "-");
@@ -536,12 +594,12 @@ export async function scrapeSubscription(page, iposBase) {
       return m ? parseFloat(m[1]) : undefined;
     };
 
-    const rowTotal = parseNum(cells[1]);
-    const rowQib = parseNum(cells[2]);
-    const rowSnii = parseNum(cells[3]);
-    const rowBnii = parseNum(cells[4]);
-    const rowNii = parseNum(cells[5]);
-    const rowRetail = parseNum(cells[6]);
+    const rowTotal = parseNum(sc(cells, "total"));
+    const rowQib = parseNum(sc(cells, "qib"));
+    const rowSnii = parseNum(sc(cells, "snii"));
+    const rowBnii = parseNum(sc(cells, "bnii"));
+    const rowNii = parseNum(sc(cells, "nii"));
+    const rowRetail = parseNum(sc(cells, "retail"));
 
     const baseSub = {};
     if (rowTotal !== undefined) baseSub.overall = rowTotal;

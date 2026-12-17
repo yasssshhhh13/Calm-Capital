@@ -24,6 +24,8 @@ import {
   scrapeSubscription,
   scrapeIpoDetailPage,
   collectFacts,
+  columnMap,
+  readRow,
   toInvestorGainDetailUrl,
   scrapeFinancials,
 } from "./sources/investorgain.mjs";
@@ -336,8 +338,12 @@ async function main() {
   }
 
   // 2. InvestorGain discovery + per-row date/status/listing/detail updates
+  // Columns are resolved by header name (InvestorGain reorders them).
+  const igCols = columnMap(rawGmpRows.headers);
   for (const { cells, href } of rawGmpRows) {
-    const rawName = cells[0];
+    const row = readRow(cells, igCols);
+    if (!row) continue;
+    const rawName = row.rawName;
     const cleanedName = cleanScrapedName(rawName || "");
     let id = resolveId(cleanedName);
 
@@ -364,20 +370,20 @@ async function main() {
       if (rawName.toLowerCase().includes("bse sme")) exchange = "BSE SME";
       else if (rawName.toLowerCase().includes("nse sme") || rawName.toLowerCase().includes("nse emerge")) exchange = "NSE Emerge";
 
-      const priceMaxVal = toNumber(cells[4]);
+      const priceMaxVal = toNumber(row.priceCell);
       const priceMax = priceMaxVal && priceMaxVal > 0 ? priceMaxVal : null;
       const priceMin = null;
-      const lot = toNumber(cells[6]) || null;
-      const issueSize = toNumber(cells[5]) || null;
+      const lot = toNumber(row.lotCell) || null;
+      const issueSize = toNumber(row.sizeCell) || null;
 
-      const open = parseInvestorGainDate(cells[7]);
-      const close = parseInvestorGainDate(cells[8]);
-      const allotment = parseInvestorGainDate(cells[9]);
-      const listing = parseInvestorGainDate(cells[10]);
+      const open = parseInvestorGainDate(row.openCell);
+      const close = parseInvestorGainDate(row.closeCell);
+      const allotment = parseInvestorGainDate(row.allotmentCell);
+      const listing = parseInvestorGainDate(row.listingCell);
       const refund = allotment ? addDays(allotment, 1) : null;
       const demat = allotment ? addDays(allotment, 1) : null;
 
-      const gmp = parseGmpCell(cells[1]);
+      const gmp = parseGmpCell(row.gmpCell);
       const estListing = priceMax && gmp !== undefined ? priceMax + gmp : null;
       const sector = detectSector(cleanedName);
 
@@ -450,10 +456,10 @@ async function main() {
       if (existingIpo) {
         let changed = false;
 
-        const open = parseInvestorGainDate(cells[7]);
-        const close = parseInvestorGainDate(cells[8]);
-        const allotment = parseInvestorGainDate(cells[9]);
-        const listing = parseInvestorGainDate(cells[10]);
+        const open = parseInvestorGainDate(row.openCell);
+        const close = parseInvestorGainDate(row.closeCell);
+        const allotment = parseInvestorGainDate(row.allotmentCell);
+        const listing = parseInvestorGainDate(row.listingCell);
 
         if (open && existingIpo.open !== open) { existingIpo.open = open; changed = true; }
         if (close && existingIpo.close !== close) { existingIpo.close = close; changed = true; }
@@ -466,7 +472,7 @@ async function main() {
         }
         if (listing && existingIpo.listing !== listing) { existingIpo.listing = listing; changed = true; }
 
-        const rowPrice = toNumber(cells[4]);
+        const rowPrice = toNumber(row.priceCell);
         if (rowPrice && rowPrice > 0 && existingIpo.priceMax == null) {
           existingIpo.priceMax = rowPrice;
           if (existingIpo.priceMin == null) existingIpo.priceMin = rowPrice;
@@ -475,7 +481,7 @@ async function main() {
           console.log(`[PRICE] "${existingIpo.name}" -> ₹${rowPrice} (from GMP table)`);
         }
 
-        const rowGmp = parseGmpCell(cells[1]);
+        const rowGmp = parseGmpCell(row.gmpCell);
         if (rowGmp !== undefined && existingIpo.gmp !== rowGmp) {
           const oldGmp = existingIpo.gmp;
           existingIpo.gmp = rowGmp;
