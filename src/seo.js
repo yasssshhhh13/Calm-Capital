@@ -88,7 +88,7 @@ export const SECTION_META = {
   },
   score: {
     title: "CalmCapital Score Ratings | 3-Parameter Quantitative IPO Analysis | Calm Capital",
-    description: "View CalmCapital Score ratings for Indian IPOs based on 3 quantitative parameters: market demand momentum (≥20%), financial health & fair valuation, and QIB institutional demand (≥50X).",
+    description: "CalmCapital Score for Indian IPOs: 3 tests (NII ≥25x & retail ≥10x subscription, profitable with fair P/E, QIB ≥50x) plus Listing Strength %, backtested on 405 NSE mainboard IPOs.",
     path: "/score",
   },
   open: {
@@ -556,7 +556,7 @@ export function buildWebsiteSchema(siteUrl) {
         "@id": `${base}/score#score`,
         name: "CalmCapital Quantitative Score",
         url: `${base}/score`,
-        description: "3-parameter quantitative IPO rating engine combining market demand momentum, financial health, and institutional demand.",
+        description: "3-test IPO rating from official subscription (NII/retail and QIB) and financials, with backtested Listing Strength %.",
       },
     ],
   };
@@ -608,7 +608,7 @@ export function buildSiteNavigationSchema(siteUrl) {
         "@type": "SiteNavigationElement",
         position: 6,
         name: "CalmCapital Score Ratings",
-        description: "3-parameter quantitative ratings combining Market Demand, financial audit, and institutional demand.",
+        description: "3-test ratings from official subscription demand, financials and QIB demand, with backtested Listing Strength %.",
         url: `${base}/score`,
       },
     ],

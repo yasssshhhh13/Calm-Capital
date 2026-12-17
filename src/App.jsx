@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback, Component, useDeferredValue, useTransition } from "react";
 import {
   TrendingUp, TrendingDown, Minus, Send, X, MessageCircle, FileText,
-  Calendar, Building2, ChevronRight, Sparkles, Search, Bell, RefreshCw,
+  Calendar, Building2, ChevronRight, Sparkles, Target, Search, Bell, RefreshCw,
   Sun, Moon, Menu, Bookmark, BookmarkCheck, Calculator as CalcIcon,
   LayoutGrid, Activity, PieChart as PieIcon, BarChart3, Landmark,
   ExternalLink, Clock, ArrowUpRight, ArrowDownRight, ArrowLeft, ArrowRight,
@@ -263,6 +263,67 @@ export function isFinalScoreReady(ipo) {
   return now >= closeDeadline;
 }
 
+// ── Listing Strength % ──
+// Backtest, NOT a prediction: of past NSE mainboard IPOs that passed the same
+// number of the three score tests, the share whose listing-day close was at
+// least 5% above the official issue price. Source: scripts/backtest
+// (analyze.mjs -> data/results.json, design "CURRENT"); listing prices from
+// NSE bhavcopy, subscription & financials from IPO Central, cross-checked.
+// Only IPOs with all three tests known are counted (405 of 531).
+export const LISTING_STRENGTH = {
+  3: { pct: 90.3, n: 72 },
+  2: { pct: 83.8, n: 111 },
+  1: { pct: 48.8, n: 123 },
+  0: { pct: 32.3, n: 99 },
+};
+export const LISTING_STRENGTH_TOTAL = 405;
+export const LISTING_STRENGTH_YEARS = "2019–2026";
+
+// {status:"ok", pct, n, passed} or {status:"pending"|"na", reason}
+export function listingStrength(ipo) {
+  if (!ipo) return { status: "na", reason: "No data" };
+  if (ipo.type !== "Mainboard") return { status: "na", reason: "Not tested on SME IPOs" };
+  if (!isFinalScoreReady(ipo)) return { status: "pending", reason: "Shown after bidding closes" };
+  const { breakdown } = calculateCalmCapitalScore(ipo);
+  if (breakdown.finPending) return { status: "pending", reason: "Needs verified financials" };
+  const d = subscriptionDemand(ipo);
+  if (d.nii == null || d.retail == null || !(d.qib > 0)) return { status: "na", reason: "Subscription data incomplete" };
+  const passed = (breakdown.demandPassed ? 1 : 0) + (breakdown.finPassed ? 1 : 0) + (breakdown.qibPassed ? 1 : 0);
+  const row = LISTING_STRENGTH[passed];
+  return { status: "ok", pct: row.pct, n: row.n, passed };
+}
+
+const lsTone = (pct) => (pct >= 80 ? "text-up" : pct >= 50 ? "text-warn" : "text-down");
+const lsExplain = (ls) =>
+  `Of ${ls.n} past mainboard IPOs that passed ${ls.passed} of 3 tests, ${ls.pct}% listed at least 5% above the issue price (NSE listing-day close). Backtest of ${LISTING_STRENGTH_TOTAL} IPOs, ${LISTING_STRENGTH_YEARS}. Past results, not a guarantee.`;
+
+function ListingStrengthRow({ ipo, compact = false }) {
+  const ls = listingStrength(ipo);
+  return (
+    <div className={`rounded-xl ring-1 ring-line bg-panel-2/50 ${compact ? "px-2.5 py-2" : "px-3 py-2.5"} w-full`} title={ls.status === "ok" ? lsExplain(ls) : ls.reason}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 min-w-0">
+          <span className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 bg-violet-500/10 text-violet-500"><Target size={13} strokeWidth={2.2} /></span>
+          <span className="text-[11px] text-muted whitespace-nowrap">Listing Strength</span>
+        </span>
+        {ls.status === "ok" ? (
+          <span className={`font-mono text-[13px] font-semibold tabular-nums ${lsTone(ls.pct)}`}>{ls.pct}%</span>
+        ) : (
+          <span className="text-[11px] text-subtle text-right">{ls.reason}</span>
+        )}
+      </div>
+      {ls.status === "ok" && !compact && (
+        <p className="text-[10.5px] text-subtle leading-snug mt-1.5">
+          {ls.pct}% of {ls.n} past IPOs that passed {ls.passed}/3 tests listed ≥5% above issue price. Backtest, {LISTING_STRENGTH_TOTAL} NSE mainboard IPOs, {LISTING_STRENGTH_YEARS}. Not a guarantee.
+        </p>
+      )}
+      {ls.status === "ok" && compact && (
+        <p className="text-[10px] text-subtle mt-1">{ls.passed}/3 tests · {ls.n} past IPOs · listed ≥5% up</p>
+      )}
+    </div>
+  );
+}
+
 // ── CalmCapital Score presentation (shared by the score page and IPO detail) ──
 function scoreTone(score, finalReady) {
   if (!finalReady) return { text: "text-brand", soft: "bg-brand/10 text-brand", stroke: "var(--cc-brand)", label: "Provisional" };
@@ -357,6 +418,7 @@ const CalmCapitalScoreCard = React.memo(function CalmCapitalScoreCard({ ipo }) {
         </div>
       </div>
       <ScoreParams breakdown={breakdown} finalReady={finalReady} />
+      <ListingStrengthRow ipo={ipo} />
     </div>
   );
 });
@@ -637,6 +699,37 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
         })}
       </div>
 
+      {/* ── Listing Strength: what the tests meant historically ── */}
+      <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
+        <div className="flex items-start gap-3">
+          <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-violet-500/10 text-violet-500"><Target size={18} strokeWidth={2.1} /></span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-ink">Listing Strength %: how past IPOs listed</p>
+            <p className="text-xs text-muted mt-1 leading-relaxed">
+              Share of past mainboard IPOs whose NSE listing-day close was at least 5% above the issue price, grouped by how many of the three tests they passed. Shown on each IPO once bidding closes.
+            </p>
+          </div>
+        </div>
+        <div className="mt-4 space-y-2">
+          {[3, 2, 1, 0].map((k) => {
+            const r = LISTING_STRENGTH[k];
+            return (
+              <div key={k} className="flex items-center gap-3 text-xs">
+                <span className="w-20 shrink-0 text-muted">{k} of 3 tests</span>
+                <div className="flex-1 h-2 rounded-full bg-line overflow-hidden">
+                  <div className={`h-full rounded-full ${r.pct >= 80 ? "bg-up" : r.pct >= 50 ? "bg-warn" : "bg-down"}`} style={{ width: `${r.pct}%` }} />
+                </div>
+                <span className={`w-12 text-right font-mono font-semibold tabular-nums ${lsTone(r.pct)}`}>{r.pct}%</span>
+                <span className="w-16 text-right text-subtle tabular-nums">{r.n} IPOs</span>
+              </div>
+            );
+          })}
+        </div>
+        <p className="text-[11px] text-subtle mt-3 leading-relaxed">
+          Backtest of {LISTING_STRENGTH_TOTAL} NSE mainboard IPOs ({LISTING_STRENGTH_YEARS}) with complete data. Listing and issue prices from NSE bhavcopy; subscription and financials from IPO Central, cross-checked against our own records. Past results don't guarantee future listings. Not investment advice.
+        </p>
+      </div>
+
       {/* ── Filters ── */}
       <div className="rounded-2xl border border-line bg-panel p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
@@ -719,6 +812,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
                 </div>
 
                 <ScoreParams breakdown={breakdown} finalReady={finalReady} />
+                <ListingStrengthRow ipo={ipo} compact />
 
                 <div className="flex items-center justify-between pt-3 border-t border-line text-xs w-full mt-auto">
                   <span className="flex items-center gap-1.5 min-w-0">

@@ -1,0 +1,2704 @@
+{
+ "tally": {
+  "pairs": 87,
+  "fieldsCompared": 348,
+  "fieldsAgree": 323,
+  "listingCompared": 86,
+  "listingAgree": 86
+ },
+ "rows": [
+  {
+   "name": "Lalbaba Engineering",
+   "id": "lalbaba-engineering",
+   "fields": {
+    "qib": {
+     "ipoCentral": 148.87,
+     "ours": 148.87,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 70.77,
+     "ours": 70.77,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 16.92,
+     "ours": 16.92,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 66.16,
+     "ours": 66.16,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 530.05,
+    "nseOpen": 530.05,
+    "agree": true
+   }
+  },
+  {
+   "name": "Veritas Finance",
+   "id": "veritas-finance",
+   "fields": {
+    "qib": {
+     "ipoCentral": 3.13,
+     "ours": 3.13,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 0.55,
+     "ours": 0.55,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 0.17,
+     "ours": 0.17,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 1.1,
+     "ours": 1.1,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 325,
+    "nseOpen": 325,
+    "agree": true
+   }
+  },
+  {
+   "name": "InCred Holdings",
+   "id": "incred-holdings",
+   "fields": {
+    "qib": {
+     "ipoCentral": 12.86,
+     "ours": 13.05,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 1.82,
+     "ours": 1.82,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 0.9,
+     "ours": 0.91,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 4.48,
+     "ours": 4.5,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 129.8,
+    "nseOpen": 129.8,
+    "agree": true
+   }
+  },
+  {
+   "name": "Mehta Hitech",
+   "id": "mehta-hitech",
+   "fields": {
+    "qib": {
+     "ipoCentral": 65.14,
+     "ours": 65.14,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 227.9,
+     "ours": 227.9,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 35.21,
+     "ours": 35.41,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 82.93,
+     "ours": 83.03,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 270,
+    "nseOpen": 270,
+    "agree": true
+   }
+  },
+  {
+   "name": "Milestone Gears",
+   "id": "milestone-gears",
+   "fields": {
+    "qib": {
+     "ipoCentral": 2.87,
+     "ours": 2.87,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 0.31,
+     "ours": 0.31,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 0.35,
+     "ours": 0.34,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 1.06,
+     "ours": 1.06,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 227,
+    "nseOpen": 227,
+    "agree": true
+   }
+  },
+  {
+   "name": "Gujarat Victory Forgings",
+   "id": "gujarat-victory-forging",
+   "fields": {
+    "qib": {
+     "ipoCentral": 1.45,
+     "ours": 1.45,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 5.9,
+     "ours": 5.9,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 2.61,
+     "ours": 2.61,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 2.98,
+     "ours": 2.98,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 152,
+    "nseOpen": 152,
+    "agree": true
+   }
+  },
+  {
+   "name": "TMC Transformers",
+   "id": "tmc-transformers-india",
+   "fields": {
+    "qib": {
+     "ipoCentral": 1.98,
+     "ours": 1.98,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 5.33,
+     "ours": 5.33,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 5.31,
+     "ours": 5.35,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 3.49,
+     "ours": 3.5,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 700,
+    "nseOpen": 700,
+    "agree": true
+   }
+  },
+  {
+   "name": "TravelStack Tech",
+   "id": "travelstack-tech",
+   "fields": {
+    "qib": {
+     "ipoCentral": 1.42,
+     "ours": 1.42,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 0.12,
+     "ours": 0.12,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 0.82,
+     "ours": 0.81,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 0.96,
+     "ours": 0.96,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 173.9,
+    "nseOpen": 173.9,
+    "agree": true
+   }
+  },
+  {
+   "name": "Integris Medtech",
+   "id": "integris-medtech",
+   "fields": {
+    "qib": {
+     "ipoCentral": 1.52,
+     "ours": 1.52,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 2.85,
+     "ours": 2.85,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 2,
+     "ours": 2,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 1.97,
+     "ours": 1.97,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 480,
+    "nseOpen": 480,
+    "agree": true
+   }
+  },
+  {
+   "name": "Encube Ethicals",
+   "id": "encube-ethicals",
+   "fields": {
+    "qib": {
+     "ipoCentral": 237.95,
+     "ours": 237.95,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 66.28,
+     "ours": 66.15,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 8.39,
+     "ours": 8.31,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 86.03,
+     "ours": 85.96,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 945,
+    "nseOpen": 945,
+    "agree": true
+   }
+  },
+  {
+   "name": "Swara Baby Products",
+   "id": "swara-baby-products",
+   "fields": {
+    "qib": {
+     "ipoCentral": 1.69,
+     "ours": 1.69,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 0.33,
+     "ours": 0.33,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 0.29,
+     "ours": 0.3,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 0.7,
+     "ours": 0.7,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 112.1,
+    "nseOpen": 112.1,
+    "agree": true
+   }
+  },
+  {
+   "name": "Monomark Engineering",
+   "id": "monomark-engineering",
+   "fields": {
+    "qib": {
+     "ipoCentral": 133.27,
+     "ours": 133.27,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 270.71,
+     "ours": 270.71,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 87.35,
+     "ours": 87.35,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 139.82,
+     "ours": 139.82,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 77,
+    "nseOpen": 77,
+    "agree": true
+   }
+  },
+  {
+   "name": "Matangi Rubber",
+   "id": "matangi-rubber",
+   "fields": {
+    "qib": {
+     "ipoCentral": 166.19,
+     "ours": 166.19,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 527.15,
+     "ours": 527.15,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 115.63,
+     "ours": 115.63,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 218.26,
+     "ours": 218.26,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 172,
+    "nseOpen": 172,
+    "agree": true
+   }
+  },
+  {
+   "name": "Foodlink F&B Holdings",
+   "id": "foodlink-f-b-holdings",
+   "fields": {
+    "qib": {
+     "ipoCentral": 1.77,
+     "ours": 1.77,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 2.98,
+     "ours": 2.98,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 7.31,
+     "ours": 7.31,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 3.11,
+     "ours": 3.1,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 192,
+    "nseOpen": 192,
+    "agree": true
+   }
+  },
+  {
+   "name": "Mahanadi Coalfields",
+   "id": "mahanadi-coalfields",
+   "fields": {
+    "qib": {
+     "ipoCentral": 4.95,
+     "ours": 4.95,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 0.66,
+     "ours": 0.66,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 0.46,
+     "ours": 0.48,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 1.52,
+     "ours": 1.52,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 134,
+    "nseOpen": 134,
+    "agree": true
+   }
+  },
+  {
+   "name": "Crystal Crop Protection",
+   "id": "crystal-crop-protection",
+   "fields": {
+    "qib": {
+     "ipoCentral": 15.81,
+     "ours": 15.81,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 39.17,
+     "ours": 39.16,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 9.64,
+     "ours": 9.71,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 17.65,
+     "ours": 17.68,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 278,
+    "nseOpen": 278,
+    "agree": true
+   }
+  },
+  {
+   "name": "Bombay Coated and Special Steels",
+   "id": "bombay-coated-and-special-steels",
+   "fields": {
+    "qib": {
+     "ipoCentral": 37.32,
+     "ours": 37.32,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 166.44,
+     "ours": 166.44,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 35.46,
+     "ours": 35.46,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 63.89,
+     "ours": 63.89,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 91,
+    "nseOpen": 91,
+    "agree": true
+   }
+  },
+  {
+   "name": "MK Sons Fine Jewels",
+   "id": "m-k-sons-fine-jewels",
+   "fields": {
+    "qib": {
+     "ipoCentral": 1.84,
+     "ours": 1.84,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 14.12,
+     "ours": 14.12,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 3.08,
+     "ours": 3.08,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 5.09,
+     "ours": 5.09,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 171,
+    "nseOpen": 171,
+    "agree": true
+   }
+  },
+  {
+   "name": "SFC Environmental Technologies",
+   "id": "sfc-environmental-technologies",
+   "fields": {
+    "qib": {
+     "ipoCentral": 18.81,
+     "ours": 18.81,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 12.81,
+     "ours": 12.81,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 2.71,
+     "ours": 2.71,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 9.47,
+     "ours": 9.47,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 355.1,
+    "nseOpen": 355.1,
+    "agree": true
+   }
+  },
+  {
+   "name": "BLS Polymers",
+   "id": "bls-polymers",
+   "fields": {
+    "qib": {
+     "ipoCentral": 200.25,
+     "ours": 200.25,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 559.2,
+     "ours": 559.2,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 128.36,
+     "ours": 128.36,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 241.22,
+     "ours": 241.22,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 248,
+    "nseOpen": 248,
+    "agree": true
+   }
+  },
+  {
+   "name": "EAAA India Alternatives",
+   "id": "eaaa-india-alternatives",
+   "fields": {
+    "qib": {
+     "ipoCentral": 13.8,
+     "ours": 13.8,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 4.81,
+     "ours": 4.81,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 1.08,
+     "ours": 1.08,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 5.51,
+     "ours": 5.51,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 1675.5,
+    "nseOpen": 1675.5,
+    "agree": true
+   }
+  },
+  {
+   "name": "Paras Healthcare",
+   "id": "paras-healthcare",
+   "fields": {
+    "qib": {
+     "ipoCentral": 3.25,
+     "ours": 3.25,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 0.69,
+     "ours": 0.69,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 2.1,
+     "ours": 2.1,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 2.34,
+     "ours": 2.34,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 720,
+    "nseOpen": 720,
+    "agree": true
+   }
+  },
+  {
+   "name": "Jio Platforms",
+   "id": "jio-platforms",
+   "fields": {
+    "qib": {
+     "ipoCentral": 70.55,
+     "ours": 67.15,
+     "agree": false
+    },
+    "nii": {
+     "ipoCentral": 14,
+     "ours": 13.99,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 2.72,
+     "ours": 2.76,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 22.19,
+     "ours": 21.36,
+     "agree": false
+    }
+   },
+   "listing": {
+    "oursListedAt": 1358,
+    "nseOpen": 1358,
+    "agree": true
+   }
+  },
+  {
+   "name": "Zetwerk",
+   "id": "zetwerk-manufacturing-businesses-udrhp",
+   "fields": {
+    "qib": {
+     "ipoCentral": 4.71,
+     "ours": 4.71,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 1.45,
+     "ours": 1.45,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 0.76,
+     "ours": 0.77,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 3.1,
+     "ours": 3.1,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 159.25,
+    "nseOpen": 159.25,
+    "agree": true
+   }
+  },
+  {
+   "name": "Tonbo Imaging",
+   "id": "tonbo-imaging-india",
+   "fields": {
+    "qib": {
+     "ipoCentral": 293.56,
+     "ours": 293.56,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 170.94,
+     "ours": 170.94,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 31.07,
+     "ours": 31.11,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 135.9,
+     "ours": 132.81,
+     "agree": false
+    }
+   },
+   "listing": {
+    "oursListedAt": 1160,
+    "nseOpen": 1160,
+    "agree": true
+   }
+  },
+  {
+   "name": "Sahajanand Medical",
+   "id": "sahajanand-medical-technologies",
+   "fields": {
+    "qib": {
+     "ipoCentral": 34.7,
+     "ours": 34.7,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 14.64,
+     "ours": 14.64,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 3.03,
+     "ours": 3.04,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 14.2,
+     "ours": 14.21,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 371.15,
+    "nseOpen": 371.15,
+    "agree": true
+   }
+  },
+  {
+   "name": "Bonfiglioli Transmissions",
+   "id": "bonfiglioli-transmissions",
+   "fields": {
+    "qib": {
+     "ipoCentral": 120.78,
+     "ours": 120.78,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 40.4,
+     "ours": 40.39,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 5.91,
+     "ours": 5.9,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 46.06,
+     "ours": 46.05,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 586,
+    "nseOpen": 586,
+    "agree": true
+   }
+  },
+  {
+   "name": "Fusion CX",
+   "id": "fusion-cx",
+   "fields": {
+    "qib": {
+     "ipoCentral": 4.21,
+     "ours": 4.21,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 4.73,
+     "ours": 4.73,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 5.99,
+     "ours": 5.99,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 4.68,
+     "ours": 4.68,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 305,
+    "nseOpen": 305,
+    "agree": true
+   }
+  },
+  {
+   "name": "HD Fire Protect",
+   "id": "hd-fire-protect",
+   "fields": {
+    "qib": {
+     "ipoCentral": 256.65,
+     "ours": 256.65,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 203.21,
+     "ours": 203.21,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 30.49,
+     "ours": 30.55,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 131.7,
+     "ours": 131.73,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 335,
+    "nseOpen": 335,
+    "agree": true
+   }
+  },
+  {
+   "name": "Vishal Nirmiti",
+   "id": "vishal-nirmiti",
+   "fields": {
+    "qib": {
+     "ipoCentral": 1.33,
+     "ours": 1.33,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 1.89,
+     "ours": 1.89,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 1.75,
+     "ours": 1.75,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 1.79,
+     "ours": 1.79,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 215,
+    "nseOpen": 215,
+    "agree": true
+   }
+  },
+  {
+   "name": "Shah Investor’s Home",
+   "id": "shah-investor-s-home",
+   "fields": {
+    "qib": {
+     "ipoCentral": 28.05,
+     "ours": 28.05,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 95.54,
+     "ours": 27.82,
+     "agree": false
+    },
+    "retail": {
+     "ipoCentral": 19.26,
+     "ours": 19.26,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 38.12,
+     "ours": 38.12,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 171,
+    "nseOpen": 171,
+    "agree": true
+   }
+  },
+  {
+   "name": "SRIT India",
+   "id": "srit-india",
+   "fields": {
+    "qib": {
+     "ipoCentral": 91.84,
+     "ours": 91.84,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 312.99,
+     "ours": 130.18,
+     "agree": false
+    },
+    "retail": {
+     "ipoCentral": 63.7,
+     "ours": 63.7,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 125.16,
+     "ours": 125.16,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 148,
+    "nseOpen": 148,
+    "agree": true
+   }
+  },
+  {
+   "name": "AceVector",
+   "id": "acevector",
+   "fields": {
+    "qib": {
+     "ipoCentral": 3.42,
+     "ours": 3.42,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 8.53,
+     "ours": 8.53,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 4.83,
+     "ours": 4.83,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 5.07,
+     "ours": 5.07,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 28.32,
+    "nseOpen": 28.32,
+    "agree": true
+   }
+  },
+  {
+   "name": "German Green Steel",
+   "id": "german-green-steel-and-power",
+   "fields": {
+    "qib": {
+     "ipoCentral": 21.91,
+     "ours": 21.91,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 56.77,
+     "ours": 56.77,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 23.98,
+     "ours": 23.98,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 30.42,
+     "ours": 30.42,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 142,
+    "nseOpen": 142,
+    "agree": true
+   }
+  },
+  {
+   "name": "Orient Cables",
+   "id": "orient-cables",
+   "fields": {
+    "qib": {
+     "ipoCentral": 192.68,
+     "ours": 192.68,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 121.9,
+     "ours": 121.9,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 32.21,
+     "ours": 32.21,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 97.28,
+     "ours": 97.28,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 450,
+    "nseOpen": 450,
+    "agree": true
+   }
+  },
+  {
+   "name": "Runwal Enterprises",
+   "id": "runwal-enterprises",
+   "fields": {
+    "qib": {
+     "ipoCentral": 4.1,
+     "ours": 4.1,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 4.14,
+     "ours": 4.14,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 1.18,
+     "ours": 1.19,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 2.63,
+     "ours": 2.64,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 305,
+    "nseOpen": 305,
+    "agree": true
+   }
+  },
+  {
+   "name": "A-One Steels",
+   "id": "a-one-steels",
+   "fields": {
+    "qib": {
+     "ipoCentral": 7.69,
+     "ours": 7.69,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 25.8,
+     "ours": 25.8,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 9.09,
+     "ours": 9.11,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 12.22,
+     "ours": 12.23,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 455,
+    "nseOpen": 455,
+    "agree": true
+   }
+  },
+  {
+   "name": "MoneyView",
+   "id": "moneyview",
+   "fields": {
+    "qib": {
+     "ipoCentral": 230.54,
+     "ours": 230.54,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 120.37,
+     "ours": 120.37,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 20.41,
+     "ours": 20.41,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 101.87,
+     "ours": 101.87,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 55,
+    "nseOpen": 55,
+    "agree": true
+   }
+  },
+  {
+   "name": "Adroit Industries",
+   "id": "adroit-industries",
+   "fields": {
+    "qib": {
+     "ipoCentral": 195.04,
+     "ours": 195.04,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 332.35,
+     "ours": 332.35,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 99.81,
+     "ours": 99.81,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 176.85,
+     "ours": 176.85,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 235,
+    "nseOpen": 235,
+    "agree": true
+   }
+  },
+  {
+   "name": "Elevate Campuses",
+   "id": "elevate-campuses",
+   "fields": {
+    "qib": {
+     "ipoCentral": 2.66,
+     "ours": 2.66,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 0.89,
+     "ours": 0.89,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 1.07,
+     "ours": 1.07,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 1.89,
+     "ours": 1.89,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 355.1,
+    "nseOpen": 355.1,
+    "agree": true
+   }
+  },
+  {
+   "name": "Armee Infotech",
+   "id": "armee-infotech",
+   "fields": {
+    "qib": {
+     "ipoCentral": 3.2,
+     "ours": 3.2,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 2.24,
+     "ours": 2.24,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 2.65,
+     "ours": 2.65,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 2.62,
+     "ours": 2.62,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 375,
+    "nseOpen": 375,
+    "agree": true
+   }
+  },
+  {
+   "name": "Swastika Infra",
+   "id": "swastika-infra",
+   "fields": {
+    "qib": {
+     "ipoCentral": 3.31,
+     "ours": 3.31,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 19.35,
+     "ours": 19.35,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 5.64,
+     "ours": 5.64,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 7.91,
+     "ours": 7.91,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 200,
+    "nseOpen": 200,
+    "agree": true
+   }
+  },
+  {
+   "name": "Varmora Granito",
+   "id": "varmora-granito",
+   "fields": {
+    "qib": {
+     "ipoCentral": 3.1,
+     "ours": 3.1,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 0.94,
+     "ours": 0.94,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 1.02,
+     "ours": 1.02,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 1.6,
+     "ours": 1.6,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 155,
+    "nseOpen": 155,
+    "agree": true
+   }
+  },
+  {
+   "name": "National Stock Exchange",
+   "id": "national-stock-exchange-of-india",
+   "fields": {
+    "qib": {
+     "ipoCentral": 12.68,
+     "ours": 12.68,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 6.55,
+     "ours": 6.55,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 1.39,
+     "ours": 1.39,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 5.71,
+     "ours": 5.71,
+     "agree": true
+    }
+   },
+   "listing": null
+  },
+  {
+   "name": "SonaSelection India",
+   "id": "sonaselection-india",
+   "fields": {
+    "qib": {
+     "ipoCentral": 1.16,
+     "ours": 1.16,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 2,
+     "ours": 2,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 2.5,
+     "ours": 2.5,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 2.01,
+     "ours": 2.01,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 102.31,
+    "nseOpen": 102.31,
+    "agree": true
+   }
+  },
+  {
+   "name": "Hero Motors",
+   "id": "hero-motors",
+   "fields": {
+    "qib": {
+     "ipoCentral": 1.59,
+     "ours": 1.59,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 10.48,
+     "ours": 10.47,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 8.76,
+     "ours": 8.62,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 7.08,
+     "ours": 7.01,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 82,
+    "nseOpen": 82,
+    "agree": true
+   }
+  },
+  {
+   "name": "Jindal Supreme",
+   "id": "jindal-supreme",
+   "fields": {
+    "qib": {
+     "ipoCentral": 126.41,
+     "ours": 126.41,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 327.99,
+     "ours": 326.84,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 149.34,
+     "ours": 141.75,
+     "agree": false
+    },
+    "total": {
+     "ipoCentral": 181.07,
+     "ours": 177.03,
+     "agree": false
+    }
+   },
+   "listing": {
+    "oursListedAt": 120,
+    "nseOpen": 120,
+    "agree": true
+   }
+  },
+  {
+   "name": "SS Retail",
+   "id": "ss-retail",
+   "fields": {
+    "qib": {
+     "ipoCentral": 214.22,
+     "ours": 214.22,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 150.79,
+     "ours": 150.33,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 38.26,
+     "ours": 35.81,
+     "agree": false
+    },
+    "total": {
+     "ipoCentral": 108.69,
+     "ours": 107.41,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 624,
+    "nseOpen": 624,
+    "agree": true
+   }
+  },
+  {
+   "name": "Manika Plastech",
+   "id": "manika-plastech",
+   "fields": {
+    "qib": {
+     "ipoCentral": 11.22,
+     "ours": 11.22,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 66.58,
+     "ours": 66.58,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 23.98,
+     "ours": 23.98,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 29.46,
+     "ours": 29.46,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 43,
+    "nseOpen": 43,
+    "agree": true
+   }
+  },
+  {
+   "name": "Veegaland Developers",
+   "id": "veegaland-developers",
+   "fields": {
+    "qib": {
+     "ipoCentral": 19.13,
+     "ours": 19.13,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 19.41,
+     "ours": 19.41,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 9.95,
+     "ours": 9.95,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 14.6,
+     "ours": 14.6,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 154,
+    "nseOpen": 154,
+    "agree": true
+   }
+  },
+  {
+   "name": "Karamtara Engineering",
+   "id": "karamtara-engineering",
+   "fields": {
+    "qib": {
+     "ipoCentral": 168.19,
+     "ours": 168.19,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 51.17,
+     "ours": 51.17,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 13.98,
+     "ours": 13.98,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 66.01,
+     "ours": 66.01,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 320,
+    "nseOpen": 320,
+    "agree": true
+   }
+  },
+  {
+   "name": "LCC Projects",
+   "id": "lcc-projects",
+   "fields": {
+    "qib": {
+     "ipoCentral": 78.73,
+     "ours": 78.73,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 64.91,
+     "ours": 64.91,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 26.34,
+     "ours": 26.34,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 49.57,
+     "ours": 49.57,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 189,
+    "nseOpen": 189,
+    "agree": true
+   }
+  },
+  {
+   "name": "Manipal Payment",
+   "id": "manipal-payment-and-identity-solutions",
+   "fields": {
+    "qib": {
+     "ipoCentral": 1.26,
+     "ours": 1.26,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 1.22,
+     "ours": 1.22,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 2.19,
+     "ours": 2.19,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 1.42,
+     "ours": 1.42,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 330,
+    "nseOpen": 330,
+    "agree": true
+   }
+  },
+  {
+   "name": "Rentomojo",
+   "id": "rentomojo",
+   "fields": {
+    "qib": {
+     "ipoCentral": 177.29,
+     "ours": 177.29,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 67.93,
+     "ours": 67.93,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 15.59,
+     "ours": 15.62,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 72.88,
+     "ours": 72.89,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 482.45,
+    "nseOpen": 482.45,
+    "agree": true
+   }
+  },
+  {
+   "name": "Steamhouse India",
+   "id": "steamhouse",
+   "fields": {
+    "qib": {
+     "ipoCentral": 46.19,
+     "ours": 46.19,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 46.6,
+     "ours": 46.6,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 17.78,
+     "ours": 17.78,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 32.07,
+     "ours": 32.07,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 94.5,
+    "nseOpen": 94.5,
+    "agree": true
+   }
+  },
+  {
+   "name": "Glass Wall Systems",
+   "id": "glass-wall-systems",
+   "fields": {
+    "qib": {
+     "ipoCentral": 167.93,
+     "ours": 167.93,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 79.71,
+     "ours": 79.71,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 33.18,
+     "ours": 33.18,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 81.65,
+     "ours": 81.65,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 194,
+    "nseOpen": 194,
+    "agree": true
+   }
+  },
+  {
+   "name": "Kanohar Electricals",
+   "id": "kanohar-electricals",
+   "fields": {
+    "qib": {
+     "ipoCentral": 215.37,
+     "ours": 215.37,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 87.74,
+     "ours": 87.74,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 20.51,
+     "ours": 20.51,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 90.59,
+     "ours": 90.59,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 685.5,
+    "nseOpen": 685.5,
+    "agree": true
+   }
+  },
+  {
+   "name": "Prasol Chemicals",
+   "id": "prasol-chemicals",
+   "fields": {
+    "qib": {
+     "ipoCentral": 7.59,
+     "ours": 7.59,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 1.89,
+     "ours": 1.89,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 1.79,
+     "ours": 1.79,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 3.47,
+     "ours": 3.47,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 610,
+    "nseOpen": 610,
+    "agree": true
+   }
+  },
+  {
+   "name": "Pranav Constructions",
+   "id": "pranav-constructions",
+   "fields": {
+    "qib": {
+     "ipoCentral": 268.54,
+     "ours": 268.54,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 217.73,
+     "ours": 217.73,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 45.31,
+     "ours": 45.31,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 126.34,
+     "ours": 126.34,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 165,
+    "nseOpen": 165,
+    "agree": true
+   }
+  },
+  {
+   "name": "Deepa Jewellers",
+   "id": "deepa-jewellers",
+   "fields": {
+    "qib": {
+     "ipoCentral": 36.73,
+     "ours": 36.73,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 109.04,
+     "ours": 109.04,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 19.09,
+     "ours": 19.09,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 43.4,
+     "ours": 43.4,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 221,
+    "nseOpen": 221,
+    "agree": true
+   }
+  },
+  {
+   "name": "Rays of Belief",
+   "id": "rays-of-belief",
+   "fields": {
+    "qib": {
+     "ipoCentral": 9.06,
+     "ours": 9.06,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 279.11,
+     "ours": 279.11,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 195.87,
+     "ours": 195.86,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 107.71,
+     "ours": 107.71,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 239,
+    "nseOpen": 239,
+    "agree": true
+   }
+  },
+  {
+   "name": "Purple Style Labs",
+   "id": "purple-style-labs",
+   "fields": {
+    "qib": {
+     "ipoCentral": 1.5,
+     "ours": 1.5,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 0.89,
+     "ours": 0.89,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 1.65,
+     "ours": 1.66,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 1.36,
+     "ours": 1.36,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 535,
+    "nseOpen": 535,
+    "agree": true
+   }
+  },
+  {
+   "name": "ESDS Software",
+   "id": "esds-software-solution",
+   "fields": {
+    "qib": {
+     "ipoCentral": 274.97,
+     "ours": 274.97,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 202.87,
+     "ours": 202.87,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 41.68,
+     "ours": 41.68,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 142.88,
+     "ours": 142.88,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 757,
+    "nseOpen": 757,
+    "agree": true
+   }
+  },
+  {
+   "name": "Priority Jewels",
+   "id": "priority-jewels",
+   "fields": {
+    "qib": {
+     "ipoCentral": 39.87,
+     "ours": 39.87,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 166.49,
+     "ours": 166.49,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 106.76,
+     "ours": 106.76,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 100.45,
+     "ours": 100.45,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 230,
+    "nseOpen": 230,
+    "agree": true
+   }
+  },
+  {
+   "name": "Lumino Industries",
+   "id": "lumino-industries",
+   "fields": {
+    "qib": {
+     "ipoCentral": 232.25,
+     "ours": 232.79,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 187.34,
+     "ours": 185.21,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 41.63,
+     "ours": 40.27,
+     "agree": false
+    },
+    "total": {
+     "ipoCentral": 124.81,
+     "ours": 124.02,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 110,
+    "nseOpen": 110,
+    "agree": true
+   }
+  },
+  {
+   "name": "Annu Projects",
+   "id": "annu-projects",
+   "fields": {
+    "qib": {
+     "ipoCentral": 1.72,
+     "ours": 1.72,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 3.55,
+     "ours": 3.55,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 2.68,
+     "ours": 2.68,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 2.93,
+     "ours": 2.93,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 72,
+    "nseOpen": 72,
+    "agree": true
+   }
+  },
+  {
+   "name": "Hy-Tech Engineers",
+   "id": "hy-tech-engineers",
+   "fields": {
+    "qib": {
+     "ipoCentral": 249.71,
+     "ours": 249.71,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 412.96,
+     "ours": 412.96,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 175.11,
+     "ours": 175.1,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 247.39,
+     "ours": 247.39,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 75,
+    "nseOpen": 75,
+    "agree": true
+   }
+  },
+  {
+   "name": "Symbiotec Pharmalab",
+   "id": "symbiotec-pharmalab",
+   "fields": {
+    "qib": {
+     "ipoCentral": 181.2,
+     "ours": 181.2,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 77.56,
+     "ours": 77.56,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 13.65,
+     "ours": 13.69,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 75.06,
+     "ours": 75.08,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 988,
+    "nseOpen": 988,
+    "agree": true
+   }
+  },
+  {
+   "name": "Skyways Air Services",
+   "id": "skyways-air",
+   "fields": {
+    "qib": {
+     "ipoCentral": 139.69,
+     "ours": 139.69,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 87.31,
+     "ours": 87.24,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 25.39,
+     "ours": 25.4,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 71.25,
+     "ours": 71.25,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 124,
+    "nseOpen": 124,
+    "agree": true
+   }
+  },
+  {
+   "name": "Augmont Enterprises",
+   "id": "augmont-enterprises",
+   "fields": {
+    "qib": {
+     "ipoCentral": 238.46,
+     "ours": 238.46,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 127.63,
+     "ours": 127.63,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 32.55,
+     "ours": 32.64,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 111.14,
+     "ours": 111.18,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 961,
+    "nseOpen": 961,
+    "agree": true
+   }
+  },
+  {
+   "name": "Tempsens Instruments",
+   "id": "tempsens-instruments-india",
+   "fields": {
+    "qib": {
+     "ipoCentral": 302.88,
+     "ours": 302.88,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 314.44,
+     "ours": 314.44,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 60.69,
+     "ours": 61,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 184.07,
+     "ours": 184.22,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 634,
+    "nseOpen": 634,
+    "agree": true
+   }
+  },
+  {
+   "name": "Gaja Alternative",
+   "id": "gaja-alternative-asset-management",
+   "fields": {
+    "qib": {
+     "ipoCentral": 45.87,
+     "ours": 45.87,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 65.63,
+     "ours": 65.63,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 11.62,
+     "ours": 11.61,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 32.98,
+     "ours": 32.98,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 185,
+    "nseOpen": 185,
+    "agree": true
+   }
+  },
+  {
+   "name": "Sunshine Pictures",
+   "id": "sunshine-pictures",
+   "fields": {
+    "qib": {
+     "ipoCentral": 123.51,
+     "ours": 123.52,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 197.04,
+     "ours": 197.04,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 56.6,
+     "ours": 56.6,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 105.81,
+     "ours": 105.81,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 395.9,
+    "nseOpen": 395.9,
+    "agree": true
+   }
+  },
+  {
+   "name": "Shankesh Jewellers",
+   "id": "shankesh-jewellers",
+   "fields": {
+    "qib": {
+     "ipoCentral": 1.32,
+     "ours": 1.32,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 5.68,
+     "ours": 5.68,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 2.42,
+     "ours": 2.42,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 2.8,
+     "ours": 2.8,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 103.3,
+    "nseOpen": 103.3,
+    "agree": true
+   }
+  },
+  {
+   "name": "Horizon Industrial Parks",
+   "id": "horizon-industrial-parks",
+   "fields": {
+    "qib": {
+     "ipoCentral": 1.94,
+     "ours": 1.94,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 1.03,
+     "ours": 1.03,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 1.01,
+     "ours": 1.02,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 1.52,
+     "ours": 1.52,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 60.25,
+    "nseOpen": 60.25,
+    "agree": true
+   }
+  },
+  {
+   "name": "Lalithaa Jewellery Mart",
+   "id": "lalithaa-jewellery-mart",
+   "fields": {
+    "qib": {
+     "ipoCentral": 153.66,
+     "ours": 153.8,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 78.15,
+     "ours": 78.17,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 12.49,
+     "ours": 12.51,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 66.58,
+     "ours": 66.63,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 265,
+    "nseOpen": 265,
+    "agree": true
+   }
+  },
+  {
+   "name": "Behari Lal Engineering",
+   "id": "behari-lal-engineering",
+   "fields": {
+    "qib": {
+     "ipoCentral": 159.1,
+     "ours": 222.04,
+     "agree": false
+    },
+    "nii": {
+     "ipoCentral": 167.95,
+     "ours": 167.95,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 54.12,
+     "ours": 54.12,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 108.51,
+     "ours": 118.07,
+     "agree": false
+    }
+   },
+   "listing": {
+    "oursListedAt": 465,
+    "nseOpen": 465,
+    "agree": true
+   }
+  },
+  {
+   "name": "Shiprocket",
+   "id": "shiprocket",
+   "fields": {
+    "qib": {
+     "ipoCentral": 125.2,
+     "ours": 125.2,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 92.59,
+     "ours": 92.58,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 48.3,
+     "ours": 48.38,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 102.27,
+     "ours": 102.28,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 131,
+    "nseOpen": 131,
+    "agree": true
+   }
+  },
+  {
+   "name": "Dhoot Transmission",
+   "id": "dhoot-transmission",
+   "fields": {
+    "qib": {
+     "ipoCentral": 209.02,
+     "ours": 209.02,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 53.13,
+     "ours": 53.13,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 8.31,
+     "ours": 8.32,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 75.05,
+     "ours": 75.06,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 1200,
+    "nseOpen": 1200,
+    "agree": true
+   }
+  },
+  {
+   "name": "Molbio Diagnostics",
+   "id": "molbio-diagnostics",
+   "fields": {
+    "qib": {
+     "ipoCentral": 186.39,
+     "ours": 186.39,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 49.8,
+     "ours": 49.8,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 12.96,
+     "ours": 12.97,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 70.26,
+     "ours": 70.27,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 980,
+    "nseOpen": 980,
+    "agree": true
+   }
+  },
+  {
+   "name": "LEAP India",
+   "id": "leap-india",
+   "fields": {
+    "qib": {
+     "ipoCentral": 16.84,
+     "ours": 17.73,
+     "agree": false
+    },
+    "nii": {
+     "ipoCentral": 12.64,
+     "ours": 13.31,
+     "agree": false
+    },
+    "retail": {
+     "ipoCentral": 1.71,
+     "ours": 1.81,
+     "agree": false
+    },
+    "total": {
+     "ipoCentral": 8.38,
+     "ours": 8.82,
+     "agree": false
+    }
+   },
+   "listing": {
+    "oursListedAt": 165.9,
+    "nseOpen": 165.9,
+    "agree": true
+   }
+  },
+  {
+   "name": "Technocraft Ventures",
+   "id": "technocraft-ventures",
+   "fields": {
+    "qib": {
+     "ipoCentral": 42.26,
+     "ours": 42.26,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 65.06,
+     "ours": 65.06,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 25.35,
+     "ours": 25.35,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 38.69,
+     "ours": 38.69,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 284,
+    "nseOpen": 284,
+    "agree": true
+   }
+  },
+  {
+   "name": "Ardee Industries",
+   "id": "ardee-industries",
+   "fields": {
+    "qib": {
+     "ipoCentral": 197.77,
+     "ours": 202.26,
+     "agree": false
+    },
+    "nii": {
+     "ipoCentral": 255.24,
+     "ours": 266.75,
+     "agree": false
+    },
+    "retail": {
+     "ipoCentral": 45.71,
+     "ours": 47.77,
+     "agree": false
+    },
+    "total": {
+     "ipoCentral": 133.66,
+     "ours": 138.83,
+     "agree": false
+    }
+   },
+   "listing": {
+    "oursListedAt": 72,
+    "nseOpen": 72,
+    "agree": true
+   }
+  },
+  {
+   "name": "MV Electrosystems",
+   "id": "mv-electrosystems",
+   "fields": {
+    "qib": {
+     "ipoCentral": 90.47,
+     "ours": 96.13,
+     "agree": false
+    },
+    "nii": {
+     "ipoCentral": 374.58,
+     "ours": 397.99,
+     "agree": false
+    },
+    "retail": {
+     "ipoCentral": 205.42,
+     "ours": 218.25,
+     "agree": false
+    },
+    "total": {
+     "ipoCentral": 188.85,
+     "ours": 200.66,
+     "agree": false
+    }
+   },
+   "listing": {
+    "oursListedAt": 520,
+    "nseOpen": 520,
+    "agree": true
+   }
+  },
+  {
+   "name": "Juniper Green Energy",
+   "id": "juniper-green-energy",
+   "fields": {
+    "qib": {
+     "ipoCentral": 26.22,
+     "ours": 26.22,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 1.92,
+     "ours": 1.92,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 0.97,
+     "ours": 0.98,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 8.38,
+     "ours": 8.38,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 245,
+    "nseOpen": 245,
+    "agree": true
+   }
+  },
+  {
+   "name": "Manipal Health",
+   "id": "manipal-health-enterprises",
+   "fields": {
+    "qib": {
+     "ipoCentral": 8.25,
+     "ours": 8.54,
+     "agree": false
+    },
+    "nii": {
+     "ipoCentral": 1.02,
+     "ours": 1.06,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 0.93,
+     "ours": 0.98,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 4.92,
+     "ours": 5.12,
+     "agree": false
+    }
+   },
+   "listing": {
+    "oursListedAt": 652,
+    "nseOpen": 652,
+    "agree": true
+   }
+  },
+  {
+   "name": "Xtranet Technologies",
+   "id": "xtranet-technologies",
+   "fields": {
+    "qib": {
+     "ipoCentral": 7.13,
+     "ours": 7.13,
+     "agree": true
+    },
+    "nii": {
+     "ipoCentral": 26.65,
+     "ours": 26.65,
+     "agree": true
+    },
+    "retail": {
+     "ipoCentral": 8.98,
+     "ours": 8.98,
+     "agree": true
+    },
+    "total": {
+     "ipoCentral": 12.24,
+     "ours": 12.24,
+     "agree": true
+    }
+   },
+   "listing": {
+    "oursListedAt": 136,
+    "nseOpen": 136,
+    "agree": true
+   }
+  }
+ ]
+}
