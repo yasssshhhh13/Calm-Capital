@@ -5,10 +5,17 @@ import {
   onAuthStateChanged, signOut as fbSignOut
 } from "firebase/auth";
 
+const OWN_AUTH_HOSTS = new Set(["calmcapital.space"]);
+
 function getFirebaseConfig() {
   return {
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyDYbryWRXXfOMZu64dXhCsASffhDdLQY4A",
-    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "calmcapital-b6c7b.firebaseapp.com",
+    // On our own domain the Google popup shows calmcapital.space: vercel.json
+    // proxies /__/auth to Firebase, and that handler URL is an authorized
+    // redirect URI on the OAuth client. Elsewhere (localhost, previews) use Firebase's.
+    authDomain: OWN_AUTH_HOSTS.has(typeof location !== "undefined" ? location.hostname : "")
+      ? location.hostname
+      : import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "calmcapital-b6c7b.firebaseapp.com",
     projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "calmcapital-b6c7b",
     storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "calmcapital-b6c7b.firebasestorage.app",
     messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "13342434531",
