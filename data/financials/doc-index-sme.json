@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T10:24:15.737Z",
+  "generatedAt": "2026-12-17T10:51:41.650Z",
   "items": {
     "q-t-foods": {
       "docType": "Prospectus",
@@ -649,13 +649,31 @@
           "url": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_25022025211154_Eco_fuel_Systems_India_Limited_DRHP.pdf"
         }
       ]
+    },
+    "maharaja-polyfab": {
+      "docType": "Prospectus",
+      "exchange": "BSE SME",
+      "title": "Maharaja Polyfab Final Prospectus",
+      "pageUrl": "https://www.investorgain.com/ipo/maharaja-polyfab-ipo/2417/",
+      "pdfUrl": "https://shcapl.com/wp-content/uploads/2026/12/Prospectus-_Maharaja-Polyfab-Limited.pdf",
+      "filedDate": "2026-12-16",
+      "nameVerified": true,
+      "note": "",
+      "format": "pdf",
+      "host": "shcapl.com",
+      "source": "InvestorGain",
+      "numPages": 428,
+      "alternates": [
+        {
+          "docType": "Prospectus",
+          "url": "https://shcapl.com/wp-content/uploads/2026/12/Prospectus-_Maharaja-Polyfab-Limited.pdf"
+        },
+        {
+          "docType": "DRHP",
+          "url": "https://www.bsesme.com/download/315375/SME_IPO%20InPrinciple/DPMPL12092026_20260912185453.pdf"
+        }
+      ]
     }
   },
-  "unmatched": [
-    {
-      "id": "maharaja-polyfab",
-      "name": "Maharaja Polyfab Limited",
-      "reason": "all candidate documents failed: DRHP pdf download failed (fetch failed): https://www.bsesme.com/download/315375/SME_IPO%20InPrinciple/DPMPL12092026_20260912185453.pdf"
-    }
-  ]
+  "unmatched": []
 }

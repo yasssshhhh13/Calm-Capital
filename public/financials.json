@@ -330,7 +330,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-17T10:27:33.775Z"
+      "extractedAt": "2026-12-17T10:54:34.095Z"
     },
     "appl-containers": {
       "source": {
@@ -881,7 +881,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-17T10:28:44.025Z"
+      "extractedAt": "2026-12-17T10:55:29.450Z"
     },
     "encube-ethicals": {
       "source": {
@@ -2060,6 +2060,78 @@
       },
       "status": "verified"
     },
+    "maharaja-polyfab": {
+      "source": {
+        "docType": "Prospectus",
+        "title": "Maharaja Polyfab Final Prospectus",
+        "pdfUrl": "https://shcapl.com/wp-content/uploads/2026/12/Prospectus-_Maharaja-Polyfab-Limited.pdf",
+        "pageUrl": "https://www.investorgain.com/ipo/maharaja-polyfab-ipo/2417/",
+        "filedDate": "2026-12-16",
+        "exchange": "BSE SME"
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "lakhs",
+      "heading": "SUMMARY OF FINANCIAL INFORMATION",
+      "periods": [
+        {
+          "label": "Sep 2026",
+          "fy": "FY2027",
+          "months": 6,
+          "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "revenueOps": [
+          32.98,
+          56.17,
+          23.49,
+          18.5
+        ],
+        "totalIncome": [
+          33.02,
+          56.36,
+          23.56,
+          18.6
+        ],
+        "pat": [
+          6.64,
+          10.66,
+          2.87,
+          0.82
+        ]
+      },
+      "labels": {
+        "revenueOps": "Revenue From Operations IV-21",
+        "totalIncome": "Total Income (1+2)",
+        "pat": "Profit/(Loss) for the Year (8-9)"
+      },
+      "latestFullYear": 1,
+      "nameVerified": true,
+      "extractedAt": "2026-12-17T10:56:07.409Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
     "matangi-rubber": {
       "source": {
         "docType": "RHP",
@@ -2638,7 +2710,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-17T10:25:39.129Z"
+      "extractedAt": "2026-12-17T10:52:54.956Z"
     },
     "neptune-holidays": {
       "source": {
@@ -2653,7 +2725,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-17T10:28:08.171Z"
+      "extractedAt": "2026-12-17T10:55:01.211Z"
     },
     "oyo": {
       "source": {
@@ -2668,7 +2740,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-17T10:24:24.414Z"
+      "extractedAt": "2026-12-17T10:51:48.491Z"
     },
     "paptech": {
       "source": {
@@ -2683,7 +2755,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-17T10:26:55.702Z"
+      "extractedAt": "2026-12-17T10:54:02.761Z"
     },
     "sagar-defence-engineering-udrhp-i": {
       "source": {
@@ -3135,7 +3207,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-17T10:26:14.067Z"
+      "extractedAt": "2026-12-17T10:53:22.507Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -4374,5 +4446,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-17T10:28:44.025Z"
+  "generatedAt": "2026-12-17T10:56:07.410Z"
 }
