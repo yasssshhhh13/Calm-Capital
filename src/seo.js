@@ -118,7 +118,7 @@ export const SECTION_META = {
   gmp: {
     title: "IPO Market Demand & Live Subscription Today | Calm Capital",
     description:
-      "IPO Market Demand (unofficial, shown only when 3 of 5 public trackers agree) plus live official NSE/BSE subscription by QIB, NII (HNI) and retail, on Calm Capital.",
+      "Unofficial IPO Market Demand plus live official NSE/BSE subscription by QIB, NII (HNI) and retail, on Calm Capital.",
     path: "/market-demand",
   },
   subscriptions: {

@@ -168,11 +168,10 @@ export function MarketDemandLine({ md, compact = false }) {
   if (!md) return null;
   const tone = md.value > 0 ? "text-up" : md.value < 0 ? "text-down" : "text-muted";
   return (
-    <div className={`flex items-center justify-between gap-2 ${compact ? "text-[11px]" : "text-xs"}`} title={`Unofficial. ${md.agree} of ${md.of} public trackers agree · updated ${mdTime(md.at)} IST. Not an exchange price.`}>
+    <div className={`flex items-center justify-between gap-2 ${compact ? "text-[11px]" : "text-xs"}`} title={`Unofficial · updated ${mdTime(md.at)} IST. Not an exchange price.`}>
       <span className="text-muted">Market Demand <span className="text-subtle">· unofficial</span></span>
       <span className={`font-semibold tabular-nums ${tone}`}>
-        {mdSign(md.value)}₹{formatDecimal(Math.abs(md.value))}{md.pct != null ? ` (${mdSign(md.pct)}${Math.abs(md.pct).toFixed(1)}%)` : ""}
-        <span className="text-subtle font-normal"> · {md.agree}/{md.of} agree</span>
+        {mdSign(md.value)}₹{formatDecimal(Math.abs(md.value))}{md.pct != null ? ` (${mdSign(md.pct)}${Math.abs(md.pct).toFixed(1)}%)` : ""}
       </span>
     </div>
   );
@@ -3637,7 +3636,7 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
           {ipo.marketDemand && (
             <div className="pt-3 border-t border-line space-y-1">
               <MarketDemandLine md={ipo.marketDemand} />
-              <p className="text-[10px] text-subtle leading-relaxed">Unofficial premium reported by public IPO trackers — shown only when at least 3 of them agree. Not an exchange price and not used in the Calm Capital Score.</p>
+              <p className="text-[10px] text-subtle leading-relaxed">Unofficial premium from public IPO trackers. Not an exchange price and not used in the Calm Capital Score.</p>
             </div>
           )}
         </div>
@@ -4732,25 +4731,25 @@ function MarketDemandBoard({ rows, onOpen }) {
           <span className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-violet-500/10 text-violet-500"><Activity size={16} strokeWidth={2.2} /></span>
           <div className="min-w-0">
             <p className="text-sm font-semibold text-ink">Market Demand <span className="text-xs font-normal text-subtle">· unofficial</span></p>
-            <p className="text-[11px] text-muted">Shown only when at least 3 of 5 public IPO trackers agree{latest ? ` · updated ${mdTime(latest)} IST` : ""}</p>
+            <p className="text-[11px] text-muted">From public IPO trackers · not an exchange price{latest ? ` · updated ${mdTime(latest)} IST` : ""}</p>
           </div>
         </div>
         <span className="text-[11px] text-subtle tabular-nums">{list.length} IPO{list.length === 1 ? "" : "s"}</span>
       </div>
       {list.length === 0 ? (
-        <p className="px-5 py-6 text-center text-xs text-muted">No IPO has 3 or more trackers agreeing on a figure right now. Check back soon (updates every 30 minutes).</p>
+        <p className="px-5 py-6 text-center text-xs text-muted">No Market Demand figures right now. Check back soon (updates every 30 minutes).</p>
       ) : (
         <>
-          <div className="hidden md:grid grid-cols-[minmax(0,1.6fr)_110px_100px_150px_90px] gap-3 px-5 py-2 text-[11px] font-medium text-subtle border-b border-line">
-            <span>IPO</span><span>Status</span><span className="text-right">Issue price</span><span className="text-right">Market Demand</span><span className="text-right">Agree</span>
+          <div className="hidden md:grid grid-cols-[minmax(0,1.6fr)_130px_110px_160px] gap-3 px-5 py-2 text-[11px] font-medium text-subtle border-b border-line">
+            <span>IPO</span><span>Status</span><span className="text-right">Issue price</span><span className="text-right">Market Demand</span>
           </div>
           {list.map((r) => {
             const ipo = r.ipo; const md = ipo.marketDemand; const st = DEMAND_STATUS[r.status] || DEMAND_STATUS.Closed;
             const tone = md.value > 0 ? "text-up" : md.value < 0 ? "text-down" : "text-ink";
             const price = ipo.priceMax || ipo.priceMin;
             return (
-              <button key={ipo.id} type="button" onClick={() => onOpen?.(ipo)} title={`Unofficial. ${md.agree} of ${md.of} trackers agree · updated ${mdTime(md.at)} IST. Not an exchange price; not part of the CalmCapital Score.`}
-                className="group w-full text-left grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1.6fr)_110px_100px_150px_90px] items-center gap-x-3 gap-y-1 px-4 sm:px-5 py-3 border-b border-line last:border-b-0 hover:bg-panel-2/60 transition-colors cursor-pointer">
+              <button key={ipo.id} type="button" onClick={() => onOpen?.(ipo)} title={`Unofficial · updated ${mdTime(md.at)} IST. Not an exchange price; not part of the CalmCapital Score.`}
+                className="group w-full text-left grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1.6fr)_130px_110px_160px] items-center gap-x-3 gap-y-1 px-4 sm:px-5 py-3 border-b border-line last:border-b-0 hover:bg-panel-2/60 transition-colors cursor-pointer">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="rounded-xl ring-1 ring-line bg-panel p-0.5 shrink-0"><CompanyAvatar name={ipo.company} logoUrl={ipo.logoUrl} size={30} website={ipo.website} /></div>
                   <div className="min-w-0">
@@ -4763,9 +4762,8 @@ function MarketDemandBoard({ rows, onOpen }) {
                 <span className="hidden md:block text-right text-xs text-ink tabular-nums">{price ? `₹${formatDecimal(price)}` : "—"}</span>
                 <span className="text-right">
                   <span className={`block font-mono text-sm font-semibold tabular-nums ${tone}`}>{mdSign(md.value)}₹{formatDecimal(Math.abs(md.value))}</span>
-                  <span className={`block text-[11px] tabular-nums ${tone}`}>{md.pct != null ? `${mdSign(md.pct)}${Math.abs(md.pct).toFixed(1)}%` : ""}<span className="md:hidden text-subtle"> · {md.agree}/{md.of} agree</span></span>
-                </span>
-                <span className="hidden md:block text-right text-xs text-muted tabular-nums">{md.agree}/{md.of}</span>
+                  <span className={`block text-[11px] tabular-nums ${tone}`}>{md.pct != null ? `${mdSign(md.pct)}${Math.abs(md.pct).toFixed(1)}%` : ""}</span>
+                </span>
               </button>
             );
           })}
@@ -4823,7 +4821,7 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
             {tile(TrendingUp, "bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-[0_6px_16px_rgb(16_185_129/0.35)]")}
             <div>
               <h1 className="font-display text-xl font-semibold text-ink tracking-tight">Market Demand</h1>
-              <p className="text-xs text-muted mt-0.5">Unofficial Market Demand (3 of 5 trackers must agree) and official exchange subscription · tap any IPO for details</p>
+              <p className="text-xs text-muted mt-0.5">Unofficial Market Demand and official exchange subscription · tap any IPO for details</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -4978,7 +4976,7 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
         </div>
       )}
 
-      <p className="text-[11px] text-subtle px-1">Subscription = shares bid for ÷ shares on offer, as published by NSE/BSE. "Strong demand" means NII (HNI) bids ≥ 25× and retail ≥ 10×. Figures update during bidding and are final after the issue closes. Market Demand is an unofficial premium from public IPO trackers, shown only when at least 3 of 5 agree; it is not an exchange price. Not investment advice.</p>
+      <p className="text-[11px] text-subtle px-1">Subscription = shares bid for ÷ shares on offer, as published by NSE/BSE. "Strong demand" means NII (HNI) bids ≥ 25× and retail ≥ 10×. Figures update during bidding and are final after the issue closes. Market Demand is an unofficial premium from public IPO trackers; it is not an exchange price. Not investment advice.</p>
     </div>
   );
 });
