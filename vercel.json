@@ -1,23 +1,52 @@
 {
   "redirects": [
-    { "source": "/gmp", "destination": "/market-demand", "permanent": true },
-    { "source": "/live-gmp", "destination": "/market-demand", "permanent": true },
-    { "source": "/ipo/oravel-stays-udrhp-i", "destination": "/ipo/oyo", "permanent": true }
+    {
+      "source": "/gmp",
+      "destination": "/market-demand",
+      "permanent": true
+    },
+    {
+      "source": "/live-gmp",
+      "destination": "/market-demand",
+      "permanent": true
+    },
+    {
+      "source": "/ipo/oravel-stays-udrhp-i",
+      "destination": "/ipo/oyo",
+      "permanent": true
+    }
   ],
   "rewrites": [
-    { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
+    {
+      "source": "/__/auth/:path*",
+      "destination": "https://calmcapital-b6c7b.firebaseapp.com/__/auth/:path*"
+    },
+    {
+      "source": "/__/firebase/:path*",
+      "destination": "https://calmcapital-b6c7b.firebaseapp.com/__/firebase/:path*"
+    },
+    {
+      "source": "/((?!api/|assets/|__/).*)",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
     {
       "source": "/live-data.json",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
       ]
     },
     {
       "source": "/sitemap.xml",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=3600" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
       ]
     }
   ],
