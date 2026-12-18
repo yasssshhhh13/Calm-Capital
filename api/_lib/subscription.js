@@ -14,7 +14,7 @@
  *   SUB_INR_PRICES                         - when INR: {"monthly":[full,withCode],"yearly":[full,withCode]} in rupees
  *   SUB_PUBLIC_CODE                        - the public code shown on the Premium page (default CALMCAPITAL;
  *                                            set SUB_PUBLIC_CODE=off to hide it)
- *   SUB_PUBLIC_PCT, SUB_PUBLIC_PCT_YEARLY  - its % off the full price: monthly (default 50), yearly (default 65).
+ *   SUB_PUBLIC_PCT, SUB_PUBLIC_PCT_YEARLY  - its % off the full price: monthly (default 50), yearly (default 70).
  *                                            Creator / env codes always give the deeper withCode price.
  */
 import crypto from "crypto";
@@ -37,7 +37,7 @@ export function currency() {
 export function publicCode() {
   const code = String(process.env.SUB_PUBLIC_CODE ?? "CALMCAPITAL").trim().toUpperCase();
   const monthly = Number(process.env.SUB_PUBLIC_PCT ?? 50);
-  const yearly = Number(process.env.SUB_PUBLIC_PCT_YEARLY ?? 65);
+  const yearly = Number(process.env.SUB_PUBLIC_PCT_YEARLY ?? 70);
   const okPct = (p) => p > 0 && p < 100;
   if (!code || code === "OFF" || !okPct(monthly) || !okPct(yearly)) return null;
   return { code, pcts: { monthly, yearly }, pct: Math.max(monthly, yearly) };
