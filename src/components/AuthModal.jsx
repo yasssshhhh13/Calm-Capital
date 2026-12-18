@@ -171,7 +171,7 @@ export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
                 <div className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
                   <Check size={13} strokeWidth={3} />
                 </div>
-                <span>Institutional welcome kit sent from <strong>yash@calmcapital.space</strong></span>
+                <span>Institutional welcome kit sent from <strong>calmcapital.in@gmail.com</strong></span>
               </div>
             </div>
 

@@ -1,5 +1,6 @@
 /**
- * Shared outgoing mail: SMTP (SMTP_USER/SMTP_PASS[/SMTP_HOST/SMTP_PORT]) first,
+ * Shared outgoing mail: SMTP (SMTP_USER/SMTP_PASS[/SMTP_HOST/SMTP_PORT]) first —
+ * Calm Capital sends from Gmail: SMTP_USER=calmcapital.in@gmail.com + a Gmail app password —
  * then Resend (RESEND_API_KEY). Same env vars as api/send-welcome-email.js.
  * Returns {sent, provider} — never throws for "not configured".
  */
@@ -23,11 +24,15 @@ function smtpSettings(user) {
   return { host, port, secure: port === 465 };
 }
 
+let _smtp = null, _smtpUser = null;
+
 export async function sendMail({ to, subject, html, text }) {
   const user = process.env.SMTP_USER || process.env.MAIL_USER || process.env.EMAIL_USER;
   const pass = process.env.SMTP_PASS || process.env.MAIL_PASS || process.env.EMAIL_PASS || process.env.SMTP_PASSWORD;
   if (user && pass) {
-    const t = nodemailer.createTransport({ ...smtpSettings(user), auth: { user, pass } });
+    // One connection per warm function, reused for every email (the 2 PM brief sends many).
+    if (!_smtp || _smtpUser !== user) { _smtp = nodemailer.createTransport({ ...smtpSettings(user), auth: { user, pass } }); _smtpUser = user; }
+    const t = _smtp;
     const info = await t.sendMail({ from: `"${process.env.SENDER_NAME || "Calm Capital"}" <${user}>`, to, replyTo: user, subject, html, text });
     return { sent: true, provider: "smtp", id: info.messageId };
   }
