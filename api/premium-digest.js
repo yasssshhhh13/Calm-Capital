@@ -5,6 +5,8 @@
  *   GET      /api/premium-digest?action=preview   admins (Google sign-in): see today's email, nothing sent
  *   GET      /api/premium-digest?action=unsubscribe&e=<email>&t=<token>   stop the brief
  *   GET      /api/premium-digest?action=resubscribe&e=<email>&t=<token>   turn it back on
+ *   GET      /api/premium-digest?action=mail-check  sends one test email from the sending
+ *            address to itself (never to anyone else), at most once per 10 minutes
  *
  * Triggers: the data pipeline (GitHub Actions, every 30 min) calls it on its
  * first run after 2:00 PM IST; a Vercel cron at 2:30-3:30 PM IST is the backup.
@@ -14,7 +16,7 @@
  */
 import crypto from "crypto";
 import { kvGetJson, kvSetJson, kvSetOnce, kvDel } from "./_lib/kv.js";
-import { sendMailBatch } from "./_lib/mailer.js";
+import { sendMailBatch, sendMail } from "./_lib/mailer.js";
 import { getIpos } from "./_lib/ipoData.js";
 import { buildDigest, istYmd, SITE } from "./_lib/digestEmail.js";
 import { listMembers, getAccess, accessActive } from "./_lib/subscription.js";
@@ -67,6 +69,18 @@ export default async function handler(req, res) {
     return action === "unsubscribe"
       ? page(res, "2 PM brief stopped", `You won't get the 2 PM IPO brief anymore. Your Premium access is not affected. <br><a href="${unsubUrl(email, "resubscribe")}" style="color:#059669">Turn it back on</a>`)
       : page(res, "2 PM brief is on", "You'll get the IPO brief at 2 PM on days when an IPO is open for bidding.");
+  }
+
+  if (action === "mail-check") {
+    const self = process.env.SMTP_USER || process.env.MAIL_USER || process.env.EMAIL_USER;
+    if (!self) return res.status(200).json({ ok: false, reason: "SMTP_USER not set; sending uses Resend" });
+    if (!(await kvSetOnce("cc:mail-check", { at: new Date().toISOString() }, 600))) return res.status(429).json({ ok: false, reason: "Tried in the last 10 minutes" });
+    try {
+      const r = await sendMail({ to: self, subject: "Calm Capital: Gmail sending works", text: "This test confirms calmcapital.space can send email from this Gmail account (purchase emails and the 2 PM brief).", html: "<p>This test confirms <b>calmcapital.space</b> can send email from this Gmail account (purchase emails and the 2 PM brief).</p>" });
+      return res.status(200).json({ ok: !!r.sent, provider: r.provider });
+    } catch (e) {
+      return res.status(200).json({ ok: false, reason: String(e.message || e).slice(0, 200) });
+    }
   }
 
   if (action === "preview") {
