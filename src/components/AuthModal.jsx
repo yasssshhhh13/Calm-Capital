@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X, ShieldCheck, Lock, Sparkles, CheckCircle, Mail, ArrowRight, AlertCircle, Key, Check } from "lucide-react";
+import { X, ShieldCheck, Lock, Sparkles, CheckCircle, Mail, ArrowRight, AlertCircle, Key, Check, BookOpen, Users } from "lucide-react";
 import { useAuth } from "../auth";
 
 export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
@@ -101,11 +101,11 @@ export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
                   Calm Capital
                 </h2>
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                  Institutional SSO
+                  Free account
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
-                Bank-Grade 256-Bit SSL Google Authentication
+                Secure sign-in with Google
               </p>
             </div>
           </div>
@@ -165,13 +165,13 @@ export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
                 <div className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
                   <Check size={13} strokeWidth={3} />
                 </div>
-                <span>Private Discipline Trading Journal activated</span>
+                <span>Your private trading journal is ready</span>
               </div>
               <div className="p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-line flex items-center gap-3 text-xs text-slate-700 dark:text-slate-300 font-semibold shadow-sm">
                 <div className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
                   <Check size={13} strokeWidth={3} />
                 </div>
-                <span>Institutional welcome kit sent from <strong>calmcapital.in@gmail.com</strong></span>
+                <span>Welcome email sent from <strong>calmcapital.in@gmail.com</strong></span>
               </div>
             </div>
 
@@ -219,10 +219,10 @@ export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
               </div>
               <div>
                 <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
-                  Institutional Google Sign-In
+                  Sign in to Calm Capital
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed mt-1">
-                  Connect seamlessly with your Gmail to unlock your private Discipline Trading Journal and sync your Family PAN Vault.
+                  One tap with your Google account. Your journal and family PANs stay saved, on every device.
                 </p>
               </div>
             </div>
@@ -245,19 +245,23 @@ export default function AuthModal({ isOpen, onClose, dark, onNavigateTab }) {
               </span>
             </button>
 
-            {/* Institutional Trust & Feature Highlights */}
-            <div className="space-y-2.5 pt-2 border-t border-line">
-              <div className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300">
-                <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span className="font-semibold">Unlocks Private Discipline Trading Journal &amp; Analytics</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300">
-                <Lock className="w-4 h-4 text-[#1c9bda] shrink-0" />
-                <span className="font-semibold">Automated Cloud Backup for Family PAN Vault</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300">
-                <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-                <span className="font-semibold">Zero Passwords • 100% Google OAuth 2.0 Single Sign-On</span>
+            {/* What signing in gives you */}
+            <div className="pt-3 border-t border-line">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-subtle mb-2.5">With your free account</p>
+              <div className="space-y-2">
+                {[
+                  { Icon: BookOpen, tile: "from-emerald-500 to-teal-500", title: "Your private trading journal", text: "Log trades and track your discipline. Only you can see it." },
+                  { Icon: Users, tile: "from-sky-500 to-[#1c9bda]", title: "Family PANs, saved safely", text: "Check IPO allotment for the whole family in one tap, on any device." },
+                  { Icon: ShieldCheck, tile: "from-violet-500 to-indigo-500", title: "No new password to remember", text: "Sign in securely with your Google account." },
+                ].map(({ Icon, tile, title, text }) => (
+                  <div key={title} className="flex items-center gap-3 rounded-xl bg-panel-2/60 ring-1 ring-line px-3 py-2.5">
+                    <span className={`w-9 h-9 rounded-lg bg-gradient-to-br ${tile} text-white flex items-center justify-center shrink-0 shadow-sm`}><Icon className="w-[18px] h-[18px]" /></span>
+                    <span className="min-w-0">
+                      <span className="block text-[13px] font-semibold text-ink leading-tight">{title}</span>
+                      <span className="block text-[11px] text-muted leading-snug mt-0.5">{text}</span>
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
