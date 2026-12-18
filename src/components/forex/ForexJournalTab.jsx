@@ -4,7 +4,7 @@ import {
   Upload, Search, Filter, CheckCircle2, XCircle, Clock, AlertTriangle,
   ArrowUpRight, ArrowDownRight, DollarSign, BarChart2, PieChart,
   ShieldCheck, Award, Calendar as CalendarIcon, FileText, ChevronRight,
-  Check, X, Zap, Target, Flame, Brain, Shield, Lock, ChevronLeft, Cloud, RefreshCw
+  Check, X, Zap, Target, Flame, Brain, Shield, Lock, ChevronLeft, Cloud, RefreshCw, Link2
 } from "lucide-react";
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip,
@@ -18,8 +18,11 @@ import { useAuth } from "../../auth.jsx";
 import {
   syncUserForexJournal,
   loadUserForexJournal,
-  subscribeUserForexJournal
+  subscribeUserForexJournal,
+  getFirebaseIdToken
 } from "../../firebase.js";
+import MtSyncModal from "./MtSyncModal.jsx";
+import { mergeMtInbox } from "./mtSync.js";
 import { fetchLiveForexRates } from "../../services/forexLiveRates.js";
 
 const LOCAL_STORAGE_KEY = "calm_capital_forex_journal_v7_clean";
@@ -225,6 +228,7 @@ function sanitizeLoadedAccounts(raw) {
   if (!Array.isArray(raw) || raw.length === 0) return DEFAULT_USER_ACCOUNTS;
   const isDummy = (a) => {
     if (!a) return true;
+    if (a.source === "mt") return false; // synced MT4/MT5 account (e.g. a broker named "Funded…")
     const name = (a.name || "").toLowerCase();
     const id = (a.id || "").toLowerCase();
     return id.includes("funded") || name.includes("funded") || name.includes("tier ") || name.includes("executive tier") || name.includes("master tier");
@@ -430,6 +434,86 @@ export default function ForexJournalTab({ dark }) {
     });
   };
 
+  // ── MT4 / MT5 sync (free EA → /api/journal-sync) ─────────────────────────
+  const [mtOpen, setMtOpen] = useState(false);
+  const [mtKey, setMtKey] = useState("");
+  const [mtKeyBusy, setMtKeyBusy] = useState(false);
+  const [mtKeyError, setMtKeyError] = useState("");
+  const [mtAccounts, setMtAccounts] = useState({});
+  const [mtSyncing, setMtSyncing] = useState(false);
+  const [mtLastResult, setMtLastResult] = useState("");
+  const mtPulledAt = useRef(0);
+
+  const mtFetch = async (method, body) => {
+    const token = await getFirebaseIdToken(user?.email);
+    if (!token) throw new Error("Reconnect Google to sync.");
+    const r = await fetch(method === "GET" ? "/api/journal-sync?action=pull" : "/api/journal-sync", {
+      method,
+      headers: { Authorization: `Bearer ${token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const d = await r.json().catch(() => null);
+    if (!r.ok) throw new Error(d?.error || "Sync failed.");
+    return d;
+  };
+
+  // Only on open / focus / "Sync now" (no polling: keeps the free tier free).
+  const pullMt = async ({ force = false } = {}) => {
+    if (!userGmailKey || !cloudLinked || stateKey !== storageKey) return;
+    if (!force && Date.now() - mtPulledAt.current < 120000) return;
+    mtPulledAt.current = Date.now();
+    setMtSyncing(true);
+    try {
+      const inbox = await mtFetch("GET");
+      setMtAccounts(inbox.accounts || {});
+      if (!inbox.linked) return;
+      const res = mergeMtInbox(
+        { trades: tradesRef.current, accounts: accountsRef.current, ...metaRef.current },
+        inbox,
+        calculateJournalTradeMetrics
+      );
+      if (res.addedTrades || res.addedAccounts) {
+        touchJournal();
+        setTrades(res.trades);
+        setAccounts(res.accounts);
+        setMtLastResult(`Added ${res.addedTrades} trade${res.addedTrades === 1 ? "" : "s"}${res.addedAccounts ? ` and ${res.addedAccounts} account${res.addedAccounts === 1 ? "" : "s"}` : ""}.`);
+      } else if (force) {
+        setMtLastResult("Up to date.");
+      }
+    } catch (e) {
+      if (force) setMtLastResult("");
+      if (force) setMtKeyError(e.message || "Sync failed.");
+    } finally {
+      setMtSyncing(false);
+    }
+  };
+  const pullMtRef = useRef(pullMt);
+  pullMtRef.current = pullMt;
+
+  const getMtKey = async (rotate = false) => {
+    if (rotate && !window.confirm("Replace your sync key? EAs using the old key will stop syncing until you paste the new one.")) return;
+    setMtKeyBusy(true);
+    setMtKeyError("");
+    try {
+      const d = await mtFetch("POST", { action: rotate ? "rotate" : "key" });
+      setMtKey(d.key || "");
+    } catch (e) {
+      setMtKeyError(e.message || "Could not get your key.");
+    } finally {
+      setMtKeyBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    const onFocus = () => { if (document.visibilityState === "visible" && isInitialCloudLoadDone.current) pullMtRef.current(); };
+    document.addEventListener("visibilitychange", onFocus);
+    window.addEventListener("focus", onFocus);
+    return () => {
+      document.removeEventListener("visibilitychange", onFocus);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, []);
+
   // 1. Initial cloud fetch (merge, never overwrite) + cross-device polling
   useEffect(() => {
     if (!userGmailKey) {
@@ -454,6 +538,9 @@ export default function ForexJournalTab({ dark }) {
       // Push the merged result so the cloud also has anything that was
       // only local (e.g. a trade logged just before a refresh).
       pushToCloud();
+      // Then pick up any MT4/MT5 trades the EA sent since last time.
+      mtPulledAt.current = 0;
+      pullMtRef.current();
     });
 
     subscribeUserForexJournal(userGmailKey, (liveData) => {
@@ -705,7 +792,10 @@ export default function ForexJournalTab({ dark }) {
 
     const avgRR =
       closed.length > 0
-        ? (closed.reduce((acc, t) => acc + (parseFloat(t.rrRatio) || 1), 0) / closed.length).toFixed(2)
+        ? (() => {
+            const withRR = closed.filter((t) => parseFloat(t.rrRatio) > 0);
+            return withRR.length ? (withRR.reduce((acc, t) => acc + parseFloat(t.rrRatio), 0) / withRR.length).toFixed(2) : "0.00";
+          })()
         : "0.00";
 
     const avgWin = wins.length > 0 ? (grossProfit / wins.length).toFixed(0) : 0;
@@ -848,7 +938,12 @@ export default function ForexJournalTab({ dark }) {
 
     const targetAccount = form.account || (selectedAccount !== "ALL" ? selectedAccount : (accounts[0]?.id || "REAL_MAIN"));
 
+    const prevTrade = editingTradeId ? trades.find((t) => t.id === editingTradeId) : null;
+    const syncFields = prevTrade?.source === "mt"
+      ? { source: "mt", platform: prevTrade.platform, ticket: prevTrade.ticket, symbol: prevTrade.symbol, closedAt: prevTrade.closedAt }
+      : {};
     const newTrade = {
+      ...syncFields,
       id: editingTradeId || `trade-${Date.now()}`,
       account: targetAccount,
       pair: form.pair,
@@ -885,7 +980,7 @@ export default function ForexJournalTab({ dark }) {
   // 1-Click Recalculate Trade P&L and Pips from Entry / SL / TP
   const handleRecalculateTrade = (tradeId) => {
     setTrades((prev) => prev.map((t) => {
-      if (t.id !== tradeId) return t;
+      if (t.id !== tradeId || t.source === "mt") return t;
       const auto = calculateJournalTradeMetrics({
         pair: t.pair,
         type: t.type,
@@ -990,11 +1085,11 @@ export default function ForexJournalTab({ dark }) {
           </div>
 
           {/* Action Button Controls */}
-          <div className="grid grid-cols-3 gap-2 md:flex md:flex-wrap md:items-center md:justify-end md:shrink-0">
+          <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center md:justify-end md:shrink-0">
             <button
               type="button"
               onClick={handleOpenAddModal}
-              className="col-span-3 md:order-last h-11 md:h-10 px-4 rounded-xl bg-brand hover:bg-brand/90 text-white text-sm md:text-xs font-semibold shadow-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              className="col-span-2 md:order-last h-11 md:h-10 px-4 rounded-xl bg-brand hover:bg-brand/90 text-white text-sm md:text-xs font-semibold shadow-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
               <span>Log trade</span>
@@ -1022,6 +1117,16 @@ export default function ForexJournalTab({ dark }) {
 
             <button
               type="button"
+              onClick={() => setMtOpen(true)}
+              className="h-10 px-2 sm:px-3.5 rounded-xl bg-panel hover:bg-panel-2 text-ink border border-line text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+              title="Sync trades automatically from MetaTrader 4 / 5"
+            >
+              <Link2 className="w-3.5 h-3.5 shrink-0 text-brand" />
+              <span>MT4/MT5</span>
+            </button>
+
+            <button
+              type="button"
               onClick={handleExportCSV}
               className="h-10 px-2 sm:px-3.5 rounded-xl bg-panel hover:bg-panel-2 text-ink border border-line text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
@@ -1038,7 +1143,7 @@ export default function ForexJournalTab({ dark }) {
                     setTrades([]);
                   }
                 }}
-                className="col-span-3 md:col-auto h-9 md:h-10 px-3 rounded-xl text-muted hover:text-down hover:bg-down/10 text-xs font-medium transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                className="col-span-2 md:col-auto h-9 md:h-10 px-3 rounded-xl text-muted hover:text-down hover:bg-down/10 text-xs font-medium transition-colors flex items-center justify-center gap-1 cursor-pointer"
                 title="Delete all trades"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -1478,6 +1583,7 @@ export default function ForexJournalTab({ dark }) {
                         <td className="px-4 py-3 whitespace-nowrap">
                           <span className="font-semibold text-ink block">{t.pair}</span>
                           <span className="text-[11px] text-subtle block font-mono mt-0.5">{t.date?.replace("T", " ")}</span>
+                          {t.source === "mt" && <span className="inline-block mt-1 px-1.5 py-px rounded text-[10px] font-semibold bg-brand/10 text-brand" title={`Synced from ${t.platform || "MetaTrader"}, ticket #${t.ticket}`}>{t.platform || "MT"} sync</span>}
                         </td>
 
                         <td className="px-3 py-3 whitespace-nowrap">
@@ -1525,14 +1631,14 @@ export default function ForexJournalTab({ dark }) {
 
                         <td className="px-3 py-3 text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-0.5 opacity-70 group-hover:opacity-100 transition-opacity">
-                            <button
+                            {t.source !== "mt" && <button
                               onClick={() => handleRecalculateTrade(t.id)}
                               className="p-1.5 rounded-lg text-subtle hover:text-brand hover:bg-brand/10 transition-colors cursor-pointer"
                               title="Recalculate pips and P&L from prices"
                               aria-label="Recalculate"
                             >
                               <RefreshCw className="w-3.5 h-3.5" />
-                            </button>
+                            </button>}
                             <button
                               onClick={() => handleOpenEditModal(t)}
                               className="p-1.5 rounded-lg text-subtle hover:text-ink hover:bg-panel-2 transition-colors cursor-pointer"
@@ -1564,6 +1670,22 @@ export default function ForexJournalTab({ dark }) {
   }
 
   {/* PRE-TRADE CHECKLIST MODAL (USER CUSTOMIZABLE) */ }
+  <MtSyncModal
+    open={mtOpen}
+    onClose={() => setMtOpen(false)}
+    isLoggedIn={!!userGmailKey && cloudLinked}
+    onSignIn={async () => { try { await signInWithGoogle(); } catch { openAuthModal("signin"); } }}
+    syncKey={mtKey}
+    keyBusy={mtKeyBusy}
+    keyError={mtKeyError}
+    onGetKey={() => getMtKey(false)}
+    onRotateKey={() => getMtKey(true)}
+    mtAccounts={mtAccounts}
+    onSyncNow={() => { setMtKeyError(""); pullMt({ force: true }); }}
+    syncing={mtSyncing}
+    lastResult={mtLastResult}
+  />
+
   <ResponsiveModal
     open={showChecklistModal}
     onClose={closeChecklistModal}
