@@ -1,15 +1,19 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { Users, Copy, Check, Loader2, Plus, Wallet, TrendingUp, BadgePercent, PauseCircle, PlayCircle, ShieldCheck, LogIn } from "lucide-react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Users, Copy, Check, Loader2, Plus, Wallet, TrendingUp, BadgePercent, PauseCircle, PlayCircle, ShieldCheck, LogIn,
+  Crown, Sparkles, Share2, MessageCircle, Send, Trophy, Gift, Link2, Award, ChevronDown, Rocket, Mail, BarChart3,
+  CircleDollarSign, Clock, Star, Zap, ArrowUpRight, Receipt, Medal,
+} from "lucide-react";
 import { useAuth } from "./auth.jsx";
 import { getFirebaseIdToken } from "./firebase.js";
-import { formatPrice } from "./premium.jsx";
+import { formatPrice, usePremium } from "./premium.jsx";
 
 /**
  * /creator: Calm Capital creator (affiliate) dashboard.
  *  - Creators (Google email the owner registered) see their code(s), sales,
  *    revenue, commission earned, paid and owed.
- *  - Admins (ADMIN_EMAILS on the server) also create codes, pause them,
- *    change commission and record payouts.
+ *  - Admins (ADMIN_EMAILS on the server) also see every creator, create codes,
+ *    pause them, change commission and record payouts.
  */
 async function api(email, method, body, action) {
   const token = await getFirebaseIdToken(email);
@@ -25,137 +29,393 @@ async function api(email, method, body, action) {
 }
 
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "");
+const commissionOf = (s) => Math.round(((s.amount || 0) * (s.commissionPct || 0)) / 100);
+const shareLink = (code) => `https://calmcapital.space/premium?code=${code}`;
 
-function Totals({ totals, admin = false }) {
-  const list = totals?.length ? totals : [{ currency: "USD", sales: 0, revenue: 0, commission: 0, paid: 0, owed: 0 }];
-  return list.map((t) => (
-    <div key={t.currency} className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      {[
-        { icon: TrendingUp, label: "Sales", value: t.sales, tone: "bg-brand/10 text-brand" },
-        { icon: Wallet, label: "Revenue", value: formatPrice(t.revenue, t.currency), tone: "bg-violet-500/10 text-violet-500" },
-        { icon: BadgePercent, label: "Commission earned", value: formatPrice(t.commission, t.currency), tone: "bg-up/10 text-up" },
-        { icon: Wallet, label: admin ? "Owed to creator" : "Owed to you", value: formatPrice(t.owed, t.currency), sub: `Paid ${formatPrice(t.paid, t.currency)}`, tone: "bg-amber-500/10 text-amber-600 dark:text-amber-400" },
-      ].map(({ icon: I, label, value, sub, tone }) => (
-        <div key={label} className="rounded-xl bg-panel-2/60 ring-1 ring-line p-3.5 flex items-center gap-3">
-          <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${tone}`}><I size={18} /></span>
-          <span className="min-w-0">
-            <span className="block text-[11px] text-muted">{label}</span>
-            <span className="block font-display text-xl font-semibold text-ink tabular-nums leading-tight">{value}</span>
-            {sub && <span className="block text-[10px] text-subtle">{sub}</span>}
-          </span>
+function useCopy() {
+  const [copied, setCopied] = useState("");
+  const copy = async (text, key) => {
+    try { await navigator.clipboard.writeText(text); setCopied(key); setTimeout(() => setCopied(""), 1600); } catch { /* ignore */ }
+  };
+  return [copied, copy];
+}
+
+// Purely cosmetic milestones by number of sales.
+const MILESTONES = [
+  { at: 1, label: "First sale", icon: Star },
+  { at: 10, label: "Rising", icon: Zap },
+  { at: 25, label: "Pro", icon: Award },
+  { at: 50, label: "Elite", icon: Medal },
+  { at: 100, label: "Legend", icon: Trophy },
+];
+function tierFor(sales) {
+  let cur = null;
+  for (const m of MILESTONES) if (sales >= m.at) cur = m;
+  const next = MILESTONES.find((m) => sales < m.at) || null;
+  return { cur, next };
+}
+
+function totalFor(totals, fallbackCur) {
+  return totals?.[0] || { currency: fallbackCur, sales: 0, revenue: 0, commission: 0, paid: 0, owed: 0 };
+}
+
+// ── Hero: the creator's code, link and headline earnings ──────────────────
+function CreatorHero({ creator, total, admin }) {
+  const [copied, copy] = useCopy();
+  const link = shareLink(creator.code);
+  const msg = `Get Calm Capital Premium with my code ${creator.code}: ${link}`;
+  const { cur: tier } = tierFor(total.sales);
+  const TierIcon = tier?.icon || Sparkles;
+  const nativeShare = async () => {
+    try { if (navigator.share) await navigator.share({ title: "Calm Capital Premium", text: msg, url: link }); else copy(link, "link"); } catch { /* cancelled */ }
+  };
+
+  return (
+    <div className="relative overflow-hidden rounded-3xl p-5 sm:p-7 text-white bg-[#0b0f1a] ring-1 ring-white/10 shadow-[0_20px_60px_-20px_rgb(15_23_42/0.6)]">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 -right-32 w-[30rem] h-[30rem] rounded-full" style={{ background: "radial-gradient(closest-side, rgb(245 158 11 / 0.22), transparent)" }} />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-48 -left-24 w-[28rem] h-[28rem] rounded-full" style={{ background: "radial-gradient(closest-side, rgb(139 92 246 / 0.22), transparent)" }} />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "linear-gradient(rgb(255 255 255) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255) 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
+
+      <div className="relative grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+        <div className="min-w-0 space-y-4">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300"><Crown size={13} /> Calm Capital Creator</span>
+            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ring-1 ${creator.active ? "bg-emerald-400/10 text-emerald-300 ring-emerald-400/30" : "bg-white/5 text-white/60 ring-white/15"}`}>{creator.active ? "● Active" : "Paused"}</span>
+            {tier && <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/10 text-amber-200 ring-1 ring-amber-400/30"><TierIcon size={11} /> {tier.label}</span>}
+          </div>
+          <div>
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight truncate">{creator.name}</h2>
+            <p className="text-xs text-white/55 mt-1">{admin ? `${creator.email} · ` : ""}Creator since {fmtDate(creator.createdAt)} · {creator.commissionPct}% commission on every sale</p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3">
+            <button type="button" onClick={() => copy(creator.code, "code")}
+              className="group relative flex-1 min-w-0 rounded-2xl p-[1px] bg-gradient-to-r from-amber-300/70 via-amber-500/40 to-violet-400/60 cursor-pointer border-0 text-left">
+              <span className="flex items-center justify-between gap-3 rounded-[15px] bg-[#0f1424] px-4 py-3">
+                <span className="min-w-0">
+                  <span className="block text-[10px] uppercase tracking-[0.16em] text-white/50">Your code</span>
+                  <span className="block font-mono text-2xl sm:text-[28px] font-bold tracking-[0.12em] bg-gradient-to-r from-amber-200 to-amber-400 bg-clip-text text-transparent truncate">{creator.code}</span>
+                </span>
+                <span className="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-white/80 group-hover:text-white">
+                  {copied === "code" ? <><Check size={15} className="text-emerald-300" /> Copied</> : <><Copy size={15} /> Copy</>}
+                </span>
+              </span>
+            </button>
+          </div>
+
+          <div className="rounded-xl bg-white/[0.04] ring-1 ring-white/10 px-3 py-2.5 flex items-center gap-2">
+            <Link2 size={15} className="text-white/50 shrink-0" />
+            <span className="text-xs text-white/75 font-mono truncate flex-1 min-w-0">{link.replace("https://", "")}</span>
+            <button type="button" onClick={() => copy(link, "link")} className="shrink-0 h-8 px-3 rounded-lg bg-white text-[#0b0f1a] text-xs font-semibold cursor-pointer border-0 inline-flex items-center gap-1.5">
+              {copied === "link" ? <><Check size={13} /> Copied</> : <><Copy size={13} /> Copy link</>}
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-[11px] text-white/45 mr-1">Share</span>
+            <a href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer" className="h-8 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/10 text-xs font-medium text-white inline-flex items-center gap-1.5 no-underline"><MessageCircle size={13} /> WhatsApp</a>
+            <a href={`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(`Get Calm Capital Premium with my code ${creator.code}`)}`} target="_blank" rel="noopener noreferrer" className="h-8 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/10 text-xs font-medium text-white inline-flex items-center gap-1.5 no-underline"><Send size={13} /> Telegram</a>
+            <a href={`https://x.com/intent/post?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer" className="h-8 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/10 text-xs font-medium text-white inline-flex items-center gap-1.5 no-underline"><span className="font-bold">𝕏</span> Post</a>
+            <button type="button" onClick={nativeShare} className="h-8 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/10 text-xs font-medium text-white inline-flex items-center gap-1.5 cursor-pointer border-0"><Share2 size={13} /> More</button>
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-white/[0.04] ring-1 ring-white/10 p-5 backdrop-blur-sm">
+          <p className="text-[11px] uppercase tracking-[0.14em] text-white/50">Total commission earned</p>
+          <p className="font-display text-4xl sm:text-[44px] font-semibold tabular-nums mt-1 bg-gradient-to-br from-white to-amber-200 bg-clip-text text-transparent">{formatPrice(total.commission, total.currency)}</p>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="rounded-xl bg-amber-400/10 ring-1 ring-amber-400/25 p-3">
+              <p className="text-[10px] uppercase tracking-wide text-amber-200/80">{admin ? "Owed to creator" : "Pending payout"}</p>
+              <p className="text-lg font-semibold tabular-nums text-amber-100">{formatPrice(total.owed, total.currency)}</p>
+            </div>
+            <div className="rounded-xl bg-emerald-400/10 ring-1 ring-emerald-400/25 p-3">
+              <p className="text-[10px] uppercase tracking-wide text-emerald-200/80">Paid out</p>
+              <p className="text-lg font-semibold tabular-nums text-emerald-100">{formatPrice(total.paid, total.currency)}</p>
+            </div>
+          </div>
+          <p className="text-[10px] text-white/40 mt-3">Commission is on the amount the buyer actually paid. Payouts are sent manually by Calm Capital.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── KPI cards ──────────────────────────────────────────────────────────────
+function Kpis({ total, sales }) {
+  const avg = total.sales ? Math.round(total.commission / total.sales) : 0;
+  const last30 = sales.filter((s) => Date.now() - Date.parse(s.at) < 30 * 86400000);
+  const items = [
+    { icon: TrendingUp, label: "Total sales", value: total.sales.toLocaleString("en-IN"), sub: `${last30.length} in the last 30 days`, grad: "from-sky-500 to-brand", glow: "28 155 218" },
+    { icon: CircleDollarSign, label: "Revenue driven", value: formatPrice(total.revenue, total.currency), sub: "Paid by your buyers", grad: "from-violet-500 to-fuchsia-500", glow: "139 92 246" },
+    { icon: BadgePercent, label: "Avg. per sale", value: formatPrice(avg, total.currency), sub: "Your commission", grad: "from-emerald-500 to-teal-500", glow: "16 185 129" },
+    { icon: Wallet, label: "Last 30 days", value: formatPrice(last30.reduce((a, s) => a + commissionOf(s), 0), total.currency), sub: "Commission earned", grad: "from-amber-400 to-orange-500", glow: "245 158 11" },
+  ];
+  return (
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {items.map(({ icon: I, label, value, sub, grad, glow }) => (
+        <div key={label} className="relative overflow-hidden rounded-2xl border border-line bg-panel p-4">
+          <div aria-hidden="true" className="pointer-events-none absolute -top-14 -right-10 w-36 h-36 rounded-full" style={{ background: `radial-gradient(closest-side, rgb(${glow} / 0.13), transparent)` }} />
+          <span className={`relative w-9 h-9 rounded-xl flex items-center justify-center text-white bg-gradient-to-br ${grad}`} style={{ boxShadow: `0 6px 16px rgb(${glow} / 0.30)` }}><I size={17} /></span>
+          <p className="relative text-[11px] text-muted mt-3">{label}</p>
+          <p className="relative font-display text-xl sm:text-2xl font-semibold text-ink tabular-nums leading-tight">{value}</p>
+          <p className="relative text-[10px] text-subtle mt-0.5">{sub}</p>
         </div>
       ))}
     </div>
-  ));
+  );
 }
 
-function CodeCard({ report, admin, onChanged, email }) {
-  const { creator, totals, sales, payouts } = report;
-  const [copied, setCopied] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
-  const [payAmt, setPayAmt] = useState("");
-  const [payNote, setPayNote] = useState("");
-  const [pct, setPct] = useState(String(creator.commissionPct));
-  const link = `https://calmcapital.space/premium?code=${creator.code}`;
-  const copy = async (text) => {
-    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* ignore */ }
-  };
-  const run = async (body) => {
-    setBusy(true); setErr("");
-    try { await api(email, "POST", body); await onChanged(); } catch (e) { setErr(e.message); } finally { setBusy(false); }
-  };
-  const cur = totals?.[0]?.currency || "USD";
+// ── 6-month earnings chart + plan mix ─────────────────────────────────────
+function Performance({ sales, currency }) {
+  const months = useMemo(() => {
+    const now = new Date();
+    const arr = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      arr.push({ key: `${d.getFullYear()}-${d.getMonth()}`, label: d.toLocaleDateString("en-IN", { month: "short" }), value: 0, count: 0 });
+    }
+    for (const s of sales) {
+      const d = new Date(s.at);
+      const m = arr.find((x) => x.key === `${d.getFullYear()}-${d.getMonth()}`);
+      if (m) { m.value += commissionOf(s); m.count += 1; }
+    }
+    return arr;
+  }, [sales]);
+  const max = Math.max(1, ...months.map((m) => m.value));
+  const monthly = sales.filter((s) => s.plan === "monthly").length;
+  const yearly = sales.filter((s) => s.plan === "yearly").length;
+  const n = monthly + yearly;
 
   return (
-    <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5 space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono text-lg font-bold text-ink tracking-wide">{creator.code}</span>
-            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${creator.active ? "bg-up/10 text-up" : "bg-panel-2 text-muted"}`}>{creator.active ? "Active" : "Paused"}</span>
-            <span className="text-[11px] text-muted">{creator.commissionPct}% commission</span>
-          </div>
-          <p className="text-xs text-muted mt-0.5 truncate">{creator.name}{admin ? ` · ${creator.email}` : ""} · since {fmtDate(creator.createdAt)}</p>
+    <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr]">
+      <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
+        <div className="flex items-center justify-between">
+          <p className="text-sm font-semibold text-ink flex items-center gap-2"><BarChart3 size={16} className="text-brand" /> Commission, last 6 months</p>
+          <span className="text-[11px] text-muted">{currency}</span>
         </div>
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={() => copy(link)} className="h-9 px-3 rounded-xl border border-line bg-panel hover:bg-panel-2 text-xs font-semibold text-ink flex items-center gap-1.5 cursor-pointer">
-            {copied ? <Check size={14} className="text-up" /> : <Copy size={14} />} {copied ? "Copied" : "Copy link"}
-          </button>
-          {admin && (
-            <button type="button" disabled={busy} onClick={() => run({ action: "admin-update", code: creator.code, active: !creator.active })}
-              className="h-9 px-3 rounded-xl border border-line bg-panel hover:bg-panel-2 text-xs font-semibold text-ink flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
-              {creator.active ? <PauseCircle size={14} /> : <PlayCircle size={14} />} {creator.active ? "Pause" : "Resume"}
-            </button>
-          )}
+        <div className="mt-5 h-40 flex items-end gap-2 sm:gap-4">
+          {months.map((m, i) => {
+            const h = m.value ? Math.max(6, (m.value / max) * 100) : 3;
+            const isLast = i === months.length - 1;
+            return (
+              <div key={m.key} className="flex-1 h-full flex flex-col items-center justify-end gap-1.5 group" title={`${m.label}: ${formatPrice(m.value, currency)} · ${m.count} sale${m.count === 1 ? "" : "s"}`}>
+                <span className="text-[10px] font-semibold text-ink tabular-nums opacity-0 group-hover:opacity-100 transition-opacity">{m.value ? formatPrice(m.value, currency) : ""}</span>
+                <div className={`w-full max-w-[44px] rounded-t-lg transition-all duration-700 ${m.value ? (isLast ? "bg-gradient-to-t from-amber-500 to-amber-300" : "bg-gradient-to-t from-brand to-sky-400") : "bg-line"}`} style={{ height: `${h}%` }} />
+                <span className={`text-[11px] ${isLast ? "text-ink font-semibold" : "text-muted"}`}>{m.label}</span>
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      <Totals totals={totals} admin={admin} />
-
-      {admin && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div className="rounded-xl ring-1 ring-line p-3 flex items-end gap-2">
-            <label className="flex-1 text-[11px] text-muted">Commission %
-              <input value={pct} onChange={(e) => setPct(e.target.value)} inputMode="decimal" className="mt-1 w-full px-3 py-2 rounded-lg text-sm bg-panel-2 border border-line text-ink" />
-            </label>
-            <button type="button" disabled={busy} onClick={() => run({ action: "admin-update", code: creator.code, commissionPct: pct })} className="h-9 px-3 rounded-lg bg-ink text-panel text-xs font-semibold cursor-pointer disabled:opacity-60">Save</button>
-          </div>
-          <div className="rounded-xl ring-1 ring-line p-3 flex items-end gap-2">
-            <label className="w-24 text-[11px] text-muted">Paid ({cur})
-              <input value={payAmt} onChange={(e) => setPayAmt(e.target.value)} inputMode="decimal" placeholder="0.00" className="mt-1 w-full px-3 py-2 rounded-lg text-sm bg-panel-2 border border-line text-ink" />
-            </label>
-            <label className="flex-1 text-[11px] text-muted">Note
-              <input value={payNote} onChange={(e) => setPayNote(e.target.value)} placeholder="e.g. UPI 18 Dec" className="mt-1 w-full px-3 py-2 rounded-lg text-sm bg-panel-2 border border-line text-ink" />
-            </label>
-            <button type="button" disabled={busy || !payAmt} onClick={async () => { await run({ action: "admin-payout", code: creator.code, amount: payAmt, currency: cur, note: payNote }); setPayAmt(""); setPayNote(""); }}
-              className="h-9 px-3 rounded-lg bg-ink text-panel text-xs font-semibold cursor-pointer disabled:opacity-60">Record</button>
-          </div>
-        </div>
-      )}
-      {err && <p className="text-xs text-down">{err}</p>}
-
-      <div>
-        <p className="text-xs font-semibold text-ink mb-2">Recent sales</p>
-        {sales.length === 0 ? (
-          <p className="text-xs text-muted">No sales yet. Share your link or code: buyers get the same discount as our launch codes.</p>
+      <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5 flex flex-col">
+        <p className="text-sm font-semibold text-ink flex items-center gap-2"><Receipt size={16} className="text-violet-500" /> Plan mix</p>
+        {n === 0 ? (
+          <p className="text-xs text-muted mt-3 flex-1">Your first sale will show here. Yearly buyers pay more, so they earn you more commission.</p>
         ) : (
-          <div className="overflow-x-auto -mx-1">
-            <table className="w-full text-xs min-w-[460px]">
-              <thead><tr className="text-left text-muted border-b border-line">
-                <th className="py-2 px-1 font-medium">Date</th><th className="py-2 px-1 font-medium">Plan</th><th className="py-2 px-1 font-medium">Buyer</th>
-                <th className="py-2 px-1 font-medium text-right">Paid</th><th className="py-2 px-1 font-medium text-right">Your commission</th>
-              </tr></thead>
-              <tbody>
-                {sales.map((s) => (
-                  <tr key={s.paymentId} className="border-b border-line last:border-0">
-                    <td className="py-2 px-1 text-muted whitespace-nowrap">{fmtDate(s.at)}</td>
-                    <td className="py-2 px-1 text-ink capitalize">{s.plan}</td>
-                    <td className="py-2 px-1 text-muted font-mono">{s.buyer}</td>
-                    <td className="py-2 px-1 text-right text-ink tabular-nums">{formatPrice(s.amount, s.currency)}</td>
-                    <td className="py-2 px-1 text-right text-up font-semibold tabular-nums">{formatPrice(Math.round((s.amount * (s.commissionPct || 0)) / 100), s.currency)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="mt-4 space-y-4 flex-1">
+            <div className="h-3 rounded-full overflow-hidden flex bg-line">
+              <div className="bg-gradient-to-r from-brand to-sky-400" style={{ width: `${(monthly / n) * 100}%` }} />
+              <div className="bg-gradient-to-r from-violet-500 to-fuchsia-500" style={{ width: `${(yearly / n) * 100}%` }} />
+            </div>
+            {[["Monthly", monthly, "bg-brand"], ["Yearly", yearly, "bg-violet-500"]].map(([l, c, dot]) => (
+              <div key={l} className="flex items-center justify-between text-xs">
+                <span className="flex items-center gap-2 text-muted"><span className={`w-2 h-2 rounded-full ${dot}`} /> {l}</span>
+                <span className="text-ink font-semibold tabular-nums">{c} <span className="text-subtle font-normal">· {Math.round((c / n) * 100)}%</span></span>
+              </div>
+            ))}
           </div>
         )}
       </div>
+    </div>
+  );
+}
 
-      {payouts?.length > 0 && (
-        <div>
-          <p className="text-xs font-semibold text-ink mb-1.5">Payouts</p>
-          <ul className="space-y-1 text-xs">
-            {payouts.map((p, i) => (
-              <li key={i} className="flex justify-between gap-3"><span className="text-muted">{fmtDate(p.at)}{p.note ? ` · ${p.note}` : ""}</span><span className="text-ink font-semibold tabular-nums">{formatPrice(p.amount, p.currency)}</span></li>
-            ))}
-          </ul>
-        </div>
+// ── Milestones + buyer offer ──────────────────────────────────────────────
+function Milestones({ count }) {
+  const { next } = tierFor(count);
+  const prevAt = [...MILESTONES].reverse().find((m) => count >= m.at)?.at || 0;
+  const pct = next ? Math.min(100, ((count - prevAt) / (next.at - prevAt)) * 100) : 100;
+  return (
+    <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-semibold text-ink flex items-center gap-2"><Trophy size={16} className="text-amber-500" /> Milestones</p>
+        <span className="text-[11px] text-muted">{next ? `${next.at - count} more sale${next.at - count === 1 ? "" : "s"} to ${next.label}` : "All milestones reached"}</span>
+      </div>
+      <div className="mt-3 h-2 rounded-full bg-line overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-700" style={{ width: `${pct}%` }} /></div>
+      <div className="mt-4 grid grid-cols-5 gap-2">
+        {MILESTONES.map((m) => {
+          const done = count >= m.at;
+          const I = m.icon;
+          return (
+            <div key={m.at} className="flex flex-col items-center text-center gap-1">
+              <span className={`w-9 h-9 rounded-full flex items-center justify-center ring-1 ${done ? "bg-gradient-to-br from-amber-300 to-orange-500 text-white ring-amber-400/50 shadow-[0_4px_12px_rgb(245_158_11/0.35)]" : "bg-panel-2 text-subtle ring-line"}`}><I size={15} /></span>
+              <span className={`text-[10px] font-semibold ${done ? "text-ink" : "text-muted"}`}>{m.label}</span>
+              <span className="text-[9px] text-subtle">{m.at} sale{m.at === 1 ? "" : "s"}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function BuyerOffer({ commissionPct }) {
+  const { config } = usePremium();
+  const plans = config?.plans || [];
+  return (
+    <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/[0.07] via-panel to-violet-500/[0.05] p-4 sm:p-5">
+      <p className="text-sm font-semibold text-ink flex items-center gap-2"><Gift size={16} className="text-amber-500" /> What your audience gets</p>
+      <div className="mt-3 space-y-2.5">
+        {(plans.length ? plans : [{ id: "monthly", label: "Monthly", discountPct: 55 }, { id: "yearly", label: "Yearly", discountPct: 75 }]).map((p) => (
+          <div key={p.id} className="flex items-center justify-between gap-3 rounded-xl bg-panel/70 ring-1 ring-line px-3 py-2.5">
+            <span className="text-xs text-ink font-semibold">{p.label} <span className="ml-1 text-[10px] font-semibold text-up bg-up/10 px-1.5 py-0.5 rounded">{p.discountPct}% off</span></span>
+            {p.full ? (
+              <span className="text-xs tabular-nums"><span className="text-subtle line-through mr-1.5">{formatPrice(p.full, config.currency)}</span><span className="text-ink font-semibold">{formatPrice(p.withCode, config.currency)}</span></span>
+            ) : <span className="text-xs text-muted">with your code</span>}
+          </div>
+        ))}
+      </div>
+      {plans[0]?.withCode ? (
+        <p className="text-[11px] text-muted mt-3">You earn about <span className="text-ink font-semibold">{formatPrice(Math.round((plans[0].withCode * commissionPct) / 100), config.currency)}</span> per monthly and <span className="text-ink font-semibold">{formatPrice(Math.round(((plans[1]?.withCode || 0) * commissionPct) / 100), config.currency)}</span> per yearly sale.</p>
+      ) : (
+        <p className="text-[11px] text-muted mt-3">You earn {commissionPct}% of every payment made with your code.</p>
       )}
     </div>
   );
 }
 
+// ── Sales + payouts ───────────────────────────────────────────────────────
+function SalesTable({ sales }) {
+  const [all, setAll] = useState(false);
+  const rows = all ? sales : sales.slice(0, 8);
+  return (
+    <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-semibold text-ink flex items-center gap-2"><Clock size={16} className="text-brand" /> Recent sales</p>
+        <span className="text-[11px] text-muted">Buyer emails are partly hidden for privacy</span>
+      </div>
+      {sales.length === 0 ? (
+        <div className="mt-4 rounded-xl border border-dashed border-line p-6 text-center">
+          <Rocket size={22} className="mx-auto text-brand mb-2" />
+          <p className="text-sm font-semibold text-ink">No sales yet</p>
+          <p className="text-xs text-muted mt-1">Share your link in your videos, posts and groups. Every purchase with your code appears here instantly.</p>
+        </div>
+      ) : (
+        <>
+          <div className="overflow-x-auto -mx-1 mt-3">
+            <table className="w-full text-xs min-w-[480px]">
+              <thead><tr className="text-left text-muted border-b border-line">
+                <th className="py-2 px-1 font-medium">Date</th><th className="py-2 px-1 font-medium">Plan</th><th className="py-2 px-1 font-medium">Buyer</th>
+                <th className="py-2 px-1 font-medium text-right">Paid</th><th className="py-2 px-1 font-medium text-right">Commission</th>
+              </tr></thead>
+              <tbody>
+                {rows.map((s) => (
+                  <tr key={s.paymentId} className="border-b border-line last:border-0 hover:bg-panel-2/50">
+                    <td className="py-2.5 px-1 text-muted whitespace-nowrap">{fmtDate(s.at)}</td>
+                    <td className="py-2.5 px-1"><span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize ${s.plan === "yearly" ? "bg-violet-500/10 text-violet-500" : "bg-brand/10 text-brand"}`}>{s.plan}</span></td>
+                    <td className="py-2.5 px-1 text-muted font-mono">{s.buyer}</td>
+                    <td className="py-2.5 px-1 text-right text-ink tabular-nums">{formatPrice(s.amount, s.currency)}</td>
+                    <td className="py-2.5 px-1 text-right text-up font-semibold tabular-nums">+{formatPrice(commissionOf(s), s.currency)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {sales.length > 8 && (
+            <button type="button" onClick={() => setAll((v) => !v)} className="mt-2 text-xs font-semibold text-brand bg-transparent border-0 cursor-pointer">{all ? "Show less" : `Show all ${sales.length}`}</button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function Payouts({ payouts }) {
+  return (
+    <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
+      <p className="text-sm font-semibold text-ink flex items-center gap-2"><Wallet size={16} className="text-up" /> Payout history</p>
+      {!payouts?.length ? (
+        <p className="text-xs text-muted mt-3">No payouts yet. Calm Capital pays out what you're owed and records it here.</p>
+      ) : (
+        <ol className="mt-3 space-y-3 relative before:absolute before:left-[7px] before:top-1 before:bottom-1 before:w-px before:bg-line">
+          {payouts.map((p, i) => (
+            <li key={i} className="relative pl-6 flex items-start justify-between gap-3">
+              <span className="absolute left-0 top-1 w-[15px] h-[15px] rounded-full bg-up/15 ring-2 ring-up/40" />
+              <span className="min-w-0"><span className="block text-xs text-ink">{fmtDate(p.at)}</span>{p.note && <span className="block text-[11px] text-muted truncate">{p.note}</span>}</span>
+              <span className="text-sm text-ink font-semibold tabular-nums">{formatPrice(p.amount, p.currency)}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+// ── Admin controls for one creator ────────────────────────────────────────
+function AdminControls({ creator, cur, email, onChanged }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [payAmt, setPayAmt] = useState("");
+  const [payNote, setPayNote] = useState("");
+  const [pct, setPct] = useState(String(creator.commissionPct));
+  const run = async (body) => {
+    setBusy(true); setErr("");
+    try { await api(email, "POST", body); await onChanged(); return true; } catch (e) { setErr(e.message); return false; } finally { setBusy(false); }
+  };
+  return (
+    <div className="rounded-2xl border border-brand/25 bg-brand/[0.03] p-4 space-y-3">
+      <p className="text-xs font-semibold text-ink flex items-center gap-1.5"><ShieldCheck size={14} className="text-brand" /> Admin controls</p>
+      <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_1.6fr] gap-3">
+        <button type="button" disabled={busy} onClick={() => run({ action: "admin-update", code: creator.code, active: !creator.active })}
+          className="h-10 px-3 rounded-xl border border-line bg-panel hover:bg-panel-2 text-xs font-semibold text-ink flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 self-end">
+          {creator.active ? <PauseCircle size={14} /> : <PlayCircle size={14} />} {creator.active ? "Pause code" : "Resume code"}
+        </button>
+        <div className="flex items-end gap-2">
+          <label className="flex-1 text-[11px] text-muted">Commission %
+            <input value={pct} onChange={(e) => setPct(e.target.value)} inputMode="decimal" className="mt-1 w-full px-3 py-2 rounded-lg text-sm bg-panel border border-line text-ink" />
+          </label>
+          <button type="button" disabled={busy} onClick={() => run({ action: "admin-update", code: creator.code, commissionPct: pct })} className="h-9 px-3 rounded-lg bg-ink text-panel text-xs font-semibold cursor-pointer disabled:opacity-60">Save</button>
+        </div>
+        <div className="flex items-end gap-2">
+          <label className="w-24 text-[11px] text-muted">Paid ({cur})
+            <input value={payAmt} onChange={(e) => setPayAmt(e.target.value)} inputMode="decimal" placeholder="0" className="mt-1 w-full px-3 py-2 rounded-lg text-sm bg-panel border border-line text-ink" />
+          </label>
+          <label className="flex-1 text-[11px] text-muted">Note
+            <input value={payNote} onChange={(e) => setPayNote(e.target.value)} placeholder="e.g. UPI 18 Dec" className="mt-1 w-full px-3 py-2 rounded-lg text-sm bg-panel border border-line text-ink" />
+          </label>
+          <button type="button" disabled={busy || !payAmt} onClick={async () => { if (await run({ action: "admin-payout", code: creator.code, amount: payAmt, currency: cur, note: payNote })) { setPayAmt(""); setPayNote(""); } }}
+            className="h-9 px-3 rounded-lg bg-ink text-panel text-xs font-semibold cursor-pointer disabled:opacity-60">Record payout</button>
+        </div>
+      </div>
+      {err && <p className="text-xs text-down">{err}</p>}
+    </div>
+  );
+}
+
+// ── Full dashboard for one code ───────────────────────────────────────────
+function CreatorDashboard({ report, admin = false, email, onChanged, defaultCur }) {
+  const { creator, totals, sales = [], payouts = [] } = report;
+  const total = totalFor(totals, defaultCur);
+  return (
+    <div className="space-y-4">
+      <CreatorHero creator={creator} total={total} admin={admin} />
+      {admin && <AdminControls creator={creator} cur={total.currency} email={email} onChanged={onChanged} />}
+      <Kpis total={total} sales={sales} />
+      <Performance sales={sales} currency={total.currency} />
+      <div className="grid gap-3 lg:grid-cols-2">
+        <Milestones count={total.sales} />
+        <BuyerOffer commissionPct={creator.commissionPct} />
+      </div>
+      <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr]">
+        <SalesTable sales={sales} />
+        <Payouts payouts={payouts} />
+      </div>
+    </div>
+  );
+}
+
+// ── Admin: program overview, leaderboard, create, per-creator drawers ────
 function suggestCode(name) {
   const base = String(name || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10) || "CREATOR";
   return base + String(Math.floor(10 + Math.random() * 90));
@@ -179,41 +439,154 @@ function AdminCreate({ email, onCreated }) {
     } catch (er) { setMsg(er.message); } finally { setBusy(false); }
   };
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-brand/30 bg-brand/[0.04] p-4 sm:p-5 space-y-3">
-      <p className="text-sm font-semibold text-ink flex items-center gap-2"><Plus size={16} className="text-brand" /> New creator code</p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <form onSubmit={submit} className="relative overflow-hidden rounded-2xl border border-line bg-panel p-4 sm:p-5 space-y-3">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-20 -right-16 w-56 h-56 rounded-full" style={{ background: "radial-gradient(closest-side, rgb(28 155 218 / 0.10), transparent)" }} />
+      <p className="relative text-sm font-semibold text-ink flex items-center gap-2"><span className="w-7 h-7 rounded-lg flex items-center justify-center text-white bg-gradient-to-br from-sky-500 to-brand"><Plus size={15} /></span> New creator code</p>
+      <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <label className="text-[11px] text-muted">Creator name
-          <input required value={name} onChange={(e) => { setName(e.target.value); if (!code) setCode(""); }} placeholder="e.g. Rahul Trades" className="mt-1 w-full px-3 py-2 rounded-lg text-sm bg-panel border border-line text-ink" />
+          <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Rahul Trades" className="mt-1 w-full px-3 py-2 rounded-lg text-sm bg-panel-2 border border-line text-ink" />
         </label>
         <label className="text-[11px] text-muted">Creator's Google email
-          <input required type="email" value={cEmail} onChange={(e) => setCEmail(e.target.value)} placeholder="they sign in with this" className="mt-1 w-full px-3 py-2 rounded-lg text-sm bg-panel border border-line text-ink" />
+          <input required type="email" value={cEmail} onChange={(e) => setCEmail(e.target.value)} placeholder="they sign in with this" className="mt-1 w-full px-3 py-2 rounded-lg text-sm bg-panel-2 border border-line text-ink" />
         </label>
         <label className="text-[11px] text-muted">Code
           <div className="mt-1 flex gap-1.5">
-            <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} placeholder="auto" maxLength={20} className="flex-1 min-w-0 px-3 py-2 rounded-lg text-sm font-mono bg-panel border border-line text-ink" />
+            <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} placeholder="auto" maxLength={20} className="flex-1 min-w-0 px-3 py-2 rounded-lg text-sm font-mono bg-panel-2 border border-line text-ink" />
             <button type="button" onClick={() => setCode(suggestCode(name))} className="px-2.5 rounded-lg border border-line bg-panel text-[11px] font-semibold text-ink cursor-pointer">Generate</button>
           </div>
         </label>
         <label className="text-[11px] text-muted">Commission %
-          <input value={pct} onChange={(e) => setPct(e.target.value)} inputMode="decimal" className="mt-1 w-full px-3 py-2 rounded-lg text-sm bg-panel border border-line text-ink" />
+          <input value={pct} onChange={(e) => setPct(e.target.value)} inputMode="decimal" className="mt-1 w-full px-3 py-2 rounded-lg text-sm bg-panel-2 border border-line text-ink" />
         </label>
       </div>
-      <div className="flex items-center gap-3">
-        <button type="submit" disabled={busy} className="h-10 px-4 rounded-xl bg-brand text-white text-sm font-semibold cursor-pointer disabled:opacity-60 flex items-center gap-1.5">{busy && <Loader2 size={14} className="animate-spin" />} Create code</button>
+      <div className="relative flex items-center gap-3 flex-wrap">
+        <button type="submit" disabled={busy} className="h-10 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-brand text-white text-sm font-semibold cursor-pointer disabled:opacity-60 flex items-center gap-1.5 border-0">{busy && <Loader2 size={14} className="animate-spin" />} Create code</button>
         {msg && <p className={`text-xs ${msg.startsWith("Created") ? "text-up" : "text-down"}`}>{msg}</p>}
       </div>
-      <p className="text-[11px] text-subtle">Buyers using a creator code get the plan's code discount (monthly 55% off, yearly 75% off). Commission is on the amount actually paid. Payouts are made by you and recorded here.</p>
+      <p className="relative text-[11px] text-subtle">Buyers using a creator code get the plan's code discount. Commission is on the amount actually paid. Payouts are made by you and recorded on each creator's dashboard.</p>
     </form>
+  );
+}
+
+function AdminOverview({ reports, defaultCur }) {
+  const cur = reports.find((r) => r.totals?.[0])?.totals[0].currency || defaultCur;
+  const sum = (k) => reports.reduce((a, r) => a + (r.totals?.find((t) => t.currency === cur)?.[k] || 0), 0);
+  const items = [
+    { icon: Users, label: "Creators", value: reports.length, sub: `${reports.filter((r) => r.creator.active).length} active` },
+    { icon: TrendingUp, label: "Sales via creators", value: sum("sales") },
+    { icon: CircleDollarSign, label: "Revenue via creators", value: formatPrice(sum("revenue"), cur) },
+    { icon: Wallet, label: "Commission owed", value: formatPrice(sum("owed"), cur), sub: `Paid ${formatPrice(sum("paid"), cur)}` },
+  ];
+  return (
+    <div className="relative overflow-hidden rounded-3xl p-5 sm:p-6 text-white bg-[#0b0f1a] ring-1 ring-white/10">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 -right-32 w-[28rem] h-[28rem] rounded-full" style={{ background: "radial-gradient(closest-side, rgb(28 155 218 / 0.22), transparent)" }} />
+      <p className="relative text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-300 flex items-center gap-1.5"><ShieldCheck size={13} /> Owner view · creator program</p>
+      <div className="relative mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {items.map(({ icon: I, label, value, sub }) => (
+          <div key={label} className="rounded-2xl bg-white/[0.04] ring-1 ring-white/10 p-4">
+            <I size={16} className="text-white/60" />
+            <p className="text-[11px] text-white/55 mt-2">{label}</p>
+            <p className="font-display text-xl sm:text-2xl font-semibold tabular-nums">{value}</p>
+            {sub && <p className="text-[10px] text-white/45">{sub}</p>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Leaderboard({ reports, defaultCur, onOpen }) {
+  const rows = [...reports].sort((a, b) => (b.totals?.[0]?.revenue || 0) - (a.totals?.[0]?.revenue || 0));
+  const medal = ["from-amber-300 to-amber-500", "from-slate-200 to-slate-400", "from-orange-300 to-orange-600"];
+  return (
+    <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
+      <p className="text-sm font-semibold text-ink flex items-center gap-2"><Trophy size={16} className="text-amber-500" /> Leaderboard</p>
+      <div className="overflow-x-auto -mx-1 mt-3">
+        <table className="w-full text-xs min-w-[560px]">
+          <thead><tr className="text-left text-muted border-b border-line">
+            <th className="py-2 px-1 font-medium w-10">#</th><th className="py-2 px-1 font-medium">Creator</th><th className="py-2 px-1 font-medium">Code</th>
+            <th className="py-2 px-1 font-medium text-right">Sales</th><th className="py-2 px-1 font-medium text-right">Revenue</th><th className="py-2 px-1 font-medium text-right">Owed</th><th />
+          </tr></thead>
+          <tbody>
+            {rows.map((r, i) => {
+              const t = totalFor(r.totals, defaultCur);
+              return (
+                <tr key={r.creator.code} className="border-b border-line last:border-0 hover:bg-panel-2/50">
+                  <td className="py-2.5 px-1">{i < 3 && t.sales > 0 ? <span className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[10px] font-bold text-white bg-gradient-to-br ${medal[i]}`}>{i + 1}</span> : <span className="text-muted pl-2">{i + 1}</span>}</td>
+                  <td className="py-2.5 px-1 text-ink font-semibold">{r.creator.name}{!r.creator.active && <span className="ml-1.5 text-[10px] text-muted font-normal">(paused)</span>}</td>
+                  <td className="py-2.5 px-1 font-mono text-muted">{r.creator.code}</td>
+                  <td className="py-2.5 px-1 text-right tabular-nums text-ink">{t.sales}</td>
+                  <td className="py-2.5 px-1 text-right tabular-nums text-ink">{formatPrice(t.revenue, t.currency)}</td>
+                  <td className="py-2.5 px-1 text-right tabular-nums text-amber-600 dark:text-amber-400 font-semibold">{formatPrice(t.owed, t.currency)}</td>
+                  <td className="py-2.5 px-1 text-right"><button type="button" onClick={() => onOpen(r.creator.code)} className="text-[11px] font-semibold text-brand bg-transparent border-0 cursor-pointer inline-flex items-center gap-0.5">Open <ArrowUpRight size={12} /></button></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function AdminCreatorDrawer({ report, open, onToggle, ...rest }) {
+  const t = totalFor(report.totals, rest.defaultCur);
+  return (
+    <div id={`creator-${report.creator.code}`} className="rounded-2xl border border-line bg-panel overflow-hidden scroll-mt-24">
+      <button type="button" onClick={onToggle} className="w-full flex items-center justify-between gap-3 px-4 py-3.5 bg-transparent border-0 cursor-pointer text-left hover:bg-panel-2/50">
+        <span className="flex items-center gap-3 min-w-0">
+          <span className="w-9 h-9 rounded-xl flex items-center justify-center text-white bg-gradient-to-br from-amber-400 to-orange-500 text-sm font-bold shrink-0">{(report.creator.name || "?").slice(0, 1).toUpperCase()}</span>
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold text-ink truncate">{report.creator.name} <span className="font-mono text-xs text-muted ml-1">{report.creator.code}</span></span>
+            <span className="block text-[11px] text-muted">{t.sales} sales · {formatPrice(t.commission, t.currency)} earned · {formatPrice(t.owed, t.currency)} owed</span>
+          </span>
+        </span>
+        <ChevronDown size={18} className={`text-muted shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && <div className="p-3 sm:p-4 pt-0 sm:pt-0"><CreatorDashboard report={report} admin {...rest} /></div>}
+    </div>
+  );
+}
+
+// ── Empty states ──────────────────────────────────────────────────────────
+function BecomeCreator({ email }) {
+  return (
+    <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 text-white bg-[#0b0f1a] ring-1 ring-white/10">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 -right-32 w-[30rem] h-[30rem] rounded-full" style={{ background: "radial-gradient(closest-side, rgb(245 158 11 / 0.2), transparent)" }} />
+      <div className="relative max-w-2xl">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300"><Crown size={13} /> Creator program</span>
+        <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight mt-2">Earn with Calm Capital</h2>
+        <p className="text-sm text-white/65 mt-2 leading-relaxed">Creators get a personal code that gives their audience a big discount on Premium, and earn a commission on every purchase made with it, tracked live on this dashboard.</p>
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          {[
+            { icon: Gift, t: "Big discount", d: "Your audience saves with your code" },
+            { icon: BadgePercent, t: "Commission", d: "On every sale with your code" },
+            { icon: BarChart3, t: "Live dashboard", d: "Sales, earnings and payouts" },
+          ].map(({ icon: I, t, d }) => (
+            <div key={t} className="rounded-2xl bg-white/[0.04] ring-1 ring-white/10 p-4">
+              <I size={17} className="text-amber-300" />
+              <p className="text-sm font-semibold mt-2">{t}</p>
+              <p className="text-[11px] text-white/55">{d}</p>
+            </div>
+          ))}
+        </div>
+        <a href={`mailto:yash@calmcapital.space?subject=${encodeURIComponent("Calm Capital creator program")}`} className="mt-6 inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-gradient-to-r from-amber-300 to-amber-500 text-[#1a1203] text-sm font-semibold no-underline shadow-[0_8px_24px_rgb(245_158_11/0.35)]"><Mail size={16} /> Apply to become a creator</a>
+        <p className="text-[11px] text-white/45 mt-3">Signed in as {email}. Already a creator? Ask us to link your code to this Google account.</p>
+      </div>
+    </div>
   );
 }
 
 export function CreatorPage() {
   const { user, openAuthModal } = useAuth();
+  const { config } = usePremium();
+  const defaultCur = config?.currency || "USD";
   const email = user?.email || "";
   const [mine, setMine] = useState(null);
   const [all, setAll] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [openCode, setOpenCode] = useState("");
 
   const load = useCallback(async () => {
     if (!email) return;
@@ -227,47 +600,57 @@ export function CreatorPage() {
 
   useEffect(() => { load(); }, [load]);
 
+  const openCreator = (code) => {
+    setOpenCode(code);
+    setTimeout(() => document.getElementById(`creator-${code}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
+
   return (
     <div className="space-y-5">
-      <div className="relative overflow-hidden rounded-2xl border border-line bg-panel p-5 sm:p-7">
-        <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-24 w-[26rem] h-[26rem] rounded-full" style={{ background: "radial-gradient(closest-side, rgb(139 92 246 / 0.14), transparent)" }} />
-        <div className="relative flex items-start gap-4">
-          <span className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 text-white bg-gradient-to-br from-violet-500 to-brand shadow-[0_8px_20px_rgb(139_92_246/0.35)]"><Users size={22} /></span>
-          <div className="min-w-0">
-            <h1 className="font-display text-2xl md:text-[28px] font-semibold text-ink tracking-tight">Creator dashboard</h1>
-            <p className="text-sm text-muted mt-1 max-w-2xl leading-relaxed">Your Calm Capital Premium code, every sale made with it and the commission you've earned.</p>
-          </div>
+      <div className="flex items-end justify-between gap-3 flex-wrap">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-600 dark:text-amber-400 flex items-center gap-1.5"><Crown size={13} /> Calm Capital Premium</p>
+          <h1 className="font-display text-2xl md:text-[30px] font-semibold text-ink tracking-tight mt-1">Creator dashboard</h1>
+          <p className="text-sm text-muted mt-1 max-w-2xl">Your code, every sale made with it and the commission you've earned.</p>
         </div>
+        {email && mine && (
+          <button type="button" onClick={load} disabled={loading} className="h-9 px-3 rounded-xl border border-line bg-panel hover:bg-panel-2 text-xs font-semibold text-ink inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
+            {loading ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} Refresh
+          </button>
+        )}
       </div>
 
       {!email ? (
-        <div className="rounded-2xl border border-dashed border-line bg-panel p-8 text-center space-y-3">
-          <p className="text-sm text-muted">Sign in with the Google account you gave us to see your dashboard.</p>
-          <button type="button" onClick={() => openAuthModal?.("signin")} className="h-10 px-4 rounded-xl bg-brand text-white text-sm font-semibold cursor-pointer inline-flex items-center gap-1.5"><LogIn size={15} /> Sign in with Google</button>
+        <div className="relative overflow-hidden rounded-3xl p-8 text-center text-white bg-[#0b0f1a] ring-1 ring-white/10">
+          <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[30rem] h-[30rem] rounded-full" style={{ background: "radial-gradient(closest-side, rgb(245 158 11 / 0.18), transparent)" }} />
+          <Crown size={28} className="relative mx-auto text-amber-300" />
+          <p className="relative font-display text-xl font-semibold mt-3">Creator sign in</p>
+          <p className="relative text-sm text-white/60 mt-1">Sign in with the Google account you gave us to open your dashboard.</p>
+          <button type="button" onClick={() => openAuthModal?.("signin")} className="relative mt-5 h-11 px-5 rounded-xl bg-white text-[#0b0f1a] text-sm font-semibold cursor-pointer inline-flex items-center gap-2 border-0"><LogIn size={16} /> Sign in with Google</button>
         </div>
       ) : loading && !mine ? (
-        <div className="py-12 flex justify-center"><Loader2 className="animate-spin text-brand" /></div>
+        <div className="py-16 flex justify-center"><Loader2 className="animate-spin text-brand" /></div>
       ) : error ? (
         <p className="text-sm text-down">{error}</p>
       ) : (
         <>
           {mine?.isAdmin && (
             <div className="space-y-4">
-              <p className="text-xs font-semibold text-muted uppercase tracking-wide flex items-center gap-1.5"><ShieldCheck size={14} /> Admin · all creators</p>
+              <AdminOverview reports={all || []} defaultCur={defaultCur} />
               <AdminCreate email={email} onCreated={load} />
-              {(all || []).length === 0 ? <p className="text-sm text-muted">No creator codes yet.</p> : (all || []).map((r) => (
-                <CodeCard key={r.creator.code} report={r} admin email={email} onChanged={load} />
+              {(all || []).length > 0 && <Leaderboard reports={all} defaultCur={defaultCur} onOpen={openCreator} />}
+              {(all || []).length === 0 ? (
+                <p className="text-sm text-muted">No creator codes yet. Create the first one above.</p>
+              ) : (all || []).map((r) => (
+                <AdminCreatorDrawer key={r.creator.code} report={r} open={openCode === r.creator.code}
+                  onToggle={() => setOpenCode((c) => (c === r.creator.code ? "" : r.creator.code))}
+                  email={email} onChanged={load} defaultCur={defaultCur} />
               ))}
             </div>
           )}
-          {!mine?.isAdmin && (mine?.reports || []).length === 0 && (
-            <div className="rounded-2xl border border-dashed border-line bg-panel p-8 text-center">
-              <p className="text-sm font-semibold text-ink">No creator code on this account</p>
-              <p className="text-xs text-muted mt-1">Signed in as {email}. If you're a Calm Capital creator, ask us to link your code to this Google account.</p>
-            </div>
-          )}
+          {!mine?.isAdmin && (mine?.reports || []).length === 0 && <BecomeCreator email={email} />}
           {!mine?.isAdmin && (mine?.reports || []).map((r) => (
-            <CodeCard key={r.creator.code} report={r} email={email} onChanged={load} />
+            <CreatorDashboard key={r.creator.code} report={r} email={email} onChanged={load} defaultCur={defaultCur} />
           ))}
         </>
       )}

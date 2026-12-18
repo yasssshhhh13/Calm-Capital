@@ -19,7 +19,7 @@ export function formatPrice(minor, cur) {
   if (minor == null) return "—";
   const v = minor / 100;
   const s = Number.isInteger(v) ? String(v) : v.toFixed(2);
-  return cur === "INR" ? `₹${Number(s).toLocaleString("en-IN")}` : `$${s}`;
+  return cur === "INR" ? `₹${Math.round(v).toLocaleString("en-IN")}` : `$${s}`;
 }
 
 const PremiumContext = createContext(null);
