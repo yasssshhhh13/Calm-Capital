@@ -30,6 +30,7 @@ import DocFinancials from "./components/ipo/DocFinancials.jsx";
 const initialIpoData = [];
 import { useAuth } from "./auth.jsx";
 import { usePremium, PremiumPage, ScoreLockPanel, ScoreLockBadge } from "./premium.jsx";
+import { CreatorPage } from "./creators.jsx";
 import { getFirebaseIdToken } from "./firebase.js";
 import { importWithReload, isStaleBuildError, reloadForNewVersion } from "./staleBuild.js";
 import "./forexNewsPrefetch.js"; // start fetching the economic calendar at start-up
@@ -7508,7 +7509,7 @@ export default function App() {
     try {
       if (typeof window !== "undefined") {
         const fromPath = parseLocation(window.location.pathname, window.location.search);
-        const allTabs = [...NAV.map(n => n.id), "about", "privacy", "terms", "disclaimer"];
+        const allTabs = [...NAV.map(n => n.id), "about", "privacy", "terms", "disclaimer", "creator"];
         if (fromPath.tabId && allTabs.includes(fromPath.tabId)) return fromPath.tabId;
       }
       const saved = localStorage.getItem("calmcapital-tab");
@@ -7626,7 +7627,7 @@ export default function App() {
       return;
     }
 
-    const allTabs = [...NAV.map(n => n.id), "about", "privacy", "terms", "disclaimer"];
+    const allTabs = [...NAV.map(n => n.id), "about", "privacy", "terms", "disclaimer", "creator"];
     if (parsed.tabId && allTabs.includes(parsed.tabId)) {
       setTabRaw(parsed.tabId);
       lastTabPathRef.current = TAB_PATHS[parsed.tabId] || "/";
@@ -7654,7 +7655,7 @@ export default function App() {
       }
       setSelected(null);
       setViewMode("modal");
-      const allTabs = [...NAV.map(n => n.id), "about", "privacy", "terms", "disclaimer"];
+      const allTabs = [...NAV.map(n => n.id), "about", "privacy", "terms", "disclaimer", "creator"];
       if (parsed.tabId && allTabs.includes(parsed.tabId)) {
         setTabRaw(parsed.tabId);
         lastTabPathRef.current = TAB_PATHS[parsed.tabId] || "/";
@@ -9242,6 +9243,7 @@ export default function App() {
             )}
 
             {tab === "premium" && <PremiumPage />}
+            {tab === "creator" && <CreatorPage />}
 
             {tab === "score" && (
               <CalmCapitalScoreSection allIpos={filtered} dark={dark} onOpen={handleSelectIpo} navigateToTab={navigateToTab} />

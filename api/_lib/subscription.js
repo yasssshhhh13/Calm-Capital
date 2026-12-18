@@ -14,7 +14,7 @@
  *   SUB_INR_PRICES                         - when INR: {"monthly":[full,withCode],"yearly":[full,withCode]} in rupees
  */
 import crypto from "crypto";
-import { kvConfig } from "./rateLimit.js";
+import { kvGetJson, kvSetJson } from "./kv.js";
 
 export const PLANS = {
   monthly: { id: "monthly", label: "Monthly", days: 30, listUsd: 20, discountPct: 55, codeEnv: "SUB_CODE_MONTHLY" },
@@ -108,30 +108,6 @@ export function webhookSignatureOk(rawBody, signature, secret = process.env.RAZO
 }
 
 // ── Access records (KV) ────────────────────────────────────────────────────
-const mem = new Map(); // dev fallback only
-
-async function kvGetJson(key) {
-  const kv = kvConfig();
-  if (!kv) return mem.has(key) ? structuredClone(mem.get(key)) : null;
-  const res = await fetch(`${kv.url}/get/${encodeURIComponent(key)}`, { headers: { Authorization: `Bearer ${kv.token}` }, signal: AbortSignal.timeout(8000) });
-  if (!res.ok) throw new Error("KV get HTTP " + res.status);
-  const data = await res.json();
-  if (data?.result == null) return null;
-  try { return typeof data.result === "string" ? JSON.parse(data.result) : data.result; } catch { return null; }
-}
-
-async function kvSetJson(key, value) {
-  const kv = kvConfig();
-  if (!kv) { mem.set(key, structuredClone(value)); return; }
-  const res = await fetch(`${kv.url}/set/${encodeURIComponent(key)}`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${kv.token}`, "Content-Type": "application/json" },
-    body: JSON.stringify(value),
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!res.ok) throw new Error("KV set HTTP " + res.status);
-}
-
 const subKey = (uid) => `cc:sub:${uid}`;
 
 export async function getAccess(uid) {

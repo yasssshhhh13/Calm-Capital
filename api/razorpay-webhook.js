@@ -1,4 +1,5 @@
 import { webhookSignatureOk, grantAccess, PLANS } from "./_lib/subscription.js";
+import { recordSale, normCode } from "./_lib/creators.js";
 
 /**
  * Razorpay webhook (Dashboard → Webhooks → URL https://calmcapital.space/api/razorpay-webhook,
@@ -47,6 +48,9 @@ export default async function handler(req, res) {
           uid: notes.uid, email: notes.email, planId: notes.plan, paymentId: payment.id, orderId: order.id,
           amount: payment.amount, currency: payment.currency,
         });
+        if (notes.creator) {
+          await recordSale(normCode(notes.creator), { paymentId: payment.id, plan: notes.plan, amount: payment.amount, currency: payment.currency, buyerEmail: notes.email });
+        }
       }
     }
     return res.status(200).json({ ok: true });

@@ -15,6 +15,7 @@ export const TAB_PATHS = {
   overview: "/",
   score: "/score",
   premium: "/premium",
+  creator: "/creator",
   open: "/open",
   upcoming: "/upcoming",
   closed: "/closed",
@@ -43,6 +44,8 @@ export const PATH_TO_TAB = {
   "/calmcapital-score": "score",
   "/premium": "premium",
   "/pricing": "premium",
+  "/creator": "creator",
+  "/creators": "creator",
   "/open": "open",
   "/upcoming": "upcoming",
   "/closed": "closed",
@@ -98,6 +101,11 @@ export const SECTION_META = {
     title: "Calm Capital Premium | Unlock the CalmCapital Score | Calm Capital",
     description: "Calm Capital Premium unlocks the CalmCapital Score, its 3-test breakdown and Listing Strength % for every IPO, plus our members-only Telegram. Educational, not investment advice.",
     path: "/premium",
+  },
+  creator: {
+    title: "Creator Dashboard | Calm Capital",
+    description: "Calm Capital creator dashboard: your Premium code, sales and commission.",
+    path: "/creator",
   },
   open: {
     title: "Open IPOs | Live Subscription & Allotment Chances | Calm Capital",

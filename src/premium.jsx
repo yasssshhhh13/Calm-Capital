@@ -138,16 +138,23 @@ export function PremiumPage() {
   const premium = usePremium();
   const { config, active, status } = premium;
   const cur = config.currency || "USD";
-  const [code, setCode] = useState("");
+  // Creator links: /premium?code=CREATOR10 (kept for this visit)
+  const [code, setCode] = useState(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get("code");
+      if (q) { sessionStorage.setItem("cc_ref_code", q.toUpperCase()); return q.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20); }
+      return sessionStorage.getItem("cc_ref_code") || "";
+    } catch { return ""; }
+  });
   const [quotes, setQuotes] = useState({}); // plan -> {codeValid, amount}
   const [codeMsg, setCodeMsg] = useState("");
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState("");
   const [justPaid, setJustPaid] = useState(false);
 
-  const applyCode = async () => {
+  const applyCode = async (given) => {
     setCodeMsg(""); setError("");
-    const c = code.trim();
+    const c = String(typeof given === "string" ? given : code).trim();
     if (!c) { setQuotes({}); return; }
     try {
       const out = {};
@@ -159,7 +166,8 @@ export function PremiumPage() {
       }
       setQuotes(out);
       const any = Object.values(out).some((q) => q.codeValid);
-      setCodeMsg(any ? "Code applied." : "That code is not valid.");
+      const via = Object.values(out).find((q) => q.creator)?.creator;
+      setCodeMsg(any ? (via ? `Code applied · via ${via}.` : "Code applied.") : "That code is not valid.");
     } catch {
       setCodeMsg("Could not check the code. Try again.");
     }
@@ -215,6 +223,15 @@ export function PremiumPage() {
       setBusy(null);
     }
   };
+
+  // Auto-apply a creator code that came in the link, once plans are known.
+  const autoApplied = React.useRef(false);
+  useEffect(() => {
+    if (autoApplied.current || !config.enabled || !(config.plans || []).length || !code) return;
+    autoApplied.current = true;
+    applyCode(code);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config.enabled, config.plans]);
 
   const untilText = status?.until ? new Date(status.until).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
   const telegram = status?.telegram;
@@ -285,7 +302,7 @@ export function PremiumPage() {
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} onKeyDown={(e) => e.key === "Enter" && applyCode()} placeholder="ENTER CODE"
                 className="flex-1 sm:w-48 px-3 py-2 rounded-xl text-sm font-mono bg-panel-2 border border-line text-ink placeholder:text-subtle focus:outline-none focus:border-brand" />
-              <button type="button" onClick={applyCode} className="px-4 py-2 rounded-xl text-sm font-semibold bg-ink text-panel hover:opacity-90 cursor-pointer border-0">Apply</button>
+              <button type="button" onClick={() => applyCode()} className="px-4 py-2 rounded-xl text-sm font-semibold bg-ink text-panel hover:opacity-90 cursor-pointer border-0">Apply</button>
             </div>
           </div>
             {codeMsg && <p className={`text-xs mt-2 ${/applied/.test(codeMsg) ? "text-up" : "text-down"}`}>{codeMsg}</p>}
@@ -340,7 +357,7 @@ export function PremiumPage() {
       )}
 
       <p className="text-[11px] text-subtle leading-relaxed px-1">
-        Payments are processed securely by Razorpay. Access is linked to your Google account and lasts for the period you buy. Calm Capital is not registered with SEBI as an investment adviser or research analyst. The CalmCapital Score and Listing Strength % are educational, rules-based summaries of public data and past results, not a recommendation to apply for, buy or sell any security. Past results don't guarantee future listings.
+        Creator? <a href="/creator" className="text-brand hover:underline">Open your creator dashboard</a>. Payments are processed securely by Razorpay. Access is linked to your Google account and lasts for the period you buy. Calm Capital is not registered with SEBI as an investment adviser or research analyst. The CalmCapital Score and Listing Strength % are educational, rules-based summaries of public data and past results, not a recommendation to apply for, buy or sell any security. Past results don't guarantee future listings.
       </p>
     </div>
   );
