@@ -1,5 +1,6 @@
 import { webhookSignatureOk, grantAccess, PLANS } from "./_lib/subscription.js";
 import { recordSale, normCode } from "./_lib/creators.js";
+import { sendPurchaseEmail } from "./_lib/purchaseEmail.js";
 
 /**
  * Razorpay webhook (Dashboard → Webhooks → URL https://calmcapital.space/api/razorpay-webhook,
@@ -44,9 +45,13 @@ export default async function handler(req, res) {
       const payment = event.payload?.payment?.entity;
       const notes = order?.notes || {};
       if (notes.uid && PLANS[notes.plan] && payment?.id) {
-        await grantAccess({
+        const rec = await grantAccess({
           uid: notes.uid, email: notes.email, planId: notes.plan, paymentId: payment.id, orderId: order.id,
           amount: payment.amount, currency: payment.currency,
+        });
+        await sendPurchaseEmail({
+          email: notes.email, planId: notes.plan, amount: payment.amount, currency: payment.currency,
+          paymentId: payment.id, orderId: order.id, method: payment.method, until: rec.until,
         });
         if (notes.creator) {
           await recordSale(normCode(notes.creator), { paymentId: payment.id, plan: notes.plan, amount: payment.amount, currency: payment.currency, buyerEmail: notes.email });

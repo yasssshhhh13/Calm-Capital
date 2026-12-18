@@ -34,3 +34,18 @@ export async function kvDel(key) {
   const res = await fetch(`${kv.url}/del/${encodeURIComponent(key)}`, { method: "POST", headers: { Authorization: `Bearer ${kv.token}` }, signal: AbortSignal.timeout(8000) });
   if (!res.ok) throw new Error("KV del HTTP " + res.status);
 }
+
+/** SET key value NX EX ttl — true only for the first caller (used to send each receipt once). */
+export async function kvSetOnce(key, value, ttlSec = 60 * 60 * 24 * 400) {
+  const kv = kvConfig();
+  if (!kv) { if (mem.has(key)) return false; mem.set(key, structuredClone(value)); return true; }
+  const res = await fetch(kv.url, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${kv.token}`, "Content-Type": "application/json" },
+    body: JSON.stringify(["SET", key, JSON.stringify(value), "NX", "EX", String(ttlSec)]),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error("KV setnx HTTP " + res.status);
+  const data = await res.json();
+  return data?.result === "OK";
+}

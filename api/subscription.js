@@ -1,4 +1,5 @@
 import { requireFirebaseUser, AuthError } from "./_lib/verifyFirebaseToken.js";
+import { sendPurchaseEmail } from "./_lib/purchaseEmail.js";
 import { rateLimit, clientIp } from "./_lib/rateLimit.js";
 import {
   PLANS, paywallEnabled, currency, planPrices, codeMatches, publicPlans,
@@ -154,6 +155,10 @@ export default async function handler(req, res) {
       const rec = await grantAccess({
         uid: user.uid, email: user.email, planId: order.notes.plan, paymentId, orderId,
         amount: payment.amount, currency: payment.currency,
+      });
+      await sendPurchaseEmail({
+        email: user.email, name: user.name, planId: order.notes.plan, amount: payment.amount, currency: payment.currency,
+        paymentId, orderId, method: payment.method, until: rec.until,
       });
       if (order.notes.creator) {
         await recordSale(normCode(order.notes.creator), { paymentId, plan: order.notes.plan, amount: payment.amount, currency: payment.currency, buyerEmail: user.email })

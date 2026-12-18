@@ -64,5 +64,28 @@ ok(!S.accessActive({ until: new Date(Date.now() - 1000).toISOString() }), "expir
 // Public plans never expose codes
 ok(!JSON.stringify(S.publicPlans()).includes("CALM"), "public plan list does not leak codes");
 
+// Purchase email: invoice + invite, sent once per payment
+for (const k of ["SMTP_USER","MAIL_USER","EMAIL_USER","SMTP_PASS","MAIL_PASS","EMAIL_PASS","SMTP_PASSWORD","RESEND_API_KEY"]) delete process.env[k];
+const P = await import("../api/_lib/purchaseEmail.js");
+const until = new Date(Date.UTC(2027, 0, 17, 10)).toISOString();
+const m = P.buildPurchaseEmail({ name: "Asha <b>Rao</b>", email: "asha@example.com", planId: "monthly", amount: 89900, currency: "INR",
+  paymentId: "pay_ABCDEF12345678", orderId: "order_9", method: "upi", paidAt: "2026-12-18T09:00:00Z", until, telegramUrl: "https://t.me/+example" });
+ok(m.invoice === "CC-202612-12345678", "invoice number from month + payment id (" + m.invoice + ")");
+ok(m.html.includes("₹899") && m.text.includes("₹899") && m.html.includes("Total paid"), "invoice shows rupee amount and total");
+ok(m.html.includes("https://t.me/+example") && m.text.includes("https://t.me/+example"), "email carries the Telegram invite");
+ok(m.html.includes("18 Dec 2026") && m.html.includes("17 Jan 2027") && m.html.includes("UPI (Razorpay)"), "date, access period end and method shown");
+ok(!m.html.includes("<b>Rao") && m.html.includes("Asha"), "name is escaped");
+ok(!/GMP|grey market|405/i.test(m.html), "no banned wording");
+const noTg = P.buildPurchaseEmail({ email: "x@y.z", planId: "yearly", amount: 449900, currency: "INR", paymentId: "pay_1", paidAt: "2026-12-18T09:00:00Z", until, telegramUrl: "" });
+ok(!noTg.html.includes("t.me") && noTg.html.includes("₹4,499") && noTg.html.includes("365 days"), "no invite block without TELEGRAM_INVITE_URL; yearly plan");
+ok(P.formatMoney(900, "USD") === "$9.00", "USD formatting");
+const e1 = await P.sendPurchaseEmail({ email: "a@b.c", planId: "monthly", amount: 89900, currency: "INR", paymentId: "pay_m1", until });
+ok(!e1.sent && e1.reason === "not-configured", "no mail provider: not sent, no crash");
+const K = await import("../api/_lib/kv.js");
+ok(await K.kvSetOnce("cc:mail:purchase:pay_m1", 1), "unsent email releases its once-key so a retry can send");
+ok(!(await K.kvSetOnce("cc:mail:purchase:pay_m1", 1)), "once-key blocks a second send");
+const e2 = await P.sendPurchaseEmail({ email: "a@b.c", planId: "monthly", amount: 89900, currency: "INR", paymentId: "pay_m1", until });
+ok(!e2.sent && e2.reason === "already", "verify + webhook for the same payment send only one email");
+
 console.log(failed ? `\n${failed} FAILED` : "\nAll subscription checks passed");
 process.exit(failed ? 1 : 0);
