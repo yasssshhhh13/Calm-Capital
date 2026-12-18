@@ -4622,6 +4622,11 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
 
   return (
     <div className="space-y-5">
+      {/* Investor caution (always on top of Market Demand) */}
+      <div role="note" data-testid="md-caution" className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/[0.07] px-4 py-3 text-[12.5px] leading-relaxed text-ink">
+        <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+        <p><span className="font-bold">Investor caution:</span> Market Demand is an unofficial premium collected from public trackers. It is not set or checked by any stock exchange, it is not a reliable guide to the listing price or returns, and it can change or vanish at any time. Never pay, trade or sign up for any deal based on it. SEBI has cautioned investors about unofficial premiums.</p>
+      </div>
       {/* Header */}
       <div className="relative overflow-hidden rounded-2xl border border-line bg-panel p-5 sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full" style={{ background: "radial-gradient(closest-side, rgb(16 185 129 / 0.12), transparent)" }} />
