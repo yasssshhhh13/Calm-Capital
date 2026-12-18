@@ -34,6 +34,8 @@ export const TAB_PATHS = {
   privacy: "/privacy",
   terms: "/terms",
   disclaimer: "/disclaimer",
+  refunds: "/refund-policy",
+  contact: "/contact",
 };
 
 /** Path → tab id (includes aliases). */
@@ -69,6 +71,11 @@ export const PATH_TO_TAB = {
   "/privacy": "privacy",
   "/terms": "terms",
   "/disclaimer": "disclaimer",
+  "/refund-policy": "refunds",
+  "/refunds": "refunds",
+  "/cancellation-policy": "refunds",
+  "/contact": "contact",
+  "/contact-us": "contact",
 };
 
 export const SECTION_META = {
@@ -192,6 +199,16 @@ export const SECTION_META = {
     description: "Calm Capital is a platform for educational and informational purposes. Read our full regulatory disclaimer here.",
     path: "/disclaimer",
   },
+  refunds: {
+    title: "Refund & Cancellation Policy | Calm Capital",
+    description: "Refund and cancellation policy for Calm Capital Premium subscriptions: one-time payments, no auto-renewal, and how duplicate or failed charges are refunded.",
+    path: "/refund-policy",
+  },
+  contact: {
+    title: "Contact Us | Calm Capital",
+    description: "Contact Calm Capital for support, billing and Premium subscription questions.",
+    path: "/contact",
+  },
 };
 
 export function getSiteUrl(override) {
@@ -234,6 +251,8 @@ export const SITEMAP_SECTION_PATHS = [
   "/privacy",
   "/terms",
   "/disclaimer",
+  "/refund-policy",
+  "/contact",
 ];
 
 export function ipoPath(id) {

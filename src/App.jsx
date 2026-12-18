@@ -7510,7 +7510,7 @@ export default function App() {
     try {
       if (typeof window !== "undefined") {
         const fromPath = parseLocation(window.location.pathname, window.location.search);
-        const allTabs = [...NAV.map(n => n.id), "about", "privacy", "terms", "disclaimer", "creator"];
+        const allTabs = [...NAV.map(n => n.id), "about", "privacy", "terms", "disclaimer", "refunds", "contact", "creator"];
         if (fromPath.tabId && allTabs.includes(fromPath.tabId)) return fromPath.tabId;
       }
       const saved = localStorage.getItem("calmcapital-tab");
@@ -7628,7 +7628,7 @@ export default function App() {
       return;
     }
 
-    const allTabs = [...NAV.map(n => n.id), "about", "privacy", "terms", "disclaimer", "creator"];
+    const allTabs = [...NAV.map(n => n.id), "about", "privacy", "terms", "disclaimer", "refunds", "contact", "creator"];
     if (parsed.tabId && allTabs.includes(parsed.tabId)) {
       setTabRaw(parsed.tabId);
       lastTabPathRef.current = TAB_PATHS[parsed.tabId] || "/";
@@ -7656,7 +7656,7 @@ export default function App() {
       }
       setSelected(null);
       setViewMode("modal");
-      const allTabs = [...NAV.map(n => n.id), "about", "privacy", "terms", "disclaimer", "creator"];
+      const allTabs = [...NAV.map(n => n.id), "about", "privacy", "terms", "disclaimer", "refunds", "contact", "creator"];
       if (parsed.tabId && allTabs.includes(parsed.tabId)) {
         setTabRaw(parsed.tabId);
         lastTabPathRef.current = TAB_PATHS[parsed.tabId] || "/";
@@ -9588,6 +9588,8 @@ export default function App() {
             {tab === "privacy" && <PrivacyPage onBack={() => navigateToTab("overview")} />}
             {tab === "terms" && <TermsPage onBack={() => navigateToTab("overview")} />}
             {tab === "disclaimer" && <DisclaimerPage onBack={() => navigateToTab("overview")} />}
+            {tab === "refunds" && <RefundPolicyPage onBack={() => navigateToTab("overview")} />}
+            {tab === "contact" && <ContactPage onBack={() => navigateToTab("overview")} />}
                   </>
                 )}
               </div>
@@ -9768,6 +9770,8 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
               { label: "Privacy Policy", tabId: "privacy" },
               { label: "Terms of Use", tabId: "terms" },
               { label: "Disclaimer", tabId: "disclaimer" },
+              { label: "Refund & Cancellation", tabId: "refunds" },
+              { label: "Contact Us", tabId: "contact" },
             ].map(lnk => (
               <li key={lnk.label}>
                 <button onClick={() => navigateToTab(lnk.tabId)} className="bg-transparent border-0 p-0 text-[#52667A] hover:text-[#1c9bda] dark:text-slate-400 dark:hover:text-[#1c9bda] transition-colors cursor-pointer text-left text-[14px] font-medium">
@@ -9856,6 +9860,8 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
           <button onClick={() => navigateToTab("privacy")} className="bg-transparent border-0 p-0 text-slate-400 hover:text-[#1c9bda] cursor-pointer text-[13px]">Privacy Policy</button>
           <button onClick={() => navigateToTab("terms")} className="bg-transparent border-0 p-0 text-slate-400 hover:text-[#1c9bda] cursor-pointer text-[13px]">Terms of Use</button>
           <button onClick={() => navigateToTab("disclaimer")} className="bg-transparent border-0 p-0 text-slate-400 hover:text-[#1c9bda] cursor-pointer text-[13px]">Disclaimer</button>
+          <button onClick={() => navigateToTab("refunds")} className="bg-transparent border-0 p-0 text-slate-400 hover:text-[#1c9bda] cursor-pointer text-[13px]">Refunds</button>
+          <button onClick={() => navigateToTab("contact")} className="bg-transparent border-0 p-0 text-slate-400 hover:text-[#1c9bda] cursor-pointer text-[13px]">Contact</button>
         </div>
       </div>
 
@@ -10272,6 +10278,61 @@ function TermsPage({ onBack }) {
             <a href="mailto:yash@calmcapital.space" className="text-[#1c9bda] hover:underline font-semibold">yash@calmcapital.space</a>
           </p>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function RefundPolicyPage({ onBack }) {
+  return (
+    <div className="bg-panel border border-line rounded-3xl p-6 md:p-8 space-y-6">
+      <LegalHeader title="Refund & Cancellation Policy" onBack={onBack} />
+      <div className="text-[15px] leading-relaxed text-slate-655 dark:text-slate-350 space-y-6">
+        <p className="text-xs text-muted">Last updated: 18 December 2026</p>
+        <div className="space-y-3">
+          <h2 className="text-lg font-bold text-slate-800 dark:text-white">1. What you are buying</h2>
+          <p>Calm Capital Premium is a digital subscription that unlocks Premium features on calmcapital.space for a fixed period: 30 days (Monthly plan) or 365 days (Yearly plan). Each purchase is a one-time payment. Access is linked to the Google account you are signed in with and starts immediately after a successful payment.</p>
+        </div>
+        <div className="space-y-3">
+          <h2 className="text-lg font-bold text-slate-800 dark:text-white">2. Cancellation</h2>
+          <p>Plans do not renew automatically and we never charge you again without a new purchase. There is nothing to cancel: if you do not buy again, Premium access simply ends when your current period expires.</p>
+        </div>
+        <div className="space-y-3">
+          <h2 className="text-lg font-bold text-slate-800 dark:text-white">3. Refunds</h2>
+          <p>Because Premium is digital content that is delivered instantly, payments are non-refundable once access has been activated, including for partially used periods.</p>
+          <p>We will refund you in full in these cases:</p>
+          <ul className="list-disc pl-5 space-y-1.5">
+            <li>You were charged more than once for the same purchase (duplicate payment).</li>
+            <li>Money was debited but Premium was not activated on your account and we are unable to activate it.</li>
+            <li>You were charged an incorrect amount because of a technical error on our side.</li>
+          </ul>
+        </div>
+        <div className="space-y-3">
+          <h2 className="text-lg font-bold text-slate-800 dark:text-white">4. How to request a refund</h2>
+          <p>Email <a href="mailto:yash@calmcapital.space" className="text-[#1c9bda] hover:underline font-semibold">yash@calmcapital.space</a> within 7 days of the payment with the Google account email you used and the Razorpay payment ID (shown in your payment confirmation). We reply within 2 working days.</p>
+          <p>Approved refunds are made to the original payment method through Razorpay and usually reach you within 5–7 working days, depending on your bank.</p>
+        </div>
+        <div className="space-y-3">
+          <h2 className="text-lg font-bold text-slate-800 dark:text-white">5. Failed payments</h2>
+          <p>If a payment fails but money is debited, your bank or Razorpay normally reverses it automatically within 5–7 working days. If it has not been reversed after that, contact us and we will help.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ContactPage({ onBack }) {
+  return (
+    <div className="bg-panel border border-line rounded-3xl p-6 md:p-8 space-y-6">
+      <LegalHeader title="Contact Us" onBack={onBack} />
+      <div className="text-[15px] leading-relaxed text-slate-655 dark:text-slate-350 space-y-6">
+        <p>Questions about Calm Capital, your Premium subscription, a payment or a refund? Email us and we will get back to you within 2 working days.</p>
+        <div className="rounded-2xl border border-line bg-panel-2 p-5">
+          <p className="text-xs text-muted">Email</p>
+          <a href="mailto:yash@calmcapital.space" className="text-lg text-[#1c9bda] hover:underline font-semibold">yash@calmcapital.space</a>
+          <p className="text-xs text-muted mt-3">For payment issues, include the Google account email you signed in with and your Razorpay payment ID.</p>
+        </div>
+        <p className="text-sm">See also our <a href="/refund-policy" className="text-[#1c9bda] hover:underline">Refund &amp; Cancellation Policy</a>, <a href="/terms" className="text-[#1c9bda] hover:underline">Terms of Use</a> and <a href="/privacy" className="text-[#1c9bda] hover:underline">Privacy Policy</a>.</p>
       </div>
     </div>
   );

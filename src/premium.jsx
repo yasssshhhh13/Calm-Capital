@@ -357,7 +357,7 @@ export function PremiumPage() {
       )}
 
       <p className="text-[11px] text-subtle leading-relaxed px-1">
-        Creator? <a href="/creator" className="text-brand hover:underline">Open your creator dashboard</a>. Payments are processed securely by Razorpay. Access is linked to your Google account and lasts for the period you buy. Calm Capital is not registered with SEBI as an investment adviser or research analyst. The CalmCapital Score and Listing Strength % are educational, rules-based summaries of public data and past results, not a recommendation to apply for, buy or sell any security. Past results don't guarantee future listings.
+        Creator? <a href="/creator" className="text-brand hover:underline">Open your creator dashboard</a>. Payments are processed securely by Razorpay. Access is linked to your Google account and lasts for the period you buy; plans don't auto-renew. See our <a href="/refund-policy" className="text-brand hover:underline">Refund &amp; Cancellation Policy</a> or <a href="/contact" className="text-brand hover:underline">contact us</a>. Calm Capital is not registered with SEBI as an investment adviser or research analyst. The CalmCapital Score and Listing Strength % are educational, rules-based summaries of public data and past results, not a recommendation to apply for, buy or sell any security. Past results don't guarantee future listings.
       </p>
     </div>
   );
