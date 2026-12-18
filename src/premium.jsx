@@ -323,9 +323,14 @@ export function PremiumPage() {
               const q = quotes[p.id];
               const discounted = q?.codeValid;
               const yearly = p.id === "yearly";
+              // Yearly vs paying monthly for 12 months, compared like for like (both with code, or both without).
+              const mPlan = (config.plans || []).find((x) => x.id === "monthly");
+              const shown = discounted ? q.amount : p.full;
+              const mCmp = mPlan ? (discounted ? mPlan.withCode : mPlan.full) : 0;
+              const savePct = yearly && mCmp ? Math.round((1 - shown / (12 * mCmp)) * 100) : 0;
               return (
-                <div key={p.id} className={`relative overflow-hidden rounded-2xl border bg-panel p-5 sm:p-6 flex flex-col ${yearly ? "border-amber-500/40 shadow-[0_10px_30px_rgb(245_158_11/0.12)]" : "border-line"}`}>
-                  {yearly && <span className="absolute top-4 right-4 text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white">BEST VALUE</span>}
+                <div key={p.id} className={`relative overflow-hidden rounded-2xl border bg-panel p-5 sm:p-6 flex flex-col ${yearly ? "order-first md:order-none border-emerald-500/50 ring-1 ring-emerald-500/20 shadow-[0_10px_30px_rgb(16_185_129/0.14)]" : "border-line"}`}>
+                  {yearly && <span className="absolute top-4 right-4 text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white">BEST VALUE</span>}
                   <p className="text-sm font-semibold text-muted">{p.label}</p>
                   <div className="mt-2 flex items-baseline gap-2">
                     {discounted ? (
@@ -341,13 +346,18 @@ export function PremiumPage() {
                   <p className={`text-xs mt-1.5 ${discounted ? "text-up font-semibold" : "text-muted"}`}>
                     {discounted ? `${p.discountPct}% off applied` : `${formatPrice(p.withCode, cur)} with a ${p.discountPct}% off code`}
                   </p>
+                  {yearly && savePct > 0 && (
+                    <p className="mt-2 inline-flex self-start items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+                      Just {formatPrice(shown / 12, cur)}/month · save {savePct}% vs monthly
+                    </p>
+                  )}
                   <ul className="mt-4 space-y-2 text-sm text-ink flex-1">
                     {["CalmCapital Score on every IPO", "Why each IPO passes or fails all 3 tests", "Listing Strength % from years of listing data", "Est. listing gain % with its accuracy record", "Live updates while bidding is open", "IPO comparison with scores"].map((f) => (
                       <li key={f} className="flex items-start gap-2"><Check size={15} className="text-up shrink-0 mt-0.5" />{f}</li>
                     ))}
                   </ul>
                   <button type="button" disabled={!!busy} onClick={() => buy(p.id)}
-                    className={`mt-5 w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold cursor-pointer border-0 disabled:opacity-60 ${yearly ? "text-white bg-gradient-to-r from-amber-500 to-orange-500" : "text-white bg-brand"}`}>
+                    className={`mt-5 w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold cursor-pointer border-0 disabled:opacity-60 ${yearly ? "text-white bg-gradient-to-r from-emerald-500 to-teal-500 shadow-[0_8px_20px_rgb(16_185_129/0.3)] hover:opacity-95" : "text-ink bg-panel-2 ring-1 ring-line hover:bg-panel-2/70"}`}>
                     {busy === p.id ? <Loader2 size={15} className="animate-spin" /> : <Crown size={15} />}
                     {!user?.email ? "Sign in to subscribe" : active ? `Extend by 1 ${yearly ? "year" : "month"}` : `Get ${p.label}`}
                   </button>
