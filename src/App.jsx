@@ -357,7 +357,7 @@ function EstListingGainRow({ ipo, compact = false }) {
   if (e.status === "na" && (e.reason === "Already listed" || !e.reason)) return null;
   const bt = model.backtest;
   const tip = e.status === "ok"
-    ? `Model estimate, not a guarantee. Typical error ±${bt.medianError} pts. In a walk-forward backtest of ${bt.n} NSE mainboard IPOs (${bt.firstYear}–${bt.lastYear}), IPOs estimated ${e.band?.label} listed ≥5% up ${e.band?.listedUp5Pct}% of the time.`
+    ? `Estimate only, not a guarantee. Usually within ±${bt.medianError}%. Past IPOs estimated ${e.band?.label} listed 5%+ up ${e.band?.listedUp5Pct}% of the time.`
     : e.reason;
   return (
     <div className={`rounded-xl ring-1 ring-line bg-panel-2/50 ${compact ? "px-2.5 py-2" : "px-3 py-2.5"} w-full`} title={tip}>
@@ -374,11 +374,11 @@ function EstListingGainRow({ ipo, compact = false }) {
       </div>
       {e.status === "ok" && !compact && (
         <p className="text-[10.5px] text-subtle leading-snug mt-1.5">
-          Model est., typical error ±{bt.medianError} pts. Past IPOs estimated {e.band?.label}: {e.band?.listedUp5Pct}% listed ≥5% up (n={e.band?.n}, backtest {bt.firstYear}–{bt.lastYear}). Not a guarantee.
+          Est. only, usually within ±{bt.medianError}%. Past IPOs with a similar estimate: {e.band?.listedUp5Pct}% listed 5%+ up. Not a guarantee.
         </p>
       )}
       {e.status === "ok" && compact && (
-        <p className="text-[10px] text-subtle mt-1">±{bt.medianError} pts typical error · {e.band?.listedUp5Pct}% of similar listed ≥5% up</p>
+        <p className="text-[10px] text-subtle mt-1">Usually within ±{bt.medianError}% · {e.band?.listedUp5Pct}% of similar listed 5%+ up</p>
       )}
     </div>
   );
@@ -388,41 +388,44 @@ function EstListingGainBacktest() {
   const model = useListingModel();
   if (!model?.backtest) return null;
   const bt = model.backtest;
+  const ex = 30;
   return (
     <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-amber-500/10 text-amber-600 dark:text-amber-400"><TrendingUp size={18} strokeWidth={2.1} /></span>
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-ink">Est. listing gain: how accurate it is</p>
+          <p className="text-sm font-semibold text-ink">How reliable is the Est. listing gain?</p>
           <p className="text-xs text-muted mt-1 leading-relaxed">
-            A statistical model estimates the listing-day gain % from final subscription (QIB, NII, retail, total), issue size, P/E and profit margin. Shown on each mainboard IPO after bidding closes, until it lists.
+            Once bidding closes, we estimate how much each mainboard IPO may gain on listing day, using its final subscription, issue size and financials. We tested this on past IPOs without letting it see the result. Here is how close it came.
           </p>
         </div>
       </div>
       <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-2.5">
         {[
-          ["Typical error", `±${bt.medianError} pts`],
-          ["Within ±10 pts", `${bt.within10Pct}%`],
-          ["Within ±20 pts", `${bt.within20Pct}%`],
-          ["Right on “≥5% up or not”", `${bt.call5Pct}%`],
-        ].map(([k, v]) => (
+          ["Typical miss", `±${bt.medianError}%`, `e.g. est. +${ex}% → actual usually +${Math.round(ex - bt.medianError)}% to +${Math.round(ex + bt.medianError)}%`],
+          ["Very close", `${bt.within10Pct}%`, "of estimates were within 10%"],
+          ["Close", `${bt.within20Pct}%`, "of estimates were within 20%"],
+          ["Called it right", `${bt.call5Pct}%`, "on whether it would list 5%+ up"],
+        ].map(([k, v, d]) => (
           <div key={k} className="rounded-xl bg-panel-2/60 ring-1 ring-line p-3">
             <p className="text-[11px] text-muted">{k}</p>
             <p className="font-mono text-lg font-semibold text-ink tabular-nums">{v}</p>
+            <p className="text-[10.5px] text-subtle leading-snug mt-0.5">{d}</p>
           </div>
         ))}
       </div>
-      <div className="mt-4 overflow-x-auto -mx-1">
+      <p className="text-xs font-semibold text-ink mt-5">What happened after each estimate</p>
+      <div className="mt-2 overflow-x-auto -mx-1">
         <table className="w-full text-xs min-w-[420px]">
           <thead><tr className="text-left text-muted border-b border-line">
-            <th className="py-2 px-1 font-medium">When the estimate was</th><th className="py-2 px-1 font-medium text-right">IPOs</th>
-            <th className="py-2 px-1 font-medium text-right">Actual gain (median)</th><th className="py-2 px-1 font-medium text-right">Listed ≥5% up</th>
+            <th className="py-2 px-1 font-medium">If we estimated</th>
+            <th className="py-2 px-1 font-medium text-right">They usually listed at</th>
+            <th className="py-2 px-1 font-medium text-right">Listed 5%+ up</th>
           </tr></thead>
           <tbody>
             {bt.bands.map((b) => (
               <tr key={b.label} className="border-b border-line last:border-0">
                 <td className="py-2 px-1 text-ink">{b.label}</td>
-                <td className="py-2 px-1 text-right text-muted tabular-nums">{b.n}</td>
                 <td className={`py-2 px-1 text-right font-mono tabular-nums ${estTone(b.actualMedian)}`}>{estSign(b.actualMedian)}{Math.abs(b.actualMedian)}%</td>
                 <td className={`py-2 px-1 text-right font-mono font-semibold tabular-nums ${lsTone(b.listedUp5Pct)}`}>{b.listedUp5Pct}%</td>
               </tr>
@@ -430,9 +433,11 @@ function EstListingGainBacktest() {
           </tbody>
         </table>
       </div>
-      <p className="text-[11px] text-subtle mt-3 leading-relaxed">
-        Each year was tested with a model trained only on IPOs that listed before it. Estimates are educational, not a guarantee and not investment advice.
-      </p>
+      {bt.bands.find((b) => b.label === "25 to 50%") && (() => {
+        const b = bt.bands.find((x) => x.label === "25 to 50%");
+        return <p className="text-[11px] text-muted mt-2 leading-relaxed">How to read it: when we estimated a gain of 25 to 50%, those IPOs usually listed around {estSign(b.actualMedian)}{Math.abs(b.actualMedian)}%, and {b.listedUp5Pct}% of them listed at least 5% above the issue price.</p>;
+      })()}
+      <p className="text-[11px] text-subtle mt-3 leading-relaxed">Estimates are educational, not a guarantee and not investment advice.</p>
     </div>
   );
 }
