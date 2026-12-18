@@ -315,7 +315,7 @@ export function generateWelcomeEmail({ name = "Trader", email = "", loginTime = 
                   <td align="center" style="padding-bottom: 22px;">
                     <a href="https://calmcapital.space" target="_blank" style="color: #94A3B8; font-size: 12px; font-weight: 600; margin: 0 12px;">calmcapital.space</a>
                     <span style="color: #334155;">&bull;</span>
-                    <a href="mailto:yash@calmcapital.space" style="color: #1C9BDA; font-size: 12px; font-weight: 600; margin: 0 12px;">yash@calmcapital.space</a>
+                    <a href="mailto:calmcapital.in@gmail.com" style="color: #1C9BDA; font-size: 12px; font-weight: 600; margin: 0 12px;">calmcapital.in@gmail.com</a>
                     <span style="color: #334155;">&bull;</span>
                     <a href="https://www.instagram.com/calmcapital_space?utm_source=qr" target="_blank" style="color: #E1306C; font-size: 12px; font-weight: 700; margin: 0 12px;">Instagram @calmcapital_space</a>
                   </td>
@@ -368,7 +368,7 @@ Follow us on Instagram: https://instagram.com/calmcapital_space (Handle: @calmca
 Launch your trading desk: https://calmcapital.space
 
 Security Confirmation: Signed in via Google OAuth 2.0 at ${formattedTime}.
-Official Contact: yash@calmcapital.space
+Official Contact: calmcapital.in@gmail.com
 
 Disclaimer: Calm Capital is an independent educational platform. Not SEBI registered financial advisory.
 © ${new Date().getFullYear()} Calm Capital. Designed by Discipline.`;

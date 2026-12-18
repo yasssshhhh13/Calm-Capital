@@ -5,7 +5,9 @@
  */
 import nodemailer from "nodemailer";
 
-const REPLY_TO = "yash@calmcapital.space";
+// Replies and support go to Gmail; sending stays on the verified calmcapital.space domain (Resend).
+const REPLY_TO = "calmcapital.in@gmail.com";
+const FROM_DEFAULT = "Calm Capital <yash@calmcapital.space>";
 
 function smtpSettings(user) {
   let host = process.env.SMTP_HOST || process.env.MAIL_HOST;
@@ -31,7 +33,7 @@ export async function sendMail({ to, subject, html, text }) {
   }
   const key = process.env.RESEND_API_KEY;
   if (key) {
-    const payload = { from: process.env.EMAIL_FROM || `Calm Capital <${REPLY_TO}>`, to: [to], reply_to: REPLY_TO, subject, html, text };
+    const payload = { from: process.env.EMAIL_FROM || FROM_DEFAULT, to: [to], reply_to: REPLY_TO, subject, html, text };
     const post = () => fetch("https://api.resend.com/emails", {
       method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(payload),
     });
@@ -60,7 +62,7 @@ export async function sendMailBatch(messages) {
   if (!list.length) return { sent: 0, failed: 0, provider: null };
   if (!usesSmtp && key) {
     let sent = 0, failed = 0;
-    let from = process.env.EMAIL_FROM || `Calm Capital <${REPLY_TO}>`;
+    let from = process.env.EMAIL_FROM || FROM_DEFAULT;
     for (let i = 0; i < list.length; i += 100) {
       const chunk = list.slice(i, i + 100);
       const body = () => JSON.stringify(chunk.map((m) => ({ from, to: [m.to], reply_to: REPLY_TO, subject: m.subject, html: m.html, text: m.text, headers: m.headers })));

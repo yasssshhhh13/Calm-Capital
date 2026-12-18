@@ -211,7 +211,7 @@ export default async function handler(req, res) {
       let emailPayload = {
         from: preferredFrom,
         to: [cleanTargetEmail],
-        reply_to: "yash@calmcapital.space",
+        reply_to: "calmcapital.in@gmail.com",
         subject,
         html,
         text

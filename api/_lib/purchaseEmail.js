@@ -8,7 +8,7 @@ import { sendMail } from "./mailer.js";
 import { PLANS } from "./subscription.js";
 
 const SITE = "https://calmcapital.space";
-const SUPPORT = "yash@calmcapital.space";
+const SUPPORT = "calmcapital.in@gmail.com";
 
 const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 

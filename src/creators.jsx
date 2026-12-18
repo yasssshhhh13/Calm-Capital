@@ -659,7 +659,7 @@ function BecomeCreator({ email }) {
             </div>
           ))}
         </div>
-        <a href={`mailto:yash@calmcapital.space?subject=${encodeURIComponent("Calm Capital creator program")}`} className="mt-6 inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-gradient-to-r from-amber-300 to-amber-500 text-[#1a1203] text-sm font-semibold no-underline shadow-[0_8px_24px_rgb(245_158_11/0.35)]"><Mail size={16} /> Apply to become a creator</a>
+        <a href={`mailto:calmcapital.in@gmail.com?subject=${encodeURIComponent("Calm Capital creator program")}`} className="mt-6 inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-gradient-to-r from-amber-300 to-amber-500 text-[#1a1203] text-sm font-semibold no-underline shadow-[0_8px_24px_rgb(245_158_11/0.35)]"><Mail size={16} /> Apply to become a creator</a>
         <p className="text-[11px] text-white/45 mt-3">Signed in as {email}. Already a creator? Ask us to link your code to this Google account.</p>
       </div>
     </div>

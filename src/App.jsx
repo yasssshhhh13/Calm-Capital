@@ -9462,7 +9462,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
           
           <div className="flex items-center gap-3 pt-1">
             <a
-              href="mailto:yash@calmcapital.space"
+              href="mailto:calmcapital.in@gmail.com"
               className="text-slate-400 hover:text-[#1c9bda] transition-colors"
               title="Email us"
             >
@@ -9991,7 +9991,7 @@ function PrivacyPage({ onBack }) {
         <div className="space-y-3">
           <h2 className="text-lg font-bold text-slate-800 dark:text-white">7. Contact Information</h2>
           <p>
-            If you have any questions or suggestions about our Privacy Policy, do not hesitate to contact us at <a href="mailto:yash@calmcapital.space" className="text-[#1c9bda] hover:underline font-semibold">yash@calmcapital.space</a>.
+            If you have any questions or suggestions about our Privacy Policy, do not hesitate to contact us at <a href="mailto:calmcapital.in@gmail.com" className="text-[#1c9bda] hover:underline font-semibold">calmcapital.in@gmail.com</a>.
           </p>
         </div>
       </div>
@@ -10070,7 +10070,7 @@ function TermsPage({ onBack }) {
           </p>
           <p className="font-semibold">
             Email:{" "}
-            <a href="mailto:yash@calmcapital.space" className="text-[#1c9bda] hover:underline font-semibold">yash@calmcapital.space</a>
+            <a href="mailto:calmcapital.in@gmail.com" className="text-[#1c9bda] hover:underline font-semibold">calmcapital.in@gmail.com</a>
           </p>
         </div>
       </div>
@@ -10104,7 +10104,7 @@ function RefundPolicyPage({ onBack }) {
         </div>
         <div className="space-y-3">
           <h2 className="text-lg font-bold text-slate-800 dark:text-white">4. How to request a refund</h2>
-          <p>Email <a href="mailto:yash@calmcapital.space" className="text-[#1c9bda] hover:underline font-semibold">yash@calmcapital.space</a> within 7 days of the payment with the Google account email you used and the Razorpay payment ID (shown in your payment confirmation). We reply within 2 working days.</p>
+          <p>Email <a href="mailto:calmcapital.in@gmail.com" className="text-[#1c9bda] hover:underline font-semibold">calmcapital.in@gmail.com</a> within 7 days of the payment with the Google account email you used and the Razorpay payment ID (shown in your payment confirmation). We reply within 2 working days.</p>
           <p>Approved refunds are made to the original payment method through Razorpay and usually reach you within 5–7 working days, depending on your bank.</p>
         </div>
         <div className="space-y-3">
@@ -10124,7 +10124,7 @@ function ContactPage({ onBack }) {
         <p>Questions about Calm Capital, your Premium subscription, a payment or a refund? Email us and we will get back to you within 2 working days.</p>
         <div className="rounded-2xl border border-line bg-panel-2 p-5">
           <p className="text-xs text-muted">Email</p>
-          <a href="mailto:yash@calmcapital.space" className="text-lg text-[#1c9bda] hover:underline font-semibold">yash@calmcapital.space</a>
+          <a href="mailto:calmcapital.in@gmail.com" className="text-lg text-[#1c9bda] hover:underline font-semibold">calmcapital.in@gmail.com</a>
           <p className="text-xs text-muted mt-3">For payment issues, include the Google account email you signed in with and your Razorpay payment ID.</p>
         </div>
         <p className="text-sm">See also our <a href="/refund-policy" className="text-[#1c9bda] hover:underline">Refund &amp; Cancellation Policy</a>, <a href="/terms" className="text-[#1c9bda] hover:underline">Terms of Use</a> and <a href="/privacy" className="text-[#1c9bda] hover:underline">Privacy Policy</a>.</p>
@@ -10198,7 +10198,7 @@ function DisclaimerPage({ onBack }) {
           </p>
           <p className="font-semibold">
             Email:{" "}
-            <a href="mailto:yash@calmcapital.space" className="text-[#1c9bda] hover:underline font-semibold">yash@calmcapital.space</a>
+            <a href="mailto:calmcapital.in@gmail.com" className="text-[#1c9bda] hover:underline font-semibold">calmcapital.in@gmail.com</a>
           </p>
         </div>
 
