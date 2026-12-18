@@ -384,64 +384,6 @@ function EstListingGainRow({ ipo, compact = false }) {
   );
 }
 
-function EstListingGainBacktest() {
-  const model = useListingModel();
-  if (!model?.backtest) return null;
-  const bt = model.backtest;
-  const ex = 30;
-  return (
-    <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
-      <div className="flex items-start gap-3">
-        <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-amber-500/10 text-amber-600 dark:text-amber-400"><TrendingUp size={18} strokeWidth={2.1} /></span>
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-ink">How reliable is the Est. listing gain?</p>
-          <p className="text-xs text-muted mt-1 leading-relaxed">
-            Once bidding closes, we estimate how much each mainboard IPO may gain on listing day, using its final subscription, issue size and financials. We tested this on past IPOs without letting it see the result. Here is how close it came.
-          </p>
-        </div>
-      </div>
-      <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-        {[
-          ["Typical miss", `±${bt.medianError}%`, `e.g. est. +${ex}% → actual usually +${Math.round(ex - bt.medianError)}% to +${Math.round(ex + bt.medianError)}%`],
-          ["Very close", `${bt.within10Pct}%`, "of estimates were within 10%"],
-          ["Close", `${bt.within20Pct}%`, "of estimates were within 20%"],
-          ["Called it right", `${bt.call5Pct}%`, "on whether it would list 5%+ up"],
-        ].map(([k, v, d]) => (
-          <div key={k} className="rounded-xl bg-panel-2/60 ring-1 ring-line p-3">
-            <p className="text-[11px] text-muted">{k}</p>
-            <p className="font-mono text-lg font-semibold text-ink tabular-nums">{v}</p>
-            <p className="text-[10.5px] text-subtle leading-snug mt-0.5">{d}</p>
-          </div>
-        ))}
-      </div>
-      <p className="text-xs font-semibold text-ink mt-5">What happened after each estimate</p>
-      <div className="mt-2 overflow-x-auto -mx-1">
-        <table className="w-full text-xs min-w-[420px]">
-          <thead><tr className="text-left text-muted border-b border-line">
-            <th className="py-2 px-1 font-medium">If we estimated</th>
-            <th className="py-2 px-1 font-medium text-right">They usually listed at</th>
-            <th className="py-2 px-1 font-medium text-right">Listed 5%+ up</th>
-          </tr></thead>
-          <tbody>
-            {bt.bands.map((b) => (
-              <tr key={b.label} className="border-b border-line last:border-0">
-                <td className="py-2 px-1 text-ink">{b.label}</td>
-                <td className={`py-2 px-1 text-right font-mono tabular-nums ${estTone(b.actualMedian)}`}>{estSign(b.actualMedian)}{Math.abs(b.actualMedian)}%</td>
-                <td className={`py-2 px-1 text-right font-mono font-semibold tabular-nums ${lsTone(b.listedUp5Pct)}`}>{b.listedUp5Pct}%</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {bt.bands.find((b) => b.label === "25 to 50%") && (() => {
-        const b = bt.bands.find((x) => x.label === "25 to 50%");
-        return <p className="text-[11px] text-muted mt-2 leading-relaxed">How to read it: when we estimated a gain of 25 to 50%, those IPOs usually listed around {estSign(b.actualMedian)}{Math.abs(b.actualMedian)}%, and {b.listedUp5Pct}% of them listed at least 5% above the issue price.</p>;
-      })()}
-      <p className="text-[11px] text-subtle mt-3 leading-relaxed">Estimates are educational, not a guarantee and not investment advice.</p>
-    </div>
-  );
-}
-
 // ── CalmCapital Score presentation (shared by the score page and IPO detail) ──
 function scoreTone(score, finalReady) {
   if (!finalReady) return { text: "text-brand", soft: "bg-brand/10 text-brand", stroke: "var(--cc-brand)", label: "Provisional" };
@@ -859,7 +801,6 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
           Past results don't guarantee future listings. Not investment advice.
         </p>
       </div>}
-      {locked ? <ScoreLockPanel title="Est. listing gain backtest" /> : <EstListingGainBacktest />}
 
       {/* ── Filters ── */}
       <div className="rounded-2xl border border-line bg-panel p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
