@@ -15,7 +15,7 @@
  *   cc:cr:paid:<CODE>      [{ amount, currency, at, note }]     payouts recorded by the owner
  *   cc:cr:uses:<CODE>      [{ u, at }]  signed-in users who started checkout with the code (u = hashed uid, once each)
  *
- * Admins: comma-separated Google emails in env ADMIN_EMAILS.
+ * Admins: comma-separated Google emails in env ADMIN_EMAILS (and ADMIN_EMAILS_2).
  */
 import crypto from "crypto";
 import { kvGetJson, kvSetJson } from "./kv.js";
@@ -34,7 +34,8 @@ export const validCode = (c) => /^[A-Z0-9]{4,20}$/.test(c);
 export function isAdmin(email) {
   const e = String(email || "").toLowerCase();
   if (!e) return false;
-  return String(process.env.ADMIN_EMAILS || "")
+  // ADMIN_EMAILS_2: extra admins (owner's business Gmail) without editing ADMIN_EMAILS.
+  return [process.env.ADMIN_EMAILS, process.env.ADMIN_EMAILS_2].join(",")
     .split(",")
     .map((x) => x.trim().toLowerCase())
     .filter(Boolean)
