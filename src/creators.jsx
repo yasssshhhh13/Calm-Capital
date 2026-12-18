@@ -10,8 +10,9 @@ import { formatPrice, usePremium } from "./premium.jsx";
 
 /**
  * /creator: Calm Capital creator (affiliate) dashboard.
- *  - Creators (Google email the owner registered) see their code(s), sales,
- *    revenue, commission earned, paid and owed.
+ *  - Creators (Google email the owner registered) see their code, how many
+ *    people used it and how many bought. No money figures: the server never
+ *    sends them (commission is agreed with each creator personally).
  *  - Admins (ADMIN_EMAILS on the server) also see every creator, create codes,
  *    pause them, change commission and record payouts.
  */
@@ -60,11 +61,11 @@ function totalFor(totals, fallbackCur) {
 }
 
 // ── Hero: the creator's code, link and headline earnings ──────────────────
-function CreatorHero({ creator, total, admin }) {
+function CreatorHero({ creator, total, admin, counts }) {
   const [copied, copy] = useCopy();
   const link = shareLink(creator.code);
   const msg = `Get Calm Capital Premium with my code ${creator.code}: ${link}`;
-  const { cur: tier } = tierFor(total.sales);
+  const { cur: tier } = tierFor(counts ? counts.purchased : total.sales);
   const TierIcon = tier?.icon || Sparkles;
   const nativeShare = async () => {
     try { if (navigator.share) await navigator.share({ title: "Calm Capital Premium", text: msg, url: link }); else copy(link, "link"); } catch { /* cancelled */ }
@@ -85,7 +86,7 @@ function CreatorHero({ creator, total, admin }) {
           </div>
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight truncate">{creator.name}</h2>
-            <p className="text-xs text-white/55 mt-1">{admin ? `${creator.email} · ` : ""}Creator since {fmtDate(creator.createdAt)} · {creator.commissionPct}% commission on every sale</p>
+            <p className="text-xs text-white/55 mt-1">{admin ? `${creator.email} · ` : ""}Creator since {fmtDate(creator.createdAt)}{admin ? ` · ${creator.commissionPct}% commission` : ""}</p>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3">
@@ -120,6 +121,23 @@ function CreatorHero({ creator, total, admin }) {
           </div>
         </div>
 
+        {counts ? (
+        <div className="rounded-2xl bg-white/[0.04] ring-1 ring-white/10 p-5 backdrop-blur-sm">
+          <p className="text-[11px] uppercase tracking-[0.14em] text-white/50">Purchased with your code</p>
+          <p className="font-display text-5xl font-semibold tabular-nums mt-1 bg-gradient-to-br from-white to-amber-200 bg-clip-text text-transparent">{counts.purchased.toLocaleString("en-IN")}</p>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="rounded-xl bg-sky-400/10 ring-1 ring-sky-400/25 p-3">
+              <p className="text-[10px] uppercase tracking-wide text-sky-200/80">Used your code</p>
+              <p className="text-lg font-semibold tabular-nums text-sky-100">{counts.used.toLocaleString("en-IN")}</p>
+            </div>
+            <div className="rounded-xl bg-emerald-400/10 ring-1 ring-emerald-400/25 p-3">
+              <p className="text-[10px] uppercase tracking-wide text-emerald-200/80">Conversion</p>
+              <p className="text-lg font-semibold tabular-nums text-emerald-100">{counts.used ? `${Math.round((Math.min(counts.purchased, counts.used) / counts.used) * 100)}%` : "—"}</p>
+            </div>
+          </div>
+          <p className="text-[10px] text-white/40 mt-3">“Used” counts each signed-in person who started checkout with your code, once. “Purchased” counts completed payments.</p>
+        </div>
+        ) : (
         <div className="rounded-2xl bg-white/[0.04] ring-1 ring-white/10 p-5 backdrop-blur-sm">
           <p className="text-[11px] uppercase tracking-[0.14em] text-white/50">Total commission earned</p>
           <p className="font-display text-4xl sm:text-[44px] font-semibold tabular-nums mt-1 bg-gradient-to-br from-white to-amber-200 bg-clip-text text-transparent">{formatPrice(total.commission, total.currency)}</p>
@@ -135,17 +153,18 @@ function CreatorHero({ creator, total, admin }) {
           </div>
           <p className="text-[10px] text-white/40 mt-3">Commission is on the amount the buyer actually paid. Payouts are sent manually by Calm Capital.</p>
         </div>
+        )}
       </div>
     </div>
   );
 }
 
 // ── KPI cards ──────────────────────────────────────────────────────────────
-function Kpis({ total, sales }) {
+function Kpis({ total, sales, used }) {
   const avg = total.sales ? Math.round(total.commission / total.sales) : 0;
   const last30 = sales.filter((s) => Date.now() - Date.parse(s.at) < 30 * 86400000);
   const items = [
-    { icon: TrendingUp, label: "Total sales", value: total.sales.toLocaleString("en-IN"), sub: `${last30.length} in the last 30 days`, grad: "from-sky-500 to-brand", glow: "28 155 218" },
+    { icon: TrendingUp, label: "Total sales", value: total.sales.toLocaleString("en-IN"), sub: used != null ? `${used} used the code · ${last30.length} sold in 30 days` : `${last30.length} in the last 30 days`, grad: "from-sky-500 to-brand", glow: "28 155 218" },
     { icon: CircleDollarSign, label: "Revenue driven", value: formatPrice(total.revenue, total.currency), sub: "Paid by your buyers", grad: "from-violet-500 to-fuchsia-500", glow: "139 92 246" },
     { icon: BadgePercent, label: "Avg. per sale", value: formatPrice(avg, total.currency), sub: "Your commission", grad: "from-emerald-500 to-teal-500", glow: "16 185 129" },
     { icon: Wallet, label: "Last 30 days", value: formatPrice(last30.reduce((a, s) => a + commissionOf(s), 0), total.currency), sub: "Commission earned", grad: "from-amber-400 to-orange-500", glow: "245 158 11" },
@@ -166,7 +185,9 @@ function Kpis({ total, sales }) {
 }
 
 // ── 6-month earnings chart + plan mix ─────────────────────────────────────
-function Performance({ sales, currency }) {
+function Performance({ sales, currency, count = false }) {
+  const val = (s) => (count ? 1 : commissionOf(s));
+  const fmt = (v) => (count ? String(v) : formatPrice(v, currency));
   const months = useMemo(() => {
     const now = new Date();
     const arr = [];
@@ -177,10 +198,10 @@ function Performance({ sales, currency }) {
     for (const s of sales) {
       const d = new Date(s.at);
       const m = arr.find((x) => x.key === `${d.getFullYear()}-${d.getMonth()}`);
-      if (m) { m.value += commissionOf(s); m.count += 1; }
+      if (m) { m.value += val(s); m.count += 1; }
     }
     return arr;
-  }, [sales]);
+  }, [sales, count]);
   const max = Math.max(1, ...months.map((m) => m.value));
   const monthly = sales.filter((s) => s.plan === "monthly").length;
   const yearly = sales.filter((s) => s.plan === "yearly").length;
@@ -190,16 +211,16 @@ function Performance({ sales, currency }) {
     <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr]">
       <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
         <div className="flex items-center justify-between">
-          <p className="text-sm font-semibold text-ink flex items-center gap-2"><BarChart3 size={16} className="text-brand" /> Commission, last 6 months</p>
-          <span className="text-[11px] text-muted">{currency}</span>
+          <p className="text-sm font-semibold text-ink flex items-center gap-2"><BarChart3 size={16} className="text-brand" /> {count ? "Purchases" : "Commission"}, last 6 months</p>
+          <span className="text-[11px] text-muted">{count ? "count" : currency}</span>
         </div>
         <div className="mt-5 h-40 flex items-end gap-2 sm:gap-4">
           {months.map((m, i) => {
             const h = m.value ? Math.max(6, (m.value / max) * 100) : 3;
             const isLast = i === months.length - 1;
             return (
-              <div key={m.key} className="flex-1 h-full flex flex-col items-center justify-end gap-1.5 group" title={`${m.label}: ${formatPrice(m.value, currency)} · ${m.count} sale${m.count === 1 ? "" : "s"}`}>
-                <span className="text-[10px] font-semibold text-ink tabular-nums opacity-0 group-hover:opacity-100 transition-opacity">{m.value ? formatPrice(m.value, currency) : ""}</span>
+              <div key={m.key} className="flex-1 h-full flex flex-col items-center justify-end gap-1.5 group" title={`${m.label}: ${count ? "" : `${fmt(m.value)} · `}${m.count} sale${m.count === 1 ? "" : "s"}`}>
+                <span className="text-[10px] font-semibold text-ink tabular-nums opacity-0 group-hover:opacity-100 transition-opacity">{m.value ? fmt(m.value) : ""}</span>
                 <div className={`w-full max-w-[44px] rounded-t-lg transition-all duration-700 ${m.value ? (isLast ? "bg-gradient-to-t from-amber-500 to-amber-300" : "bg-gradient-to-t from-brand to-sky-400") : "bg-line"}`} style={{ height: `${h}%` }} />
                 <span className={`text-[11px] ${isLast ? "text-ink font-semibold" : "text-muted"}`}>{m.label}</span>
               </div>
@@ -211,7 +232,7 @@ function Performance({ sales, currency }) {
       <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5 flex flex-col">
         <p className="text-sm font-semibold text-ink flex items-center gap-2"><Receipt size={16} className="text-violet-500" /> Plan mix</p>
         {n === 0 ? (
-          <p className="text-xs text-muted mt-3 flex-1">Your first sale will show here. Yearly buyers pay more, so they earn you more commission.</p>
+          <p className="text-xs text-muted mt-3 flex-1">Your first purchase will show here.</p>
         ) : (
           <div className="mt-4 space-y-4 flex-1">
             <div className="h-3 rounded-full overflow-hidden flex bg-line">
@@ -260,7 +281,7 @@ function Milestones({ count }) {
   );
 }
 
-function BuyerOffer({ commissionPct }) {
+function BuyerOffer({ commissionPct, showEarn = true }) {
   const { config } = usePremium();
   const plans = config?.plans || [];
   return (
@@ -276,7 +297,9 @@ function BuyerOffer({ commissionPct }) {
           </div>
         ))}
       </div>
-      {plans[0]?.withCode ? (
+      {!showEarn ? (
+        <p className="text-[11px] text-muted mt-3">Share your code: buyers get these prices instantly at checkout.</p>
+      ) : plans[0]?.withCode ? (
         <p className="text-[11px] text-muted mt-3">You earn about <span className="text-ink font-semibold">{formatPrice(Math.round((plans[0].withCode * commissionPct) / 100), config.currency)}</span> per monthly and <span className="text-ink font-semibold">{formatPrice(Math.round(((plans[1]?.withCode || 0) * commissionPct) / 100), config.currency)}</span> per yearly sale.</p>
       ) : (
         <p className="text-[11px] text-muted mt-3">You earn {commissionPct}% of every payment made with your code.</p>
@@ -401,7 +424,7 @@ function CreatorDashboard({ report, admin = false, email, onChanged, defaultCur 
     <div className="space-y-4">
       <CreatorHero creator={creator} total={total} admin={admin} />
       {admin && <AdminControls creator={creator} cur={total.currency} email={email} onChanged={onChanged} />}
-      <Kpis total={total} sales={sales} />
+      <Kpis total={total} sales={sales} used={report.used} />
       <Performance sales={sales} currency={total.currency} />
       <div className="grid gap-3 lg:grid-cols-2">
         <Milestones count={total.sales} />
@@ -411,6 +434,71 @@ function CreatorDashboard({ report, admin = false, email, onChanged, defaultCur 
         <SalesTable sales={sales} />
         <Payouts payouts={payouts} />
       </div>
+    </div>
+  );
+}
+
+// ── Creator's own dashboard: counts only ──────────────────────────────────
+function PurchasesList({ purchases }) {
+  const [all, setAll] = useState(false);
+  const rows = all ? purchases : purchases.slice(0, 8);
+  return (
+    <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
+      <p className="text-sm font-semibold text-ink flex items-center gap-2"><Clock size={16} className="text-brand" /> Recent purchases with your code</p>
+      {purchases.length === 0 ? (
+        <div className="mt-4 rounded-xl border border-dashed border-line p-6 text-center">
+          <Rocket size={22} className="mx-auto text-brand mb-2" />
+          <p className="text-sm font-semibold text-ink">No purchases yet</p>
+          <p className="text-xs text-muted mt-1">Share your link in your videos, posts and groups. Every purchase with your code appears here.</p>
+        </div>
+      ) : (
+        <>
+          <ul className="mt-3 divide-y divide-line">
+            {rows.map((p, i) => (
+              <li key={i} className="py-2.5 flex items-center justify-between gap-3 text-xs">
+                <span className="text-muted">{fmtDate(p.at)}</span>
+                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize ${p.plan === "yearly" ? "bg-violet-500/10 text-violet-500" : "bg-brand/10 text-brand"}`}>{p.plan} plan</span>
+              </li>
+            ))}
+          </ul>
+          {purchases.length > 8 && (
+            <button type="button" onClick={() => setAll((v) => !v)} className="mt-2 text-xs font-semibold text-brand bg-transparent border-0 cursor-pointer">{all ? "Show less" : `Show all ${purchases.length}`}</button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function CreatorCountsDashboard({ report }) {
+  const { creator, used = 0, purchased = 0, purchases = [] } = report;
+  const last30 = purchases.filter((p) => Date.now() - Date.parse(p.at) < 30 * 86400000).length;
+  const items = [
+    { icon: Users, label: "Used your code", value: used, sub: "Started checkout with it", grad: "from-sky-500 to-brand", glow: "28 155 218" },
+    { icon: TrendingUp, label: "Purchased", value: purchased, sub: "Completed payments", grad: "from-emerald-500 to-teal-500", glow: "16 185 129" },
+    { icon: BadgePercent, label: "Conversion", value: used ? `${Math.round((Math.min(purchased, used) / used) * 100)}%` : "—", sub: "Purchased ÷ used", grad: "from-violet-500 to-fuchsia-500", glow: "139 92 246" },
+    { icon: Clock, label: "Last 30 days", value: last30, sub: "Purchases", grad: "from-amber-400 to-orange-500", glow: "245 158 11" },
+  ];
+  return (
+    <div className="space-y-4">
+      <CreatorHero creator={creator} total={{ sales: purchased }} counts={{ used, purchased }} />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {items.map(({ icon: I, label, value, sub, grad, glow }) => (
+          <div key={label} className="relative overflow-hidden rounded-2xl border border-line bg-panel p-4">
+            <div aria-hidden="true" className="pointer-events-none absolute -top-14 -right-10 w-36 h-36 rounded-full" style={{ background: `radial-gradient(closest-side, rgb(${glow} / 0.13), transparent)` }} />
+            <span className={`relative w-9 h-9 rounded-xl flex items-center justify-center text-white bg-gradient-to-br ${grad}`} style={{ boxShadow: `0 6px 16px rgb(${glow} / 0.30)` }}><I size={17} /></span>
+            <p className="relative text-[11px] text-muted mt-3">{label}</p>
+            <p className="relative font-display text-xl sm:text-2xl font-semibold text-ink tabular-nums leading-tight">{typeof value === "number" ? value.toLocaleString("en-IN") : value}</p>
+            <p className="relative text-[10px] text-subtle mt-0.5">{sub}</p>
+          </div>
+        ))}
+      </div>
+      <Performance sales={purchases} count />
+      <div className="grid gap-3 lg:grid-cols-2">
+        <Milestones count={purchased} />
+        <BuyerOffer showEarn={false} />
+      </div>
+      <PurchasesList purchases={purchases} />
     </div>
   );
 }
@@ -425,7 +513,7 @@ function AdminCreate({ email, onCreated }) {
   const [name, setName] = useState("");
   const [cEmail, setCEmail] = useState("");
   const [code, setCode] = useState("");
-  const [pct, setPct] = useState("20");
+  const [pct, setPct] = useState("50");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const submit = async (e) => {
@@ -505,7 +593,7 @@ function Leaderboard({ reports, defaultCur, onOpen }) {
         <table className="w-full text-xs min-w-[560px]">
           <thead><tr className="text-left text-muted border-b border-line">
             <th className="py-2 px-1 font-medium w-10">#</th><th className="py-2 px-1 font-medium">Creator</th><th className="py-2 px-1 font-medium">Code</th>
-            <th className="py-2 px-1 font-medium text-right">Sales</th><th className="py-2 px-1 font-medium text-right">Revenue</th><th className="py-2 px-1 font-medium text-right">Owed</th><th />
+            <th className="py-2 px-1 font-medium text-right">Used</th><th className="py-2 px-1 font-medium text-right">Sales</th><th className="py-2 px-1 font-medium text-right">Revenue</th><th className="py-2 px-1 font-medium text-right">Owed</th><th />
           </tr></thead>
           <tbody>
             {rows.map((r, i) => {
@@ -515,6 +603,7 @@ function Leaderboard({ reports, defaultCur, onOpen }) {
                   <td className="py-2.5 px-1">{i < 3 && t.sales > 0 ? <span className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[10px] font-bold text-white bg-gradient-to-br ${medal[i]}`}>{i + 1}</span> : <span className="text-muted pl-2">{i + 1}</span>}</td>
                   <td className="py-2.5 px-1 text-ink font-semibold">{r.creator.name}{!r.creator.active && <span className="ml-1.5 text-[10px] text-muted font-normal">(paused)</span>}</td>
                   <td className="py-2.5 px-1 font-mono text-muted">{r.creator.code}</td>
+                  <td className="py-2.5 px-1 text-right tabular-nums text-muted">{r.used ?? 0}</td>
                   <td className="py-2.5 px-1 text-right tabular-nums text-ink">{t.sales}</td>
                   <td className="py-2.5 px-1 text-right tabular-nums text-ink">{formatPrice(t.revenue, t.currency)}</td>
                   <td className="py-2.5 px-1 text-right tabular-nums text-amber-600 dark:text-amber-400 font-semibold">{formatPrice(t.owed, t.currency)}</td>
@@ -556,12 +645,12 @@ function BecomeCreator({ email }) {
       <div className="relative max-w-2xl">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300"><Crown size={13} /> Creator program</span>
         <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight mt-2">Earn with Calm Capital</h2>
-        <p className="text-sm text-white/65 mt-2 leading-relaxed">Creators get a personal code that gives their audience a big discount on Premium, and earn a commission on every purchase made with it, tracked live on this dashboard.</p>
+        <p className="text-sm text-white/65 mt-2 leading-relaxed">Creators get a personal code that gives their audience a big discount on Premium, and see every use and purchase of it live on this dashboard. Rewards are agreed with each creator personally.</p>
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           {[
             { icon: Gift, t: "Big discount", d: "Your audience saves with your code" },
-            { icon: BadgePercent, t: "Commission", d: "On every sale with your code" },
-            { icon: BarChart3, t: "Live dashboard", d: "Sales, earnings and payouts" },
+            { icon: BadgePercent, t: "Rewards", d: "Agreed with you personally" },
+            { icon: BarChart3, t: "Live dashboard", d: "Uses and purchases of your code" },
           ].map(({ icon: I, t, d }) => (
             <div key={t} className="rounded-2xl bg-white/[0.04] ring-1 ring-white/10 p-4">
               <I size={17} className="text-amber-300" />
@@ -611,7 +700,7 @@ export function CreatorPage() {
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-600 dark:text-amber-400 flex items-center gap-1.5"><Crown size={13} /> Calm Capital Premium</p>
           <h1 className="font-display text-2xl md:text-[30px] font-semibold text-ink tracking-tight mt-1">Creator dashboard</h1>
-          <p className="text-sm text-muted mt-1 max-w-2xl">Your code, every sale made with it and the commission you've earned.</p>
+          <p className="text-sm text-muted mt-1 max-w-2xl">Your code, how many people used it and how many bought with it.</p>
         </div>
         {email && mine && (
           <button type="button" onClick={load} disabled={loading} className="h-9 px-3 rounded-xl border border-line bg-panel hover:bg-panel-2 text-xs font-semibold text-ink inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
@@ -650,7 +739,7 @@ export function CreatorPage() {
           )}
           {!mine?.isAdmin && (mine?.reports || []).length === 0 && <BecomeCreator email={email} />}
           {!mine?.isAdmin && (mine?.reports || []).map((r) => (
-            <CreatorDashboard key={r.creator.code} report={r} email={email} onChanged={load} defaultCur={defaultCur} />
+            <CreatorCountsDashboard key={r.creator.code} report={r} />
           ))}
         </>
       )}

@@ -40,6 +40,14 @@ await C.recordSale("RAHUL10", { paymentId: "pay_3", plan: "monthly", amount: 900
 t = (await C.creatorReport("RAHUL10")).totals[0];
 ok(t.commission === 1180 + 270, "new commission % applies to new sales only");
 
+ok(await C.recordUse("RAHUL10", "uid-a") && !(await C.recordUse("RAHUL10", "uid-a")) && await C.recordUse("rahul10", "uid-b"), "code use counted once per user");
+rep = await C.creatorReport("RAHUL10");
+ok(rep.used === 2, "owner report has used count");
+const view = C.creatorView(rep);
+const vs = JSON.stringify(view);
+ok(view.used === 2 && view.purchased === 3 && view.purchases.length === 3 && view.purchases[0].plan, "creator view: used, purchased, dates/plans");
+ok(!/revenue|commission|amount|paid|owed|buyer|email|payout/i.test(vs), "creator view has no money figures, commission or buyer details");
+
 ok((await C.codesForEmail("RAHUL@gmail.com")).length === 1 && (await C.codesForEmail("other@gmail.com")).length === 0, "creator sees only their own codes");
 
 console.log(failed ? `\n${failed} FAILED` : "\nAll creator checks passed");

@@ -101,12 +101,12 @@ export const SECTION_META = {
   },
   score: {
     title: "CalmCapital Score Ratings | 3-Parameter Quantitative IPO Analysis | Calm Capital",
-    description: "CalmCapital Score for Indian IPOs: 3 tests (NII ≥25x & retail ≥10x subscription, profitable with fair P/E, QIB ≥50x) plus Listing Strength %, backtested on 405 NSE mainboard IPOs.",
+    description: "CalmCapital Score for Indian IPOs: 3 tests (NII ≥25x & retail ≥10x subscription, profitable with fair P/E, QIB ≥50x) plus Listing Strength % from years of NSE listing data.",
     path: "/score",
   },
   premium: {
     title: "Calm Capital Premium | Unlock the CalmCapital Score | Calm Capital",
-    description: "Calm Capital Premium unlocks the CalmCapital Score, its 3-test breakdown and Listing Strength % for every IPO. Educational, not investment advice.",
+    description: "Calm Capital Premium: the CalmCapital Score, why each IPO passes or fails, Listing Strength % and an est. listing gain for every IPO. Educational, not investment advice.",
     path: "/premium",
   },
   creator: {

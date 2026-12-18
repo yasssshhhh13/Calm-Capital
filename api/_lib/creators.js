@@ -3,17 +3,21 @@
  *
  * The owner creates one code per creator. A buyer who enters it gets the same
  * discount as the plan's code (55% monthly / 75% yearly) and the sale is
- * credited to that creator. Creators sign in with Google and see their own
- * dashboard (sales, revenue, commission owed). Payouts are made manually.
+ * credited to that creator. Creators sign in with Google and see only their
+ * code, how many people used it and how many bought (no money figures: the
+ * owner discusses commission with each creator). The owner sees everything.
+ * Payouts are made manually.
  *
  * KV:
  *   cc:cr:codes            ["CODE", ...]                       index
  *   cc:cr:code:<CODE>      { code, name, email, commissionPct, active, createdAt }
  *   cc:cr:sales:<CODE>     [{ paymentId, plan, amount, currency, at, buyer }]  newest first
  *   cc:cr:paid:<CODE>      [{ amount, currency, at, note }]     payouts recorded by the owner
+ *   cc:cr:uses:<CODE>      [{ u, at }]  signed-in users who started checkout with the code (u = hashed uid, once each)
  *
  * Admins: comma-separated Google emails in env ADMIN_EMAILS.
  */
+import crypto from "crypto";
 import { kvGetJson, kvSetJson } from "./kv.js";
 
 const MAX_SALES = 2000;
@@ -21,6 +25,8 @@ const codesKey = "cc:cr:codes";
 const codeKey = (c) => `cc:cr:code:${c}`;
 const salesKey = (c) => `cc:cr:sales:${c}`;
 const paidKey = (c) => `cc:cr:paid:${c}`;
+const usesKey = (c) => `cc:cr:uses:${c}`;
+const MAX_USES = 5000;
 
 export const normCode = (c) => String(c || "").trim().toUpperCase();
 export const validCode = (c) => /^[A-Z0-9]{4,20}$/.test(c);
@@ -110,6 +116,18 @@ export async function recordPayout(code, { amount, currency, note }) {
   return paid[0];
 }
 
+/** Count a signed-in user who started checkout with this code (once per user). */
+export async function recordUse(code, uid) {
+  const cr = await getCreator(code);
+  if (!cr || !uid) return false;
+  const u = crypto.createHash("sha256").update(String(uid)).digest("hex").slice(0, 16);
+  const uses = (await kvGetJson(usesKey(cr.code))) || [];
+  if (uses.some((x) => x.u === u)) return false;
+  uses.unshift({ u, at: new Date().toISOString() });
+  await kvSetJson(usesKey(cr.code), uses.slice(0, MAX_USES));
+  return true;
+}
+
 export function maskEmail(e) {
   const [u, d] = String(e || "").split("@");
   if (!u || !d) return "—";
@@ -135,7 +153,24 @@ export async function creatorReport(code) {
   if (!cr) return null;
   const sales = (await kvGetJson(salesKey(cr.code))) || [];
   const paid = (await kvGetJson(paidKey(cr.code))) || [];
-  return { creator: cr, totals: summarize(sales, paid), sales: sales.slice(0, 200), payouts: paid.slice(0, 50) };
+  const uses = (await kvGetJson(usesKey(cr.code))) || [];
+  return { creator: cr, used: uses.length, totals: summarize(sales, paid), sales: sales.slice(0, 200), payouts: paid.slice(0, 50) };
+}
+
+/**
+ * What a creator may see about their own code: counts and dates only.
+ * No revenue, commission, payouts, prices paid or buyer details.
+ */
+export function creatorView(report) {
+  if (!report) return null;
+  const { creator, sales = [], used = 0 } = report;
+  const purchased = report.totals?.reduce((a, t) => a + (t.sales || 0), 0) ?? sales.length;
+  return {
+    creator: { code: creator.code, name: creator.name, active: !!creator.active, createdAt: creator.createdAt },
+    used,
+    purchased,
+    purchases: sales.slice(0, 200).map((s) => ({ at: s.at, plan: s.plan })),
+  };
 }
 
 /** All codes that belong to this Google email. */

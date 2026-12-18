@@ -5,7 +5,7 @@ import {
   rzp, checkoutSignatureOk, getAccess, grantAccess, publicStatus,
 } from "./_lib/subscription.js";
 import {
-  activeCreator, recordSale, isAdmin, listCodes, creatorReport, codesForEmail,
+  activeCreator, recordSale, recordUse, creatorView, isAdmin, listCodes, creatorReport, codesForEmail,
   createCreator, updateCreator, recordPayout, normCode,
 } from "./_lib/creators.js";
 
@@ -80,7 +80,8 @@ export default async function handler(req, res) {
     // ── Creator dashboard (any signed-in Google account that owns a code) ──
     if (action === "creator") {
       const mine = await codesForEmail(user.email);
-      const reports = (await Promise.all(mine.map((c) => creatorReport(c.code)))).filter(Boolean);
+      // Creators get counts only (no money figures). The owner uses action=admin.
+      const reports = (await Promise.all(mine.map((c) => creatorReport(c.code)))).filter(Boolean).map(creatorView);
       return res.status(200).json({ isCreator: reports.length > 0, isAdmin: isAdmin(user.email), reports });
     }
 
@@ -119,6 +120,7 @@ export default async function handler(req, res) {
       if (!plan || !prices) return res.status(400).json({ error: "Unknown plan." });
       const { ok: withCode, creator } = await resolveCode(body.plan, body.code);
       const amount = withCode ? prices.withCode : prices.full;
+      if (creator) await recordUse(creator.code, user.uid).catch(() => {});
       const order = await rzp("POST", "/orders", {
         amount,
         currency: currency(),

@@ -30,6 +30,7 @@ import DocFinancials from "./components/ipo/DocFinancials.jsx";
 const initialIpoData = [];
 import { useAuth } from "./auth.jsx";
 import { usePremium, PremiumPage, ScoreLockPanel, ScoreLockBadge } from "./premium.jsx";
+import { useListingModel, listingFeatures, predictListingGain, bandFor } from "./listingModel.js";
 import { CreatorPage } from "./creators.jsx";
 import { getFirebaseIdToken } from "./firebase.js";
 import { importWithReload, isStaleBuildError, reloadForNewVersion } from "./staleBuild.js";
@@ -330,6 +331,112 @@ function ListingStrengthRow({ ipo, compact = false }) {
   );
 }
 
+// ── Est. listing gain (Premium) ──
+// Model estimate of the NSE listing-day gain %, from final subscription, issue
+// size and financials. Trees + walk-forward backtest: public/listing-model.json
+// (scripts/backtest/listing-model.py). Shown only for mainboard IPOs after
+// bidding closes and before listing. Always labelled "est.".
+export function estListingGain(ipo, model) {
+  if (!ipo || !model) return { status: "na" };
+  if (ipo.type !== "Mainboard") return { status: "na", reason: "Not modelled for SME IPOs" };
+  if (getComputedStatus(ipo) === "Listed") return { status: "na", reason: "Already listed" };
+  if (!isFinalScoreReady(ipo)) return { status: "pending", reason: "Shown after bidding closes" };
+  const d = subscriptionDemand(ipo);
+  if (d.qib == null || d.nii == null || d.retail == null || d.total == null) return { status: "na", reason: "Subscription data incomplete" };
+  const raw = predictListingGain(model, listingFeatures({ ...d, issueSize: ipo.issueSize, fin: ipo.fin, priceMax: ipo.priceMax }));
+  if (!Number.isFinite(raw)) return { status: "na", reason: "Not enough data" };
+  return { status: "ok", pct: Math.round(raw), band: bandFor(model, raw) };
+}
+const estSign = (v) => (v > 0 ? "+" : v < 0 ? "−" : "");
+const estTone = (v) => (v >= 10 ? "text-up" : v >= 0 ? "text-warn" : "text-down");
+
+function EstListingGainRow({ ipo, compact = false }) {
+  const model = useListingModel();
+  if (!model || !ipo || ipo.type !== "Mainboard") return null;
+  const e = estListingGain(ipo, model);
+  if (e.status === "na" && (e.reason === "Already listed" || !e.reason)) return null;
+  const bt = model.backtest;
+  const tip = e.status === "ok"
+    ? `Model estimate, not a guarantee. Typical error ±${bt.medianError} pts. In a walk-forward backtest of ${bt.n} NSE mainboard IPOs (${bt.firstYear}–${bt.lastYear}), IPOs estimated ${e.band?.label} listed ≥5% up ${e.band?.listedUp5Pct}% of the time.`
+    : e.reason;
+  return (
+    <div className={`rounded-xl ring-1 ring-line bg-panel-2/50 ${compact ? "px-2.5 py-2" : "px-3 py-2.5"} w-full`} title={tip}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 min-w-0">
+          <span className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 bg-amber-500/10 text-amber-600 dark:text-amber-400"><TrendingUp size={13} strokeWidth={2.2} /></span>
+          <span className="text-[11px] text-muted whitespace-nowrap">Est. listing gain</span>
+        </span>
+        {e.status === "ok" ? (
+          <span className={`font-mono text-[13px] font-semibold tabular-nums ${estTone(e.pct)}`}>{estSign(e.pct)}{Math.abs(e.pct)}% <span className="text-[10px] font-sans font-medium text-subtle">est.</span></span>
+        ) : (
+          <span className="text-[11px] text-subtle text-right">{e.reason}</span>
+        )}
+      </div>
+      {e.status === "ok" && !compact && (
+        <p className="text-[10.5px] text-subtle leading-snug mt-1.5">
+          Model est., typical error ±{bt.medianError} pts. Past IPOs estimated {e.band?.label}: {e.band?.listedUp5Pct}% listed ≥5% up (n={e.band?.n}, backtest {bt.firstYear}–{bt.lastYear}). Not a guarantee.
+        </p>
+      )}
+      {e.status === "ok" && compact && (
+        <p className="text-[10px] text-subtle mt-1">±{bt.medianError} pts typical error · {e.band?.listedUp5Pct}% of similar listed ≥5% up</p>
+      )}
+    </div>
+  );
+}
+
+function EstListingGainBacktest() {
+  const model = useListingModel();
+  if (!model?.backtest) return null;
+  const bt = model.backtest;
+  return (
+    <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
+      <div className="flex items-start gap-3">
+        <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-amber-500/10 text-amber-600 dark:text-amber-400"><TrendingUp size={18} strokeWidth={2.1} /></span>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-ink">Est. listing gain: how accurate it is</p>
+          <p className="text-xs text-muted mt-1 leading-relaxed">
+            A statistical model estimates the listing-day gain % from final subscription (QIB, NII, retail, total), issue size, P/E and profit margin. Shown on each mainboard IPO after bidding closes, until it lists.
+          </p>
+        </div>
+      </div>
+      <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        {[
+          ["Typical error", `±${bt.medianError} pts`],
+          ["Within ±10 pts", `${bt.within10Pct}%`],
+          ["Within ±20 pts", `${bt.within20Pct}%`],
+          ["Right on “≥5% up or not”", `${bt.call5Pct}%`],
+        ].map(([k, v]) => (
+          <div key={k} className="rounded-xl bg-panel-2/60 ring-1 ring-line p-3">
+            <p className="text-[11px] text-muted">{k}</p>
+            <p className="font-mono text-lg font-semibold text-ink tabular-nums">{v}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 overflow-x-auto -mx-1">
+        <table className="w-full text-xs min-w-[420px]">
+          <thead><tr className="text-left text-muted border-b border-line">
+            <th className="py-2 px-1 font-medium">When the estimate was</th><th className="py-2 px-1 font-medium text-right">IPOs</th>
+            <th className="py-2 px-1 font-medium text-right">Actual gain (median)</th><th className="py-2 px-1 font-medium text-right">Listed ≥5% up</th>
+          </tr></thead>
+          <tbody>
+            {bt.bands.map((b) => (
+              <tr key={b.label} className="border-b border-line last:border-0">
+                <td className="py-2 px-1 text-ink">{b.label}</td>
+                <td className="py-2 px-1 text-right text-muted tabular-nums">{b.n}</td>
+                <td className={`py-2 px-1 text-right font-mono tabular-nums ${estTone(b.actualMedian)}`}>{estSign(b.actualMedian)}{Math.abs(b.actualMedian)}%</td>
+                <td className={`py-2 px-1 text-right font-mono font-semibold tabular-nums ${lsTone(b.listedUp5Pct)}`}>{b.listedUp5Pct}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-[11px] text-subtle mt-3 leading-relaxed">
+        Walk-forward backtest on {bt.n} NSE mainboard IPOs listed {bt.firstYear}–{bt.lastYear}: each year was estimated by a model trained only on IPOs that listed before it. Listing and issue prices from NSE bhavcopy. Estimates are educational, not a guarantee and not investment advice.
+      </p>
+    </div>
+  );
+}
+
 // ── CalmCapital Score presentation (shared by the score page and IPO detail) ──
 function scoreTone(score, finalReady) {
   if (!finalReady) return { text: "text-brand", soft: "bg-brand/10 text-brand", stroke: "var(--cc-brand)", label: "Provisional" };
@@ -427,6 +534,7 @@ const CalmCapitalScoreCard = React.memo(function CalmCapitalScoreCard({ ipo }) {
       </div>
       <ScoreParams breakdown={breakdown} finalReady={finalReady} />
       <ListingStrengthRow ipo={ipo} />
+      <EstListingGainRow ipo={ipo} />
     </div>
   );
 });
@@ -746,6 +854,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
           Backtest of {LISTING_STRENGTH_TOTAL} NSE mainboard IPOs ({LISTING_STRENGTH_YEARS}) with complete data. Listing and issue prices from NSE bhavcopy; subscription and financials from IPO Central, cross-checked against our own records. Past results don't guarantee future listings. Not investment advice.
         </p>
       </div>}
+      {locked ? <ScoreLockPanel title="Est. listing gain backtest" /> : <EstListingGainBacktest />}
 
       {/* ── Filters ── */}
       <div className="rounded-2xl border border-line bg-panel p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -831,6 +940,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
                 {locked ? <ScoreLockPanel compact /> : (<>
                 <ScoreParams breakdown={breakdown} finalReady={finalReady} />
                 <ListingStrengthRow ipo={ipo} compact />
+                <EstListingGainRow ipo={ipo} compact />
                 </>)}
 
                 <div className="flex items-center justify-between pt-3 border-t border-line text-xs w-full mt-auto">

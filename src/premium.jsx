@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { Lock, Crown, Check, Send, Loader2, ShieldCheck, Target, Sparkles, X } from "lucide-react";
+import { Lock, Crown, Check, Send, Loader2, ShieldCheck, Target, Sparkles, X, Scale } from "lucide-react";
 import { useAuth } from "./auth.jsx";
 import { getFirebaseIdToken } from "./firebase.js";
 
@@ -109,7 +109,7 @@ export function ScoreLockPanel({ compact = false, title = "CalmCapital Score" })
         <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-[0_6px_16px_rgb(245_158_11/0.35)]"><Lock size={17} strokeWidth={2.3} /></span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-ink">{title} <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">· Premium</span></p>
-          {!compact && <p className="text-[11px] text-muted mt-0.5">Score, 3-test breakdown and the backtested Listing Strength % for every IPO.</p>}
+          {!compact && <p className="text-[11px] text-muted mt-0.5">Score, 3-test breakdown, Listing Strength % and est. listing gain for every IPO.</p>}
         </div>
         <span role="button" tabIndex={0} onClick={(e) => { e.preventDefault(); e.stopPropagation(); goPremium(); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); goPremium(); } }}
           className="relative z-10 shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-95 cursor-pointer border-0 shadow-sm">
@@ -245,20 +245,29 @@ export function PremiumPage() {
         <div className="relative flex items-start gap-4">
           <span className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 text-white bg-gradient-to-br from-amber-400 to-orange-500 shadow-[0_8px_20px_rgb(245_158_11/0.35)]"><Crown size={22} /></span>
           <div className="min-w-0">
-            <h1 className="font-display text-2xl md:text-[28px] font-semibold text-ink tracking-tight">Calm Capital Premium</h1>
-            <p className="text-sm text-muted mt-1 max-w-2xl leading-relaxed">Unlock the CalmCapital Score on every IPO: the 3-test breakdown (investor demand, financials, QIB) and Listing Strength % from our backtest of 405 past IPOs.</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-600 dark:text-amber-400">Calm Capital Premium</p>
+            <h1 className="font-display text-2xl md:text-[30px] font-semibold text-ink tracking-tight mt-1">Every IPO, decoded in seconds.</h1>
+            <p className="text-sm text-muted mt-2 max-w-2xl leading-relaxed">Stop guessing from noisy chats and tips. Premium turns official exchange data and company financials into one clear score, shows how IPOs like this one have listed in the past, and gives a data-driven estimate of the listing gain, for every mainboard IPO.</p>
           </div>
         </div>
-        <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
+        <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-5">
           {[
-            { icon: ShieldCheck, t: "CalmCapital Score", d: "Rated out of 100 for every IPO" },
-            { icon: Target, t: "Listing Strength %", d: "Backtested on 405 NSE mainboard IPOs" },
-            { icon: Lock, t: "Members only", d: "Unlocks across the whole site" },
+            { icon: ShieldCheck, t: "CalmCapital Score", d: "One clear rating out of 100 for every IPO, updated live while bidding is open" },
+            { icon: Check, t: "Know exactly why", d: "See whether it passes investor demand, financial health & valuation, and institutional (QIB) demand" },
+            { icon: Target, t: "Listing Strength %", d: "How often IPOs like this one listed 5%+ above the issue price, from years of NSE listing data" },
+            { icon: Sparkles, t: "Est. listing gain %", d: "A data-driven estimate of the listing-day gain, shown with its real accuracy record" },
+            { icon: Crown, t: "Hours of research saved", d: "No long prospectuses to read: the numbers that matter, in one place" },
+            { icon: Scale, t: "Compare with scores", d: "Put IPOs side by side with their scores in the comparison tool" },
           ].map(({ icon: I, t, d }) => (
             <div key={t} className="rounded-xl bg-panel-2/70 ring-1 ring-line p-3.5 flex items-center gap-3">
               <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-500/10 text-amber-600 dark:text-amber-400"><I size={17} /></span>
-              <span className="min-w-0"><span className="block text-sm font-semibold text-ink">{t}</span><span className="block text-[11px] text-muted">{d}</span></span>
+              <span className="min-w-0"><span className="block text-sm font-semibold text-ink">{t}</span><span className="block text-[11px] text-muted leading-snug">{d}</span></span>
             </div>
+          ))}
+        </div>
+        <div className="relative mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-muted">
+          {["Official NSE/BSE subscription data", "Financials from the company's offer document", "Verified NSE listing prices", "No grey-market tips"].map((x) => (
+            <span key={x} className="inline-flex items-center gap-1.5"><Check size={12} className="text-up" />{x}</span>
           ))}
         </div>
       </div>
@@ -288,7 +297,7 @@ export function PremiumPage() {
         <div className="rounded-2xl border border-dashed border-line bg-panel p-8 text-center">
           <Sparkles size={26} className="mx-auto text-amber-500 mb-2" />
           <p className="text-sm font-semibold text-ink">Premium is launching soon</p>
-          <p className="text-xs text-muted mt-1">Payments are being set up. The CalmCapital Score and Listing Strength % will unlock for members as soon as plans open.</p>
+          <p className="text-xs text-muted mt-1">Payments are being set up. The CalmCapital Score, Listing Strength % and est. listing gain unlock for members as soon as plans open.</p>
         </div>
       ) : (
         <>
@@ -333,7 +342,7 @@ export function PremiumPage() {
                     {discounted ? `${p.discountPct}% off applied` : `${formatPrice(p.withCode, cur)} with a ${p.discountPct}% off code`}
                   </p>
                   <ul className="mt-4 space-y-2 text-sm text-ink flex-1">
-                    {["CalmCapital Score on every IPO", "3-test breakdown: demand, financials, QIB", "Listing Strength % (backtested)", "Unlocked on every IPO page"].map((f) => (
+                    {["CalmCapital Score on every IPO", "Why each IPO passes or fails all 3 tests", "Listing Strength % from years of listing data", "Est. listing gain % with its accuracy record", "Live updates while bidding is open", "IPO comparison with scores"].map((f) => (
                       <li key={f} className="flex items-start gap-2"><Check size={15} className="text-up shrink-0 mt-0.5" />{f}</li>
                     ))}
                   </ul>
@@ -357,7 +366,7 @@ export function PremiumPage() {
       )}
 
       <p className="text-[11px] text-subtle leading-relaxed px-1">
-        Creator? <a href="/creator" className="text-brand hover:underline">Open your creator dashboard</a>. Payments are processed securely by Razorpay. Access is linked to your Google account and lasts for the period you buy; plans don't auto-renew. See our <a href="/refund-policy" className="text-brand hover:underline">Refund &amp; Cancellation Policy</a> or <a href="/contact" className="text-brand hover:underline">contact us</a>. Calm Capital is not registered with SEBI as an investment adviser or research analyst. The CalmCapital Score and Listing Strength % are educational, rules-based summaries of public data and past results, not a recommendation to apply for, buy or sell any security. Past results don't guarantee future listings.
+        Creator? <a href="/creator" className="text-brand hover:underline">Open your creator dashboard</a>. Payments are processed securely by Razorpay. Access is linked to your Google account and lasts for the period you buy; plans don't auto-renew. See our <a href="/refund-policy" className="text-brand hover:underline">Refund &amp; Cancellation Policy</a> or <a href="/contact" className="text-brand hover:underline">contact us</a>. Calm Capital is not registered with SEBI as an investment adviser or research analyst. The CalmCapital Score, Listing Strength % and est. listing gain are educational, data-based summaries of public data and past results, not a recommendation to apply for, buy or sell any security. Estimates can be wrong, and past results don't guarantee future listings.
       </p>
     </div>
   );
