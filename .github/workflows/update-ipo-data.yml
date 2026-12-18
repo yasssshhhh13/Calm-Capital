@@ -134,6 +134,11 @@ jobs:
       - name: Basis of allotment
         run: timeout -k 15 240 node scripts/sync-allotment-basis.mjs || true
 
+      # Anchor book: validated anchor investor list + lock-in end dates
+      # (mainboard). Writes ipo.anchor (summary) and api/_lib/anchorBooks.js. Best-effort.
+      - name: Anchor book
+        run: timeout -k 15 240 node scripts/sync-anchor-book.mjs || true
+
       # Financials straight from each visible IPO's RHP/DRHP (public/financials.json).
       # Best-effort: if a source is down, the last verified figures stay live.
       - name: Offer-document financials
@@ -159,7 +164,7 @@ jobs:
         run: |
           git config user.name "ipo-data-bot"
           git config user.email "actions@github.com"
-          git add public/live-data.json public/ipos.json public/forex-news.json api/kfintech-ipos.json api/bigshare-ipos.json api/linkintime-ipos.json api/maashitla-ipos.json public/financials.json data/financials/ data/seo/
+          git add public/live-data.json public/ipos.json public/forex-news.json api/kfintech-ipos.json api/bigshare-ipos.json api/linkintime-ipos.json api/maashitla-ipos.json public/financials.json data/financials/ data/seo/ api/_lib/anchorBooks.js
           if git diff --cached --quiet; then
             echo "No data changes — skipping commit."
             exit 0

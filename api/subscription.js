@@ -7,6 +7,7 @@ import {
 } from "./_lib/subscription.js";
 import { getIpos } from "./_lib/ipoData.js";
 import { similarPastIpos } from "./_lib/similarIpos.js";
+import { ANCHOR_BOOKS } from "./_lib/anchorBooks.js";
 import {
   activeCreator, recordSale, recordUse, creatorView, isAdmin, listCodes, creatorReport, codesForEmail,
   createCreator, updateCreator, recordPayout, normCode,
@@ -36,6 +37,7 @@ function amountFor(prices, resolved) {
  *   POST {action:"quote", plan, code} public: does this code apply, and the price
  *   GET  ?action=status               signed in: my access
  *   GET  ?action=similar&id=<ipo id>  members: the 5 most similar past IPOs and how they listed
+ *   GET  ?action=anchors&id=<ipo id>  members: the validated anchor investor list
  *   POST {action:"order", plan, code} signed in: create a Razorpay order
  *   POST {action:"verify", razorpay_order_id, razorpay_payment_id, razorpay_signature}
  *                                     signed in: verify payment, grant access
@@ -104,6 +106,22 @@ export default async function handler(req, res) {
       if (!ipo) return res.status(404).json({ error: "IPO not found." });
       res.setHeader("Cache-Control", "private, max-age=300");
       return res.status(200).json(similarPastIpos(ipo));
+    }
+
+    // ── Premium: anchor investor list ──
+    if (action === "anchors") {
+      const allowed = isAdmin(user.email) || accessActive(await getAccess(user.uid));
+      if (!allowed) return res.status(403).json({ error: "Premium members only." });
+      const id = String(req.query?.id || body.id || "").trim().slice(0, 160);
+      const book = id && Object.prototype.hasOwnProperty.call(ANCHOR_BOOKS, id) ? ANCHOR_BOOKS[id] : null;
+      res.setHeader("Cache-Control", "private, max-age=300");
+      if (!book) return res.status(200).json({ status: "none" });
+      const investors = [...book.investors].sort((a, b) => b.a - a.a || a.n.localeCompare(b.n))
+        .map((r) => ({ name: r.n, group: r.g, shares: r.s, amountCr: r.a, pctOfAnchor: r.pa, type: r.t }));
+      return res.status(200).json({
+        status: "ok", count: investors.length, amountCr: book.amountCr, price: book.price, shares: book.shares,
+        source: book.source, fetchedAt: book.fetchedAt, investors,
+      });
     }
 
     // ── Creator dashboard (any signed-in Google account that owns a code) ──

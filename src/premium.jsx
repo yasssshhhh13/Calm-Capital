@@ -102,14 +102,14 @@ export function ScoreLockBadge({ className = "" }) {
   );
 }
 
-export function ScoreLockPanel({ compact = false, title = "CalmCapital Score" }) {
+export function ScoreLockPanel({ compact = false, title = "CalmCapital Score", subtitle = "" }) {
   return (
     <div className={`relative overflow-hidden rounded-2xl ring-1 ring-emerald-500/25 bg-gradient-to-br from-emerald-500/[0.07] via-panel to-teal-500/[0.05] ${compact ? "p-3" : "p-4"}`}>
       <div className="flex items-center gap-3">
         <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-[0_6px_16px_rgb(16_185_129/0.35)]"><Lock size={17} strokeWidth={2.3} /></span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-ink">{title} <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">· Premium</span></p>
-          {!compact && <p className="text-[11px] text-muted mt-0.5">Score, 3-test breakdown, Listing Strength % and score comparison for every IPO.</p>}
+          {!compact && <p className="text-[11px] text-muted mt-0.5">{subtitle || "Score, 3-test breakdown, Listing Strength % and score comparison for every IPO."}</p>}
         </div>
         <span role="button" tabIndex={0} onClick={(e) => { e.preventDefault(); e.stopPropagation(); goPremium(); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); goPremium(); } }}
           className="relative z-10 shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 cursor-pointer border-0 shadow-[0_6px_16px_rgb(16_185_129/0.3)]">

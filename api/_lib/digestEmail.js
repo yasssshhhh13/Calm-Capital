@@ -3,10 +3,12 @@
  * mainboard IPO is open for bidding (SME IPOs are left out). Each open IPO gets its CalmCapital Score with the
  * 3 tests, subscription so far, Market Demand (unofficial, est.) when fresh,
  * and the "similar past IPOs" listing record for mainboard issues. Also lists
- * IPOs opening in the next few days and upcoming allotments / listings.
+ * IPOs opening in the next few days and upcoming allotments / listings, and
+ * anchor lock-ins ending today or in the next 3 days (validated anchor books).
  */
 import { calculateCalmCapitalScore, isFinalScoreReady, subscriptionDemand } from "../../src/ipoCore.js";
 import { similarPastIpos } from "./similarIpos.js";
+import { ANCHOR_BOOKS } from "./anchorBooks.js";
 
 export const SITE = "https://calmcapital.space";
 const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -97,7 +99,24 @@ function ipoCard(ipo, today) {
 }
 
 /** Returns null when there is nothing worth sending (no IPO open for bidding). */
-export function buildDigest({ ipos: all, now = new Date(), updatedAt = null, unsubscribeUrl = `${SITE}/premium` }) {
+/**
+ * Anchor lock-ins ending today .. today+3. SEBI: 50% of anchor shares are
+ * locked for 30 days and 50% for 90 days from allotment; dates in the book
+ * are computed from the allotment date and only exist when it was confirmed.
+ */
+export function anchorUnlocks(books, today) {
+  const out = [];
+  for (const [id, b] of Object.entries(books || {})) {
+    if (!b?.allotment || b.allotment > today) continue;
+    for (const [date, days, shares] of [[b.lockEnd30, 30, b.locked30], [b.lockEnd90, 90, b.locked90]]) {
+      if (!date || date < today || date > addDays(today, 3)) continue;
+      out.push({ id, name: b.name, date, days, shares, valueCr: shares ? (shares * b.price) / 1e7 : b.amountCr / 2, price: b.price });
+    }
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
+}
+
+export function buildDigest({ ipos: all, now = new Date(), updatedAt = null, unsubscribeUrl = `${SITE}/premium`, anchorBooks = ANCHOR_BOOKS }) {
   const today = istYmd(now);
   // Calm Capital is mainboard-focused: the brief leaves SME IPOs out entirely.
   const ipos = (all || []).filter((i) => i.type === "Mainboard");
@@ -110,6 +129,11 @@ export function buildDigest({ ipos: all, now = new Date(), updatedAt = null, uns
   const soon = ipos.filter((i) => i.status === "Upcoming" && i.open && i.open > today && i.open <= addDays(today, 4)).sort((a, b) => a.open.localeCompare(b.open));
   const allotments = ipos.filter((i) => i.allotment === today);
   const listings = ipos.filter((i) => i.listing && i.listing > today && i.listing <= addDays(today, 3)).sort((a, b) => a.listing.localeCompare(b.listing));
+  const unlocks = anchorUnlocks(anchorBooks, today);
+  const crText = (v) => `₹${Number(v).toLocaleString("en-IN", { maximumFractionDigits: v >= 100 ? 0 : 1 })} Cr`;
+  const unlockWhen = (u) => (u.date === today ? "today" : dayLabel(u.date));
+  const unlockWhat = (u) => `50% of anchor shares (${u.days}-day lock-in) · ${crText(u.valueCr)} at issue price ₹${u.price}`;
+
   const asOf = updatedAt ? new Date(updatedAt).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) : null;
   const dateText = now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
 
@@ -139,6 +163,7 @@ ${open.length > shown.length ? `<div style="font-size:12px;color:${MUTED};margin
 ${list("Opening soon", soon.map((i) => line(link(i), `Opens ${esc(dayLabel(i.open))}${i.priceMax ? ` · ${esc(rupee(i.priceMax))}` : ""}`)))}
 ${list("Allotment today", allotments.map((i) => line(link(i), `<a href="${SITE}/allotment-status" style="color:${GREEN}">Check status</a>`)))}
 ${list("Listing soon", listings.map((i) => line(link(i), `Lists ${esc(dayLabel(i.listing))}`)))}
+${unlocks.length ? `${list("Anchor lock-in ends", unlocks.map((u) => line(`<a href="${SITE}/ipo/${encodeURIComponent(u.id)}" style="color:${INK};text-decoration:none;font-weight:600">${esc(u.name)}</a><div style="font-size:11px;color:${MUTED};margin-top:2px">${esc(unlockWhat(u))}</div>`, esc(unlockWhen(u)))))}<div style="font-size:11px;color:${MUTED};margin-top:4px">These shares can be sold after the lock-in ends. That doesn't mean they will be.</div>` : ""}
 </td></tr>
 <tr><td style="padding:8px 24px 24px;font-size:11px;color:${MUTED};line-height:1.6">
 Scores use subscription so far and can change until bidding closes at 5 PM. Market Demand is unofficial and every figure marked est. is an estimate. Similar past IPOs show real listing-day results, not a prediction. Educational only, not investment advice; Calm Capital is not registered with SEBI as an investment adviser or research analyst.<br><br>
@@ -153,6 +178,7 @@ You get this because you're a Calm Capital Premium member. <a href="${esc(unsubs
     soon.length ? `Opening soon:\n${soon.map((i) => `  ${i.company || i.name}: opens ${dayLabel(i.open)}`).join("\n")}\n` : "",
     allotments.length ? `Allotment today:\n${allotments.map((i) => `  ${i.company || i.name}`).join("\n")}\n` : "",
     listings.length ? `Listing soon:\n${listings.map((i) => `  ${i.company || i.name}: lists ${dayLabel(i.listing)}`).join("\n")}\n` : "",
+    unlocks.length ? `Anchor lock-in ends:\n${unlocks.map((u) => `  ${u.name}, ${unlockWhen(u)}: ${unlockWhat(u)}`).join("\n")}\n(These shares can be sold after the lock-in ends. That doesn't mean they will be.)\n` : "",
     "Scores use subscription so far and can change until 5 PM. Educational, not investment advice.",
     `Stop the 2 PM brief: ${unsubscribeUrl}`,
   ].join("\n");

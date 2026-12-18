@@ -38,6 +38,7 @@ const initialIpoData = [];
 import { useAuth } from "./auth.jsx";
 import { usePremium, PremiumPage, ScoreLockPanel, ScoreLockBadge } from "./premium.jsx";
 import { SimilarPastIpos } from "./similarPast.jsx";
+import { AnchorBook } from "./anchorBook.jsx";
 import { useListingModel, listingFeatures, predictListingGain, bandFor } from "./listingModel.js";
 import { CreatorPage } from "./creators.jsx";
 import { getFirebaseIdToken } from "./firebase.js";
@@ -3186,6 +3187,7 @@ const IPODetail = React.memo(function IPODetail({ ipo, onClose, watchlist, dark,
         {/* CalmCapital Score Section */}
         <CalmCapitalScoreCard ipo={ipo} dark={dark} />
         <SimilarPastIpos ipo={ipo} />
+        <AnchorBook ipo={ipo} />
 
         {/* Basic Info Grid: Min. Investment and Cut-off Price */}
         <div className="grid grid-cols-2 gap-3 px-6 py-2 text-xs">
@@ -3562,6 +3564,9 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
 
       {/* ── Premium: similar past IPOs ── */}
       <SimilarPastIpos ipo={ipo} full />
+
+      {/* ── Anchor investors (summary free, list Premium) ── */}
+      <AnchorBook ipo={ipo} full />
 
       {/* ── 4. About & Timeline ── */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
