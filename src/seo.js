@@ -106,7 +106,7 @@ export const SECTION_META = {
   },
   premium: {
     title: "Calm Capital Premium | Unlock the CalmCapital Score | Calm Capital",
-    description: "Calm Capital Premium: the CalmCapital Score, why each IPO passes or fails, Listing Strength % and an est. listing gain for every IPO. Educational, not investment advice.",
+    description: "Calm Capital Premium: the CalmCapital Score, why each IPO passes or fails, Listing Strength % and side-by-side score comparison for every IPO. Educational, not investment advice.",
     path: "/premium",
   },
   creator: {

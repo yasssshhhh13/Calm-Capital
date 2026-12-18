@@ -70,8 +70,8 @@ export function buildPurchaseEmail({ name, email, planId, amount, currency, paym
       <table role="presentation" cellspacing="0" cellpadding="0" style="font-size:13px;color:#334155;line-height:1.5">
         <tr><td style="padding:3px 10px 3px 0;color:#10b981;font-weight:700">✓</td><td>CalmCapital Score on every IPO, with why it passes or fails each test</td></tr>
         <tr><td style="padding:3px 10px 3px 0;color:#10b981;font-weight:700">✓</td><td>Listing Strength % from years of listing data</td></tr>
-        <tr><td style="padding:3px 10px 3px 0;color:#10b981;font-weight:700">✓</td><td>Est. listing gain % with its accuracy record</td></tr>
-        <tr><td style="padding:3px 10px 3px 0;color:#10b981;font-weight:700">✓</td><td>Live updates while bidding is open, and IPO comparison with scores</td></tr>
+        <tr><td style="padding:3px 10px 3px 0;color:#10b981;font-weight:700">✓</td><td>Score comparison of any two IPOs</td></tr>
+        <tr><td style="padding:3px 10px 3px 0;color:#10b981;font-weight:700">✓</td><td>Live updates while bidding is open</td></tr>
       </table>
       <a href="${SITE}/calmcapital-score" style="display:inline-block;margin-top:16px;background:#0f172a;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:12px 22px;border-radius:10px">Open CalmCapital Score</a>
     </td></tr>
@@ -113,7 +113,7 @@ export function buildPurchaseEmail({ name, email, planId, amount, currency, paym
     <tr><td style="padding:24px 32px 30px;font-size:12px;line-height:1.6;color:#64748b">
       Questions or a payment problem? Just reply to this email or write to <a href="mailto:${SUPPORT}" style="color:#0f766e">${SUPPORT}</a>.
       See our <a href="${SITE}/refund-policy" style="color:#0f766e">refund policy</a>.<br><br>
-      <span style="color:#94a3b8">CalmCapital Score, Listing Strength % and est. listing gain are educational tools, not investment advice and not a guarantee of listing performance.</span>
+      <span style="color:#94a3b8">CalmCapital Score, Listing Strength % and score comparison are educational tools, not investment advice and not a guarantee of listing performance.</span>
     </td></tr>
   </table>
 </td></tr></table>

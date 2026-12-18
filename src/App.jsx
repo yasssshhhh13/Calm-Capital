@@ -331,7 +331,96 @@ function ListingStrengthRow({ ipo, compact = false }) {
   );
 }
 
+// ── Score comparison (Premium, IPO Comparison page) ──
+function cmpTests(ipo) {
+  const { score, breakdown: b } = calculateCalmCapitalScore(ipo);
+  const finalReady = isFinalScoreReady(ipo);
+  const so = finalReady ? "" : " so far";
+  const fmtX = (v) => (v == null ? "—" : `${formatDecimal(v)}x`);
+  const tests = [
+    { key: "demand", label: "Investor demand", rule: "NII ≥ 25x, retail ≥ 10x", state: b.demandPassed ? "pass" : "fail", detail: `NII ${fmtX(b.demandNii)} · Retail ${fmtX(b.demandRetail)}${so}` },
+    { key: "fin", label: "Financials & valuation", rule: "Profitable, ROE ≥ 12% or margin ≥ 8%, P/E ≤ 45x", state: b.finPending ? "pending" : b.finPassed ? "pass" : "fail", detail: b.finPending ? "Financials pending" : b.finPassed ? (b.peVal ? `Passes · P/E ${b.peVal}x` : "Passes") : b.finReason },
+    { key: "qib", label: "QIB demand", rule: "Institutions bid ≥ 50x", state: b.qibPassed ? "pass" : "fail", detail: `QIB ${fmtX(b.qibVal)}${so}` },
+  ];
+  return { score, finalReady, tests, passed: tests.filter((t) => t.state === "pass").length, ls: listingStrength(ipo) };
+}
+
+function CmpState({ state }) {
+  if (state === "pass") return <span className="w-5 h-5 rounded-full bg-up/15 text-up flex items-center justify-center shrink-0"><Check size={12} strokeWidth={3} /></span>;
+  if (state === "fail") return <span className="w-5 h-5 rounded-full bg-down/15 text-down flex items-center justify-center shrink-0"><X size={12} strokeWidth={3} /></span>;
+  return <span className="w-5 h-5 rounded-full bg-panel-2 text-subtle flex items-center justify-center shrink-0 ring-1 ring-line"><Clock size={11} /></span>;
+}
+
+function ScoreComparePanel({ ipo1, ipo2 }) {
+  if (!ipo1 || !ipo2) return null;
+  const A = cmpTests(ipo1), B = cmpTests(ipo2);
+  const nameA = ipo1.company || ipo1.name, nameB = ipo2.company || ipo2.name;
+  const same = ipo1.id === ipo2.id;
+  const lead = same || A.score === B.score ? 0 : A.score > B.score ? 1 : 2;
+  const provisional = !A.finalReady || !B.finalReady;
+  const head = (ipo, d, win) => {
+    const tone = scoreTone(d.score, d.finalReady);
+    return (
+      <div className={`rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 min-w-0 ${win ? "bg-emerald-500/[0.07] ring-1 ring-emerald-500/40" : "bg-panel-2/60 ring-1 ring-line"}`}>
+        <ScoreRing score={d.score} tone={tone} size={56} />
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-ink leading-snug line-clamp-2 sm:truncate" title={ipo.company || ipo.name}>{ipo.company || ipo.name}</p>
+          <p className="text-[11px] text-muted mt-0.5">{d.passed} of 3 tests · <span className={tone.text}>{tone.label}</span></p>
+          {win && <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-600 dark:text-emerald-400 mt-1">Higher score</p>}
+        </div>
+      </div>
+    );
+  };
+  const cell = (t) => (
+    <div className="rounded-lg bg-panel-2/40 ring-1 ring-line px-2.5 py-2 flex items-start gap-2 min-w-0">
+      <CmpState state={t.state} />
+      <span className="text-[11px] text-ink leading-snug min-w-0 break-words">{t.detail}</span>
+    </div>
+  );
+  const lsCell = (ls) => (
+    <div className="rounded-lg bg-panel-2/40 ring-1 ring-line px-2.5 py-2 min-w-0">
+      {ls.status === "ok"
+        ? <p className="text-[11px] text-ink"><span className={`font-mono text-sm font-semibold ${lsTone(ls.pct)}`}>{ls.pct}%</span> of similar IPOs listed 5%+ up</p>
+        : <p className="text-[11px] text-subtle">{ls.reason}</p>}
+    </div>
+  );
+  return (
+    <div className="p-4 sm:p-5 border-b border-line">
+      <div className="flex items-center justify-between gap-2 mb-3">
+        <p className="text-sm font-semibold text-ink flex items-center gap-2">
+          <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-gradient-to-br from-emerald-500 to-teal-500 text-white"><ShieldCheck size={14} /></span>
+          Score comparison
+        </p>
+        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full ring-1 ring-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">Premium</span>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:gap-3">
+        {head(ipo1, A, lead === 1)}
+        {head(ipo2, B, lead === 2)}
+        {A.tests.map((t, i) => (
+          <React.Fragment key={t.key}>
+            <p className="col-span-2 mt-2 text-[11px] text-muted"><span className="font-semibold text-ink">{t.label}</span> · {t.rule}</p>
+            {cell(t)}
+            {cell(B.tests[i])}
+          </React.Fragment>
+        ))}
+        <p className="col-span-2 mt-2 text-[11px] text-muted"><span className="font-semibold text-ink">Listing Strength</span> · how similar past IPOs listed</p>
+        {lsCell(A.ls)}
+        {lsCell(B.ls)}
+      </div>
+      <p className="mt-4 text-xs text-ink leading-relaxed rounded-lg bg-panel-2/50 ring-1 ring-line px-3 py-2.5">
+        {same ? "Pick two different IPOs to compare."
+          : lead === 0 ? `Both score ${A.score}/100 (${A.passed} of 3 tests each).`
+          : `${lead === 1 ? nameA : nameB} scores higher: ${Math.max(A.score, B.score)}/100 vs ${Math.min(A.score, B.score)}/100 (${lead === 1 ? A.passed : B.passed} of 3 tests vs ${lead === 1 ? B.passed : A.passed}).`}
+        {provisional && !same && <span className="text-muted"> Provisional: subscription is still coming in.</span>}
+      </p>
+      <p className="mt-2 text-[10px] text-subtle">Educational, not investment advice.</p>
+    </div>
+  );
+}
+
 // ── Est. listing gain (Premium) ──
+// Hidden for now (owner decision 2026-12-18). Flip to true to show it again.
+const SHOW_EST_LISTING_GAIN = false;
 // Model estimate of the NSE listing-day gain %, from final subscription, issue
 // size and financials. Trees + walk-forward backtest: public/listing-model.json
 // (scripts/backtest/listing-model.py). Shown only for mainboard IPOs after
@@ -481,7 +570,7 @@ const CalmCapitalScoreCard = React.memo(function CalmCapitalScoreCard({ ipo }) {
       </div>
       <ScoreParams breakdown={breakdown} finalReady={finalReady} />
       <ListingStrengthRow ipo={ipo} />
-      <EstListingGainRow ipo={ipo} />
+      {SHOW_EST_LISTING_GAIN && <EstListingGainRow ipo={ipo} />}
     </div>
   );
 });
@@ -886,7 +975,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
                 {locked ? <ScoreLockPanel compact /> : (<>
                 <ScoreParams breakdown={breakdown} finalReady={finalReady} />
                 <ListingStrengthRow ipo={ipo} compact />
-                <EstListingGainRow ipo={ipo} compact />
+                {SHOW_EST_LISTING_GAIN && <EstListingGainRow ipo={ipo} compact />}
                 </>)}
 
                 <div className="flex items-center justify-between pt-3 border-t border-line text-xs w-full mt-auto">
@@ -4520,8 +4609,6 @@ const CompareTab = React.memo(function CompareTab({ onOpen, tick }) {
   const freshPct1 = ipo1?.freshIssue && ipo1?.issueSize ? (ipo1.freshIssue / ipo1.issueSize) * 100 : null;
   const freshPct2 = ipo2?.freshIssue && ipo2?.issueSize ? (ipo2.freshIssue / ipo2.issueSize) * 100 : null;
 
-  const score1 = calculateCalmCapitalScore(ipo1);
-  const score2 = calculateCalmCapitalScore(ipo2);
 
   return (
     <div className="space-y-6">
@@ -4765,13 +4852,10 @@ const CompareTab = React.memo(function CompareTab({ onOpen, tick }) {
             </div>
           </div>
 
+          {scoreLocked ? <div className="p-4 border-b border-line"><ScoreLockPanel title="Score comparison" /></div> : <ScoreComparePanel ipo1={ipo1} ipo2={ipo2} />}
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <tbody>
-                {/* ── Section A: MARKET SIGNALS ── */}
-                {renderSectionHeader("Calm Capital Score", TrendingUp)}
-                {scoreLocked ? renderMetricRow("Score", "🔒 Premium", "🔒 Premium") : renderMetricRow("Score", `${score1.score}/100${isFinalScoreReady(ipo1) ? "" : " (provisional)"}`, `${score2.score}/100${isFinalScoreReady(ipo2) ? "" : " (provisional)"}`, { higherIsBetter: true, rawA: score1.score, rawB: score2.score })}
-
                 {/* ── Section B: IPO STRUCTURE ── */}
                 {renderSectionHeader("IPO Structure & Valuation", Building2)}
                 {renderMetricRow("Issue Size", ipo1.issueSize ? cr(ipo1.issueSize) : "—", ipo2.issueSize ? cr(ipo2.issueSize) : "—", { higherIsBetter: true, rawA: ipo1.issueSize, rawB: ipo2.issueSize })}
