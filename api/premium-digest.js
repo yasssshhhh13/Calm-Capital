@@ -5,8 +5,9 @@
  *   GET      /api/premium-digest?action=preview   admins (Google sign-in): see today's email, nothing sent
  *   GET      /api/premium-digest?action=unsubscribe&e=<email>&t=<token>   stop the brief
  *   GET      /api/premium-digest?action=resubscribe&e=<email>&t=<token>   turn it back on
- *   GET      /api/premium-digest?action=mail-check  sends one test email from the sending
- *            address to itself (never to anyone else), at most once per 10 minutes
+ *   GET      /api/premium-digest?action=mail-check[&to=owner]  sends one test email from the
+ *            sending address to itself, or (to=owner) to the ADMIN_EMAILS owners. Never to any
+ *            other address; at most once per 10 minutes per target.
  *
  * Triggers: the data pipeline (GitHub Actions, every 30 min) calls it on its
  * first run after 2:00 PM IST; a Vercel cron at 2:30-3:30 PM IST is the backup.
@@ -74,10 +75,13 @@ export default async function handler(req, res) {
   if (action === "mail-check") {
     const self = process.env.SMTP_USER || process.env.MAIL_USER || process.env.EMAIL_USER;
     if (!self) return res.status(200).json({ ok: false, reason: "SMTP_USER not set; sending uses Resend" });
-    if (!(await kvSetOnce("cc:mail-check", { at: new Date().toISOString() }, 600))) return res.status(429).json({ ok: false, reason: "Tried in the last 10 minutes" });
+    const owner = req.query?.to === "owner";
+    const to = owner ? String(process.env.ADMIN_EMAILS || "").split(",").map((e) => e.trim()).filter(Boolean).join(",") : self;
+    if (!to) return res.status(200).json({ ok: false, reason: "No owner email set" });
+    if (!(await kvSetOnce(`cc:mail-check:${owner ? "owner" : "self"}`, { at: new Date().toISOString() }, 600))) return res.status(429).json({ ok: false, reason: "Tried in the last 10 minutes" });
     try {
-      const r = await sendMail({ to: self, subject: "Calm Capital: Gmail sending works", text: "This test confirms calmcapital.space can send email from this Gmail account (purchase emails and the 2 PM brief).", html: "<p>This test confirms <b>calmcapital.space</b> can send email from this Gmail account (purchase emails and the 2 PM brief).</p>" });
-      return res.status(200).json({ ok: !!r.sent, provider: r.provider });
+      const r = await sendMail({ to, subject: "Calm Capital: Gmail sending works", text: "This test confirms calmcapital.space can send email from this Gmail account (purchase emails and the 2 PM brief).", html: "<p>This test confirms <b>calmcapital.space</b> can send email from this Gmail account (purchase emails and the 2 PM brief).</p>" });
+      return res.status(200).json({ ok: !!r.sent, provider: r.provider, to: owner ? "owner" : "self" });
     } catch (e) {
       return res.status(200).json({ ok: false, reason: String(e.message || e).slice(0, 200) });
     }
