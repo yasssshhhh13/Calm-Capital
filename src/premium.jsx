@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { Lock, Crown, Check, Send, Loader2, ShieldCheck, Target, Sparkles, X, Scale, Tag } from "lucide-react";
+import { Lock, Crown, Check, Send, Loader2, ShieldCheck, Target, Sparkles, X, Scale, Tag, Rocket } from "lucide-react";
 import { useAuth } from "./auth.jsx";
 import { getFirebaseIdToken } from "./firebase.js";
 
@@ -402,8 +402,21 @@ export function PremiumPage() {
         </>
       )}
 
+      {/* Creator program */}
+      <a href="/creator" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); try { window.history.pushState({}, "", "/creator"); window.dispatchEvent(new PopStateEvent("popstate")); } catch { window.location.href = "/creator"; } }}
+        data-testid="premium-creator"
+        className="relative overflow-hidden flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl p-5 sm:p-6 no-underline text-white bg-[#0b0f1a] ring-1 ring-amber-400/30 shadow-[0_10px_30px_rgb(0_0_0/0.18)] hover:ring-amber-400/60 transition-all">
+        <span aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full" style={{ background: "radial-gradient(closest-side, rgb(245 158 11 / 0.25), transparent)" }} />
+        <span className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-[#1a1203] flex items-center justify-center shrink-0 shadow-[0_8px_20px_rgb(245_158_11/0.35)]"><Rocket size={22} /></span>
+        <span className="relative flex-1 min-w-0">
+          <span className="block text-lg sm:text-xl font-bold tracking-tight">Are you a creator? Earn with Calm Capital</span>
+          <span className="block text-sm text-white/65 mt-1">Get your own code that gives your audience a big discount on Premium, and track every use and purchase live.</span>
+        </span>
+        <span className="relative inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-sm font-bold text-[#1a1203] bg-gradient-to-r from-amber-300 to-amber-500 shrink-0 self-start sm:self-auto">Become a creator <span aria-hidden="true">&rarr;</span></span>
+      </a>
+
       <p className="text-[11px] text-subtle leading-relaxed px-1">
-        Creator? <a href="/creator" className="text-brand hover:underline">Open your creator dashboard</a>. Payments are processed securely by Razorpay. Access is linked to your Google account and lasts for the period you buy; plans don't auto-renew. See our <a href="/refund-policy" className="text-brand hover:underline">Refund &amp; Cancellation Policy</a> or <a href="/contact" className="text-brand hover:underline">contact us</a>. Calm Capital is not registered with SEBI as an investment adviser or research analyst. The CalmCapital Score, Listing Strength % and score comparison are educational, data-based summaries of public data and past results, not a recommendation to apply for, buy or sell any security. Past results don't guarantee future listings.
+        Payments are processed securely by Razorpay. Access is linked to your Google account and lasts for the period you buy; plans don't auto-renew. See our <a href="/refund-policy" className="text-brand hover:underline">Refund &amp; Cancellation Policy</a> or <a href="/contact" className="text-brand hover:underline">contact us</a>. Calm Capital is not registered with SEBI as an investment adviser or research analyst. The CalmCapital Score, Listing Strength % and score comparison are educational, data-based summaries of public data and past results, not a recommendation to apply for, buy or sell any security. Past results don't guarantee future listings.
       </p>
     </div>
   );

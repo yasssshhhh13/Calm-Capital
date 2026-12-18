@@ -641,7 +641,7 @@ function AdminCreatorDrawer({ report, open, onToggle, ...rest }) {
 }
 
 // ── Empty states ──────────────────────────────────────────────────────────
-function BecomeCreator({ email }) {
+function BecomeCreator({ email, onSignIn }) {
   const [applyOpen, setApplyOpen] = useState(false);
   return (
     <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 text-white bg-[#0b0f1a] ring-1 ring-white/10">
@@ -693,7 +693,13 @@ function BecomeCreator({ email }) {
             </a>
           </div>
         )}
-        <p className="text-[11px] text-white/45 mt-3">Signed in as {email}. Already a creator? Ask us to link your code to this Google account.</p>
+        {email ? (
+          <p className="text-[11px] text-white/45 mt-3">Signed in as {email}. Already a creator? Ask us to link your code to this Google account.</p>
+        ) : (
+          <p className="text-[12px] text-white/55 mt-4">Already a creator?{" "}
+            <button type="button" onClick={onSignIn} className="inline-flex items-center gap-1 font-semibold text-amber-300 hover:text-amber-200 bg-transparent border-0 p-0 cursor-pointer"><LogIn size={13} /> Sign in to open your dashboard</button>
+          </p>
+        )}
       </div>
     </div>
   );
@@ -743,13 +749,7 @@ export function CreatorPage() {
       </div>
 
       {!email ? (
-        <div className="relative overflow-hidden rounded-3xl p-8 text-center text-white bg-[#0b0f1a] ring-1 ring-white/10">
-          <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[30rem] h-[30rem] rounded-full" style={{ background: "radial-gradient(closest-side, rgb(245 158 11 / 0.18), transparent)" }} />
-          <Crown size={28} className="relative mx-auto text-amber-300" />
-          <p className="relative font-display text-xl font-semibold mt-3">Creator sign in</p>
-          <p className="relative text-sm text-white/60 mt-1">Sign in with the Google account you gave us to open your dashboard.</p>
-          <button type="button" onClick={() => openAuthModal?.("signin")} className="relative mt-5 h-11 px-5 rounded-xl bg-white text-[#0b0f1a] text-sm font-semibold cursor-pointer inline-flex items-center gap-2 border-0"><LogIn size={16} /> Sign in with Google</button>
-        </div>
+        <BecomeCreator email="" onSignIn={() => openAuthModal?.("signin")} />
       ) : loading && !mine ? (
         <div className="py-16 flex justify-center"><Loader2 className="animate-spin text-brand" /></div>
       ) : error ? (

@@ -8260,6 +8260,21 @@ export default function App() {
                   <Search size={14} />
                 </button>
 
+                {/* Creator program: shown in both the IPO and Forex views */}
+                <a
+                  href="/creator"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    handleSwitchSection("ipo", "creator");
+                  }}
+                  data-testid="header-creator"
+                  className="hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-bold no-underline shrink-0 text-[#1a1203] bg-gradient-to-r from-amber-300 to-amber-500 shadow-[0_4px_14px_rgb(245_158_11/0.3)] hover:opacity-95 transition-opacity"
+                >
+                  <Rocket size={14} />
+                  <span>Become a creator</span>
+                </a>
+
                 <button disabled={refreshing} onClick={refresh} className="hidden lg:flex w-9 h-9 rounded-xl border border-slate-200 dark:border-[#34465C] bg-[#FFFFFF]/60 dark:bg-panel/80 hover:border-slate-300 dark:hover:border-[#14B8A6] items-center justify-center text-slate-500 dark:text-[#C9D6E5] hover:text-[#0B1F33] dark:hover:text-white shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all relative cursor-pointer border-0">
                   <RefreshCw size={14} className={refreshing ? "animate-spin text-[#14B8A6]" : ""} />
                 </button>
