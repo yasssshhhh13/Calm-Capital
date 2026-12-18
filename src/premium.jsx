@@ -167,7 +167,8 @@ export function PremiumPage() {
       setQuotes(out);
       const any = Object.values(out).some((q) => q.codeValid);
       const via = Object.values(out).find((q) => q.creator)?.creator;
-      const off = Object.values(out).find((q) => q.codeValid)?.pctOff;
+      const offs = Object.values(out).filter((q) => q.codeValid).map((q) => q.pctOff).filter((v) => v > 0);
+      const off = offs.length ? (new Set(offs).size > 1 ? `up to ${Math.max(...offs)}` : offs[0]) : null;
       setCodeMsg(any ? (via ? `Code applied · via ${via}.` : `Code ${c.toUpperCase()} applied${off ? ` · ${off}% off` : ""}.`) : "That code is not valid.");
     } catch {
       setCodeMsg("Could not check the code. Try again.");
@@ -311,7 +312,9 @@ export function PremiumPage() {
               <div className="flex items-center gap-3 flex-1 min-w-0">
                 <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center shrink-0"><Tag size={18} /></span>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-ink">{config.publicCode.pct}% off both plans</p>
+                  <p className="text-sm font-semibold text-ink">{config.publicCode.pcts && config.publicCode.pcts.monthly !== config.publicCode.pcts.yearly
+                    ? `Up to ${config.publicCode.pct}% off: ${config.publicCode.pcts.yearly}% on Yearly, ${config.publicCode.pcts.monthly}% on Monthly`
+                    : `${config.publicCode.pct}% off both plans`}</p>
                   <p className="text-xs text-muted">Use code <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400 tracking-wide">{config.publicCode.code}</span> at checkout</p>
                 </div>
               </div>

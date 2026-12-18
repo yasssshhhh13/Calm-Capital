@@ -12,8 +12,10 @@
  *   TELEGRAM_INVITE_URL                    - given only to active members
  *   SUB_CURRENCY                           - "USD" (default) or "INR"
  *   SUB_INR_PRICES                         - when INR: {"monthly":[full,withCode],"yearly":[full,withCode]} in rupees
- *   SUB_PUBLIC_CODE, SUB_PUBLIC_PCT        - the public code shown on the Premium page (default CALMCAPITAL, 50% off
- *                                            the full price; set SUB_PUBLIC_CODE=off to hide it)
+ *   SUB_PUBLIC_CODE                        - the public code shown on the Premium page (default CALMCAPITAL;
+ *                                            set SUB_PUBLIC_CODE=off to hide it)
+ *   SUB_PUBLIC_PCT, SUB_PUBLIC_PCT_YEARLY  - its % off the full price: monthly (default 50), yearly (default 65).
+ *                                            Creator / env codes always give the deeper withCode price.
  */
 import crypto from "crypto";
 import { kvGetJson, kvSetJson } from "./kv.js";
@@ -31,19 +33,21 @@ export function currency() {
   return String(process.env.SUB_CURRENCY || "USD").toUpperCase() === "INR" ? "INR" : "USD";
 }
 
-/** The public code everyone sees on the Premium page: { code, pct } or null. */
+/** The public code everyone sees on the Premium page: { code, pcts: {monthly, yearly}, pct: max } or null. */
 export function publicCode() {
   const code = String(process.env.SUB_PUBLIC_CODE ?? "CALMCAPITAL").trim().toUpperCase();
-  const pct = Number(process.env.SUB_PUBLIC_PCT ?? 50);
-  if (!code || code === "OFF" || !(pct > 0 && pct < 100)) return null;
-  return { code, pct };
+  const monthly = Number(process.env.SUB_PUBLIC_PCT ?? 50);
+  const yearly = Number(process.env.SUB_PUBLIC_PCT_YEARLY ?? 65);
+  const okPct = (p) => p > 0 && p < 100;
+  if (!code || code === "OFF" || !okPct(monthly) || !okPct(yearly)) return null;
+  return { code, pcts: { monthly, yearly }, pct: Math.max(monthly, yearly) };
 }
 
 /** Price with the public code, from the full price (smallest unit). Rupees round down to a whole rupee. */
-function publicPrice(full) {
+function publicPrice(full, planId) {
   const pc = publicCode();
   if (!pc) return null;
-  const v = full * (1 - pc.pct / 100);
+  const v = full * (1 - (pc.pcts[planId] ?? pc.pcts.monthly) / 100);
   return currency() === "INR" ? Math.floor(v / 100) * 100 : Math.round(v);
 }
 
@@ -56,13 +60,13 @@ export function planPrices(planId) {
       const t = JSON.parse(process.env.SUB_INR_PRICES || "{}")[planId];
       if (Array.isArray(t) && t.length === 2 && t.every((x) => Number(x) > 0)) {
         const full = Math.round(Number(t[0]) * 100);
-        return { full, withCode: Math.round(Number(t[1]) * 100), pub: publicPrice(full) };
+        return { full, withCode: Math.round(Number(t[1]) * 100), pub: publicPrice(full, planId) };
       }
     } catch { /* fall through */ }
     return null; // INR selected but not configured: plan unavailable
   }
   const full = Math.round(plan.listUsd * 100);
-  return { full, withCode: Math.round(full * (1 - plan.discountPct / 100)), pub: publicPrice(full) };
+  return { full, withCode: Math.round(full * (1 - plan.discountPct / 100)), pub: publicPrice(full, planId) };
 }
 
 export function codeMatches(planId, code) {
