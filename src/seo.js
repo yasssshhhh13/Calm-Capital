@@ -14,6 +14,7 @@ const HOME_DESCRIPTION =
 export const TAB_PATHS = {
   overview: "/",
   score: "/score",
+  premium: "/premium",
   open: "/open",
   upcoming: "/upcoming",
   closed: "/closed",
@@ -40,6 +41,8 @@ export const PATH_TO_TAB = {
   "/overview": "overview",
   "/score": "score",
   "/calmcapital-score": "score",
+  "/premium": "premium",
+  "/pricing": "premium",
   "/open": "open",
   "/upcoming": "upcoming",
   "/closed": "closed",
@@ -90,6 +93,11 @@ export const SECTION_META = {
     title: "CalmCapital Score Ratings | 3-Parameter Quantitative IPO Analysis | Calm Capital",
     description: "CalmCapital Score for Indian IPOs: 3 tests (NII ≥25x & retail ≥10x subscription, profitable with fair P/E, QIB ≥50x) plus Listing Strength %, backtested on 405 NSE mainboard IPOs.",
     path: "/score",
+  },
+  premium: {
+    title: "Calm Capital Premium | Unlock the CalmCapital Score | Calm Capital",
+    description: "Calm Capital Premium unlocks the CalmCapital Score, its 3-test breakdown and Listing Strength % for every IPO, plus our members-only Telegram. Educational, not investment advice.",
+    path: "/premium",
   },
   open: {
     title: "Open IPOs | Live Subscription & Allotment Chances | Calm Capital",

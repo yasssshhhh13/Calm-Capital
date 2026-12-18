@@ -1,0 +1,347 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { Lock, Crown, Check, Send, Loader2, ShieldCheck, Target, Sparkles, X } from "lucide-react";
+import { useAuth } from "./auth.jsx";
+import { getFirebaseIdToken } from "./firebase.js";
+
+/**
+ * Calm Capital Premium (client).
+ * Prices, codes and access are decided by /api/subscription; this file only
+ * displays them. The paywall is ON only when the server says payments are set
+ * up (Razorpay keys present), so the site never locks users out of a feature
+ * they cannot buy.
+ */
+const CONFIG_CACHE = "cc_premium_config";
+const statusCache = (email) => `cc_premium_status_${String(email || "").toLowerCase()}`;
+const readCache = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
+const writeCache = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } };
+
+export function formatPrice(minor, cur) {
+  if (minor == null) return "—";
+  const v = minor / 100;
+  const s = Number.isInteger(v) ? String(v) : v.toFixed(2);
+  return cur === "INR" ? `₹${Number(s).toLocaleString("en-IN")}` : `$${s}`;
+}
+
+const PremiumContext = createContext(null);
+
+export function PremiumProvider({ children }) {
+  const { user } = useAuth();
+  const email = (user?.email || "").toLowerCase();
+  const [config, setConfig] = useState(() => readCache(CONFIG_CACHE) || { enabled: false, plans: [], currency: "USD" });
+  const [status, setStatus] = useState(() => (email ? readCache(statusCache(email)) : null));
+  const [checking, setChecking] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/subscription?action=config")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c) => { if (alive && c) { setConfig(c); writeCache(CONFIG_CACHE, c); } })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+  const refresh = useCallback(async () => {
+    if (!email) { setStatus(null); return null; }
+    setChecking(true);
+    try {
+      const token = await getFirebaseIdToken(email);
+      if (!token) return null;
+      const r = await fetch("/api/subscription?action=status", { headers: { Authorization: `Bearer ${token}` } });
+      if (!r.ok) return null;
+      const s = await r.json();
+      setStatus(s);
+      writeCache(statusCache(email), s);
+      return s;
+    } catch {
+      return null;
+    } finally {
+      setChecking(false);
+    }
+  }, [email]);
+
+  useEffect(() => {
+    setStatus(email ? readCache(statusCache(email)) : null);
+    if (email) refresh();
+  }, [email, refresh]);
+
+  const active = !!(status?.active && status?.until && Date.parse(status.until) > Date.now());
+  const value = useMemo(() => ({
+    config,
+    status,
+    active,
+    checking,
+    locked: !!config.enabled && !active,
+    refresh,
+    setStatus: (s) => { setStatus(s); if (email) writeCache(statusCache(email), s); },
+  }), [config, status, active, checking, refresh, email]);
+
+  return <PremiumContext.Provider value={value}>{children}</PremiumContext.Provider>;
+}
+
+export function usePremium() {
+  return useContext(PremiumContext) || { config: { enabled: false, plans: [] }, locked: false, active: false, refresh: () => {} };
+}
+
+export function goPremium() {
+  try {
+    window.history.pushState({}, "", "/premium");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  } catch {
+    window.location.href = "/premium";
+  }
+}
+
+// ── Lock UI ────────────────────────────────────────────────────────────────
+export function ScoreLockBadge({ className = "" }) {
+  return (
+    <span role="button" tabIndex={0} onClick={(e) => { e.preventDefault(); e.stopPropagation(); goPremium(); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); goPremium(); } }}
+      className={`relative z-10 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ring-1 ring-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 cursor-pointer ${className}`}
+      title="CalmCapital Score is a Premium feature">
+      <Lock size={10} strokeWidth={2.4} /> Premium
+    </span>
+  );
+}
+
+export function ScoreLockPanel({ compact = false, title = "CalmCapital Score" }) {
+  return (
+    <div className={`relative overflow-hidden rounded-2xl ring-1 ring-amber-500/25 bg-gradient-to-br from-amber-500/[0.07] via-panel to-violet-500/[0.06] ${compact ? "p-3" : "p-4"}`}>
+      <div className="flex items-center gap-3">
+        <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-[0_6px_16px_rgb(245_158_11/0.35)]"><Lock size={17} strokeWidth={2.3} /></span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-ink">{title} <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">· Premium</span></p>
+          {!compact && <p className="text-[11px] text-muted mt-0.5">Score, 3-test breakdown and Listing Strength % for every IPO, plus our Telegram community.</p>}
+        </div>
+        <span role="button" tabIndex={0} onClick={(e) => { e.preventDefault(); e.stopPropagation(); goPremium(); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); goPremium(); } }}
+          className="relative z-10 shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-95 cursor-pointer border-0 shadow-sm">
+          <Crown size={13} /> Unlock
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// ── Razorpay checkout ──────────────────────────────────────────────────────
+function loadRazorpay() {
+  if (window.Razorpay) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const s = document.createElement("script");
+    s.src = "https://checkout.razorpay.com/v1/checkout.js";
+    s.onload = () => resolve(true);
+    s.onerror = () => resolve(false);
+    document.body.appendChild(s);
+  });
+}
+
+// ── Premium page (/premium) ────────────────────────────────────────────────
+export function PremiumPage() {
+  const { user, openAuthModal } = useAuth();
+  const premium = usePremium();
+  const { config, active, status } = premium;
+  const cur = config.currency || "USD";
+  const [code, setCode] = useState("");
+  const [quotes, setQuotes] = useState({}); // plan -> {codeValid, amount}
+  const [codeMsg, setCodeMsg] = useState("");
+  const [busy, setBusy] = useState(null);
+  const [error, setError] = useState("");
+  const [justPaid, setJustPaid] = useState(false);
+
+  const applyCode = async () => {
+    setCodeMsg(""); setError("");
+    const c = code.trim();
+    if (!c) { setQuotes({}); return; }
+    try {
+      const out = {};
+      for (const p of config.plans || []) {
+        const r = await fetch("/api/subscription", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "quote", plan: p.id, code: c }) });
+        const d = await r.json().catch(() => null);
+        if (!r.ok) { setCodeMsg(d?.error || "Could not check the code."); return; }
+        out[p.id] = d;
+      }
+      setQuotes(out);
+      const any = Object.values(out).some((q) => q.codeValid);
+      setCodeMsg(any ? "Code applied." : "That code is not valid.");
+    } catch {
+      setCodeMsg("Could not check the code. Try again.");
+    }
+  };
+
+  const buy = async (planId) => {
+    setError("");
+    if (!user?.email) { openAuthModal?.("signin"); return; }
+    setBusy(planId);
+    try {
+      const token = await getFirebaseIdToken(user.email);
+      if (!token) { setError("Please sign in with Google again to continue."); return; }
+      const r = await fetch("/api/subscription", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ action: "order", plan: planId, code: code.trim() }),
+      });
+      const order = await r.json().catch(() => null);
+      if (!r.ok) { setError(order?.error || "Could not start the payment."); return; }
+      if (!(await loadRazorpay())) { setError("Payment window could not load. Check your connection or ad blocker."); return; }
+      const rzp = new window.Razorpay({
+        key: order.keyId,
+        order_id: order.orderId,
+        amount: order.amount,
+        currency: order.currency,
+        name: "Calm Capital",
+        description: `Premium · ${planId === "yearly" ? "1 year" : "1 month"}`,
+        prefill: { email: order.email, name: order.name },
+        theme: { color: "#1c9bda" },
+        handler: async (resp) => {
+          try {
+            const t2 = await getFirebaseIdToken(user.email);
+            const v = await fetch("/api/subscription", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${t2}` },
+              body: JSON.stringify({ action: "verify", ...resp }),
+            });
+            const d = await v.json().catch(() => null);
+            if (!v.ok) { setError(d?.error || "Payment received; activation is pending. Refresh in a few minutes."); return; }
+            premium.setStatus(d);
+            setJustPaid(true);
+          } catch {
+            setError("Payment received; activation is pending. Refresh in a few minutes.");
+          }
+        },
+        modal: { ondismiss: () => setBusy(null) },
+      });
+      rzp.on("payment.failed", (e) => setError(e?.error?.description || "Payment failed. No money was taken, or it will be refunded by your bank."));
+      rzp.open();
+    } catch {
+      setError("Could not start the payment. Try again.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const untilText = status?.until ? new Date(status.until).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
+  const telegram = status?.telegram;
+
+  return (
+    <div className="space-y-5">
+      {/* Hero */}
+      <div className="relative overflow-hidden rounded-2xl border border-line bg-panel p-5 sm:p-7">
+        <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-24 w-[26rem] h-[26rem] rounded-full" style={{ background: "radial-gradient(closest-side, rgb(245 158 11 / 0.16), transparent)" }} />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 left-10 w-80 h-80 rounded-full" style={{ background: "radial-gradient(closest-side, rgb(139 92 246 / 0.10), transparent)" }} />
+        <div className="relative flex items-start gap-4">
+          <span className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 text-white bg-gradient-to-br from-amber-400 to-orange-500 shadow-[0_8px_20px_rgb(245_158_11/0.35)]"><Crown size={22} /></span>
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl md:text-[28px] font-semibold text-ink tracking-tight">Calm Capital Premium</h1>
+            <p className="text-sm text-muted mt-1 max-w-2xl leading-relaxed">Unlock the CalmCapital Score on every IPO: the 3-test breakdown (investor demand, financials, QIB) and Listing Strength %, plus our members-only Telegram.</p>
+          </div>
+        </div>
+        <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
+          {[
+            { icon: ShieldCheck, t: "CalmCapital Score", d: "Rated out of 100 for every IPO" },
+            { icon: Target, t: "Listing Strength %", d: "Backtested on 405 NSE mainboard IPOs" },
+            { icon: Send, t: "Telegram community", d: "Members-only channel" },
+          ].map(({ icon: I, t, d }) => (
+            <div key={t} className="rounded-xl bg-panel-2/70 ring-1 ring-line p-3.5 flex items-center gap-3">
+              <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-500/10 text-amber-600 dark:text-amber-400"><I size={17} /></span>
+              <span className="min-w-0"><span className="block text-sm font-semibold text-ink">{t}</span><span className="block text-[11px] text-muted">{d}</span></span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Member state */}
+      {active && (
+        <div className="rounded-2xl border border-up/30 bg-up/[0.06] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-xl flex items-center justify-center bg-up/15 text-up"><Check size={18} strokeWidth={2.6} /></span>
+            <div>
+              <p className="text-sm font-semibold text-ink">{justPaid ? "Payment successful. Premium is active!" : "Premium is active"}</p>
+              <p className="text-xs text-muted mt-0.5">{status?.plan === "yearly" ? "Yearly" : "Monthly"} plan · access until {untilText}. CalmCapital Score is unlocked across the site.</p>
+            </div>
+          </div>
+          {telegram ? (
+            <a href={telegram} target="_blank" rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#229ED9] hover:opacity-95 no-underline shrink-0">
+              <Send size={15} /> Join our Telegram
+            </a>
+          ) : (
+            <p className="text-xs text-muted">Telegram invite coming soon.</p>
+          )}
+        </div>
+      )}
+
+      {!config.enabled ? (
+        <div className="rounded-2xl border border-dashed border-line bg-panel p-8 text-center">
+          <Sparkles size={26} className="mx-auto text-amber-500 mb-2" />
+          <p className="text-sm font-semibold text-ink">Premium is launching soon</p>
+          <p className="text-xs text-muted mt-1">Payments are being set up. The CalmCapital Score stays free until then.</p>
+        </div>
+      ) : (
+        <>
+          {/* Code */}
+          <div className="rounded-2xl border border-line bg-panel p-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-ink">Have a discount code?</p>
+              <p className="text-[11px] text-muted">Monthly code: {(config.plans || []).find((p) => p.id === "monthly")?.discountPct ?? 55}% off · Yearly code: {(config.plans || []).find((p) => p.id === "yearly")?.discountPct ?? 75}% off</p>
+            </div>
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} onKeyDown={(e) => e.key === "Enter" && applyCode()} placeholder="ENTER CODE"
+                className="flex-1 sm:w-48 px-3 py-2 rounded-xl text-sm font-mono bg-panel-2 border border-line text-ink placeholder:text-subtle focus:outline-none focus:border-brand" />
+              <button type="button" onClick={applyCode} className="px-4 py-2 rounded-xl text-sm font-semibold bg-ink text-panel hover:opacity-90 cursor-pointer border-0">Apply</button>
+            </div>
+          </div>
+            {codeMsg && <p className={`text-xs mt-2 ${/applied/.test(codeMsg) ? "text-up" : "text-down"}`}>{codeMsg}</p>}
+          </div>
+
+          {/* Plans */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {(config.plans || []).map((p) => {
+              const q = quotes[p.id];
+              const discounted = q?.codeValid;
+              const yearly = p.id === "yearly";
+              return (
+                <div key={p.id} className={`relative overflow-hidden rounded-2xl border bg-panel p-5 sm:p-6 flex flex-col ${yearly ? "border-amber-500/40 shadow-[0_10px_30px_rgb(245_158_11/0.12)]" : "border-line"}`}>
+                  {yearly && <span className="absolute top-4 right-4 text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white">BEST VALUE</span>}
+                  <p className="text-sm font-semibold text-muted">{p.label}</p>
+                  <div className="mt-2 flex items-baseline gap-2">
+                    {discounted ? (
+                      <>
+                        <span className="font-display text-4xl font-semibold text-ink tabular-nums">{formatPrice(q.amount, cur)}</span>
+                        <span className="text-lg text-subtle line-through tabular-nums">{formatPrice(p.full, cur)}</span>
+                      </>
+                    ) : (
+                      <span className="font-display text-4xl font-semibold text-ink tabular-nums">{formatPrice(p.full, cur)}</span>
+                    )}
+                    <span className="text-sm text-muted">/ {yearly ? "year" : "month"}</span>
+                  </div>
+                  <p className={`text-xs mt-1.5 ${discounted ? "text-up font-semibold" : "text-muted"}`}>
+                    {discounted ? `${p.discountPct}% off applied` : `${formatPrice(p.withCode, cur)} with a ${p.discountPct}% off code`}
+                  </p>
+                  <ul className="mt-4 space-y-2 text-sm text-ink flex-1">
+                    {["CalmCapital Score on every IPO", "3-test breakdown: demand, financials, QIB", "Listing Strength % (backtested)", "Members-only Telegram"].map((f) => (
+                      <li key={f} className="flex items-start gap-2"><Check size={15} className="text-up shrink-0 mt-0.5" />{f}</li>
+                    ))}
+                  </ul>
+                  <button type="button" disabled={!!busy} onClick={() => buy(p.id)}
+                    className={`mt-5 w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold cursor-pointer border-0 disabled:opacity-60 ${yearly ? "text-white bg-gradient-to-r from-amber-500 to-orange-500" : "text-white bg-brand"}`}>
+                    {busy === p.id ? <Loader2 size={15} className="animate-spin" /> : <Crown size={15} />}
+                    {!user?.email ? "Sign in to subscribe" : active ? `Extend by 1 ${yearly ? "year" : "month"}` : `Get ${p.label}`}
+                  </button>
+                  <p className="text-[10px] text-subtle mt-2 text-center">One-time payment for {yearly ? "365" : "30"} days · no auto-renewal</p>
+                </div>
+              );
+            })}
+          </div>
+
+          {error && (
+            <div className="rounded-xl border border-down/30 bg-down/[0.06] px-4 py-3 flex items-start gap-2 text-sm text-down">
+              <X size={16} className="shrink-0 mt-0.5" /> {error}
+            </div>
+          )}
+        </>
+      )}
+
+      <p className="text-[11px] text-subtle leading-relaxed px-1">
+        Payments are processed securely by Razorpay. Access is linked to your Google account and lasts for the period you buy. Calm Capital is not registered with SEBI as an investment adviser or research analyst. The CalmCapital Score and Listing Strength % are educational, rules-based summaries of public data and past results, not a recommendation to apply for, buy or sell any security. Past results don't guarantee future listings.
+      </p>
+    </div>
+  );
+}

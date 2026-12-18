@@ -9,7 +9,7 @@ import {
   ShieldCheck, AlertTriangle, HelpCircle, ChevronDown, ArrowLeftRight, GitCompare,
   Copy, Check, Users, CreditCard, Eye, EyeOff, Trash2, Edit2, Loader2,
   LogIn, LogOut, UserCheck, Globe, BookOpen,
-  Tag, Wallet, Layers, CalendarCheck, Lock, Rocket
+  Tag, Wallet, Layers, CalendarCheck, Lock, Rocket, Crown
 } from "lucide-react";
 import { trackTabView, trackPageView } from "./analytics.js";
 import {
@@ -29,6 +29,7 @@ import DocFinancials from "./components/ipo/DocFinancials.jsx";
 
 const initialIpoData = [];
 import { useAuth } from "./auth.jsx";
+import { usePremium, PremiumPage, ScoreLockPanel, ScoreLockBadge } from "./premium.jsx";
 import { getFirebaseIdToken } from "./firebase.js";
 import { importWithReload, isStaleBuildError, reloadForNewVersion } from "./staleBuild.js";
 import "./forexNewsPrefetch.js"; // start fetching the economic calendar at start-up
@@ -404,6 +405,8 @@ function ScoreParams({ breakdown, finalReady }) {
 }
 
 const CalmCapitalScoreCard = React.memo(function CalmCapitalScoreCard({ ipo }) {
+  const { locked } = usePremium();
+  if (locked) return <div className="mx-6 my-3"><ScoreLockPanel /></div>;
   const { score, breakdown } = calculateCalmCapitalScore(ipo);
   const finalReady = isFinalScoreReady(ipo);
   const tone = scoreTone(score, finalReady);
@@ -428,6 +431,8 @@ const CalmCapitalScoreCard = React.memo(function CalmCapitalScoreCard({ ipo }) {
 });
 
 const CalmCapitalScoreBadge = React.memo(function CalmCapitalScoreBadge({ ipo }) {
+  const { locked } = usePremium();
+  if (locked) return <ScoreLockBadge />;
   const { score } = calculateCalmCapitalScore(ipo);
   const finalReady = isFinalScoreReady(ipo);
 
@@ -459,6 +464,7 @@ const SCORE_STATUS_PRIORITY = {
 };
 
 function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
+  const { locked } = usePremium();
   const [marketFilter, setMarketFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
   const [tierFilter, setTierFilter] = useState("All");
@@ -621,6 +627,9 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
             </div>
           </div>
 
+          {locked ? (
+            <div className="shrink-0 w-full sm:w-80 self-start lg:self-auto"><ScoreLockPanel compact title="Unlock all scores" /></div>
+          ) : (
           <div className="flex items-center gap-4 shrink-0 w-full sm:w-auto self-start lg:self-auto rounded-2xl bg-panel-2/70 ring-1 ring-line px-4 py-3">
             <ScoreRing score={avgScore} tone={avgTone} size={68} />
             <div>
@@ -629,9 +638,11 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
               <p className="text-[11px] text-subtle mt-0.5"><span className="font-semibold text-ink tabular-nums">{pool.length}</span> rated IPOs</p>
             </div>
           </div>
+          )}
         </div>
 
         {/* Rating mix: tiles double as filters */}
+        {!locked && (
         <div className="relative mt-6">
           <div className="flex items-center justify-between mb-2">
             <p className="text-xs font-medium text-muted">Rating mix</p>
@@ -669,6 +680,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
             })}
           </div>
         </div>
+        )}
       </div>
 
       {/* ── How the score works (live pass rates) ── */}
@@ -812,16 +824,18 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
                       </div>
                     </div>
                   </div>
-                  <ScoreRing score={score} tone={tone} size={56} />
+                  {locked ? <ScoreLockBadge className="shrink-0" /> : <ScoreRing score={score} tone={tone} size={56} />}
                 </div>
 
+                {locked ? <ScoreLockPanel compact /> : (<>
                 <ScoreParams breakdown={breakdown} finalReady={finalReady} />
                 <ListingStrengthRow ipo={ipo} compact />
+                </>)}
 
                 <div className="flex items-center justify-between pt-3 border-t border-line text-xs w-full mt-auto">
                   <span className="flex items-center gap-1.5 min-w-0">
-                    <span className={`text-[11px] font-medium px-2 py-0.5 rounded-md ${tone.soft}`}>{tone.label}</span>
-                    <span className="text-[11px] text-subtle truncate">{finalReady ? "Final" : "Final when bidding closes"}</span>
+                    {!locked && <span className={`text-[11px] font-medium px-2 py-0.5 rounded-md ${tone.soft}`}>{tone.label}</span>}
+                    <span className="text-[11px] text-subtle truncate">{locked ? "Premium" : finalReady ? "Final" : "Final when bidding closes"}</span>
                   </span>
                   <span className="text-xs font-medium text-brand flex items-center gap-0.5 shrink-0">
                     Analyse <ChevronRight size={13} />
@@ -2836,6 +2850,7 @@ function IpoTimeline({ ipo }) {
 }
 
 const IPOCard = React.memo(function IPOCard({ ipo, onOpen, watchlist, dark }) {
+  const { locked: scoreLocked } = usePremium();
   const watched = watchlist.ids.includes(ipo.id);
   const isListed = ipo.status === "Listed";
   const tone = CARD_TONE[ipo.status] || CARD_TONE.Listed;
@@ -3069,10 +3084,12 @@ const IPOCard = React.memo(function IPOCard({ ipo, onOpen, watchlist, dark }) {
         {/* Footer */}
         <div className="flex items-center justify-between -mb-1">
           <div className="flex items-center gap-2 min-w-0">
-            <ScoreRing score={score} tone={sTone} size={34} />
+            {scoreLocked ? (
+              <span className="w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0 bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/30"><Lock size={14} strokeWidth={2.4} /></span>
+            ) : <ScoreRing score={score} tone={sTone} size={34} />}
             <div className="min-w-0 leading-tight">
               <p className="text-[11px] font-medium text-ink">CalmCapital Score</p>
-              <p className={`text-[10px] ${sTone.text}`}>{sTone.label}</p>
+              {scoreLocked ? <p className="text-[10px] text-amber-600 dark:text-amber-400">Premium</p> : <p className={`text-[10px] ${sTone.text}`}>{sTone.label}</p>}
             </div>
           </div>
           <span className="flex items-center gap-1 text-xs font-medium text-brand">
@@ -4315,6 +4332,7 @@ function getCompareRetailIssueSize(ipo) {
 }
 
 const CompareTab = React.memo(function CompareTab({ onOpen, tick }) {
+  const { locked: scoreLocked } = usePremium();
   const [market, setMarket] = useState("Mainboard");
   const [search1, setSearch1] = useState("");
   const [search2, setSearch2] = useState("");
@@ -4694,7 +4712,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen, tick }) {
               <tbody>
                 {/* ── Section A: MARKET SIGNALS ── */}
                 {renderSectionHeader("Calm Capital Score", TrendingUp)}
-                {renderMetricRow("Score", `${score1.score}/100${isFinalScoreReady(ipo1) ? "" : " (provisional)"}`, `${score2.score}/100${isFinalScoreReady(ipo2) ? "" : " (provisional)"}`, { higherIsBetter: true, rawA: score1.score, rawB: score2.score })}
+                {scoreLocked ? renderMetricRow("Score", "🔒 Premium", "🔒 Premium") : renderMetricRow("Score", `${score1.score}/100${isFinalScoreReady(ipo1) ? "" : " (provisional)"}`, `${score2.score}/100${isFinalScoreReady(ipo2) ? "" : " (provisional)"}`, { higherIsBetter: true, rawA: score1.score, rawB: score2.score })}
 
                 {/* ── Section B: IPO STRUCTURE ── */}
                 {renderSectionHeader("IPO Structure & Valuation", Building2)}
@@ -7361,6 +7379,7 @@ const StatCard = React.memo(function StatCard({ icon: Icon, label, value, onClic
 const IPO_NAV = [
   { id: "overview", label: "Overview", icon: Home },
   { id: "score", label: "CalmCapital Score", icon: ShieldCheck },
+  { id: "premium", label: "Premium", icon: Crown },
   { id: "gmp", label: "Market Demand", icon: TrendingUp },
   { id: "open", label: "Open IPOs", icon: CircleDollarSign },
   { id: "upcoming", label: "Upcoming IPOs", icon: Calendar },
@@ -9221,6 +9240,8 @@ export default function App() {
                 })()}
               </div>
             )}
+
+            {tab === "premium" && <PremiumPage />}
 
             {tab === "score" && (
               <CalmCapitalScoreSection allIpos={filtered} dark={dark} onOpen={handleSelectIpo} navigateToTab={navigateToTab} />

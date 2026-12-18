@@ -4,6 +4,7 @@ import App from "./App.jsx";
 import "./index.css";
 import { initAnalytics } from "./analytics.js";
 import { AuthProvider } from "./auth.jsx";
+import { PremiumProvider } from "./premium.jsx";
 import { isStaleBuildError, reloadForNewVersion, hardReload } from "./staleBuild.js";
 
 // Wipe legacy non-Google local storage authentication keys
@@ -155,7 +156,9 @@ if (rootEl) {
     ReactDOM.createRoot(rootEl).render(
       <GlobalErrorBoundary>
         <AuthProvider>
-          <App />
+          <PremiumProvider>
+            <App />
+          </PremiumProvider>
         </AuthProvider>
       </GlobalErrorBoundary>
     );
