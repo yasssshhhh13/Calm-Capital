@@ -12,6 +12,8 @@
  *   TELEGRAM_INVITE_URL                    - given only to active members
  *   SUB_CURRENCY                           - "USD" (default) or "INR"
  *   SUB_INR_PRICES                         - when INR: {"monthly":[full,withCode],"yearly":[full,withCode]} in rupees
+ *   SUB_PUBLIC_CODE, SUB_PUBLIC_PCT        - the public code shown on the Premium page (default CALMCAPITAL, 50% off
+ *                                            the full price; set SUB_PUBLIC_CODE=off to hide it)
  */
 import crypto from "crypto";
 import { kvGetJson, kvSetJson } from "./kv.js";
@@ -29,7 +31,23 @@ export function currency() {
   return String(process.env.SUB_CURRENCY || "USD").toUpperCase() === "INR" ? "INR" : "USD";
 }
 
-/** Prices in the smallest unit (cents / paise): { full, withCode }. */
+/** The public code everyone sees on the Premium page: { code, pct } or null. */
+export function publicCode() {
+  const code = String(process.env.SUB_PUBLIC_CODE ?? "CALMCAPITAL").trim().toUpperCase();
+  const pct = Number(process.env.SUB_PUBLIC_PCT ?? 50);
+  if (!code || code === "OFF" || !(pct > 0 && pct < 100)) return null;
+  return { code, pct };
+}
+
+/** Price with the public code, from the full price (smallest unit). Rupees round down to a whole rupee. */
+function publicPrice(full) {
+  const pc = publicCode();
+  if (!pc) return null;
+  const v = full * (1 - pc.pct / 100);
+  return currency() === "INR" ? Math.floor(v / 100) * 100 : Math.round(v);
+}
+
+/** Prices in the smallest unit (cents / paise): { full, withCode, pub }. */
 export function planPrices(planId) {
   const plan = PLANS[planId];
   if (!plan) return null;
@@ -37,13 +55,14 @@ export function planPrices(planId) {
     try {
       const t = JSON.parse(process.env.SUB_INR_PRICES || "{}")[planId];
       if (Array.isArray(t) && t.length === 2 && t.every((x) => Number(x) > 0)) {
-        return { full: Math.round(Number(t[0]) * 100), withCode: Math.round(Number(t[1]) * 100) };
+        const full = Math.round(Number(t[0]) * 100);
+        return { full, withCode: Math.round(Number(t[1]) * 100), pub: publicPrice(full) };
       }
     } catch { /* fall through */ }
     return null; // INR selected but not configured: plan unavailable
   }
   const full = Math.round(plan.listUsd * 100);
-  return { full, withCode: Math.round(full * (1 - plan.discountPct / 100)) };
+  return { full, withCode: Math.round(full * (1 - plan.discountPct / 100)), pub: publicPrice(full) };
 }
 
 export function codeMatches(planId, code) {
@@ -62,7 +81,7 @@ export function publicPlans() {
     .map((p) => {
       const pr = planPrices(p.id);
       if (!pr) return null;
-      return { id: p.id, label: p.label, days: p.days, full: pr.full, withCode: pr.withCode, discountPct: p.discountPct };
+      return { id: p.id, label: p.label, days: p.days, full: pr.full, withCode: pr.withCode, discountPct: p.discountPct, pub: pr.pub };
     })
     .filter(Boolean);
 }
@@ -109,6 +128,12 @@ export function webhookSignatureOk(rawBody, signature, secret = process.env.RAZO
 
 // ── Access records (KV) ────────────────────────────────────────────────────
 const subKey = (uid) => `cc:sub:${uid}`;
+const MEMBERS_KEY = "cc:members"; // every uid that ever paid (for the 2 PM brief)
+
+export async function listMembers() {
+  const v = await kvGetJson(MEMBERS_KEY);
+  return Array.isArray(v) ? v : [];
+}
 
 export async function getAccess(uid) {
   if (!uid) return null;
@@ -137,6 +162,8 @@ export async function grantAccess({ uid, email, planId, paymentId, orderId, amou
   rec.updatedAt = new Date(now).toISOString();
   rec.payments = [...rec.payments, { paymentId, orderId, plan: plan.id, amount, currency: cur, at: rec.updatedAt }].slice(-24);
   await kvSetJson(subKey(uid), rec);
+  const members = await listMembers();
+  if (!members.includes(uid)) await kvSetJson(MEMBERS_KEY, [...members, uid]);
   return rec;
 }
 

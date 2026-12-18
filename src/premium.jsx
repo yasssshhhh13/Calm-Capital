@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { Lock, Crown, Check, Send, Loader2, ShieldCheck, Target, Sparkles, X, Scale } from "lucide-react";
+import { Lock, Crown, Check, Send, Loader2, ShieldCheck, Target, Sparkles, X, Scale, Tag } from "lucide-react";
 import { useAuth } from "./auth.jsx";
 import { getFirebaseIdToken } from "./firebase.js";
 
@@ -167,7 +167,8 @@ export function PremiumPage() {
       setQuotes(out);
       const any = Object.values(out).some((q) => q.codeValid);
       const via = Object.values(out).find((q) => q.creator)?.creator;
-      setCodeMsg(any ? (via ? `Code applied · via ${via}.` : "Code applied.") : "That code is not valid.");
+      const off = Object.values(out).find((q) => q.codeValid)?.pctOff;
+      setCodeMsg(any ? (via ? `Code applied · via ${via}.` : `Code ${c.toUpperCase()} applied${off ? ` · ${off}% off` : ""}.`) : "That code is not valid.");
     } catch {
       setCodeMsg("Could not check the code. Try again.");
     }
@@ -227,11 +228,14 @@ export function PremiumPage() {
   // Auto-apply a creator code that came in the link, once plans are known.
   const autoApplied = React.useRef(false);
   useEffect(() => {
-    if (autoApplied.current || !config.enabled || !(config.plans || []).length || !code) return;
+    // No creator code in the link: the public code is applied for everyone.
+    const c = code || config.publicCode?.code || "";
+    if (autoApplied.current || !config.enabled || !(config.plans || []).length || !c) return;
     autoApplied.current = true;
-    applyCode(code);
+    if (!code) setCode(c);
+    applyCode(c);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config.enabled, config.plans]);
+  }, [config.enabled, config.plans, config.publicCode]);
 
   const untilText = status?.until ? new Date(status.until).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
   const telegram = status?.telegram;
@@ -301,12 +305,31 @@ export function PremiumPage() {
         </div>
       ) : (
         <>
+          {/* Public code: shown to everyone and applied by default */}
+          {config.publicCode && (
+            <div className="rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-emerald-500/[0.12] to-teal-500/[0.08] ring-1 ring-emerald-500/35 flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="flex items-center gap-3 flex-1 min-w-0">
+                <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center shrink-0"><Tag size={18} /></span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-ink">{config.publicCode.pct}% off both plans</p>
+                  <p className="text-xs text-muted">Use code <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400 tracking-wide">{config.publicCode.code}</span> at checkout</p>
+                </div>
+              </div>
+              {code === config.publicCode.code && Object.values(quotes).some((q) => q.codeValid) ? (
+                <span className="inline-flex items-center gap-1.5 self-start sm:self-auto text-xs font-semibold px-3 py-2 rounded-xl bg-emerald-500 text-white"><Check size={14} /> Applied</span>
+              ) : (
+                <button type="button" onClick={() => { setCode(config.publicCode.code); applyCode(config.publicCode.code); }}
+                  className="self-start sm:self-auto px-4 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 cursor-pointer border-0">Apply code</button>
+              )}
+            </div>
+          )}
+
           {/* Code */}
           <div className="rounded-2xl border border-line bg-panel p-4">
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-ink">Have a discount code?</p>
-              <p className="text-[11px] text-muted">Monthly code: {(config.plans || []).find((p) => p.id === "monthly")?.discountPct ?? 55}% off · Yearly code: {(config.plans || []).find((p) => p.id === "yearly")?.discountPct ?? 75}% off</p>
+              <p className="text-sm font-semibold text-ink">Have a different code?</p>
+              <p className="text-[11px] text-muted">Creator and partner codes go here.</p>
             </div>
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} onKeyDown={(e) => e.key === "Enter" && applyCode()} placeholder="ENTER CODE"
@@ -326,7 +349,8 @@ export function PremiumPage() {
               // Yearly vs paying monthly for 12 months, compared like for like (both with code, or both without).
               const mPlan = (config.plans || []).find((x) => x.id === "monthly");
               const shown = discounted ? q.amount : p.full;
-              const mCmp = mPlan ? (discounted ? mPlan.withCode : mPlan.full) : 0;
+              const mq = quotes.monthly;
+              const mCmp = mPlan ? (discounted && mq?.codeValid ? mq.amount : mPlan.full) : 0;
               const savePct = yearly && mCmp ? Math.round((1 - shown / (12 * mCmp)) * 100) : 0;
               return (
                 <div key={p.id} className={`relative overflow-hidden rounded-2xl border bg-panel p-5 sm:p-6 flex flex-col ${yearly ? "order-first md:order-none border-emerald-500/50 ring-1 ring-emerald-500/20 shadow-[0_10px_30px_rgb(16_185_129/0.14)]" : "border-line"}`}>
@@ -344,7 +368,7 @@ export function PremiumPage() {
                     <span className="text-sm text-muted">/ {yearly ? "year" : "month"}</span>
                   </div>
                   <p className={`text-xs mt-1.5 ${discounted ? "text-up font-semibold" : "text-muted"}`}>
-                    {discounted ? `${p.discountPct}% off applied` : `${formatPrice(p.withCode, cur)} with a ${p.discountPct}% off code`}
+                    {discounted ? `${q.pctOff ?? p.discountPct}% off applied` : p.pub && config.publicCode ? `${formatPrice(p.pub, cur)} with code ${config.publicCode.code}` : `${formatPrice(p.withCode, cur)} with a ${p.discountPct}% off code`}
                   </p>
                   {yearly && savePct > 0 && (
                     <p className="mt-2 inline-flex self-start items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">

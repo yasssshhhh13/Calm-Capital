@@ -50,5 +50,19 @@
       ]
     }
   ],
-  "trailingSlash": false
+  "trailingSlash": false,
+  "crons": [
+    {
+      "path": "/api/premium-digest",
+      "schedule": "0 9 * * *"
+    }
+  ],
+  "functions": {
+    "api/premium-digest.js": {
+      "maxDuration": 60
+    },
+    "api/subscription.js": {
+      "maxDuration": 30
+    }
+  }
 }

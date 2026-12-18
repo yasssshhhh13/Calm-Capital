@@ -47,3 +47,39 @@ export async function sendMail({ to, subject, html, text }) {
   }
   return { sent: false, provider: null };
 }
+
+/**
+ * Many emails at once: Resend's batch API (100 per call) when Resend is the
+ * provider, otherwise one by one. messages: [{to, subject, html, text, headers}].
+ * Returns {sent, failed, provider}.
+ */
+export async function sendMailBatch(messages) {
+  const list = (messages || []).filter((m) => m && m.to);
+  const usesSmtp = !!((process.env.SMTP_USER || process.env.MAIL_USER || process.env.EMAIL_USER) && (process.env.SMTP_PASS || process.env.MAIL_PASS || process.env.EMAIL_PASS || process.env.SMTP_PASSWORD));
+  const key = process.env.RESEND_API_KEY;
+  if (!list.length) return { sent: 0, failed: 0, provider: null };
+  if (!usesSmtp && key) {
+    let sent = 0, failed = 0;
+    let from = process.env.EMAIL_FROM || `Calm Capital <${REPLY_TO}>`;
+    for (let i = 0; i < list.length; i += 100) {
+      const chunk = list.slice(i, i + 100);
+      const body = () => JSON.stringify(chunk.map((m) => ({ from, to: [m.to], reply_to: REPLY_TO, subject: m.subject, html: m.html, text: m.text, headers: m.headers })));
+      const post = () => fetch("https://api.resend.com/emails/batch", { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: body() });
+      let r = await post();
+      let d = await r.json().catch(() => ({}));
+      if (!r.ok && (String(d?.message || "").includes("domain") || d?.name === "validation_error")) {
+        from = "Calm Capital <onboarding@resend.dev>";
+        r = await post();
+        d = await r.json().catch(() => ({}));
+      }
+      if (r.ok) sent += chunk.length; else { failed += chunk.length; console.error("[mail batch]", d?.message || r.status); }
+    }
+    return { sent, failed, provider: "resend" };
+  }
+  let sent = 0, failed = 0, provider = null;
+  for (const m of list) {
+    try { const r = await sendMail(m); if (r.sent) { sent++; provider = r.provider; } else return { sent: 0, failed: 0, provider: null }; }
+    catch (e) { failed++; console.error("[mail]", e.message); }
+  }
+  return { sent, failed, provider };
+}

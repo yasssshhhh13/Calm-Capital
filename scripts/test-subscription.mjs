@@ -19,8 +19,8 @@ const ok = (cond, msg) => { console.log(`${cond ? "PASS" : "FAIL"}  ${msg}`); if
 
 // Pricing (USD default)
 ok(S.currency() === "USD", "currency defaults to USD");
-ok(JSON.stringify(S.planPrices("monthly")) === JSON.stringify({ full: 2000, withCode: 900 }), "monthly $20 → $9 with code");
-ok(JSON.stringify(S.planPrices("yearly")) === JSON.stringify({ full: 20000, withCode: 5000 }), "yearly $200 → $50 with code");
+ok(JSON.stringify(S.planPrices("monthly")) === JSON.stringify({ full: 2000, withCode: 900, pub: 1000 }), "monthly $20 → $9 with code, $10 with public code");
+ok(JSON.stringify(S.planPrices("yearly")) === JSON.stringify({ full: 20000, withCode: 5000, pub: 10000 }), "yearly $200 → $50 with code, $100 with public code");
 ok(S.planPrices("weekly") === null, "unknown plan rejected");
 
 // INR mode needs explicit prices
@@ -28,6 +28,8 @@ process.env.SUB_CURRENCY = "INR";
 ok(S.planPrices("monthly") === null, "INR without SUB_INR_PRICES → plan unavailable");
 process.env.SUB_INR_PRICES = JSON.stringify({ monthly: [1699, 765], yearly: [16999, 4250] });
 ok(S.planPrices("monthly").full === 169900 && S.planPrices("monthly").withCode === 76500, "INR prices read from env");
+process.env.SUB_INR_PRICES = JSON.stringify({ monthly: [1999, 899], yearly: [17999, 4499] });
+ok(S.planPrices("monthly").pub === 99900 && S.planPrices("yearly").pub === 899900, "public code: 50% off ₹1,999 → ₹999, ₹17,999 → ₹8,999 (whole rupees)");
 delete process.env.SUB_CURRENCY;
 
 // Codes
@@ -61,7 +63,15 @@ const st = S.publicStatus(await S.getAccess("u1"));
 ok(st.active && st.plan === "yearly" && st.telegram === "https://t.me/+example", "active member gets Telegram link");
 ok(!S.accessActive({ until: new Date(Date.now() - 1000).toISOString() }), "expired record is locked");
 
-// Public plans never expose codes
+// Public code
+ok(JSON.stringify(S.publicCode()) === JSON.stringify({ code: "CALMCAPITAL", pct: 50 }), "public code defaults to CALMCAPITAL, 50% off");
+process.env.SUB_PUBLIC_CODE = "off";
+ok(S.publicCode() === null && S.planPrices("monthly").pub === null, "SUB_PUBLIC_CODE=off hides it");
+process.env.SUB_PUBLIC_CODE = "launch"; process.env.SUB_PUBLIC_PCT = "40";
+ok(S.publicCode().code === "LAUNCH" && S.planPrices("monthly").pub === 1200, "public code and % come from env");
+delete process.env.SUB_PUBLIC_CODE; delete process.env.SUB_PUBLIC_PCT;
+
+// Public plans never expose private codes
 ok(!JSON.stringify(S.publicPlans()).includes("CALM"), "public plan list does not leak codes");
 
 // Purchase email: invoice + invite, sent once per payment

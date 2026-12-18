@@ -1,0 +1,115 @@
+/**
+ * Premium 2 PM IPO brief.
+ *
+ *   GET|POST /api/premium-digest                  run: sends the day's brief once
+ *   GET      /api/premium-digest?action=preview   admins (Google sign-in): see today's email, nothing sent
+ *   GET      /api/premium-digest?action=unsubscribe&e=<email>&t=<token>   stop the brief
+ *   GET      /api/premium-digest?action=resubscribe&e=<email>&t=<token>   turn it back on
+ *
+ * Triggers: the data pipeline (GitHub Actions, every 30 min) calls it on its
+ * first run after 2:00 PM IST; a Vercel cron at 2:30-3:30 PM IST is the backup.
+ * Safe to call by anyone: it only sends on weekdays between 2:00 and 4:30 PM
+ * IST, at most once a day (KV set-once key), and only when an IPO is open.
+ * If CRON_SECRET is set, run calls must carry "Authorization: Bearer <it>".
+ */
+import crypto from "crypto";
+import { kvGetJson, kvSetJson, kvSetOnce, kvDel } from "./_lib/kv.js";
+import { sendMailBatch } from "./_lib/mailer.js";
+import { getIpos } from "./_lib/ipoData.js";
+import { buildDigest, istYmd, SITE } from "./_lib/digestEmail.js";
+import { listMembers, getAccess, accessActive } from "./_lib/subscription.js";
+import { isAdmin } from "./_lib/creators.js";
+import { requireFirebaseUser } from "./_lib/verifyFirebaseToken.js";
+
+const OFF_KEY = "cc:digest:off";
+const LOG_KEY = "cc:digest:log";
+
+const secret = () => process.env.DIGEST_SECRET || process.env.RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_KEY_SECRET || "calmcapital-digest";
+export const unsubToken = (email) => crypto.createHmac("sha256", secret()).update(String(email).toLowerCase()).digest("hex").slice(0, 32);
+const unsubUrl = (email, action = "unsubscribe") => `${SITE}/api/premium-digest?action=${action}&e=${encodeURIComponent(email)}&t=${unsubToken(email)}`;
+
+/** Weekday and 14:00 <= IST time < 16:30. */
+export function inSendWindow(now = new Date()) {
+  const ist = new Date(now.getTime() + 5.5 * 3600e3);
+  const day = ist.getUTCDay();
+  const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  return day >= 1 && day <= 5 && mins >= 14 * 60 && mins < 16 * 60 + 30;
+}
+
+export async function recipients() {
+  const off = new Set(((await kvGetJson(OFF_KEY)) || []).map((e) => String(e).toLowerCase()));
+  const out = new Set();
+  for (const uid of await listMembers()) {
+    const rec = await getAccess(uid);
+    if (accessActive(rec) && rec.email) out.add(String(rec.email).toLowerCase());
+  }
+  for (const e of String(process.env.ADMIN_EMAILS || "").split(",")) if (e.trim()) out.add(e.trim().toLowerCase());
+  return [...out].filter((e) => /@/.test(e) && !off.has(e));
+}
+
+function page(res, title, body) {
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  return res.status(200).send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><body style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#f1f5f9;margin:0;padding:40px 16px"><div style="max-width:460px;margin:auto;background:#fff;border-radius:16px;padding:28px;text-align:center"><h2 style="margin:0 0 10px;color:#0f172a">${title}</h2><p style="color:#475569;font-size:14px;line-height:1.6">${body}</p><p><a href="${SITE}" style="color:#059669;font-weight:600">Back to Calm Capital</a></p></div></body>`);
+}
+
+export default async function handler(req, res) {
+  const action = req.query?.action || "run";
+
+  if (action === "unsubscribe" || action === "resubscribe") {
+    const email = String(req.query?.e || "").trim().toLowerCase();
+    const t = String(req.query?.t || "");
+    if (!email || t.length !== 32 || !crypto.timingSafeEqual(Buffer.from(t), Buffer.from(unsubToken(email)))) {
+      return page(res, "Link not valid", "This link is incomplete or has expired.");
+    }
+    const off = ((await kvGetJson(OFF_KEY)) || []).filter((e) => e !== email);
+    if (action === "unsubscribe") off.push(email);
+    await kvSetJson(OFF_KEY, off);
+    return action === "unsubscribe"
+      ? page(res, "2 PM brief stopped", `You won't get the 2 PM IPO brief anymore. Your Premium access is not affected. <br><a href="${unsubUrl(email, "resubscribe")}" style="color:#059669">Turn it back on</a>`)
+      : page(res, "2 PM brief is on", "You'll get the IPO brief at 2 PM on days when an IPO is open for bidding.");
+  }
+
+  if (action === "preview") {
+    let user;
+    try { user = await requireFirebaseUser(req); } catch { return res.status(401).json({ error: "Sign in." }); }
+    if (!isAdmin(user.email)) return res.status(403).json({ error: "Admins only." });
+    const { ipos, updatedAt } = await getIpos({ fresh: true });
+    const d = buildDigest({ ipos, updatedAt, unsubscribeUrl: unsubUrl(user.email) });
+    if (!d) return page(res, "Nothing to send today", "No IPO is open for bidding, so no 2 PM brief goes out today.");
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    return res.status(200).send(d.html);
+  }
+
+  // ── run ──
+  if (req.method !== "GET" && req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+  if (process.env.CRON_SECRET && req.headers?.authorization !== `Bearer ${process.env.CRON_SECRET}`) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  const now = new Date();
+  if (!inSendWindow(now)) return res.status(200).json({ sent: 0, skipped: "outside 2:00-4:30 PM IST on weekdays" });
+  const today = istYmd(now);
+  const onceKey = `cc:digest:sent:${today}`;
+  if (!(await kvSetOnce(onceKey, { at: now.toISOString() }, 3 * 86400))) return res.status(200).json({ sent: 0, skipped: "already sent today" });
+
+  try {
+    const { ipos, updatedAt } = await getIpos({ fresh: true });
+    const to = await recipients();
+    const sample = buildDigest({ ipos, now, updatedAt });
+    if (!sample) return res.status(200).json({ sent: 0, skipped: "no IPO open for bidding today" });
+    if (!to.length) { await kvDel(onceKey); return res.status(200).json({ sent: 0, skipped: "no members yet" }); }
+    const messages = to.map((email) => {
+      const url = unsubUrl(email);
+      const d = buildDigest({ ipos, now, updatedAt, unsubscribeUrl: url });
+      return { to: email, subject: d.subject, html: d.html, text: d.text, headers: { "List-Unsubscribe": `<${url}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } };
+    });
+    const out = await sendMailBatch(messages);
+    if (!out.provider) { await kvDel(onceKey); return res.status(200).json({ sent: 0, skipped: "mail not configured" }); }
+    const log = ((await kvGetJson(LOG_KEY)) || []).slice(-29);
+    await kvSetJson(LOG_KEY, [...log, { day: today, at: now.toISOString(), to: to.length, sent: out.sent, failed: out.failed, open: sample.counts.open }]);
+    return res.status(200).json({ sent: out.sent, failed: out.failed, recipients: to.length, open: sample.counts.open });
+  } catch (e) {
+    await kvDel(onceKey).catch(() => {});
+    console.error("[digest]", e);
+    return res.status(500).json({ error: "Digest failed" });
+  }
+}

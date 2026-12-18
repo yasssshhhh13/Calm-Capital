@@ -2,9 +2,11 @@ import { requireFirebaseUser, AuthError } from "./_lib/verifyFirebaseToken.js";
 import { sendPurchaseEmail } from "./_lib/purchaseEmail.js";
 import { rateLimit, clientIp } from "./_lib/rateLimit.js";
 import {
-  PLANS, paywallEnabled, currency, planPrices, codeMatches, publicPlans,
-  rzp, checkoutSignatureOk, getAccess, grantAccess, publicStatus,
+  PLANS, paywallEnabled, currency, planPrices, codeMatches, publicPlans, publicCode,
+  rzp, checkoutSignatureOk, getAccess, grantAccess, publicStatus, accessActive,
 } from "./_lib/subscription.js";
+import { getIpos } from "./_lib/ipoData.js";
+import { similarPastIpos } from "./_lib/similarIpos.js";
 import {
   activeCreator, recordSale, recordUse, creatorView, isAdmin, listCodes, creatorReport, codesForEmail,
   createCreator, updateCreator, recordPayout, normCode,
@@ -13,9 +15,19 @@ import {
 /** A general env code or an active creator code. Returns { ok, creator }. */
 async function resolveCode(planId, code) {
   if (!String(code || "").trim()) return { ok: false, creator: null };
-  if (codeMatches(planId, code)) return { ok: true, creator: null };
+  if (codeMatches(planId, code)) return { ok: true, creator: null, kind: "private" };
   const cr = await activeCreator(code);
-  return cr ? { ok: true, creator: cr } : { ok: false, creator: null };
+  if (cr) return { ok: true, creator: cr, kind: "creator" };
+  const pc = publicCode();
+  if (pc && String(code).trim().toUpperCase() === pc.code) return { ok: true, creator: null, kind: "public" };
+  return { ok: false, creator: null };
+}
+
+/** Amount for a resolved code: the public code gets its own (smaller) discount. */
+function amountFor(prices, resolved) {
+  if (!resolved.ok) return prices.full;
+  if (resolved.kind === "public") return prices.pub || prices.full;
+  return prices.withCode;
 }
 
 /**
@@ -23,6 +35,7 @@ async function resolveCode(planId, code) {
  *   GET  ?action=config               public: is the paywall on, key id, currency, plans
  *   POST {action:"quote", plan, code} public: does this code apply, and the price
  *   GET  ?action=status               signed in: my access
+ *   GET  ?action=similar&id=<ipo id>  members: the 5 most similar past IPOs and how they listed
  *   POST {action:"order", plan, code} signed in: create a Razorpay order
  *   POST {action:"verify", razorpay_order_id, razorpay_payment_id, razorpay_signature}
  *                                     signed in: verify payment, grant access
@@ -47,6 +60,7 @@ export default async function handler(req, res) {
         keyId: paywallEnabled() ? process.env.RAZORPAY_KEY_ID : null,
         currency: currency(),
         plans: publicPlans(),
+        publicCode: publicCode(),
       });
     }
 
@@ -55,8 +69,9 @@ export default async function handler(req, res) {
       if (!gate.ok) return res.status(429).json({ error: "Too many attempts. Please wait a few minutes." });
       const prices = planPrices(body.plan);
       if (!prices) return res.status(400).json({ error: "Unknown plan." });
-      const { ok, creator } = await resolveCode(body.plan, body.code);
-      return res.status(200).json({ plan: body.plan, codeValid: ok, creator: creator ? creator.name : null, amount: ok ? prices.withCode : prices.full, currency: currency() });
+      const resolved = await resolveCode(body.plan, body.code);
+      const amount = amountFor(prices, resolved);
+      return res.status(200).json({ plan: body.plan, codeValid: resolved.ok, creator: resolved.creator ? resolved.creator.name : null, amount, pctOff: Math.round((1 - amount / prices.full) * 100), currency: currency() });
     }
 
     // Everything below needs a signed-in Google account.
@@ -78,6 +93,19 @@ export default async function handler(req, res) {
       return res.status(200).json({ enabled: paywallEnabled(), ...publicStatus(rec) });
     }
 
+    // ── Premium: similar past IPOs ──
+    if (action === "similar") {
+      const allowed = isAdmin(user.email) || accessActive(await getAccess(user.uid));
+      if (!allowed) return res.status(403).json({ error: "Premium members only." });
+      const id = String(req.query?.id || body.id || "").trim().slice(0, 160);
+      if (!id) return res.status(400).json({ error: "Missing IPO." });
+      const { ipos } = await getIpos();
+      const ipo = ipos.find((i) => i.id === id);
+      if (!ipo) return res.status(404).json({ error: "IPO not found." });
+      res.setHeader("Cache-Control", "private, max-age=300");
+      return res.status(200).json(similarPastIpos(ipo));
+    }
+
     // ── Creator dashboard (any signed-in Google account that owns a code) ──
     if (action === "creator") {
       const mine = await codesForEmail(user.email);
@@ -97,7 +125,7 @@ export default async function handler(req, res) {
       if (req.method !== "POST") return res.status(405).json({ error: "Use POST." });
       try {
         if (action === "admin-create") {
-          const envCodes = [process.env.SUB_CODE_MONTHLY, process.env.SUB_CODE_YEARLY].join(",").split(",").filter(Boolean);
+          const envCodes = [process.env.SUB_CODE_MONTHLY, process.env.SUB_CODE_YEARLY, publicCode()?.code].join(",").split(",").filter(Boolean);
           const rec = await createCreator({ code: body.code, name: body.name, email: body.email, commissionPct: body.commissionPct, envCodes });
           return res.status(200).json({ creator: rec });
         }
@@ -119,14 +147,15 @@ export default async function handler(req, res) {
       const plan = PLANS[body.plan];
       const prices = planPrices(body.plan);
       if (!plan || !prices) return res.status(400).json({ error: "Unknown plan." });
-      const { ok: withCode, creator } = await resolveCode(body.plan, body.code);
-      const amount = withCode ? prices.withCode : prices.full;
+      const resolved = await resolveCode(body.plan, body.code);
+      const { ok: withCode, creator } = resolved;
+      const amount = amountFor(prices, resolved);
       if (creator) await recordUse(creator.code, user.uid).catch(() => {});
       const order = await rzp("POST", "/orders", {
         amount,
         currency: currency(),
         receipt: `cc_${plan.id[0]}_${Date.now().toString(36)}_${user.uid.slice(0, 8)}`.slice(0, 40),
-        notes: { uid: user.uid, email: user.email, plan: plan.id, code_applied: withCode ? "yes" : "no", creator: creator ? creator.code : "" },
+        notes: { uid: user.uid, email: user.email, plan: plan.id, code_applied: withCode ? resolved.kind : "no", creator: creator ? creator.code : "" },
       });
       return res.status(200).json({
         orderId: order.id,
