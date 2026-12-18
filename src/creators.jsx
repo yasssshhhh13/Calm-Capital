@@ -5,7 +5,7 @@ import {
   CircleDollarSign, Clock, Star, Zap, ArrowUpRight, Receipt, Medal, Instagram, X,
 } from "lucide-react";
 
-const CREATOR_INSTAGRAM = "yashkeepsbuilding";
+const CREATOR_INSTAGRAM = "calmcapital_space";
 const CREATOR_EMAIL = "calmcapital.in@gmail.com";
 import { useAuth } from "./auth.jsx";
 import { getFirebaseIdToken } from "./firebase.js";
