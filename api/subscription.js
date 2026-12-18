@@ -68,6 +68,11 @@ export default async function handler(req, res) {
     }
 
     if (action === "status") {
+      // Site owners (ADMIN_EMAILS) always see Premium content.
+      if (isAdmin(user.email)) {
+        const until = new Date(Date.now() + 86400000).toISOString();
+        return res.status(200).json({ enabled: paywallEnabled(), ...publicStatus({ plan: "admin", until }) });
+      }
       const rec = await getAccess(user.uid);
       return res.status(200).json({ enabled: paywallEnabled(), ...publicStatus(rec) });
     }

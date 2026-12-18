@@ -99,7 +99,7 @@ export const SECTION_META = {
   },
   premium: {
     title: "Calm Capital Premium | Unlock the CalmCapital Score | Calm Capital",
-    description: "Calm Capital Premium unlocks the CalmCapital Score, its 3-test breakdown and Listing Strength % for every IPO, plus our members-only Telegram. Educational, not investment advice.",
+    description: "Calm Capital Premium unlocks the CalmCapital Score, its 3-test breakdown and Listing Strength % for every IPO. Educational, not investment advice.",
     path: "/premium",
   },
   creator: {

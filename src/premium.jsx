@@ -70,7 +70,7 @@ export function PremiumProvider({ children }) {
     status,
     active,
     checking,
-    locked: !!config.enabled && !active,
+    locked: !active,
     refresh,
     setStatus: (s) => { setStatus(s); if (email) writeCache(statusCache(email), s); },
   }), [config, status, active, checking, refresh, email]);
@@ -79,7 +79,7 @@ export function PremiumProvider({ children }) {
 }
 
 export function usePremium() {
-  return useContext(PremiumContext) || { config: { enabled: false, plans: [] }, locked: false, active: false, refresh: () => {} };
+  return useContext(PremiumContext) || { config: { enabled: false, plans: [] }, locked: true, active: false, refresh: () => {} };
 }
 
 export function goPremium() {
@@ -109,7 +109,7 @@ export function ScoreLockPanel({ compact = false, title = "CalmCapital Score" })
         <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-[0_6px_16px_rgb(245_158_11/0.35)]"><Lock size={17} strokeWidth={2.3} /></span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-ink">{title} <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">· Premium</span></p>
-          {!compact && <p className="text-[11px] text-muted mt-0.5">Score, 3-test breakdown and Listing Strength % for every IPO, plus our Telegram community.</p>}
+          {!compact && <p className="text-[11px] text-muted mt-0.5">Score, 3-test breakdown and the backtested Listing Strength % for every IPO.</p>}
         </div>
         <span role="button" tabIndex={0} onClick={(e) => { e.preventDefault(); e.stopPropagation(); goPremium(); }} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); goPremium(); } }}
           className="relative z-10 shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-95 cursor-pointer border-0 shadow-sm">
@@ -246,14 +246,14 @@ export function PremiumPage() {
           <span className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 text-white bg-gradient-to-br from-amber-400 to-orange-500 shadow-[0_8px_20px_rgb(245_158_11/0.35)]"><Crown size={22} /></span>
           <div className="min-w-0">
             <h1 className="font-display text-2xl md:text-[28px] font-semibold text-ink tracking-tight">Calm Capital Premium</h1>
-            <p className="text-sm text-muted mt-1 max-w-2xl leading-relaxed">Unlock the CalmCapital Score on every IPO: the 3-test breakdown (investor demand, financials, QIB) and Listing Strength %, plus our members-only Telegram.</p>
+            <p className="text-sm text-muted mt-1 max-w-2xl leading-relaxed">Unlock the CalmCapital Score on every IPO: the 3-test breakdown (investor demand, financials, QIB) and Listing Strength % from our backtest of 405 past IPOs.</p>
           </div>
         </div>
         <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
           {[
             { icon: ShieldCheck, t: "CalmCapital Score", d: "Rated out of 100 for every IPO" },
             { icon: Target, t: "Listing Strength %", d: "Backtested on 405 NSE mainboard IPOs" },
-            { icon: Send, t: "Telegram community", d: "Members-only channel" },
+            { icon: Lock, t: "Members only", d: "Unlocks across the whole site" },
           ].map(({ icon: I, t, d }) => (
             <div key={t} className="rounded-xl bg-panel-2/70 ring-1 ring-line p-3.5 flex items-center gap-3">
               <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-500/10 text-amber-600 dark:text-amber-400"><I size={17} /></span>
@@ -270,7 +270,7 @@ export function PremiumPage() {
             <span className="w-10 h-10 rounded-xl flex items-center justify-center bg-up/15 text-up"><Check size={18} strokeWidth={2.6} /></span>
             <div>
               <p className="text-sm font-semibold text-ink">{justPaid ? "Payment successful. Premium is active!" : "Premium is active"}</p>
-              <p className="text-xs text-muted mt-0.5">{status?.plan === "yearly" ? "Yearly" : "Monthly"} plan · access until {untilText}. CalmCapital Score is unlocked across the site.</p>
+              <p className="text-xs text-muted mt-0.5">{status?.plan === "admin" ? "Owner access" : `${status?.plan === "yearly" ? "Yearly" : "Monthly"} plan · access until ${untilText}`}. CalmCapital Score is unlocked across the site.</p>
             </div>
           </div>
           {telegram ? (
@@ -288,7 +288,7 @@ export function PremiumPage() {
         <div className="rounded-2xl border border-dashed border-line bg-panel p-8 text-center">
           <Sparkles size={26} className="mx-auto text-amber-500 mb-2" />
           <p className="text-sm font-semibold text-ink">Premium is launching soon</p>
-          <p className="text-xs text-muted mt-1">Payments are being set up. The CalmCapital Score stays free until then.</p>
+          <p className="text-xs text-muted mt-1">Payments are being set up. The CalmCapital Score and Listing Strength % will unlock for members as soon as plans open.</p>
         </div>
       ) : (
         <>
@@ -333,7 +333,7 @@ export function PremiumPage() {
                     {discounted ? `${p.discountPct}% off applied` : `${formatPrice(p.withCode, cur)} with a ${p.discountPct}% off code`}
                   </p>
                   <ul className="mt-4 space-y-2 text-sm text-ink flex-1">
-                    {["CalmCapital Score on every IPO", "3-test breakdown: demand, financials, QIB", "Listing Strength % (backtested)", "Members-only Telegram"].map((f) => (
+                    {["CalmCapital Score on every IPO", "3-test breakdown: demand, financials, QIB", "Listing Strength % (backtested)", "Unlocked on every IPO page"].map((f) => (
                       <li key={f} className="flex items-start gap-2"><Check size={15} className="text-up shrink-0 mt-0.5" />{f}</li>
                     ))}
                   </ul>

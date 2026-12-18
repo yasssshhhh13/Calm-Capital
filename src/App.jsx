@@ -716,8 +716,8 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
         })}
       </div>
 
-      {/* ── Listing Strength: what the tests meant historically ── */}
-      <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
+      {/* ── Listing Strength: what the tests meant historically (Premium) ── */}
+      {locked ? <ScoreLockPanel title="Listing Strength % backtest" /> : <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
         <div className="flex items-start gap-3">
           <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-violet-500/10 text-violet-500"><Target size={18} strokeWidth={2.1} /></span>
           <div className="min-w-0">
@@ -745,7 +745,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
         <p className="text-[11px] text-subtle mt-3 leading-relaxed">
           Backtest of {LISTING_STRENGTH_TOTAL} NSE mainboard IPOs ({LISTING_STRENGTH_YEARS}) with complete data. Listing and issue prices from NSE bhavcopy; subscription and financials from IPO Central, cross-checked against our own records. Past results don't guarantee future listings. Not investment advice.
         </p>
-      </div>
+      </div>}
 
       {/* ── Filters ── */}
       <div className="rounded-2xl border border-line bg-panel p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -3436,6 +3436,7 @@ const AllocationDonut = React.lazy(() => import("./components/charts/AllocationD
    IPO FULL-PAGE RESEARCH VIEW
 ===================================================================== */
 const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, watchlist, dark, onOpen, onNavigateTab }) {
+  const { locked: scoreLocked } = usePremium();
   if (!ipo) return null;
 
   const [expandedAbout, setExpandedAbout] = useState(false);
@@ -3662,12 +3663,12 @@ const IPODetailFullPage = React.memo(function IPODetailFullPage({ ipo, onClose, 
                     <span className="block text-xs text-muted">Total subscribed{live ? " so far" : ""}</span>
                     <span className="block font-mono text-[28px] leading-none font-semibold text-ink mt-1">{fx(d.total)}</span>
                   </div>
-                  <span
+                  {!scoreLocked && <span
                     className={`text-xs font-semibold px-2.5 py-1 rounded-md ring-1 ${d.passed ? "bg-up/10 text-up ring-up/25" : "bg-panel-2 text-muted ring-line"}`}
                     title={`Score test: NII ≥ ${DEMAND_NII_MIN}× and Retail ≥ ${DEMAND_RETAIL_MIN}×`}
                   >
                     {d.passed ? "Passes demand test" : live ? "Demand still building" : "Below demand test"}
-                  </span>
+                  </span>}
                 </div>
 
                 <div className="space-y-2.5">
