@@ -302,7 +302,7 @@ export function listingStrength(ipo) {
 
 const lsTone = (pct) => (pct >= 80 ? "text-up" : pct >= 50 ? "text-warn" : "text-down");
 const lsExplain = (ls) =>
-  `Of ${ls.n} past mainboard IPOs that passed ${ls.passed} of 3 tests, ${ls.pct}% listed at least 5% above the issue price (NSE listing-day close). Backtest of ${LISTING_STRENGTH_TOTAL} IPOs, ${LISTING_STRENGTH_YEARS}. Past results, not a guarantee.`;
+  `Of ${ls.n} past mainboard IPOs that passed ${ls.passed} of 3 tests, ${ls.pct}% listed at least 5% above the issue price (NSE listing-day close). Past results, not a guarantee.`;
 
 function ListingStrengthRow({ ipo, compact = false }) {
   const ls = listingStrength(ipo);
@@ -321,7 +321,7 @@ function ListingStrengthRow({ ipo, compact = false }) {
       </div>
       {ls.status === "ok" && !compact && (
         <p className="text-[10.5px] text-subtle leading-snug mt-1.5">
-          {ls.pct}% of {ls.n} past IPOs that passed {ls.passed}/3 tests listed ≥5% above issue price. Backtest, {LISTING_STRENGTH_TOTAL} NSE mainboard IPOs, {LISTING_STRENGTH_YEARS}. Not a guarantee.
+          {ls.pct}% of {ls.n} past IPOs that passed {ls.passed}/3 tests listed ≥5% above issue price. Not a guarantee.
         </p>
       )}
       {ls.status === "ok" && compact && (
@@ -431,7 +431,7 @@ function EstListingGainBacktest() {
         </table>
       </div>
       <p className="text-[11px] text-subtle mt-3 leading-relaxed">
-        Walk-forward backtest on {bt.n} NSE mainboard IPOs listed {bt.firstYear}–{bt.lastYear}: each year was estimated by a model trained only on IPOs that listed before it. Listing and issue prices from NSE bhavcopy. Estimates are educational, not a guarantee and not investment advice.
+        Each year was tested with a model trained only on IPOs that listed before it. Estimates are educational, not a guarantee and not investment advice.
       </p>
     </div>
   );
@@ -851,7 +851,7 @@ function CalmCapitalScoreSection({ allIpos, dark, onOpen, navigateToTab }) {
           })}
         </div>
         <p className="text-[11px] text-subtle mt-3 leading-relaxed">
-          Backtest of {LISTING_STRENGTH_TOTAL} NSE mainboard IPOs ({LISTING_STRENGTH_YEARS}) with complete data. Listing and issue prices from NSE bhavcopy; subscription and financials from IPO Central, cross-checked against our own records. Past results don't guarantee future listings. Not investment advice.
+          Past results don't guarantee future listings. Not investment advice.
         </p>
       </div>}
       {locked ? <ScoreLockPanel title="Est. listing gain backtest" /> : <EstListingGainBacktest />}
