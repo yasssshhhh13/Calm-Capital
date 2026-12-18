@@ -2,8 +2,11 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Users, Copy, Check, Loader2, Plus, Wallet, TrendingUp, BadgePercent, PauseCircle, PlayCircle, ShieldCheck, LogIn,
   Crown, Sparkles, Share2, MessageCircle, Send, Trophy, Gift, Link2, Award, ChevronDown, Rocket, Mail, BarChart3,
-  CircleDollarSign, Clock, Star, Zap, ArrowUpRight, Receipt, Medal,
+  CircleDollarSign, Clock, Star, Zap, ArrowUpRight, Receipt, Medal, Instagram, X,
 } from "lucide-react";
+
+const CREATOR_INSTAGRAM = "yashkeepsbuilding";
+const CREATOR_EMAIL = "calmcapital.in@gmail.com";
 import { useAuth } from "./auth.jsx";
 import { getFirebaseIdToken } from "./firebase.js";
 import { formatPrice, usePremium } from "./premium.jsx";
@@ -639,6 +642,7 @@ function AdminCreatorDrawer({ report, open, onToggle, ...rest }) {
 
 // ── Empty states ──────────────────────────────────────────────────────────
 function BecomeCreator({ email }) {
+  const [applyOpen, setApplyOpen] = useState(false);
   return (
     <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 text-white bg-[#0b0f1a] ring-1 ring-white/10">
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 -right-32 w-[30rem] h-[30rem] rounded-full" style={{ background: "radial-gradient(closest-side, rgb(245 158 11 / 0.2), transparent)" }} />
@@ -659,7 +663,36 @@ function BecomeCreator({ email }) {
             </div>
           ))}
         </div>
-        <a href={`mailto:calmcapital.in@gmail.com?subject=${encodeURIComponent("Calm Capital creator program")}`} className="mt-6 inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-gradient-to-r from-amber-300 to-amber-500 text-[#1a1203] text-sm font-semibold no-underline shadow-[0_8px_24px_rgb(245_158_11/0.35)]"><Mail size={16} /> Apply to become a creator</a>
+        {!applyOpen ? (
+          <button type="button" onClick={() => setApplyOpen(true)} className="mt-6 inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-gradient-to-r from-amber-300 to-amber-500 text-[#1a1203] text-sm font-semibold border-0 cursor-pointer shadow-[0_8px_24px_rgb(245_158_11/0.35)] hover:opacity-95"><Rocket size={16} /> Apply to become a creator</button>
+        ) : (
+          <div className="mt-6 rounded-2xl bg-white/[0.05] ring-1 ring-white/15 p-4 sm:p-5 max-w-xl" data-testid="creator-apply">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold">How would you like to apply?</p>
+                <p className="text-[11px] text-white/55 mt-0.5">Tell us your name, your channel or page, and how many followers you have.</p>
+              </div>
+              <button type="button" onClick={() => setApplyOpen(false)} aria-label="Close" className="w-7 h-7 rounded-lg flex items-center justify-center bg-white/5 hover:bg-white/10 text-white/70 border-0 cursor-pointer shrink-0"><X size={14} /></button>
+            </div>
+            <a href={`https://www.instagram.com/${CREATOR_INSTAGRAM}/`} target="_blank" rel="noopener noreferrer"
+              className="mt-4 flex items-center gap-3 rounded-xl px-4 py-3 no-underline text-white bg-gradient-to-r from-[#f58529] via-[#dd2a7b] to-[#8134af] shadow-[0_8px_24px_rgb(221_42_123/0.35)] hover:opacity-95">
+              <span className="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center shrink-0"><Instagram size={18} /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold">Message us on Instagram</span>
+                <span className="block text-[11px] text-white/85">@{CREATOR_INSTAGRAM} · fastest reply</span>
+              </span>
+              <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-wide bg-white/20 rounded-full px-2 py-0.5 shrink-0">Recommended</span>
+            </a>
+            <a href={`mailto:${CREATOR_EMAIL}?subject=${encodeURIComponent("Calm Capital creator program")}`}
+              className="mt-2.5 flex items-center gap-3 rounded-xl px-4 py-3 no-underline text-white bg-white/[0.06] ring-1 ring-white/15 hover:bg-white/10">
+              <span className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0"><Mail size={17} /></span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold">Email us</span>
+                <span className="block text-[11px] text-white/60 break-all">{CREATOR_EMAIL}</span>
+              </span>
+            </a>
+          </div>
+        )}
         <p className="text-[11px] text-white/45 mt-3">Signed in as {email}. Already a creator? Ask us to link your code to this Google account.</p>
       </div>
     </div>

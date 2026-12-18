@@ -7190,6 +7190,7 @@ const IPO_NAV = [
   { id: "docs", label: "DRHP / RHP", icon: FileText },
   { id: "watchlist", label: "Watchlist", icon: Bookmark },
   { id: "demat", label: "Open Demat Account", icon: Landmark },
+  { id: "creator", label: "Creators", icon: Users },
 ];
 
 const FOREX_NAV = [
@@ -8025,7 +8026,7 @@ export default function App() {
               {mainSection === "ipos" ? (
                 <>
                   <div className="px-3 pt-1 pb-2 text-[11px] font-semibold tracking-[0.08em] text-subtle flex items-center justify-between">
-                    <span>IPO Intelligence (14)</span>
+                    <span>IPO Intelligence ({IPO_NAV.length})</span>
                     <span className="text-[9px] font-mono text-emerald-500">Live</span>
                   </div>
                   {IPO_NAV.map((n) => {

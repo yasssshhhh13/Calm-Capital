@@ -8,6 +8,7 @@
  *   GET      /api/premium-digest?action=mail-check[&to=owner]  sends one test email from the
  *            sending address to itself, or (to=owner) to the ADMIN_EMAILS owners. Never to any
  *            other address; at most once per 10 minutes per target.
+ *            &sample=purchase|digest (owner only): a sample purchase email / today's 2 PM brief.
  *
  * Triggers: the data pipeline (GitHub Actions, every 30 min) calls it on its
  * first run after 2:00 PM IST; a Vercel cron at 2:30-3:30 PM IST is the backup.
@@ -23,6 +24,7 @@ import { buildDigest, istYmd, SITE } from "./_lib/digestEmail.js";
 import { listMembers, getAccess, accessActive } from "./_lib/subscription.js";
 import { isAdmin } from "./_lib/creators.js";
 import { requireFirebaseUser } from "./_lib/verifyFirebaseToken.js";
+import { buildPurchaseEmail } from "./_lib/purchaseEmail.js";
 
 const OFF_KEY = "cc:digest:off";
 const LOG_KEY = "cc:digest:log";
@@ -78,8 +80,22 @@ export default async function handler(req, res) {
     const owner = req.query?.to === "owner";
     const to = owner ? String(process.env.ADMIN_EMAILS || "").split(",").map((e) => e.trim()).filter(Boolean).join(",") : self;
     if (!to) return res.status(200).json({ ok: false, reason: "No owner email set" });
-    if (!(await kvSetOnce(`cc:mail-check:${owner ? "owner" : "self"}`, { at: new Date().toISOString() }, 600))) return res.status(429).json({ ok: false, reason: "Tried in the last 10 minutes" });
+    const sample = owner && ["purchase", "digest"].includes(req.query?.sample) ? req.query.sample : "";
+    if (!(await kvSetOnce(`cc:mail-check:${owner ? "owner" : "self"}${sample ? ":" + sample : ""}`, { at: new Date().toISOString() }, 600))) return res.status(429).json({ ok: false, reason: "Tried in the last 10 minutes" });
     try {
+      if (sample === "purchase") {
+        const now = new Date();
+        const m = buildPurchaseEmail({ name: "Yash", email: to.split(",")[0], planId: "yearly", amount: 539900, currency: "INR", paymentId: "pay_SAMPLE0001", orderId: "order_SAMPLE0001", method: "upi", paidAt: now.toISOString(), until: new Date(now.getTime() + 365 * 86400e3).toISOString(), telegramUrl: process.env.TELEGRAM_INVITE_URL || null });
+        const r = await sendMail({ to, subject: "[SAMPLE] " + m.subject, html: m.html, text: m.text });
+        return res.status(200).json({ ok: !!r.sent, provider: r.provider, sample });
+      }
+      if (sample === "digest") {
+        const { ipos, updatedAt } = await getIpos({ fresh: true });
+        const d = buildDigest({ ipos, updatedAt, unsubscribeUrl: `${SITE}/premium` });
+        if (!d) return res.status(200).json({ ok: false, reason: "No mainboard IPO open right now, so there is no brief to show" });
+        const r = await sendMail({ to, subject: "[SAMPLE] " + d.subject, html: d.html, text: d.text });
+        return res.status(200).json({ ok: !!r.sent, provider: r.provider, sample, open: d.counts.open });
+      }
       const r = await sendMail({ to, subject: "Calm Capital: Gmail sending works", text: "This test confirms calmcapital.space can send email from this Gmail account (purchase emails and the 2 PM brief).", html: "<p>This test confirms <b>calmcapital.space</b> can send email from this Gmail account (purchase emails and the 2 PM brief).</p>" });
       return res.status(200).json({ ok: !!r.sent, provider: r.provider, to: owner ? "owner" : "self" });
     } catch (e) {
