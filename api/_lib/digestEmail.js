@@ -1,6 +1,6 @@
 /**
  * Premium 2 PM IPO brief: one email per member on weekdays when at least one
- * IPO is open for bidding. Each open IPO gets its CalmCapital Score with the
+ * mainboard IPO is open for bidding (SME IPOs are left out). Each open IPO gets its CalmCapital Score with the
  * 3 tests, subscription so far, Market Demand (unofficial, est.) when fresh,
  * and the "similar past IPOs" listing record for mainboard issues. Also lists
  * IPOs opening in the next few days and upcoming allotments / listings.
@@ -97,8 +97,10 @@ function ipoCard(ipo, today) {
 }
 
 /** Returns null when there is nothing worth sending (no IPO open for bidding). */
-export function buildDigest({ ipos, now = new Date(), updatedAt = null, unsubscribeUrl = `${SITE}/premium` }) {
+export function buildDigest({ ipos: all, now = new Date(), updatedAt = null, unsubscribeUrl = `${SITE}/premium` }) {
   const today = istYmd(now);
+  // Calm Capital is mainboard-focused: the brief leaves SME IPOs out entirely.
+  const ipos = (all || []).filter((i) => i.type === "Mainboard");
   const open = ipos.filter((i) => i.status === "Open" && i.close && i.close >= today);
   if (!open.length) return null;
   open.sort((a, b) => (a.close === today ? 0 : 1) - (b.close === today ? 0 : 1) || (a.type === "SME") - (b.type === "SME") || calculateCalmCapitalScore(b).score - calculateCalmCapitalScore(a).score);
