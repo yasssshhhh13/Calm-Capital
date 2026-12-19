@@ -91,10 +91,21 @@ export function goPremium() {
   }
 }
 
-/** Top-bar "Unlock Premium" button; hidden for members and owners. */
-export function HeaderPremiumButton() {
+/** Top-bar "Unlock Premium" button; hidden for members and owners.
+ *  mobile: compact pill for phones/tablets (the full button shows on xl screens). */
+export function HeaderPremiumButton({ mobile = false }) {
   const { locked } = usePremium();
   if (!locked) return null;
+  if (mobile) {
+    return (
+      <a href="/premium" data-testid="header-premium-m" aria-label="Unlock Premium"
+        onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); goPremium(); }}
+        className="hidden min-[340px]:inline-flex md:hidden items-center justify-center gap-1 h-8 min-w-8 px-2 min-[430px]:px-2.5 rounded-xl text-[11px] font-bold no-underline shrink-0 text-white bg-gradient-to-r from-emerald-500 to-teal-500 shadow-[0_4px_12px_rgb(16_185_129/0.3)]">
+        <Crown size={13} />
+        <span className="hidden min-[430px]:inline">Premium</span>
+      </a>
+    );
+  }
   return (
     <a href="/premium" data-testid="header-premium"
       onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); goPremium(); }}

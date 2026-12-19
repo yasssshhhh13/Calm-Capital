@@ -8256,6 +8256,9 @@ export default function App() {
 
               {/* Right Action Cluster */}
               <div className="ml-auto flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
+                {/* Premium (phones/tablets) */}
+                <HeaderPremiumButton mobile />
+
                 {/* Mobile Search Toggle Button */}
                 <button
                   type="button"
