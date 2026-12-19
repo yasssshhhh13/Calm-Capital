@@ -91,6 +91,20 @@ export function goPremium() {
   }
 }
 
+/** Top-bar "Unlock Premium" button; hidden for members and owners. */
+export function HeaderPremiumButton() {
+  const { locked } = usePremium();
+  if (!locked) return null;
+  return (
+    <a href="/premium" data-testid="header-premium"
+      onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; e.preventDefault(); goPremium(); }}
+      className="hidden xl:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-bold no-underline shrink-0 text-white bg-gradient-to-r from-emerald-500 to-teal-500 shadow-[0_4px_14px_rgb(16_185_129/0.3)] hover:opacity-95 transition-opacity">
+      <Crown size={14} />
+      <span>Unlock Premium</span>
+    </a>
+  );
+}
+
 // ── Lock UI ────────────────────────────────────────────────────────────────
 export function ScoreLockBadge({ className = "" }) {
   return (

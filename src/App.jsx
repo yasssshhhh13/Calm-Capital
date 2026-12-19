@@ -36,7 +36,7 @@ import DocFinancials from "./components/ipo/DocFinancials.jsx";
 
 const initialIpoData = [];
 import { useAuth } from "./auth.jsx";
-import { usePremium, PremiumPage, ScoreLockPanel, ScoreLockBadge } from "./premium.jsx";
+import { usePremium, PremiumPage, ScoreLockPanel, ScoreLockBadge, HeaderPremiumButton } from "./premium.jsx";
 import { SimilarPastIpos } from "./similarPast.jsx";
 import { AnchorBook } from "./anchorBook.jsx";
 import { useListingModel, listingFeatures, predictListingGain, bandFor } from "./listingModel.js";
@@ -8269,6 +8269,9 @@ export default function App() {
                 >
                   <Search size={14} />
                 </button>
+
+                {/* Premium: shown to everyone who isn't a member */}
+                <HeaderPremiumButton />
 
                 {/* Creator program: shown in both the IPO and Forex views */}
                 <a
