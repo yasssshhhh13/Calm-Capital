@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { Lock, Crown, Check, Loader2, ShieldCheck, Target, Sparkles, X, Scale, Tag, Rocket, Users } from "lucide-react";
+import { Lock, Crown, Check, Send, Loader2, ShieldCheck, Target, Sparkles, X, Scale, Tag, Rocket, Users, History, Landmark, Mail } from "lucide-react";
 import { useAuth } from "./auth.jsx";
 import { getFirebaseIdToken } from "./firebase.js";
 
@@ -255,14 +255,16 @@ export function PremiumPage() {
             <p className="text-sm text-muted mt-2 max-w-2xl leading-relaxed">Stop guessing from noisy chats and tips. Premium turns official exchange data and company financials into one clear score, shows how IPOs like this one have listed in the past, and lets you compare any two IPOs score for score.</p>
           </div>
         </div>
-        <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-5">
+        <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
           {[
             { icon: ShieldCheck, t: "CalmCapital Score", d: "One clear rating out of 100 for every IPO, updated live while bidding is open" },
             { icon: Check, t: "Know exactly why", d: "See whether it passes investor demand, financial health & valuation, and institutional (QIB) demand" },
             { icon: Target, t: "Listing Strength %", d: "How often IPOs like this one listed 5%+ above the issue price, from years of NSE listing data" },
+            { icon: History, t: "Similar past IPOs", d: "The 5 past IPOs most like this one, side by side, and how each actually listed" },
+            { icon: Landmark, t: "Full anchor investor list", d: "Every anchor by name and amount, mutual fund and insurer share, and when they can sell" },
+            { icon: Mail, t: "2 PM IPO brief", d: "An email on bidding days before the 5 PM close: scores, demand so far and anchor unlocks" },
             { icon: Scale, t: "Score comparison", d: "Put any two IPOs side by side: score, every test and Listing Strength, with a clear winner" },
-            { icon: Crown, t: "Hours of research saved", d: "No long prospectuses to read: the numbers that matter, in one place" },
-            { icon: Users, t: "Private members community", d: "Your direct invite to our members-only community, sent right after you join" },
+            { icon: Users, t: "Private members community", d: "A direct invite to our members-only community, unlocked right after payment" },
           ].map(({ icon: I, t, d }) => (
             <div key={t} className="rounded-xl bg-panel-2/70 ring-1 ring-line p-3.5 flex items-center gap-3">
               <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-500/10 text-amber-600 dark:text-amber-400"><I size={17} /></span>
@@ -289,11 +291,11 @@ export function PremiumPage() {
           </div>
           {telegram ? (
             <a href={telegram} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 no-underline shrink-0">
-              <Users size={15} /> Join the members community
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#229ED9] hover:opacity-95 no-underline shrink-0">
+              <Send size={15} /> Join our Telegram
             </a>
           ) : (
-            <p className="text-xs text-muted">Your community invite is on its way.</p>
+            <p className="text-xs text-muted">Telegram invite coming soon.</p>
           )}
         </div>
       )}
@@ -302,7 +304,7 @@ export function PremiumPage() {
         <div className="rounded-2xl border border-dashed border-line bg-panel p-8 text-center">
           <Sparkles size={26} className="mx-auto text-amber-500 mb-2" />
           <p className="text-sm font-semibold text-ink">Premium is launching soon</p>
-          <p className="text-xs text-muted mt-1">Payments are being set up. The CalmCapital Score, Listing Strength % and score comparison unlock for members as soon as plans open.</p>
+          <p className="text-xs text-muted mt-1">Payments are being set up. The CalmCapital Score, Listing Strength %, similar past IPOs, the anchor investor list, the 2 PM brief and score comparison unlock for members as soon as plans open.</p>
         </div>
       ) : (
         <>
