@@ -57,6 +57,8 @@ async function get(url, opts = {}) {
   try { json = JSON.parse(text); } catch { /* not JSON */ }
   return { status: r.status, text, json, headers: r.headers };
 }
+/** One retry for network blips, so a single dropped request isn't reported as a broken page. */
+const getRetry = (url, opts) => get(url, opts).catch(() => new Promise((r) => setTimeout(r, 3000)).then(() => get(url, opts)));
 const bust = () => `t=${Date.now()}`;
 const ymd = (v) => (v && /^\d{4}-\d{2}-\d{2}/.test(String(v)) ? String(v).slice(0, 10) : null);
 const addDays = (d, k) => new Date(Date.parse(`${d}T00:00:00Z`) + k * 86400000).toISOString().slice(0, 10);
@@ -82,14 +84,14 @@ async function pages() {
   const paths = [...new Set([...SITEMAP_SECTION_PATHS, "/premium", "/creator", "/allotment-status", "/watchlist", "/demat"])];
   const bad = [];
   for (const p of paths) {
-    const r = await get(`${SITE}${p}`).catch((e) => ({ status: e.message }));
+    const r = await getRetry(`${SITE}${p}`).catch((e) => ({ status: e.message }));
     if (r.status !== 200 || !/<div id="root"/.test(r.text || "")) bad.push(`${p} → ${r.status}`);
   }
   rule(`All ${paths.length} section pages load`, bad);
 
   const badIpo = [];
   for (const i of visible) {
-    const r = await get(`${SITE}/ipo/${encodeURIComponent(i.id)}`).catch((e) => ({ status: e.message }));
+    const r = await getRetry(`${SITE}/ipo/${encodeURIComponent(i.id)}`).catch((e) => ({ status: e.message }));
     if (r.status !== 200) badIpo.push(`${i.id} → ${r.status}`);
   }
   rule(`All ${visible.length} visible IPO pages load`, badIpo);
@@ -352,7 +354,8 @@ async function automation() {
   while ([0, 6].includes(new Date(`${day}T12:00:00Z`).getUTCDay())) day = addDays(day, -1);
   const wasOpen = merged.some((i) => i.type === "Mainboard" && ymd(i.open) && ymd(i.close) && ymd(i.open) <= day && day <= ymd(i.close));
   const entry = (h.json.digest || []).find((d) => d.day === day);
-  if (wasOpen) check(entry?.ok, `2 PM brief sent on ${day} (mainboard IPO open that day)${entry ? "" : ": no send recorded"}`);
+  if (day < "2026-12-21") pass(`2 PM brief: first scheduled send is Mon 21 Dec 2026 (went live after the 18 Dec window)`);
+  else if (wasOpen) check(entry?.ok, `2 PM brief sent on ${day} (mainboard IPO open that day)${entry ? "" : ": no send recorded"}`);
   else pass(`2 PM brief: no mainboard IPO open on ${day}, nothing due`);
 }
 
