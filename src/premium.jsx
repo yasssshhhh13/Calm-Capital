@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { Lock, Crown, Check, Send, Loader2, ShieldCheck, Target, Sparkles, X, Scale, Tag, Rocket } from "lucide-react";
+import { Lock, Crown, Check, Loader2, ShieldCheck, Target, Sparkles, X, Scale, Tag, Rocket, Users } from "lucide-react";
 import { useAuth } from "./auth.jsx";
 import { getFirebaseIdToken } from "./firebase.js";
 
@@ -262,7 +262,7 @@ export function PremiumPage() {
             { icon: Target, t: "Listing Strength %", d: "How often IPOs like this one listed 5%+ above the issue price, from years of NSE listing data" },
             { icon: Scale, t: "Score comparison", d: "Put any two IPOs side by side: score, every test and Listing Strength, with a clear winner" },
             { icon: Crown, t: "Hours of research saved", d: "No long prospectuses to read: the numbers that matter, in one place" },
-            { icon: Sparkles, t: "Live while bidding", d: "Scores refresh with every official subscription update until bidding closes" },
+            { icon: Users, t: "Private members community", d: "Your direct invite to our members-only community, sent right after you join" },
           ].map(({ icon: I, t, d }) => (
             <div key={t} className="rounded-xl bg-panel-2/70 ring-1 ring-line p-3.5 flex items-center gap-3">
               <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-500/10 text-amber-600 dark:text-amber-400"><I size={17} /></span>
@@ -289,11 +289,11 @@ export function PremiumPage() {
           </div>
           {telegram ? (
             <a href={telegram} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#229ED9] hover:opacity-95 no-underline shrink-0">
-              <Send size={15} /> Join our Telegram
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 no-underline shrink-0">
+              <Users size={15} /> Join the members community
             </a>
           ) : (
-            <p className="text-xs text-muted">Telegram invite coming soon.</p>
+            <p className="text-xs text-muted">Your community invite is on its way.</p>
           )}
         </div>
       )}
