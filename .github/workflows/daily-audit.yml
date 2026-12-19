@@ -1,0 +1,51 @@
+name: Daily Audit
+
+# Once a day, check everything users see and everything that keeps it running:
+# pages, every visible IPO's numbers, Premium locks, APIs, the data bot, the
+# deploy, KV, Gmail login and the 2 PM brief. A failure turns the run red and
+# GitHub emails the repo owner. The full report is on the run's Summary page.
+on:
+  schedule:
+    - cron: "0 12 * * *" # 5:30 PM IST, after bidding closes and the 2 PM brief
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: daily-audit
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright + Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run audit
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/daily-audit.mjs
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-report
+          path: audit-report.md
+          retention-days: 30

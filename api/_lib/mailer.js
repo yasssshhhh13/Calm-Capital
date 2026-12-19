@@ -55,6 +55,23 @@ export async function sendMail({ to, subject, html, text }) {
   return { sent: false, provider: null };
 }
 
+/** Health check: can we log in to the mail provider? Never sends anything. */
+export async function verifyMail() {
+  const user = process.env.SMTP_USER || process.env.MAIL_USER || process.env.EMAIL_USER;
+  const pass = process.env.SMTP_PASS || process.env.MAIL_PASS || process.env.EMAIL_PASS || process.env.SMTP_PASSWORD;
+  if (user && pass) {
+    try {
+      if (!_smtp || _smtpUser !== user) { _smtp = nodemailer.createTransport({ ...smtpSettings(user), auth: { user, pass } }); _smtpUser = user; }
+      await _smtp.verify();
+      return { provider: "smtp", ok: true };
+    } catch (e) {
+      return { provider: "smtp", ok: false, error: String(e.code || e.message || e).slice(0, 80) };
+    }
+  }
+  if (process.env.RESEND_API_KEY) return { provider: "resend", ok: true };
+  return { provider: null, ok: false };
+}
+
 /**
  * Many emails at once: Resend's batch API (100 per call) when Resend is the
  * provider, otherwise one by one. messages: [{to, subject, html, text, headers}].

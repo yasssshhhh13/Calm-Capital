@@ -18,11 +18,12 @@
  */
 import crypto from "crypto";
 import { kvGetJson, kvSetJson, kvSetOnce, kvDel } from "./_lib/kv.js";
-import { sendMailBatch, sendMail } from "./_lib/mailer.js";
+import { sendMailBatch, sendMail, verifyMail } from "./_lib/mailer.js";
 import { getIpos } from "./_lib/ipoData.js";
 import { buildDigest, istYmd, SITE } from "./_lib/digestEmail.js";
-import { listMembers, getAccess, accessActive } from "./_lib/subscription.js";
+import { listMembers, getAccess, accessActive, paywallEnabled } from "./_lib/subscription.js";
 import { isAdmin } from "./_lib/creators.js";
+import { kvConfig } from "./_lib/rateLimit.js";
 import { requireFirebaseUser } from "./_lib/verifyFirebaseToken.js";
 import { buildPurchaseEmail } from "./_lib/purchaseEmail.js";
 
@@ -101,6 +102,22 @@ export default async function handler(req, res) {
     } catch (e) {
       return res.status(200).json({ ok: false, reason: String(e.message || e).slice(0, 200) });
     }
+  }
+
+  // Daily audit: service health, no personal data (no emails, no member counts).
+  if (action === "health") {
+    const out = { at: new Date().toISOString(), kv: { configured: !!kvConfig(), ok: false }, mail: null, paywall: paywallEnabled(), digest: [] };
+    try {
+      await kvGetJson("cc:health:probe");
+      out.kv.ok = out.kv.configured;
+      const log = (await kvGetJson(LOG_KEY)) || [];
+      out.digest = log.slice(-10).map((r) => ({ day: r.day, ok: r.sent > 0 && !r.failed, open: r.open }));
+    } catch (e) {
+      out.kv.error = String(e.message || e).slice(0, 80);
+    }
+    out.mail = await verifyMail();
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json(out);
   }
 
   if (action === "preview") {
