@@ -6,12 +6,10 @@ name: Daily Audit
 # GitHub emails the repo owner. The full report is on the run's Summary page.
 on:
   schedule:
-    - cron: "0 12 * * *" # 5:30 PM IST, after bidding closes and the 2 PM brief
-  workflow_dispatch: {}
-  # Editing the audit runs it straight away.
-  push:
-    branches: [main]
-    paths: [".github/workflows/daily-audit.yml", "scripts/daily-audit.mjs"]
+    # Exactly once a day at 5:37 PM IST (12:07 UTC), after bidding closes and the
+    # 2 PM brief. Off the hour because GitHub delays on-the-hour schedules.
+    - cron: "7 12 * * *"
+  workflow_dispatch: {} # manual "Run workflow" button only; no runs on push
 
 permissions:
   contents: read

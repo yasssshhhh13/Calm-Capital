@@ -7653,6 +7653,7 @@ export default function App() {
   const [liveDataVersion, setLiveDataVersion] = useState(0); // notifications only — not price ticks
   const [dataUrl, setDataUrl] = useState("/live-data.json"); // same-origin file this repo's GitHub Action keeps updated — works automatically, no setup needed
   const [lastSync, setLastSync] = useState(null);
+  const [lastCheck, setLastCheck] = useState(0); // when the server last confirmed lastSync
   const [syncOk, setSyncOk] = useState(null);
   const watchlist = useWatchlist();
   const notifHook = useNotifications(liveDataVersion);
@@ -7685,7 +7686,7 @@ export default function App() {
     if (!target) return;
     const ok = await fetchLiveData(target);
     setSyncOk(ok);
-    if (ok) setLastSync(_liveOverlay.updatedAt);
+    if (ok) { setLastSync(_liveOverlay.updatedAt); setLastCheck(Date.now()); }
     setTick((t) => t + 1);
     if (ok) setLiveDataVersion((v) => v + 1);
   }, [dataUrl]);
@@ -8414,7 +8415,10 @@ export default function App() {
               // instead of presenting old figures as live.
               const ts = lastSync ? Date.parse(lastSync) : NaN;
               const mins = Number.isFinite(ts) ? Math.floor((Date.now() - ts) / 60000) : null;
-              if (mins == null || mins < 90 || tab === "forex") return null;
+              // Only warn once a fresh check (last 3 min) confirms the data is old; a tab
+              // waking from sleep shows its old figures for a moment until it re-syncs.
+              const confirmed = lastCheck && Date.now() - lastCheck < 3 * 60 * 1000;
+              if (mins == null || mins < 90 || !confirmed || tab === "forex") return null;
               const ago = mins < 120 ? `${mins} min` : mins < 2880 ? `${Math.round(mins / 60)} hours` : `${Math.round(mins / 1440)} days`;
               return (
                 <div className="mb-4 flex items-center gap-2 rounded-2xl border border-amber-300/50 bg-amber-50 dark:bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-800 dark:text-amber-200">
