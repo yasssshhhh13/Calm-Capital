@@ -10136,12 +10136,12 @@ function RefundPolicyPage({ onBack }) {
         </div>
         <div className="space-y-3">
           <h2 className="text-lg font-bold text-slate-800 dark:text-white">4. How to request a refund</h2>
-          <p>Email <a href="mailto:calmcapital.in@gmail.com" className="text-[#1c9bda] hover:underline font-semibold">calmcapital.in@gmail.com</a> within 7 days of the payment with the Google account email you used and the Razorpay payment ID (shown in your payment confirmation). We reply within 2 working days.</p>
-          <p>Approved refunds are made to the original payment method through Razorpay and usually reach you within 5–7 working days, depending on your bank.</p>
+          <p>Email <a href="mailto:calmcapital.in@gmail.com" className="text-[#1c9bda] hover:underline font-semibold">calmcapital.in@gmail.com</a> within 7 days of the payment with the Google account email you used and the payment ID or order ID (shown in your payment confirmation). We reply within 2 working days.</p>
+          <p>Approved refunds are made to the original payment method through our payment partner and usually reach you within 5–7 working days, depending on your bank.</p>
         </div>
         <div className="space-y-3">
           <h2 className="text-lg font-bold text-slate-800 dark:text-white">5. Failed payments</h2>
-          <p>If a payment fails but money is debited, your bank or Razorpay normally reverses it automatically within 5–7 working days. If it has not been reversed after that, contact us and we will help.</p>
+          <p>If a payment fails but money is debited, your bank or our payment partner normally reverses it automatically within 5–7 working days. If it has not been reversed after that, contact us and we will help.</p>
         </div>
       </div>
     </div>
@@ -10157,7 +10157,7 @@ function ContactPage({ onBack }) {
         <div className="rounded-2xl border border-line bg-panel-2 p-5">
           <p className="text-xs text-muted">Email</p>
           <a href="mailto:calmcapital.in@gmail.com" className="text-lg text-[#1c9bda] hover:underline font-semibold">calmcapital.in@gmail.com</a>
-          <p className="text-xs text-muted mt-3">For payment issues, include the Google account email you signed in with and your Razorpay payment ID.</p>
+          <p className="text-xs text-muted mt-3">For payment issues, include the Google account email you signed in with and your payment ID (or order ID).</p>
         </div>
         <p className="text-sm">See also our <a href="/refund-policy" className="text-[#1c9bda] hover:underline">Refund &amp; Cancellation Policy</a>, <a href="/terms" className="text-[#1c9bda] hover:underline">Terms of Use</a> and <a href="/privacy" className="text-[#1c9bda] hover:underline">Privacy Policy</a>.</p>
       </div>

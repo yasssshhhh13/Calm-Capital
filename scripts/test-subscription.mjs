@@ -20,16 +20,17 @@ const ok = (cond, msg) => { console.log(`${cond ? "PASS" : "FAIL"}  ${msg}`); if
 // Pricing (USD default)
 ok(S.currency() === "USD", "currency defaults to USD");
 ok(JSON.stringify(S.planPrices("monthly")) === JSON.stringify({ full: 2000, withCode: 900, pub: 1000 }), "monthly $20 → $9 with code, $10 with public code");
-ok(JSON.stringify(S.planPrices("yearly")) === JSON.stringify({ full: 20000, withCode: 5000, pub: 6000 }), "yearly $200 → $50 with code, $60 with public code (70%)");
+ok(JSON.stringify(S.planPrices("yearly")) === JSON.stringify({ full: 20000, withCode: 5000, pub: 8000 }), "yearly $200 → $50 with code, $80 with public code (60%)");
 ok(S.planPrices("weekly") === null, "unknown plan rejected");
 
 // INR mode needs explicit prices
 process.env.SUB_CURRENCY = "INR";
-ok(S.planPrices("monthly") === null, "INR without SUB_INR_PRICES → plan unavailable");
+ok(S.planPrices("monthly").full === 99900 && S.planPrices("monthly").pub === 49900 && S.planPrices("monthly").withCode === 44900, "INR default: monthly ₹999 → ₹499 with CALMCAPITAL (50%), ₹449 with a creator code");
+ok(S.planPrices("yearly").full === 999900 && S.planPrices("yearly").pub === 399900 && S.planPrices("yearly").withCode === 359900, "INR default: yearly ₹9,999 → ₹3,999 with CALMCAPITAL (60%), ₹3,599 with a creator code");
 process.env.SUB_INR_PRICES = JSON.stringify({ monthly: [1699, 765], yearly: [16999, 4250] });
 ok(S.planPrices("monthly").full === 169900 && S.planPrices("monthly").withCode === 76500, "INR prices read from env");
 process.env.SUB_INR_PRICES = JSON.stringify({ monthly: [1999, 899], yearly: [17999, 4499] });
-ok(S.planPrices("monthly").pub === 99900 && S.planPrices("yearly").pub === 539900, "public code: monthly 50% ₹1,999 → ₹999, yearly 70% ₹17,999 → ₹5,399 (whole rupees)");
+ok(S.planPrices("monthly").pub === 99900 && S.planPrices("yearly").pub === 719900, "override prices: monthly 50% ₹1,999 → ₹999, yearly 60% ₹17,999 → ₹7,199 (whole rupees)");
 ok(S.planPrices("monthly").withCode < S.planPrices("monthly").pub && S.planPrices("yearly").withCode < S.planPrices("yearly").pub, "creator/env codes stay cheaper than the public code");
 delete process.env.SUB_CURRENCY;
 
@@ -65,7 +66,7 @@ ok(st.active && st.plan === "yearly" && st.telegram === "https://t.me/+example",
 ok(!S.accessActive({ until: new Date(Date.now() - 1000).toISOString() }), "expired record is locked");
 
 // Public code
-ok(JSON.stringify(S.publicCode()) === JSON.stringify({ code: "CALMCAPITAL", pcts: { monthly: 50, yearly: 70 }, pct: 70 }), "public code defaults to CALMCAPITAL, 50% monthly / 70% yearly");
+ok(JSON.stringify(S.publicCode()) === JSON.stringify({ code: "CALMCAPITAL", pcts: { monthly: 50, yearly: 60 }, pct: 60 }), "public code defaults to CALMCAPITAL, 50% monthly / 70% yearly");
 process.env.SUB_PUBLIC_CODE = "off";
 ok(S.publicCode() === null && S.planPrices("monthly").pub === null, "SUB_PUBLIC_CODE=off hides it");
 process.env.SUB_PUBLIC_CODE = "launch"; process.env.SUB_PUBLIC_PCT = "40";

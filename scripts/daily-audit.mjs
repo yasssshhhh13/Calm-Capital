@@ -259,7 +259,7 @@ async function premium() {
   const c = await get(`${SITE}/api/subscription?action=config&${bust()}`);
   check(c.status === 200 && Array.isArray(c.json?.plans), "Plan config loads");
   const pc = c.json?.publicCode;
-  check(pc?.code === "CALMCAPITAL" && pc?.pcts?.monthly === 50 && pc?.pcts?.yearly === 70, `Public code CALMCAPITAL = 50% monthly / 70% yearly (got ${JSON.stringify(pc?.pcts)})`);
+  check(pc?.code === "CALMCAPITAL" && pc?.pcts?.monthly === 50 && pc?.pcts?.yearly === 60, `Public code CALMCAPITAL = 50% monthly / 60% yearly (got ${JSON.stringify(pc?.pcts)})`);
   const plans = c.json?.plans || [];
   const badPrice = plans.filter((p) => !(p.full > 0 && p.pub > 0 && p.pub <= p.full && (!p.withCode || p.withCode <= p.pub))).map((p) => p.id);
   rule("Prices: full ≥ CALMCAPITAL ≥ creator code", badPrice);

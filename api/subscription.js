@@ -4,7 +4,9 @@ import { rateLimit, clientIp } from "./_lib/rateLimit.js";
 import {
   PLANS, paywallEnabled, currency, planPrices, codeMatches, publicPlans, publicCode,
   rzp, checkoutSignatureOk, getAccess, grantAccess, publicStatus, accessActive,
+  payProvider, cf, cfMode, cashfreePaid,
 } from "./_lib/subscription.js";
+import { fulfilPayment } from "./_lib/fulfil.js";
 import { getIpos } from "./_lib/ipoData.js";
 import { similarPastIpos } from "./_lib/similarIpos.js";
 import { ANCHOR_BOOKS } from "./_lib/anchorBooks.js";
@@ -38,9 +40,10 @@ function amountFor(prices, resolved) {
  *   GET  ?action=status               signed in: my access
  *   GET  ?action=similar&id=<ipo id>  members: the 5 most similar past IPOs and how they listed
  *   GET  ?action=anchors&id=<ipo id>  members: the validated anchor investor list
- *   POST {action:"order", plan, code} signed in: create a Razorpay order
+ *   POST {action:"order", plan, code[, phone]} signed in: create a Cashfree (phone required)
+ *                                     or Razorpay order, whichever gateway is configured
  *   POST {action:"verify", razorpay_order_id, razorpay_payment_id, razorpay_signature}
- *                                     signed in: verify payment, grant access
+ *        {action:"verify", cf_order_id} signed in: verify payment, grant access
  *   GET  ?action=creator              signed in: my creator dashboard (codes, sales, commission)
  *   GET  ?action=admin                admin: every creator with totals
  *   POST {action:"admin-create"|"admin-update"|"admin-payout", ...}  admin: manage creators
@@ -59,7 +62,9 @@ export default async function handler(req, res) {
     if (action === "config") {
       return res.status(200).json({
         enabled: paywallEnabled(),
-        keyId: paywallEnabled() ? process.env.RAZORPAY_KEY_ID : null,
+        provider: payProvider(),
+        cfMode: payProvider() === "cashfree" ? cfMode() : null,
+        keyId: payProvider() === "razorpay" ? process.env.RAZORPAY_KEY_ID : null,
         currency: currency(),
         plans: publicPlans(),
         publicCode: publicCode(),
@@ -169,6 +174,35 @@ export default async function handler(req, res) {
       const { ok: withCode, creator } = resolved;
       const amount = amountFor(prices, resolved);
       if (creator) await recordUse(creator.code, user.uid).catch(() => {});
+
+      if (payProvider() === "cashfree") {
+        const phone = String(body.phone || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+        if (!/^[6-9]\d{9}$/.test(phone)) return res.status(400).json({ error: "Enter a valid 10-digit Indian mobile number to pay.", needPhone: true });
+        const orderId = `cc_${plan.id[0]}_${Date.now().toString(36)}_${user.uid.replace(/[^A-Za-z0-9]/g, "").slice(0, 10)}`;
+        const tag = (v) => String(v || "-").slice(0, 255);
+        const order = await cf("POST", "/orders", {
+          order_id: orderId,
+          order_amount: amount / 100,
+          order_currency: "INR",
+          customer_details: {
+            customer_id: user.uid.replace(/[^A-Za-z0-9]/g, "").slice(0, 50) || "member",
+            customer_phone: phone,
+            customer_email: user.email,
+            ...(String(user.name || "").length >= 3 ? { customer_name: String(user.name).slice(0, 100) } : {}),
+          },
+          order_meta: {
+            return_url: `https://calmcapital.space/premium?cf_order={order_id}`,
+            notify_url: "https://calmcapital.space/api/cashfree-webhook",
+          },
+          order_note: `Calm Capital Premium ${plan.label}`,
+          order_tags: { uid: tag(user.uid), email: tag(user.email), plan: plan.id, code_applied: withCode ? resolved.kind : "no", creator: creator ? creator.code : "-" },
+        });
+        return res.status(200).json({
+          provider: "cashfree", mode: cfMode(), orderId: order.order_id, paymentSessionId: order.payment_session_id,
+          amount, currency: "INR", plan: plan.id, email: user.email,
+        });
+      }
+
       const order = await rzp("POST", "/orders", {
         amount,
         currency: currency(),
@@ -184,6 +218,21 @@ export default async function handler(req, res) {
         email: user.email,
         name: user.name || "",
       });
+    }
+
+    if (action === "verify" && body.cf_order_id) {
+      if (payProvider() !== "cashfree") return res.status(400).json({ error: "Payment could not be verified." });
+      const orderId = String(body.cf_order_id).slice(0, 45);
+      if (!/^[A-Za-z0-9_-]{3,45}$/.test(orderId)) return res.status(400).json({ error: "Payment could not be verified." });
+      const { order, payment } = await cashfreePaid(orderId);
+      const tags = order?.order_tags || {};
+      if (tags.uid !== user.uid) return res.status(403).json({ error: "This payment belongs to another account." });
+      if (!payment) return res.status(402).json({ error: "Payment is not complete yet. If money was deducted, access is added automatically within a few minutes." });
+      const rec = await fulfilPayment({
+        uid: user.uid, email: user.email, name: user.name, planId: tags.plan, paymentId: payment.id, orderId,
+        amount: payment.amount, currency: payment.currency, method: payment.method, creator: tags.creator && tags.creator !== "-" ? tags.creator : null,
+      });
+      return res.status(200).json({ enabled: true, ...publicStatus(rec) });
     }
 
     if (action === "verify") {

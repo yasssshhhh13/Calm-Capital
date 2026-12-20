@@ -86,7 +86,7 @@ export default async function handler(req, res) {
     try {
       if (sample === "purchase") {
         const now = new Date();
-        const m = buildPurchaseEmail({ name: "Yash", email: to.split(",")[0], planId: "yearly", amount: 539900, currency: "INR", paymentId: "pay_SAMPLE0001", orderId: "order_SAMPLE0001", method: "upi", paidAt: now.toISOString(), until: new Date(now.getTime() + 365 * 86400e3).toISOString(), telegramUrl: process.env.TELEGRAM_INVITE_URL || null });
+        const m = buildPurchaseEmail({ name: "Yash", email: to.split(",")[0], planId: "yearly", amount: 399900, currency: "INR", paymentId: "pay_SAMPLE0001", orderId: "order_SAMPLE0001", method: "upi", paidAt: now.toISOString(), until: new Date(now.getTime() + 365 * 86400e3).toISOString(), telegramUrl: process.env.TELEGRAM_INVITE_URL || null });
         const r = await sendMail({ to, subject: "[SAMPLE] " + m.subject, html: m.html, text: m.text });
         return res.status(200).json({ ok: !!r.sent, provider: r.provider, sample });
       }

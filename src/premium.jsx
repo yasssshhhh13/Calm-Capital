@@ -157,6 +157,18 @@ function loadRazorpay() {
   });
 }
 
+// ── Cashfree checkout (JS SDK v3) ──────────────────────────────────────────
+function loadCashfree() {
+  if (window.Cashfree) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const s = document.createElement("script");
+    s.src = "https://sdk.cashfree.com/js/v3/cashfree.js";
+    s.onload = () => resolve(!!window.Cashfree);
+    s.onerror = () => resolve(false);
+    document.body.appendChild(s);
+  });
+}
+
 // ── Premium page (/premium) ────────────────────────────────────────────────
 export function PremiumPage() {
   const { user, openAuthModal } = useAuth();
@@ -200,9 +212,82 @@ export function PremiumPage() {
     }
   };
 
+  const cashfreeOn = config.provider === "cashfree";
+  const [phone, setPhone] = useState(() => { try { return localStorage.getItem("cc_pay_phone") || ""; } catch { return ""; } });
+  const phoneOk = /^[6-9]\d{9}$/.test(phone);
+
+  /** Ask our server whether a Cashfree order is paid; unlock Premium if so. */
+  const verifyCashfree = async (orderId) => {
+    try {
+      const t2 = await getFirebaseIdToken(user.email);
+      const v = await fetch("/api/subscription", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${t2}` },
+        body: JSON.stringify({ action: "verify", cf_order_id: orderId }),
+      });
+      const d = await v.json().catch(() => null);
+      if (!v.ok) { setError(d?.error || "Payment received; activation is pending. Refresh in a few minutes."); return; }
+      premium.setStatus(d);
+      setJustPaid(true);
+    } catch {
+      setError("Payment received; activation is pending. Refresh in a few minutes.");
+    }
+  };
+
+  // Back from Cashfree's payment page (when the popup couldn't open, e.g. in-app browsers).
+  const returned = React.useRef(false);
+  useEffect(() => {
+    if (returned.current || !user?.email) return;
+    let id = null;
+    try { id = new URLSearchParams(window.location.search).get("cf_order"); } catch { /* no URL */ }
+    if (!id) return;
+    returned.current = true;
+    try { const u = new URL(window.location.href); u.searchParams.delete("cf_order"); window.history.replaceState({}, "", u.pathname + u.search); } catch { /* keep URL */ }
+    verifyCashfree(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.email]);
+
+  const buyCashfree = async (planId, token) => {
+    if (!phoneOk) { setError("Enter your 10-digit mobile number above to pay."); return; }
+    try { localStorage.setItem("cc_pay_phone", phone); } catch { /* optional */ }
+    const r = await fetch("/api/subscription", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action: "order", plan: planId, code: code.trim(), phone }),
+    });
+    const order = await r.json().catch(() => null);
+    if (!r.ok) { setError(order?.error || "Could not start the payment."); return; }
+    if (!(await loadCashfree())) { setError("Payment window could not load. Check your connection or ad blocker."); return; }
+    const cashfree = window.Cashfree({ mode: order.mode === "sandbox" ? "sandbox" : "production" });
+    const result = await cashfree.checkout({ paymentSessionId: order.paymentSessionId, redirectTarget: "_modal" });
+    if (result?.error) {
+      // Closed the window or the payment failed: check anyway, in case it went through.
+      const t3 = await getFirebaseIdToken(user.email);
+      const v = await fetch("/api/subscription", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${t3}` }, body: JSON.stringify({ action: "verify", cf_order_id: order.orderId }) });
+      const d = await v.json().catch(() => null);
+      if (v.ok) { premium.setStatus(d); setJustPaid(true); }
+      else if (v.status !== 402) setError(d?.error || "Payment could not be verified.");
+      return;
+    }
+    if (result?.paymentDetails) await verifyCashfree(order.orderId);
+  };
+
   const buy = async (planId) => {
     setError("");
     if (!user?.email) { openAuthModal?.("signin"); return; }
+    if (cashfreeOn) {
+      setBusy(planId);
+      try {
+        const token = await getFirebaseIdToken(user.email);
+        if (!token) { setError("Please sign in with Google again to continue."); return; }
+        await buyCashfree(planId, token);
+      } catch {
+        setError("Could not start the payment. Try again.");
+      } finally {
+        setBusy(null);
+      }
+      return;
+    }
     setBusy(planId);
     try {
       const token = await getFirebaseIdToken(user.email);
@@ -370,6 +455,21 @@ export function PremiumPage() {
             {codeMsg && <p className={`text-xs mt-2 ${/applied/.test(codeMsg) ? "text-up" : "text-down"}`}>{codeMsg}</p>}
           </div>
 
+          {/* Cashfree needs a mobile number for every payment */}
+          {cashfreeOn && user?.email && (
+            <div className="rounded-2xl border border-line bg-panel p-4 flex flex-col sm:flex-row sm:items-center gap-3" data-testid="pay-phone">
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-ink">Mobile number</p>
+                <p className="text-[11px] text-muted">Needed by our payment partner for your payment. We don't use it for anything else.</p>
+              </div>
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <span className="px-3 py-2 rounded-xl text-sm bg-panel-2 border border-line text-muted">+91</span>
+                <input value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))} inputMode="numeric" autoComplete="tel-national" placeholder="10-digit mobile"
+                  className={`flex-1 sm:w-44 px-3 py-2 rounded-xl text-sm bg-panel-2 border text-ink placeholder:text-subtle focus:outline-none ${phone && !phoneOk ? "border-down" : "border-line focus:border-brand"}`} />
+              </div>
+            </div>
+          )}
+
           {/* Plans */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {(config.plans || []).map((p) => {
@@ -443,7 +543,7 @@ export function PremiumPage() {
       </a>
 
       <p className="text-[11px] text-subtle leading-relaxed px-1">
-        Payments are processed securely by Razorpay. Access is linked to your Google account and lasts for the period you buy; plans don't auto-renew. See our <a href="/refund-policy" className="text-brand hover:underline">Refund &amp; Cancellation Policy</a> or <a href="/contact" className="text-brand hover:underline">contact us</a>. Calm Capital is not registered with SEBI as an investment adviser or research analyst. The CalmCapital Score, Listing Strength % and score comparison are educational, data-based summaries of public data and past results, not a recommendation to apply for, buy or sell any security. Past results don't guarantee future listings.
+        Payments are processed securely by our RBI-authorised payment partner. Access is linked to your Google account and lasts for the period you buy; plans don't auto-renew. See our <a href="/refund-policy" className="text-brand hover:underline">Refund &amp; Cancellation Policy</a> or <a href="/contact" className="text-brand hover:underline">contact us</a>. Calm Capital is not registered with SEBI as an investment adviser or research analyst. The CalmCapital Score, Listing Strength % and score comparison are educational, data-based summaries of public data and past results, not a recommendation to apply for, buy or sell any security. Past results don't guarantee future listings.
       </p>
     </div>
   );

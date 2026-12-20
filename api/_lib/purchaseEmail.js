@@ -26,7 +26,7 @@ export function invoiceNumber(paymentId, atIso) {
   return `CC-${ym}-${String(paymentId).replace(/^pay_/, "").slice(-8).toUpperCase()}`;
 }
 
-const METHOD = { upi: "UPI", card: "Card", netbanking: "Net banking", wallet: "Wallet", emi: "EMI", paylater: "Pay later" };
+const METHOD = { upi: "UPI", card: "Card", netbanking: "Net banking", wallet: "Wallet", emi: "EMI", paylater: "Pay later", credit_card: "Credit card", debit_card: "Debit card", net_banking: "Net banking", cardless_emi: "EMI", pay_later: "Pay later" };
 
 export function buildPurchaseEmail({ name, email, planId, amount, currency, paymentId, orderId, method, paidAt, until, telegramUrl }) {
   const plan = PLANS[planId] || { label: planId, days: 30 };
@@ -35,7 +35,8 @@ export function buildPurchaseEmail({ name, email, planId, amount, currency, paym
   const amt = formatMoney(amount, currency);
   const who = (name || "").trim().split(/\s+/)[0] || "there";
   const item = `Calm Capital Premium: ${plan.label} plan (${plan.days} days)`;
-  const methodLabel = METHOD[method] || (method ? String(method) : "Razorpay");
+  const gateway = String(paymentId || "").startsWith("cf_") ? "Cashfree" : "Razorpay";
+  const methodLabel = METHOD[method] || (method ? String(method).replace(/_/g, " ") : gateway);
 
   const subject = `You're in. Calm Capital Premium is active (invoice ${inv})`;
 
@@ -102,7 +103,7 @@ export function buildPurchaseEmail({ name, email, planId, amount, currency, paym
         <tr><td style="padding:0 20px 8px">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
             ${row("Total paid", amt, true)}
-            ${row("Paid via", `${methodLabel} (Razorpay)`)}
+            ${row("Paid via", `${methodLabel} (${gateway})`)}
             ${row("Payment ID", paymentId)}
             ${orderId ? row("Order ID", orderId) : ""}
           </table>
@@ -134,7 +135,7 @@ export function buildPurchaseEmail({ name, email, planId, amount, currency, paym
     `${item}: ${amt}`,
     `Access period: ${fmtDate(start)} to ${fmtDate(until)}`,
     `GST: Not charged (seller not GST-registered)`,
-    `Total paid: ${amt} via ${methodLabel} (Razorpay)`,
+    `Total paid: ${amt} via ${methodLabel} (${gateway})`,
     `Payment ID: ${paymentId}${orderId ? `\nOrder ID: ${orderId}` : ""}`,
     `One-time payment. It does not renew automatically.`,
     ``,
