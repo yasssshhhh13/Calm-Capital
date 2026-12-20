@@ -87,6 +87,9 @@ function injectHead(html, { title, description, canonical, ogImage, jsonLd }) {
 
 function injectBodyContent(html, summaryHtml) {
   // Place crawlable summary before #root so bots see it; SPA hides it after hydrate.
+  // Legal owner + contact on every page (payment-gateway and compliance checks read the raw HTML).
+  summaryHtml = summaryHtml.replace(/<\/main>\s*$/i, `  <footer><p>© 2026 Calm Capital, owned and operated by Yash Umesh Andhare. Contact: <a href="mailto:calmcapital.in@gmail.com">calmcapital.in@gmail.com</a> · <a href="/contact">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund-policy">Refunds</a></p></footer>
+</main>`);
   if (html.includes('id="seo-content"')) {
     return html.replace(/<main id="seo-content"[\s\S]*?<\/main>/i, summaryHtml);
   }

@@ -9681,7 +9681,7 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
 
       <div className="mt-6 pt-5 border-t flex flex-col md:flex-row md:items-center md:justify-between gap-4" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
         <p className="text-[13px] text-slate-400 dark:text-slate-500">
-          © 2026 Calm Capital. All rights reserved.
+          © 2026 Calm Capital, owned and operated by {LEGAL_NAME}. All rights reserved.
         </p>
         <div className="flex gap-4 text-[13px]">
           <button onClick={() => navigateToTab("privacy")} className="bg-transparent border-0 p-0 text-slate-400 hover:text-[#1c9bda] cursor-pointer text-[13px]">Privacy Policy</button>
@@ -9924,6 +9924,9 @@ function AboutPage({ navigateToTab }) {
 /* =====================================================================
    LEGAL INFORMATION PAGES (Privacy, Terms, Disclaimer)
 ===================================================================== */
+/** Legal owner of Calm Capital (as per PAN), shown in the footer and on every legal page. */
+const LEGAL_NAME = "Yash Umesh Andhare";
+
 function LegalHeader({ title, onBack }) {
   return (
     <div className="border-b border-line pb-4 mb-6">
@@ -9936,6 +9939,7 @@ function LegalHeader({ title, onBack }) {
       <h1 className="text-2xl md:text-3xl font-black text-slate-850 dark:text-white tracking-tight leading-tight">
         {title}
       </h1>
+      <p className="text-xs text-muted mt-2" data-testid="legal-owner">Calm Capital is owned and operated by <span className="font-semibold text-ink">{LEGAL_NAME}</span>.</p>
     </div>
   );
 }
@@ -10038,7 +10042,7 @@ function TermsPage({ onBack }) {
       
       <div className="text-[15px] leading-relaxed text-slate-655 dark:text-slate-350 space-y-6">
         <p>
-          Welcome to Calm Capital. By accessing and using our website (calmcapital.space), you agree to comply with and be bound by the following Terms of Use. If you disagree with any part of these terms, please do not use our service.
+          Welcome to Calm Capital, owned and operated by {LEGAL_NAME} ("we", "us"). By accessing and using our website (calmcapital.space), you agree to comply with and be bound by the following Terms of Use. If you disagree with any part of these terms, please do not use our service.
         </p>
 
         <div className="space-y-3">
@@ -10154,6 +10158,11 @@ function ContactPage({ onBack }) {
       <LegalHeader title="Contact Us" onBack={onBack} />
       <div className="text-[15px] leading-relaxed text-slate-655 dark:text-slate-350 space-y-6">
         <p>Questions about Calm Capital, your Premium subscription, a payment or a refund? Email us and we will get back to you within 2 working days.</p>
+        <div className="rounded-2xl border border-line bg-panel-2 p-5">
+          <p className="text-xs text-muted">Legal name</p>
+          <p className="text-lg font-semibold text-ink">{LEGAL_NAME}</p>
+          <p className="text-xs text-muted mt-0.5">Owner and operator of Calm Capital (calmcapital.space)</p>
+        </div>
         <div className="rounded-2xl border border-line bg-panel-2 p-5">
           <p className="text-xs text-muted">Email</p>
           <a href="mailto:calmcapital.in@gmail.com" className="text-lg text-[#1c9bda] hover:underline font-semibold">calmcapital.in@gmail.com</a>
