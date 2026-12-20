@@ -341,7 +341,7 @@ export function PremiumPage() {
   useEffect(() => {
     // No creator code in the link: the public code is applied for everyone.
     const c = code || config.publicCode?.code || "";
-    if (autoApplied.current || !config.enabled || !(config.plans || []).length || !c) return;
+    if (autoApplied.current || !(config.plans || []).length || !c) return;
     autoApplied.current = true;
     if (!code) setCode(c);
     applyCode(c);
@@ -410,7 +410,7 @@ export function PremiumPage() {
         </div>
       )}
 
-      {!config.enabled ? (
+      {!(config.plans || []).length ? (
         <div className="rounded-2xl border border-dashed border-line bg-panel p-8 text-center">
           <Sparkles size={26} className="mx-auto text-amber-500 mb-2" />
           <p className="text-sm font-semibold text-ink">Premium is launching soon</p>
@@ -418,6 +418,12 @@ export function PremiumPage() {
         </div>
       ) : (
         <>
+          {!config.enabled && (
+            <div className="rounded-2xl px-4 py-3 bg-amber-500/[0.08] ring-1 ring-amber-500/30 flex items-center gap-2.5 text-sm text-ink" data-testid="payments-soon">
+              <Sparkles size={16} className="text-amber-500 shrink-0" />
+              <span><span className="font-semibold">Payments open in a few days.</span> <span className="text-muted">These are the final prices; you'll be able to subscribe here.</span></span>
+            </div>
+          )}
           {/* Public code: shown to everyone and applied by default */}
           {config.publicCode && (
             <div className="rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-emerald-500/[0.12] to-teal-500/[0.08] ring-1 ring-emerald-500/35 flex flex-col sm:flex-row sm:items-center gap-3">
@@ -510,10 +516,10 @@ export function PremiumPage() {
                       <li key={f} className="flex items-start gap-2"><Check size={15} className="text-up shrink-0 mt-0.5" />{f}</li>
                     ))}
                   </ul>
-                  <button type="button" disabled={!!busy} onClick={() => buy(p.id)}
+                  <button type="button" disabled={!!busy || !config.enabled} onClick={() => buy(p.id)}
                     className={`mt-5 w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold cursor-pointer border-0 disabled:opacity-60 ${yearly ? "text-white bg-gradient-to-r from-emerald-500 to-teal-500 shadow-[0_8px_20px_rgb(16_185_129/0.3)] hover:opacity-95" : "text-ink bg-panel-2 ring-1 ring-line hover:bg-panel-2/70"}`}>
                     {busy === p.id ? <Loader2 size={15} className="animate-spin" /> : <Crown size={15} />}
-                    {!user?.email ? "Sign in to subscribe" : active ? `Extend by 1 ${yearly ? "year" : "month"}` : `Get ${p.label}`}
+                    {!config.enabled ? "Opening soon" : !user?.email ? "Sign in to subscribe" : active ? `Extend by 1 ${yearly ? "year" : "month"}` : `Get ${p.label}`}
                   </button>
                   <p className="text-[10px] text-subtle mt-2 text-center">One-time payment for {yearly ? "365" : "30"} days · no auto-renewal</p>
                 </div>

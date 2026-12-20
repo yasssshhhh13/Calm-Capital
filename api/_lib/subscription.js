@@ -13,7 +13,7 @@
  *   RAZORPAY_WEBHOOK_SECRET                - for api/razorpay-webhook
  *   SUB_CODE_MONTHLY, SUB_CODE_YEARLY      - discount codes (comma-separated for several)
  *   TELEGRAM_INVITE_URL                    - given only to active members
- *   SUB_CURRENCY                           - "USD" (default) or "INR"; Cashfree is always INR
+ *   SUB_CURRENCY                           - "INR" (default) or "USD" (Razorpay only); Cashfree is always INR
  *   SUB_INR_PRICES                         - optional override, rupees: {"monthly":[full,withCode],"yearly":[full,withCode]}
  *                                            default: monthly ₹999 (creator ₹449), yearly ₹9,999 (creator ₹3,599)
  *   SUB_PUBLIC_CODE                        - the public code shown on the Premium page (default CALMCAPITAL;
@@ -88,7 +88,7 @@ export async function cashfreePaid(orderId) {
 
 export function currency() {
   if (payProvider() === "cashfree") return "INR";
-  return String(process.env.SUB_CURRENCY || "USD").toUpperCase() === "INR" ? "INR" : "USD";
+  return String(process.env.SUB_CURRENCY || "INR").toUpperCase() === "USD" ? "USD" : "INR";
 }
 
 /** Owner's INR prices (rupees): [full, with a creator/private code]. */

@@ -17,8 +17,10 @@ const S = await import("../api/_lib/subscription.js");
 let failed = 0;
 const ok = (cond, msg) => { console.log(`${cond ? "PASS" : "FAIL"}  ${msg}`); if (!cond) failed++; };
 
-// Pricing (USD default)
-ok(S.currency() === "USD", "currency defaults to USD");
+// Pricing: INR by default, USD only when asked for
+ok(S.currency() === "INR", "currency defaults to INR");
+process.env.SUB_CURRENCY = "USD";
+ok(S.currency() === "USD", "SUB_CURRENCY=USD switches to USD");
 ok(JSON.stringify(S.planPrices("monthly")) === JSON.stringify({ full: 2000, withCode: 900, pub: 1000 }), "monthly $20 → $9 with code, $10 with public code");
 ok(JSON.stringify(S.planPrices("yearly")) === JSON.stringify({ full: 20000, withCode: 5000, pub: 8000 }), "yearly $200 → $50 with code, $80 with public code (60%)");
 ok(S.planPrices("weekly") === null, "unknown plan rejected");
@@ -66,11 +68,11 @@ ok(st.active && st.plan === "yearly" && st.telegram === "https://t.me/+example",
 ok(!S.accessActive({ until: new Date(Date.now() - 1000).toISOString() }), "expired record is locked");
 
 // Public code
-ok(JSON.stringify(S.publicCode()) === JSON.stringify({ code: "CALMCAPITAL", pcts: { monthly: 50, yearly: 60 }, pct: 60 }), "public code defaults to CALMCAPITAL, 50% monthly / 70% yearly");
+ok(JSON.stringify(S.publicCode()) === JSON.stringify({ code: "CALMCAPITAL", pcts: { monthly: 50, yearly: 60 }, pct: 60 }), "public code defaults to CALMCAPITAL, 50% monthly / 60% yearly");
 process.env.SUB_PUBLIC_CODE = "off";
 ok(S.publicCode() === null && S.planPrices("monthly").pub === null, "SUB_PUBLIC_CODE=off hides it");
 process.env.SUB_PUBLIC_CODE = "launch"; process.env.SUB_PUBLIC_PCT = "40";
-ok(S.publicCode().code === "LAUNCH" && S.planPrices("monthly").pub === 1200, "public code and % come from env");
+ok(S.publicCode().code === "LAUNCH" && S.planPrices("monthly").pub === 119900, "public code and % come from env (₹1,999 − 40% → ₹1,199)");
 delete process.env.SUB_PUBLIC_CODE; delete process.env.SUB_PUBLIC_PCT;
 
 // Public plans never expose private codes
