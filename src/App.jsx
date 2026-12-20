@@ -9680,10 +9680,10 @@ function Footer({ dark, navigateToTab, setOverviewType }) {
       </div>
 
       <div className="mt-6 pt-5 border-t flex flex-col md:flex-row md:items-center md:justify-between gap-4" style={{ borderColor: dark ? "rgb(var(--cc-line))" : "#D9E4EC" }}>
-        <p className="text-[13px] text-slate-400 dark:text-slate-500">
-          © 2026 Calm Capital, owned and operated by {LEGAL_NAME}. All rights reserved.
+        <p className="text-[13px] text-slate-400 dark:text-slate-500 md:max-w-[62%] leading-relaxed">
+          © 2026 Calm Capital. All rights reserved. · Payments on Calm Capital are collected by {LEGAL_NAME.toUpperCase()} (<a href={`mailto:${SUPPORT_EMAIL}`} className="text-inherit hover:text-[#1c9bda]">{SUPPORT_EMAIL}</a>, <a href={`tel:${SUPPORT_PHONE.replace(/\s/g, "")}`} className="text-inherit hover:text-[#1c9bda]">{SUPPORT_PHONE}</a>).
         </p>
-        <div className="flex gap-4 text-[13px]">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] whitespace-nowrap md:shrink-0">
           <button onClick={() => navigateToTab("privacy")} className="bg-transparent border-0 p-0 text-slate-400 hover:text-[#1c9bda] cursor-pointer text-[13px]">Privacy Policy</button>
           <button onClick={() => navigateToTab("terms")} className="bg-transparent border-0 p-0 text-slate-400 hover:text-[#1c9bda] cursor-pointer text-[13px]">Terms of Use</button>
           <button onClick={() => navigateToTab("disclaimer")} className="bg-transparent border-0 p-0 text-slate-400 hover:text-[#1c9bda] cursor-pointer text-[13px]">Disclaimer</button>
@@ -9926,6 +9926,8 @@ function AboutPage({ navigateToTab }) {
 ===================================================================== */
 /** Legal owner of Calm Capital (as per PAN), shown in the footer and on every legal page. */
 const LEGAL_NAME = "Yash Umesh Andhare";
+const SUPPORT_EMAIL = "calmcapital.in@gmail.com";
+const SUPPORT_PHONE = "+91 8669580511";
 
 function LegalHeader({ title, onBack }) {
   return (
@@ -10167,6 +10169,10 @@ function ContactPage({ onBack }) {
           <p className="text-xs text-muted">Email</p>
           <a href="mailto:calmcapital.in@gmail.com" className="text-lg text-[#1c9bda] hover:underline font-semibold">calmcapital.in@gmail.com</a>
           <p className="text-xs text-muted mt-3">For payment issues, include the Google account email you signed in with and your payment ID (or order ID).</p>
+        </div>
+        <div className="rounded-2xl border border-line bg-panel-2 p-5">
+          <p className="text-xs text-muted">Phone</p>
+          <a href={`tel:${SUPPORT_PHONE.replace(/\s/g, "")}`} className="text-lg text-[#1c9bda] hover:underline font-semibold">{SUPPORT_PHONE}</a>
         </div>
         <p className="text-sm">See also our <a href="/refund-policy" className="text-[#1c9bda] hover:underline">Refund &amp; Cancellation Policy</a>, <a href="/terms" className="text-[#1c9bda] hover:underline">Terms of Use</a> and <a href="/privacy" className="text-[#1c9bda] hover:underline">Privacy Policy</a>.</p>
       </div>
