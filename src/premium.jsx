@@ -188,6 +188,14 @@ export function PremiumPage() {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState("");
   const [justPaid, setJustPaid] = useState(false);
+  const [welcome, setWelcome] = useState(false); // "Join our Telegram" popup right after payment
+  useEffect(() => { if (justPaid) setWelcome(true); }, [justPaid]);
+  useEffect(() => {
+    if (!welcome) return undefined;
+    const onKey = (e) => { if (e.key === "Escape") setWelcome(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [welcome]);
 
   const applyCode = async (given) => {
     setCodeMsg(""); setError("");
@@ -388,6 +396,38 @@ export function PremiumPage() {
           ))}
         </div>
       </div>
+
+      {/* Right after payment: welcome + Telegram invite */}
+      {welcome && active && (
+        <div data-testid="paid-welcome" role="dialog" aria-modal="true" aria-labelledby="paid-welcome-title"
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setWelcome(false)}>
+          <div className="relative w-full max-w-md rounded-3xl bg-panel border border-line shadow-2xl p-6 sm:p-7 text-center" onClick={(e) => e.stopPropagation()}>
+            <button type="button" aria-label="Close" onClick={() => setWelcome(false)}
+              className="absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-panel-2"><X size={18} /></button>
+            <span className="mx-auto w-14 h-14 rounded-2xl flex items-center justify-center text-white bg-gradient-to-br from-emerald-500 to-teal-500 shadow-[0_10px_24px_rgb(16_185_129/0.35)]"><Check size={28} strokeWidth={2.8} /></span>
+            <h2 id="paid-welcome-title" className="font-display text-xl sm:text-2xl font-semibold text-ink mt-4">Payment successful. Welcome to Premium!</h2>
+            <p className="text-sm text-muted mt-2">
+              {status?.plan === "yearly" ? "Yearly" : "Monthly"} plan{untilText ? ` · access until ${untilText}` : ""}. CalmCapital Score is now unlocked across the site.
+            </p>
+            {telegram ? (
+              <>
+                <div className="mt-5 rounded-2xl bg-[#229ED9]/[0.08] ring-1 ring-[#229ED9]/25 p-4 text-left">
+                  <p className="text-sm font-semibold text-ink flex items-center gap-2"><Send size={15} className="text-[#229ED9]" /> Join the members-only Telegram</p>
+                  <p className="text-xs text-muted mt-1 leading-relaxed">Tap below and send a join request. Requests from members are approved by our team.</p>
+                </div>
+                <a href={telegram} target="_blank" rel="noopener noreferrer" data-testid="paid-welcome-telegram"
+                  className="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-[#229ED9] hover:opacity-95 no-underline">
+                  <Send size={16} /> Join our Telegram
+                </a>
+                <button type="button" onClick={() => setWelcome(false)} className="mt-2 w-full py-2.5 text-sm font-medium text-muted hover:text-ink">Later</button>
+              </>
+            ) : (
+              <button type="button" onClick={() => setWelcome(false)} className="mt-5 w-full px-5 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-emerald-500 to-teal-500">Continue</button>
+            )}
+            <p className="text-[11px] text-subtle mt-3">A receipt has been emailed to {user?.email}. The invite is also on this page anytime.</p>
+          </div>
+        </div>
+      )}
 
       {/* Member state */}
       {active && (
