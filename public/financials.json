@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-21T02:54:37.157Z"
+      "extractedAt": "2026-12-21T03:27:28.449Z"
     },
     "airpro-technology": {
       "source": {
@@ -330,7 +330,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-21T02:57:24.335Z"
+      "extractedAt": "2026-12-21T03:30:15.462Z"
     },
     "appl-containers": {
       "source": {
@@ -673,7 +673,64 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-21T02:55:25.327Z"
+      "extractedAt": "2026-12-21T03:28:16.563Z"
+    },
+    "conceptia-technologies": {
+      "source": {
+        "docType": "DRHP",
+        "title": "Conceptia Technologies DRHP",
+        "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/AD_IPO_7799_30092026011058.zip",
+        "pageUrl": "https://www.investorgain.com/ipo/conceptia-technologies-ipo/2488/",
+        "filedDate": "2026-09-29",
+        "exchange": "NSE Emerge"
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "lakhs",
+      "heading": "(table on page 53)",
+      "periods": [
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "totalIncome": [
+          0.09,
+          0.06,
+          0.06
+        ],
+        "pat": [
+          0.06,
+          0.01,
+          0.03
+        ]
+      },
+      "labels": {
+        "totalIncome": "Total revenue",
+        "pat": "Profit/(loss) for the year (III-IV)"
+      },
+      "latestFullYear": 0,
+      "nameVerified": true,
+      "extractedAt": "2026-12-21T03:32:13.273Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
     },
     "crystal-crop-protection": {
       "source": {
@@ -881,7 +938,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-21T02:58:39.106Z"
+      "extractedAt": "2026-12-21T03:31:30.309Z"
     },
     "encube-ethicals": {
       "source": {
@@ -2710,7 +2767,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-21T02:53:01.283Z"
+      "extractedAt": "2026-12-21T03:25:53.084Z"
     },
     "neptune-holidays": {
       "source": {
@@ -2725,7 +2782,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-21T02:58:00.892Z"
+      "extractedAt": "2026-12-21T03:30:52.248Z"
     },
     "oyo": {
       "source": {
@@ -2740,7 +2797,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-21T02:51:49.482Z"
+      "extractedAt": "2026-12-21T03:24:29.454Z"
     },
     "paptech": {
       "source": {
@@ -2755,7 +2812,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-21T02:56:44.073Z"
+      "extractedAt": "2026-12-21T03:29:35.529Z"
     },
     "sagar-defence-engineering-udrhp-i": {
       "source": {
@@ -3207,7 +3264,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-21T02:56:02.433Z"
+      "extractedAt": "2026-12-21T03:28:54.187Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -4436,7 +4493,7 @@
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-21T02:53:47.851Z",
+      "extractedAt": "2026-12-21T03:26:39.531Z",
       "checks": {
         "failed": [
           "revenue/total income missing"
@@ -4446,5 +4503,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-21T02:58:39.107Z"
+  "generatedAt": "2026-12-21T03:32:13.274Z"
 }
