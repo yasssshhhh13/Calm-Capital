@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T04:54:12.977Z",
+  "generatedAt": "2026-12-21T05:25:22.764Z",
   "items": {
     "q-t-foods": {
       "docType": "Prospectus",
@@ -675,20 +675,23 @@
       ]
     },
     "conceptia-technologies": {
-      "docType": "DRHP",
+      "docType": "RHP",
       "exchange": "NSE Emerge",
-      "title": "Conceptia Technologies DRHP",
+      "title": "Conceptia Technologies RHP",
       "pageUrl": "https://www.investorgain.com/ipo/conceptia-technologies-ipo/2488/",
-      "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/AD_IPO_7799_30092026011058.zip",
-      "filedDate": "2026-09-29",
+      "pdfUrl": "https://www.conceptia.in/wp-content/uploads/2026/12/Conceptia_RHP-19122026.pdf",
+      "filedDate": "2026-12-19",
       "nameVerified": true,
-      "note": "only a zip was available for the preferred doc; PDF is inside (zipMember)",
-      "format": "zip",
-      "host": "nsearchives.nseindia.com",
+      "note": "",
+      "format": "pdf",
+      "host": "www.conceptia.in",
       "source": "InvestorGain",
-      "numPages": 358,
-      "zipMember": "Registration_29092026235125_ConceptiaDRHP.pdf",
+      "numPages": 360,
       "alternates": [
+        {
+          "docType": "RHP",
+          "url": "https://www.conceptia.in/wp-content/uploads/2026/12/Conceptia_RHP-19122026.pdf"
+        },
         {
           "docType": "DRHP",
           "url": "https://nsearchives.nseindia.com/emerge/corporates/content/AD_IPO_7799_30092026011058.zip"
