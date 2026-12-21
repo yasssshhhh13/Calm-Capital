@@ -1,6 +1,7 @@
 import { exec } from "child_process";
 import path from "path";
 import { rateLimit, clientIp } from "./_lib/rateLimit.js";
+import { getLiveSub } from "./_lib/liveSub.js";
 
 // The workflow refreshes data every 30 min (GitHub cron + an external scheduler
 // POSTing here). A manual trigger is only a nudge.
@@ -11,6 +12,18 @@ const PER_IP = { limit: 5, windowSec: 3600 };         // 5 attempts / hour / IP
 let isScraping = false;
 
 export default async function handler(req, res) {
+  // GET ?action=live-sub: fast live subscription (about every 2-3 min while bidding).
+  // Read-only and CDN-cached, so visitors never reach InvestorGain directly.
+  if (req.method === "GET" && req.query?.action === "live-sub") {
+    try {
+      const data = await getLiveSub();
+      res.setHeader("Cache-Control", "public, max-age=0, s-maxage=120, stale-while-revalidate=60");
+      return res.status(200).json(data);
+    } catch (err) {
+      res.setHeader("Cache-Control", "public, max-age=0, s-maxage=30");
+      return res.status(200).json({ at: new Date().toISOString(), source: "investorgain", ipos: {}, error: "unavailable" });
+    }
+  }
   // POST only: a GET (link preview, crawler, prefetch) must never trigger a workflow.
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");

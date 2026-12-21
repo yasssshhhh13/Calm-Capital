@@ -570,7 +570,7 @@ export function buildWebsiteSchema(siteUrl) {
         "@id": `${base}/market-demand#live-market-demand`,
         name: "IPO Market Demand & Live Subscription",
         url: `${base}/market-demand`,
-        description: "Live official subscription by investor category for open IPOs.",
+        description: "Live subscription by investor category for open IPOs.",
       },
       {
         "@type": "WebPage",
@@ -591,7 +591,7 @@ export function buildWebsiteSchema(siteUrl) {
         "@id": `${base}/score#score`,
         name: "CalmCapital Quantitative Score",
         url: `${base}/score`,
-        description: "3-test IPO rating from official subscription (NII/retail and QIB) and financials, with backtested Listing Strength %.",
+        description: "3-test IPO rating from live subscription (NII/retail and QIB) and financials, with backtested Listing Strength %.",
       },
     ],
   };
@@ -622,7 +622,7 @@ export function buildSiteNavigationSchema(siteUrl) {
         "@type": "SiteNavigationElement",
         position: 3,
         name: "IPO Market Demand & Live Subscription",
-        description: "Live official subscription by investor category for open IPOs.",
+        description: "Live subscription by investor category for open IPOs.",
         url: `${base}/market-demand`,
       },
       {
@@ -643,7 +643,7 @@ export function buildSiteNavigationSchema(siteUrl) {
         "@type": "SiteNavigationElement",
         position: 6,
         name: "CalmCapital Score Ratings",
-        description: "3-test ratings from official subscription demand, financials and QIB demand, with backtested Listing Strength %.",
+        description: "3-test ratings from live subscription demand, financials and QIB demand, with backtested Listing Strength %.",
         url: `${base}/score`,
       },
     ],

@@ -391,7 +391,7 @@ export function PremiumPage() {
           ))}
         </div>
         <div className="relative mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-muted">
-          {["Official NSE/BSE subscription data", "Financials from the company's offer document", "Verified NSE listing prices", "No grey-market tips"].map((x) => (
+          {["Live subscription data", "Financials from the company's offer document", "Verified NSE listing prices", "No grey-market tips"].map((x) => (
             <span key={x} className="inline-flex items-center gap-1.5"><Check size={12} className="text-up" />{x}</span>
           ))}
         </div>

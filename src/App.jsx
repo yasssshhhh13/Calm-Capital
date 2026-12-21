@@ -1050,6 +1050,18 @@ function getIpoBiddingDay(ipo, now = new Date()) {
 // Populated by fetchLiveData() below; getLiveIPOS() overlays it onto the
 // verified baseline so every part of the app reads through one function.
 let _liveOverlay = { updatedAt: null, byId: {} };
+// Fast live subscription (/api/refresh?action=live-sub, ~2-3 min fresh while
+// bidding). Applied on top of the 30-min bot data only when it is newer.
+let _fastSub = { at: null, byId: {} };
+function applyFastSub() {
+  const botAt = Date.parse(_liveOverlay.updatedAt || "") || 0;
+  for (const [id, f] of Object.entries(_fastSub.byId || {})) {
+    const t = Date.parse(f?.asOf || "");
+    if (!f?.sub || !Number.isFinite(t) || t <= botAt) continue;
+    const patch = _liveOverlay.byId[id] || {};
+    _liveOverlay.byId[id] = { ...patch, sub: { ...(patch.sub || {}), ...f.sub }, subAsOf: f.asOf };
+  }
+}
 let _realtimePrices = {}; // Stores ticking price, prev price, and last tick direction/timestamp for animations
 
 // ── getLiveIPOS() cache ──────────────────────────────────────────────
@@ -1987,6 +1999,21 @@ function NotificationBell({ hook, onOpenIpo }) {
 // (see public/live-data.json in the automation repo) and overlays it onto
 // the baseline data. Call this from App on load, hourly, and on manual
 // refresh. Returns true/false so the caller can show sync status.
+async function fetchFastSub() {
+  try {
+    const res = await fetch("/api/refresh?action=live-sub", { cache: "no-cache" });
+    if (!res.ok) return false;
+    const j = await res.json();
+    if (!j || typeof j.ipos !== "object" || !j.ipos) return false;
+    _fastSub = { at: j.at, byId: j.ipos };
+    applyFastSub();
+    invalidateLiveIposCache();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function fetchLiveData(rawUrl) {
   if (!rawUrl) return false;
   try {
@@ -2007,6 +2034,7 @@ async function fetchLiveData(rawUrl) {
     const hasRealData = Object.values(json.ipos).some((patch) => patch && ((patch.sub && typeof patch.sub === "object" && Object.values(patch.sub).some((v) => typeof v === "number")) || typeof patch.status === "string" || typeof patch.open === "string"));
     if (!hasRealData) return false;
     _liveOverlay = { updatedAt: json.updatedAt, byId: json.ipos };
+    applyFastSub();
     invalidateLiveIposCache();
     return true;
   } catch {
@@ -7685,6 +7713,10 @@ export default function App() {
     const target = url ?? dataUrl;
     if (!target) return;
     const ok = await fetchLiveData(target);
+    // While any IPO is open, also pull the fast (~3 min) subscription numbers.
+    // (Also on first load, before the IPO list has arrived.)
+    const list = getLiveIPOS();
+    if (!list.length || list.some((i) => i.status === "Open")) await fetchFastSub();
     setSyncOk(ok);
     if (ok) { setLastSync(_liveOverlay.updatedAt); setLastCheck(Date.now()); }
     setTick((t) => t + 1);

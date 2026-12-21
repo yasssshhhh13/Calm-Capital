@@ -11,6 +11,18 @@ export default defineConfig({
       name: "api-refresh-middleware",
       configureServer(server) {
         server.middlewares.use(async (req, res, next) => {
+          if (req.url && req.url.startsWith("/api/refresh") && req.url.includes("action=live-sub")) {
+            try {
+              const { getLiveSub } = await import("./api/_lib/liveSub.js");
+              const data = await getLiveSub();
+              res.writeHead(200, { "Content-Type": "application/json" });
+              res.end(JSON.stringify(data));
+            } catch (e) {
+              res.writeHead(200, { "Content-Type": "application/json" });
+              res.end(JSON.stringify({ ipos: {}, error: "unavailable" }));
+            }
+            return;
+          }
           if (req.url && req.url.startsWith("/api/refresh")) {
             console.log("[Vite Middleware] /api/refresh received. Starting scraper...");
             const scriptPath = path.resolve(process.cwd(), "scripts", "scrape-ipo-data.mjs");
