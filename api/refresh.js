@@ -21,7 +21,7 @@ export default async function handler(req, res) {
       return res.status(200).json(data);
     } catch (err) {
       res.setHeader("Cache-Control", "public, max-age=0, s-maxage=30");
-      return res.status(200).json({ at: new Date().toISOString(), source: "investorgain", ipos: {}, error: "unavailable" });
+      return res.status(200).json({ at: new Date().toISOString(), ipos: {}, error: "unavailable" });
     }
   }
   // POST only: a GET (link preview, crawler, prefetch) must never trigger a workflow.
