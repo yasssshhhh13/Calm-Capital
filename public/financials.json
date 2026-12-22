@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T05:17:02.470Z"
+      "extractedAt": "2026-12-22T05:50:56.858Z"
     },
     "airpro-technology": {
       "source": {
@@ -946,7 +946,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T05:18:59.127Z"
+      "extractedAt": "2026-12-22T05:52:53.756Z"
     },
     "encube-ethicals": {
       "source": {
@@ -2775,7 +2775,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T05:16:32.433Z"
+      "extractedAt": "2026-12-22T05:49:18.548Z"
     },
     "neptune-holidays": {
       "source": {
@@ -2790,7 +2790,82 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T05:18:36.546Z"
+      "extractedAt": "2026-12-22T05:52:29.312Z"
+    },
+    "oswal-cables": {
+      "source": {
+        "docType": "DRHP",
+        "title": "Oswal Cables - DRHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1760415698411.PDF",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/oct-2025/oswal-cables-drhp_97284.html",
+        "filedDate": "2025-10-01",
+        "exchange": null
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "million",
+      "heading": "Summary of Restated Financial Information",
+      "periods": [
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2023",
+          "fy": "FY2023",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          108.58,
+          78.95,
+          52.1
+        ],
+        "revenueOps": [
+          635.47,
+          492.95,
+          337.37
+        ],
+        "pat": [
+          29.77,
+          26.74,
+          11.2
+        ],
+        "nav": [
+          5.74,
+          4.18,
+          2.76
+        ],
+        "borrowings": [
+          118.43,
+          104.34,
+          69.55
+        ]
+      },
+      "labels": {
+        "netWorth": "Net Worth",
+        "revenueOps": "Revenue from operations",
+        "pat": "Profit / (loss) after tax for the period / year",
+        "nav": "Net Asset Value per Equity Share (Face value of 5/- each) (in )",
+        "borrowings": "Total Borrowings"
+      },
+      "latestFullYear": 0,
+      "nameVerified": true,
+      "extractedAt": "2026-12-22T05:50:24.277Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
     },
     "oyo": {
       "source": {
@@ -2805,7 +2880,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T05:15:34.336Z"
+      "extractedAt": "2026-12-22T05:47:39.255Z"
     },
     "paptech": {
       "source": {
@@ -2820,7 +2895,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T05:17:50.212Z"
+      "extractedAt": "2026-12-22T05:51:30.101Z"
     },
     "sagar-defence-engineering-udrhp-i": {
       "source": {
@@ -4610,5 +4685,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-22T05:18:59.127Z"
+  "generatedAt": "2026-12-22T05:52:53.756Z"
 }
