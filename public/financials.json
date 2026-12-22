@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T09:53:10.916Z"
+      "extractedAt": "2026-12-22T10:23:22.899Z"
     },
     "airpro-technology": {
       "source": {
@@ -330,7 +330,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T09:55:10.349Z"
+      "extractedAt": "2026-12-22T10:25:25.468Z"
     },
     "appl-containers": {
       "source": {
@@ -946,7 +946,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T09:56:25.352Z"
+      "extractedAt": "2026-12-22T10:26:41.491Z"
     },
     "encube-ethicals": {
       "source": {
@@ -2775,7 +2775,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T09:52:21.927Z"
+      "extractedAt": "2026-12-22T10:22:24.917Z"
     },
     "neptune-holidays": {
       "source": {
@@ -2790,21 +2790,33 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T09:55:47.264Z"
+      "extractedAt": "2026-12-22T10:26:02.503Z"
     },
     "oswal-cables": {
       "source": {
-        "docType": "DRHP",
-        "title": "Oswal Cables - DRHP",
-        "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1760415698411.PDF",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/oct-2025/oswal-cables-drhp_97284.html",
-        "filedDate": "2025-10-01",
+        "docType": "RHP",
+        "title": "Oswal Cables Limited- RHP",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Oswal%20Cables%20IPO%20-%20Abridged%20Prospectus_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/oswal-cables-limited-rhp_106412.html",
+        "filedDate": "2026-12-21",
         "exchange": null
       },
       "unit": "₹ Cr",
       "unitRaw": "million",
-      "heading": "Summary of Restated Financial Information",
+      "heading": "6. Summary of Restated Financial Information",
       "periods": [
+        {
+          "label": "Sep 2026",
+          "fy": "FY2027",
+          "months": 6,
+          "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
         {
           "label": "FY2025",
           "fy": "FY2025",
@@ -2816,51 +2828,71 @@
           "fy": "FY2024",
           "months": 12,
           "stub": false
-        },
-        {
-          "label": "FY2023",
-          "fy": "FY2023",
-          "months": 12,
-          "stub": false
         }
       ],
       "values": {
         "netWorth": [
+          181.77,
+          137.45,
           108.58,
-          78.95,
-          52.1
+          78.95
         ],
         "revenueOps": [
-          635.47,
-          492.95,
-          337.37
+          646.84,
+          614.77,
+          630.42,
+          487.75
+        ],
+        "ebitda": [
+          67.42,
+          56.97,
+          53.63,
+          34.28
         ],
         "pat": [
+          44.23,
+          28.93,
           29.77,
-          26.74,
-          11.2
+          26.74
+        ],
+        "epsBasic": [
+          2.34,
+          1.53,
+          1.58,
+          1.41
+        ],
+        "ronw": [
+          24.33,
+          21.05,
+          27.42,
+          33.87
         ],
         "nav": [
+          9.62,
+          7.27,
           5.74,
-          4.18,
-          2.76
+          4.18
         ],
         "borrowings": [
+          314.13,
+          233.32,
           118.43,
-          104.34,
-          69.55
+          104.34
         ]
       },
       "labels": {
         "netWorth": "Net Worth",
         "revenueOps": "Revenue from operations",
-        "pat": "Profit / (loss) after tax for the period / year",
-        "nav": "Net Asset Value per Equity Share (Face value of 5/- each) (in )",
-        "borrowings": "Total Borrowings"
+        "ebitda": "EBITDA",
+        "pat": "Profit after tax",
+        "epsBasic": "Basic Earnings per share (in ) ended September",
+        "ronw": "Return on Equity (ROE)",
+        "nav": "Net Asset Value per Share (in )",
+        "borrowings": "Total borrowings"
       },
-      "latestFullYear": 0,
+      "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-22T05:50:24.277Z",
+      "extractedAt": "2026-12-22T10:22:31.884Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -2880,7 +2912,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T09:51:07.422Z"
+      "extractedAt": "2026-12-22T10:21:12.011Z"
     },
     "paptech": {
       "source": {
@@ -2895,7 +2927,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T09:54:29.638Z"
+      "extractedAt": "2026-12-22T10:24:44.427Z"
     },
     "sagar-defence-engineering-udrhp-i": {
       "source": {
@@ -3446,7 +3478,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T09:53:48.202Z"
+      "extractedAt": "2026-12-22T10:24:01.359Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -4685,5 +4717,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-22T09:56:25.352Z"
+  "generatedAt": "2026-12-22T10:26:41.491Z"
 }
