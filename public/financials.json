@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T04:15:37.162Z"
+      "extractedAt": "2026-12-22T04:50:49.578Z"
     },
     "airpro-technology": {
       "source": {
@@ -946,7 +946,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T04:18:51.620Z"
+      "extractedAt": "2026-12-22T04:53:24.678Z"
     },
     "encube-ethicals": {
       "source": {
@@ -2775,7 +2775,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T04:14:48.138Z"
+      "extractedAt": "2026-12-22T04:48:29.783Z"
     },
     "neptune-holidays": {
       "source": {
@@ -2790,7 +2790,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T04:18:12.969Z"
+      "extractedAt": "2026-12-22T04:52:47.227Z"
     },
     "oyo": {
       "source": {
@@ -2805,7 +2805,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T04:13:30.282Z"
+      "extractedAt": "2026-12-22T04:47:17.959Z"
     },
     "paptech": {
       "source": {
@@ -2820,7 +2820,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-22T04:16:55.961Z"
+      "extractedAt": "2026-12-22T04:51:35.675Z"
     },
     "sagar-defence-engineering-udrhp-i": {
       "source": {
@@ -3139,6 +3139,105 @@
       "latestFullYear": 1,
       "nameVerified": true,
       "extractedAt": "2026-12-01T14:44:00.207Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
+    },
+    "shriram-food-industry": {
+      "source": {
+        "docType": "DRHP",
+        "title": "SHRIRAM FOOD INDUSTRY LIMITED",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/sep-2025/1758612610710_953.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/sep-2025/shriram-food-industry-limited_96783.html",
+        "filedDate": "2025-09-23",
+        "exchange": null
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "lakhs",
+      "heading": "Summary of Restated Financial Statements",
+      "periods": [
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2024",
+          "fy": "FY2024",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2023",
+          "fy": "FY2023",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "netWorth": [
+          145.69,
+          102.96,
+          89.06
+        ],
+        "revenueOps": [
+          1359.45,
+          666.05,
+          1259.66
+        ],
+        "ebitda": [
+          73.55,
+          27.82,
+          54.56
+        ],
+        "pat": [
+          42.76,
+          14.48,
+          33.91
+        ],
+        "epsBasic": [
+          5.09,
+          1.72,
+          4.04
+        ],
+        "epsDiluted": [
+          5.09,
+          1.72,
+          4.04
+        ],
+        "nav": [
+          17.34,
+          12.26,
+          10.6
+        ],
+        "borrowings": [
+          222.36,
+          24.03,
+          71.16
+        ],
+        "totalIncome": [
+          1370.71,
+          674.07,
+          1273.9
+        ]
+      },
+      "labels": {
+        "netWorth": "Net worth",
+        "revenueOps": "Revenue from Operations",
+        "ebitda": "EBITDA",
+        "pat": "Net Profit after tax",
+        "epsBasic": "Basic Earnings Per Share (in )",
+        "epsDiluted": "Diluted Earnings Per Share (in )",
+        "nav": "Net asset value per Share (in )",
+        "borrowings": "Total borrowings",
+        "totalIncome": "Total Income (I+II)"
+      },
+      "latestFullYear": 0,
+      "nameVerified": true,
+      "extractedAt": "2026-12-22T04:50:00.096Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -4511,5 +4610,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-22T04:18:51.621Z"
+  "generatedAt": "2026-12-22T04:53:24.679Z"
 }
