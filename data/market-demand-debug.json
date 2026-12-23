@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-23T06:38:44.271Z",
+  "at": "2026-12-23T07:08:05.224Z",
   "sources": {
     "ipowiz": {
       "rows": 15,
@@ -73,14 +73,12 @@
       ]
     },
     "carlsberg-india-udrhp-1": {
-      "result": "published",
-      "value": 98,
-      "agree": 3,
-      "of": 3,
+      "result": "held",
+      "heldFrom": "2026-12-23T06:38:44.271Z",
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 102
+          "gmp": 103
         },
         {
           "source": "alphave",
