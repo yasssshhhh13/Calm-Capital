@@ -5646,9 +5646,14 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
     .filter(o => o.outcome?.status === "Allotted")
     .reduce((sum, o) => sum + (Number(o.outcome?.lots) || 1), 0);
   const totalApplied = currentOutcomes.filter(o => o.outcome?.status === "Allotted" || o.outcome?.status === "Not Allotted").length;
-  // Actual listing-day gain per lot once listed (no pre-listing estimates).
-  const estimatedProfitPerLot = listingProfitLossPerLot(ipo) || 0;
-  const totalEstProfit = totalAllottedLots * estimatedProfitPerLot;
+  // Once listed: the actual listing-day gain. Before listing: an estimate from
+  // Market Demand (unofficial, 3+ trackers agree) x lots allotted.
+  const actualPerLot = listingProfitLossPerLot(ipo);
+  const isListedGain = actualPerLot != null && Number.isFinite(actualPerLot) && ipo?.status === "Listed";
+  const mdPerLot = ipo?.marketDemand?.lotProfit;
+  const estimatedProfitPerLot = isListedGain ? actualPerLot : (Number.isFinite(mdPerLot) ? mdPerLot : null);
+  const totalEstProfit = estimatedProfitPerLot != null ? totalAllottedLots * estimatedProfitPerLot : null;
+  const profitLabel = isListedGain ? "Listing Gain" : "Est. Profit";
 
   const handleLiveBatchCheck = async () => {
     if (pansList.length === 0) return;
@@ -5896,9 +5901,12 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
                   <span className="text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5 block">{totalAllottedLots}</span>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/20 text-center">
-                  <span className="text-[11px] font-bold text-[#1c9bda] dark:text-[#52b1e4] block">Listing Gain</span>
-                  <span className="text-lg font-black text-slate-800 dark:text-white mt-0.5 block">
-                    {totalEstProfit !== 0 ? `${totalEstProfit > 0 ? "+" : "-"}${rupee(Math.abs(totalEstProfit))}` : "—"}
+                  <span className="text-[11px] font-bold text-[#1c9bda] dark:text-[#52b1e4] block">{profitLabel}</span>
+                  <span data-testid="family-est-profit" className={`text-lg font-black mt-0.5 block tabular-nums ${totalEstProfit > 0 ? "text-up" : totalEstProfit < 0 ? "text-down" : "text-slate-800 dark:text-white"}`}>
+                    {totalEstProfit == null || totalAllottedLots === 0 ? "—" : `${totalEstProfit > 0 ? "+" : totalEstProfit < 0 ? "−" : ""}${rupee(Math.abs(totalEstProfit))}`}
+                  </span>
+                  <span className="text-[10px] text-subtle block mt-0.5">
+                    {isListedGain ? "at listing-day price" : estimatedProfitPerLot != null ? `${totalAllottedLots} lot${totalAllottedLots === 1 ? "" : "s"} × ${rupee(estimatedProfitPerLot)} · Market Demand, unofficial` : "Market Demand not available yet"}
                   </span>
                 </div>
               </div>
