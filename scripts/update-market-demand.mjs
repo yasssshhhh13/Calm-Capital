@@ -43,6 +43,7 @@ await page.route("**/*", (r) => (["image", "media", "font"].includes(r.request()
 
 const quotes = new Map(); // ipo.id -> [{ source, gmp }]
 let sourcesOk = 0;
+const debug = { at: null, sources: {}, ipos: {} }; // data/market-demand-debug.json (why each IPO was published / held / withheld)
 for (const src of SOURCES) {
   try {
     const rows = await scrapeSource(page, src);
@@ -58,15 +59,23 @@ for (const src of SOURCES) {
     }
     if (process.env.DEBUG_MD) console.log(src.key, JSON.stringify(rows.slice(0, 3)));
     if (rows.length) sourcesOk++;
+    debug.sources[src.key] = { rows: rows.length, matched };
     console.log(`  ${src.label.padEnd(11)} rows ${String(rows.length).padStart(3)} matched ${matched}`);
   } catch (e) {
     console.log(`  ${src.label.padEnd(11)} FAILED: ${e.message.slice(0, 120)}`);
+    debug.sources[src.key] = { rows: 0, error: e.message.slice(0, 160) };
   }
 }
 await browser.close();
 
 const at = new Date().toISOString();
-let published = 0, withheld = 0;
+let published = 0, withheld = 0, held = 0;
+// A run that misses agreement (a tracker hiccup, or one quote briefly out of
+// line) keeps the last real 3+-tracker consensus for up to HOLD_HOURS, with its
+// original "at" time, instead of wiping it. That stopped values flickering
+// on and off every 30 minutes. After HOLD_HOURS with no fresh agreement it goes.
+const HOLD_HOURS = 6;
+const holdable = (md) => md && typeof md.value === "number" && md.agree >= 3 && Date.now() - Date.parse(md.at || 0) < HOLD_HOURS * 3600e3;
 live.ipos ||= {};
 for (const ipo of candidates) {
   const list = quotes.get(ipo.id) || [];
@@ -74,19 +83,32 @@ for (const ipo of candidates) {
   const c = sourcesOk >= 3 ? consensus(list, price) : null;
   const patch = live.ipos[ipo.id];
   if (!c) {
+    if (patch && holdable(patch.marketDemand)) {
+      const md = patch.marketDemand;
+      strip(patch); patch.marketDemand = md; held++;
+      debug.ipos[ipo.id] = { result: "held", heldFrom: md.at, quotes: list };
+      console.log(`  held     ${ipo.id}: last consensus ₹${md.value} from ${md.at}; now [${list.map((q) => `${q.source}=${q.gmp}`).join(", ")}]`);
+      continue;
+    }
     if (patch) strip(patch);
-    if (list.length) { withheld++; console.log(`  withheld ${ipo.id}: ${list.map((q) => `${q.source}=${q.gmp}`).join(", ")}`); }
+    if (list.length) { withheld++; debug.ipos[ipo.id] = { result: "withheld", quotes: list }; console.log(`  withheld ${ipo.id}: ${list.map((q) => `${q.source}=${q.gmp}`).join(", ")}`); }
     continue;
   }
   const p = (live.ipos[ipo.id] ||= {});
   strip(p);
   p.marketDemand = { value: c.value, pct: Math.round((c.value / price) * 10000) / 100, agree: c.agree, of: c.of, sources: c.sources, at };
   published++;
+  debug.ipos[ipo.id] = { result: "published", value: c.value, agree: c.agree, of: c.of, quotes: list };
   console.log(`  ${ipo.id.padEnd(34)} ₹${c.value} (${p.marketDemand.pct}%)  ${c.agree}/${c.of} agree  [${list.map((q) => `${q.source}=${q.gmp}`).join(", ")}]`);
 }
 // Listed / unknown IPOs never carry Market Demand.
 const keep = new Set(candidates.map((i) => i.id));
 for (const [id, p] of Object.entries(live.ipos)) if (!keep.has(id)) strip(p);
 
-console.log(`Market Demand: ${published} published, ${withheld} withheld (no ${3}-source agreement), sources responding ${sourcesOk}/${SOURCES.length}`);
+debug.at = at; debug.sourcesOk = sourcesOk;
+if (!DRY) {
+  const dbg = path.join(__dirname, "..", "data", "market-demand-debug.json");
+  await import("node:fs").then((fs) => { fs.mkdirSync(path.dirname(dbg), { recursive: true }); fs.writeFileSync(dbg, JSON.stringify(debug, null, 2) + "\n"); });
+}
+console.log(`Market Demand: ${published} published, ${held} held (last consensus < ${HOLD_HOURS} h), ${withheld} withheld (no ${3}-source agreement), sources responding ${sourcesOk}/${SOURCES.length}`);
 if (!DRY) await writeFile(LIVE, JSON.stringify(live, null, 2), "utf8");

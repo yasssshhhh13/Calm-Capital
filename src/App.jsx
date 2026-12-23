@@ -143,6 +143,7 @@ export function MarketDemandLine({ md, compact = false }) {
       <span className="text-muted">Market Demand <span className="text-subtle">· unofficial</span></span>
       <span className={`font-semibold tabular-nums ${tone}`}>
         {mdSign(md.value)}₹{formatDecimal(Math.abs(md.value))}{md.pct != null ? ` (${mdSign(md.pct)}${Math.abs(md.pct).toFixed(1)}%)` : ""}
+        {Date.now() - Date.parse(md.at || 0) > 60 * 60000 && <span className="ml-1 font-normal text-subtle">· as of {mdTime(md.at)}</span>}
       </span>
     </div>
   );

@@ -135,7 +135,7 @@ jobs:
         run: timeout -k 15 240 node scripts/sync-allotment-basis.mjs || true
 
       # Anchor book: validated anchor investor list + lock-in end dates
-      # (mainboard). Writes ipo.anchor (summary) and api/_lib/anchorBooks.js. Best-effort.
+      # (mainboard). Writes ipo.anchor (summary) and api/_lib/anchorBooks.js data/market-demand-debug.json. Best-effort.
       - name: Anchor book
         run: timeout -k 15 240 node scripts/sync-anchor-book.mjs || true
 
