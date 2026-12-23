@@ -1,95 +1,59 @@
 {
-  "at": "2026-12-23T12:37:55.918Z",
+  "at": "2026-12-23T13:16:57.592Z",
   "sources": {
     "ipowiz": {
       "rows": 15,
       "matched": 15
     },
-    "investorgain": {
-      "rows": 40,
-      "matched": 19
-    },
-    "alphave": {
-      "rows": 24,
-      "matched": 18
-    },
-    "ipomarket": {
-      "rows": 10,
-      "matched": 10
-    },
-    "ipotrack": {
-      "rows": 16,
-      "matched": 16
+    "ipogyani": {
+      "rows": 27,
+      "matched": 17
     }
   },
   "ipos": {
     "ujin-pharma": {
       "result": "published",
-      "mode": "consensus",
-      "value": 7,
-      "agree": 4,
-      "of": 4,
+      "mode": "median",
+      "value": 6,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 7
         },
         {
-          "source": "investorgain",
-          "gmp": 6.5
-        },
-        {
-          "source": "alphave",
-          "gmp": 7
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 7
+          "source": "ipogyani",
+          "gmp": 6
         }
       ]
     },
     "anjali-labtech-udrhp-i": {
       "result": "published",
-      "mode": "consensus",
+      "mode": "median",
       "value": 271,
-      "agree": 4,
-      "of": 4,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 271
         },
         {
-          "source": "investorgain",
-          "gmp": 271
-        },
-        {
-          "source": "alphave",
-          "gmp": 271
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 271
+          "source": "ipogyani",
+          "gmp": 272
         }
       ]
     },
     "oswal-cables": {
       "result": "published",
-      "mode": "consensus",
+      "mode": "single",
       "value": 0,
-      "agree": 3,
-      "of": 3,
+      "agree": 1,
+      "of": 1,
       "quotes": [
         {
-          "source": "investorgain",
-          "gmp": 0
-        },
-        {
-          "source": "alphave",
-          "gmp": 0
-        },
-        {
-          "source": "ipomarket",
+          "source": "ipogyani",
           "gmp": 0
         }
       ]
@@ -97,261 +61,165 @@
     "carlsberg-india-udrhp-1": {
       "result": "published",
       "mode": "median",
-      "value": 98,
+      "value": 118.18,
       "agree": 2,
-      "of": 4,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 119
         },
         {
-          "source": "investorgain",
-          "gmp": 121
-        },
-        {
-          "source": "alphave",
-          "gmp": 98
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 98
+          "source": "ipogyani",
+          "gmp": 118.18
         }
       ]
     },
     "sagar-defence-engineering-udrhp-i": {
       "result": "published",
-      "mode": "consensus",
-      "value": 1,
-      "agree": 5,
-      "of": 5,
+      "mode": "single",
+      "value": 1.75,
+      "agree": 1,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 0
         },
         {
-          "source": "investorgain",
-          "gmp": 0.5
-        },
-        {
-          "source": "alphave",
-          "gmp": 1
-        },
-        {
-          "source": "ipomarket",
-          "gmp": 1
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 1
+          "source": "ipogyani",
+          "gmp": 1.75
         }
       ]
     },
     "appl-containers": {
       "result": "published",
-      "mode": "consensus",
-      "value": 22,
-      "agree": 4,
-      "of": 4,
+      "mode": "median",
+      "value": 21.38,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 22
         },
         {
-          "source": "investorgain",
-          "gmp": 22
-        },
-        {
-          "source": "alphave",
-          "gmp": 25
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 24
+          "source": "ipogyani",
+          "gmp": 21.38
         }
       ]
     },
     "ndr-invit-trust-invit": {
       "result": "published",
-      "mode": "consensus",
+      "mode": "median",
       "value": 0,
-      "agree": 4,
-      "of": 4,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 0
         },
         {
-          "source": "investorgain",
-          "gmp": 0
-        },
-        {
-          "source": "alphave",
-          "gmp": 0
-        },
-        {
-          "source": "ipotrack",
+          "source": "ipogyani",
           "gmp": 0
         }
       ]
     },
     "hotel-polo-towers": {
       "result": "published",
-      "mode": "consensus",
+      "mode": "median",
       "value": 0,
-      "agree": 4,
-      "of": 4,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 0
         },
         {
-          "source": "investorgain",
-          "gmp": 0
-        },
-        {
-          "source": "alphave",
-          "gmp": 0
-        },
-        {
-          "source": "ipotrack",
+          "source": "ipogyani",
           "gmp": 0
         }
       ]
     },
     "apar-advertisers": {
       "result": "published",
-      "mode": "consensus",
+      "mode": "median",
       "value": 0,
-      "agree": 4,
-      "of": 4,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 0
         },
         {
-          "source": "investorgain",
+          "source": "ipogyani",
           "gmp": 0
-        },
-        {
-          "source": "alphave",
-          "gmp": 0
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 1
         }
       ]
     },
     "harit-industries": {
       "result": "published",
-      "mode": "consensus",
+      "mode": "single",
       "value": 0,
-      "agree": 3,
-      "of": 3,
+      "agree": 1,
+      "of": 1,
       "quotes": [
         {
-          "source": "investorgain",
-          "gmp": 0
-        },
-        {
-          "source": "alphave",
-          "gmp": 0
-        },
-        {
-          "source": "ipotrack",
+          "source": "ipogyani",
           "gmp": 0
         }
       ]
     },
     "neptune-holidays": {
       "result": "published",
-      "mode": "consensus",
+      "mode": "median",
       "value": 0,
-      "agree": 5,
-      "of": 5,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 0
         },
         {
-          "source": "investorgain",
-          "gmp": 0
-        },
-        {
-          "source": "alphave",
-          "gmp": 0
-        },
-        {
-          "source": "ipomarket",
-          "gmp": 0
-        },
-        {
-          "source": "ipotrack",
+          "source": "ipogyani",
           "gmp": 0
         }
       ]
     },
     "ecofuel-systems-india": {
       "result": "published",
-      "mode": "consensus",
-      "value": 17,
-      "agree": 3,
-      "of": 5,
+      "mode": "single",
+      "value": 12,
+      "agree": 1,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 0
         },
         {
-          "source": "investorgain",
+          "source": "ipogyani",
           "gmp": 12
-        },
-        {
-          "source": "alphave",
-          "gmp": 17
-        },
-        {
-          "source": "ipomarket",
-          "gmp": 17
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 17
         }
       ]
     },
     "transline-technologies": {
       "result": "published",
-      "mode": "consensus",
+      "mode": "median",
       "value": 18,
-      "agree": 5,
-      "of": 5,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 18
         },
         {
-          "source": "investorgain",
-          "gmp": 18
-        },
-        {
-          "source": "alphave",
-          "gmp": 18
-        },
-        {
-          "source": "ipomarket",
-          "gmp": 18
-        },
-        {
-          "source": "ipotrack",
+          "source": "ipogyani",
           "gmp": 18
         }
       ]
@@ -359,145 +227,71 @@
     "supreet-chemicals": {
       "result": "published",
       "mode": "median",
-      "value": 11,
-      "agree": 1,
-      "of": 5,
+      "value": 5,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 5
         },
         {
-          "source": "investorgain",
-          "gmp": 5
-        },
-        {
-          "source": "alphave",
-          "gmp": 15
-        },
-        {
-          "source": "ipomarket",
-          "gmp": 15
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 11
+          "source": "ipogyani",
+          "gmp": 5.88
         }
       ]
     },
     "krishna-buildspace": {
       "result": "published",
-      "mode": "consensus",
-      "value": 3.5,
-      "agree": 3,
-      "of": 5,
+      "mode": "median",
+      "value": 4,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 4
         },
         {
-          "source": "investorgain",
-          "gmp": 3.5
-        },
-        {
-          "source": "alphave",
-          "gmp": 10
-        },
-        {
-          "source": "ipomarket",
-          "gmp": 10
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 5
+          "source": "ipogyani",
+          "gmp": 4.75
         }
       ]
     },
     "maharaja-polyfab": {
       "result": "published",
-      "mode": "consensus",
+      "mode": "median",
       "value": 0,
-      "agree": 5,
-      "of": 5,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 0
         },
         {
-          "source": "investorgain",
-          "gmp": 0
-        },
-        {
-          "source": "alphave",
-          "gmp": 0
-        },
-        {
-          "source": "ipomarket",
-          "gmp": 0
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 0
-        }
-      ]
-    },
-    "conceptia-technologies": {
-      "result": "withheld",
-      "quotes": [
-        {
-          "source": "investorgain",
-          "gmp": 50
-        },
-        {
-          "source": "alphave",
-          "gmp": 20
-        },
-        {
-          "source": "ipomarket",
-          "gmp": 20
-        },
-        {
-          "source": "ipotrack",
+          "source": "ipogyani",
           "gmp": 0
         }
       ]
     },
     "shriram-food-industry": {
       "result": "published",
-      "mode": "consensus",
+      "mode": "median",
       "value": 0,
-      "agree": 4,
-      "of": 4,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 0
         },
         {
-          "source": "investorgain",
-          "gmp": 0
-        },
-        {
-          "source": "alphave",
-          "gmp": 0
-        },
-        {
-          "source": "ipomarket",
-          "gmp": 0
-        }
-      ]
-    },
-    "utazzo-services": {
-      "result": "withheld",
-      "quotes": [
-        {
-          "source": "investorgain",
+          "source": "ipogyani",
           "gmp": 0
         }
       ]
     }
   },
-  "sourcesOk": 5
+  "sourcesOk": 2
 }

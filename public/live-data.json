@@ -18287,18 +18287,16 @@
         "retail": 4.91
       },
       "marketDemand": {
-        "value": 22,
-        "pct": 2.69,
-        "agree": 4,
-        "of": 4,
+        "value": 21.38,
+        "pct": 2.61,
+        "agree": 2,
+        "of": 2,
         "sources": [
           "ipowiz",
-          "investorgain",
-          "alphave",
-          "ipotrack"
+          "ipogyani"
         ],
-        "mode": "consensus",
-        "at": "2026-12-23T12:37:55.918Z"
+        "mode": "median",
+        "at": "2026-12-23T13:16:57.592Z"
       }
     },
     "paptech": {
@@ -18535,18 +18533,16 @@
         "retail": 7.84
       },
       "marketDemand": {
-        "value": 98,
-        "pct": 23.06,
+        "value": 118.18,
+        "pct": 27.81,
         "agree": 2,
-        "of": 4,
+        "of": 2,
         "sources": [
           "ipowiz",
-          "investorgain",
-          "alphave",
-          "ipotrack"
+          "ipogyani"
         ],
         "mode": "median",
-        "at": "2026-12-23T12:37:55.918Z"
+        "at": "2026-12-23T13:16:57.592Z"
       }
     },
     "ujin-pharma": {
@@ -18661,18 +18657,16 @@
         "retail": 4.15
       },
       "marketDemand": {
-        "value": 7,
-        "pct": 4.58,
-        "agree": 4,
-        "of": 4,
+        "value": 6,
+        "pct": 3.92,
+        "agree": 2,
+        "of": 2,
         "sources": [
           "ipowiz",
-          "investorgain",
-          "alphave",
-          "ipotrack"
+          "ipogyani"
         ],
-        "mode": "consensus",
-        "at": "2026-12-23T12:37:55.918Z"
+        "mode": "median",
+        "at": "2026-12-23T13:16:57.592Z"
       }
     },
     "hotel-polo-towers": {
@@ -18788,16 +18782,14 @@
       "marketDemand": {
         "value": 0,
         "pct": 0,
-        "agree": 4,
-        "of": 4,
+        "agree": 2,
+        "of": 2,
         "sources": [
           "ipowiz",
-          "investorgain",
-          "alphave",
-          "ipotrack"
+          "ipogyani"
         ],
-        "mode": "consensus",
-        "at": "2026-12-23T12:37:55.918Z"
+        "mode": "median",
+        "at": "2026-12-23T13:16:57.592Z"
       }
     },
     "apar-advertisers": {
@@ -18914,16 +18906,14 @@
       "marketDemand": {
         "value": 0,
         "pct": 0,
-        "agree": 4,
-        "of": 4,
+        "agree": 2,
+        "of": 2,
         "sources": [
           "ipowiz",
-          "investorgain",
-          "alphave",
-          "ipotrack"
+          "ipogyani"
         ],
-        "mode": "consensus",
-        "at": "2026-12-23T12:37:55.918Z"
+        "mode": "median",
+        "at": "2026-12-23T13:16:57.592Z"
       }
     },
     "harit-industries": {
@@ -19040,15 +19030,13 @@
       "marketDemand": {
         "value": 0,
         "pct": 0,
-        "agree": 3,
-        "of": 3,
+        "agree": 1,
+        "of": 1,
         "sources": [
-          "investorgain",
-          "alphave",
-          "ipotrack"
+          "ipogyani"
         ],
-        "mode": "consensus",
-        "at": "2026-12-23T12:37:55.918Z"
+        "mode": "single",
+        "at": "2026-12-23T13:16:57.592Z"
       }
     },
     "anjali-labtech-udrhp-i": {
@@ -19164,16 +19152,14 @@
       "marketDemand": {
         "value": 271,
         "pct": 50.28,
-        "agree": 4,
-        "of": 4,
+        "agree": 2,
+        "of": 2,
         "sources": [
           "ipowiz",
-          "investorgain",
-          "alphave",
-          "ipotrack"
+          "ipogyani"
         ],
-        "mode": "consensus",
-        "at": "2026-12-23T12:37:55.918Z"
+        "mode": "median",
+        "at": "2026-12-23T13:16:57.592Z"
       }
     },
     "ndr-invit-trust-invit": {
@@ -19268,16 +19254,14 @@
       "marketDemand": {
         "value": 0,
         "pct": 0,
-        "agree": 4,
-        "of": 4,
+        "agree": 2,
+        "of": 2,
         "sources": [
           "ipowiz",
-          "investorgain",
-          "alphave",
-          "ipotrack"
+          "ipogyani"
         ],
-        "mode": "consensus",
-        "at": "2026-12-23T12:37:55.918Z"
+        "mode": "median",
+        "at": "2026-12-23T13:16:57.592Z"
       }
     },
     "neptune-holidays": {
@@ -19394,17 +19378,14 @@
       "marketDemand": {
         "value": 0,
         "pct": 0,
-        "agree": 5,
-        "of": 5,
+        "agree": 2,
+        "of": 2,
         "sources": [
           "ipowiz",
-          "investorgain",
-          "alphave",
-          "ipomarket",
-          "ipotrack"
+          "ipogyani"
         ],
-        "mode": "consensus",
-        "at": "2026-12-23T12:37:55.918Z"
+        "mode": "median",
+        "at": "2026-12-23T13:16:57.592Z"
       }
     },
     "ecofuel-systems-india": {
@@ -19519,17 +19500,15 @@
         "retail": 4.46
       },
       "marketDemand": {
-        "value": 17,
-        "pct": 15.74,
-        "agree": 3,
-        "of": 5,
+        "value": 12,
+        "pct": 11.11,
+        "agree": 1,
+        "of": 2,
         "sources": [
-          "alphave",
-          "ipomarket",
-          "ipotrack"
+          "ipogyani"
         ],
-        "mode": "consensus",
-        "at": "2026-12-23T12:37:55.918Z"
+        "mode": "single",
+        "at": "2026-12-23T13:16:57.592Z"
       }
     },
     "transline-technologies": {
@@ -19619,17 +19598,14 @@
       "marketDemand": {
         "value": 18,
         "pct": 6.79,
-        "agree": 5,
-        "of": 5,
+        "agree": 2,
+        "of": 2,
         "sources": [
           "ipowiz",
-          "investorgain",
-          "alphave",
-          "ipomarket",
-          "ipotrack"
+          "ipogyani"
         ],
-        "mode": "consensus",
-        "at": "2026-12-23T12:37:55.918Z"
+        "mode": "median",
+        "at": "2026-12-23T13:16:57.592Z"
       }
     },
     "sagar-defence-engineering-udrhp-i": {
@@ -19725,19 +19701,15 @@
         "retail": 1.01
       },
       "marketDemand": {
-        "value": 1,
-        "pct": 1.02,
-        "agree": 5,
-        "of": 5,
+        "value": 1.75,
+        "pct": 1.79,
+        "agree": 1,
+        "of": 2,
         "sources": [
-          "ipowiz",
-          "investorgain",
-          "alphave",
-          "ipomarket",
-          "ipotrack"
+          "ipogyani"
         ],
-        "mode": "consensus",
-        "at": "2026-12-23T12:37:55.918Z"
+        "mode": "single",
+        "at": "2026-12-23T13:16:57.592Z"
       }
     },
     "krishna-buildspace": {
@@ -19851,17 +19823,16 @@
         "retail": 1.18
       },
       "marketDemand": {
-        "value": 3.5,
-        "pct": 2.57,
-        "agree": 3,
-        "of": 5,
+        "value": 4,
+        "pct": 2.94,
+        "agree": 2,
+        "of": 2,
         "sources": [
           "ipowiz",
-          "investorgain",
-          "ipotrack"
+          "ipogyani"
         ],
-        "mode": "consensus",
-        "at": "2026-12-23T12:37:55.918Z"
+        "mode": "median",
+        "at": "2026-12-23T13:16:57.592Z"
       }
     },
     "supreet-chemicals": {
@@ -19975,19 +19946,16 @@
         "retail": 2.03
       },
       "marketDemand": {
-        "value": 11,
-        "pct": 7.75,
-        "agree": 1,
-        "of": 5,
+        "value": 5,
+        "pct": 3.52,
+        "agree": 2,
+        "of": 2,
         "sources": [
           "ipowiz",
-          "investorgain",
-          "alphave",
-          "ipomarket",
-          "ipotrack"
+          "ipogyani"
         ],
         "mode": "median",
-        "at": "2026-12-23T12:37:55.918Z"
+        "at": "2026-12-23T13:16:57.592Z"
       }
     },
     "maharaja-polyfab": {
@@ -20083,17 +20051,14 @@
       "marketDemand": {
         "value": 0,
         "pct": 0,
-        "agree": 5,
-        "of": 5,
+        "agree": 2,
+        "of": 2,
         "sources": [
           "ipowiz",
-          "investorgain",
-          "alphave",
-          "ipomarket",
-          "ipotrack"
+          "ipogyani"
         ],
-        "mode": "consensus",
-        "at": "2026-12-23T12:37:55.918Z"
+        "mode": "median",
+        "at": "2026-12-23T13:16:57.592Z"
       }
     },
     "conceptia-technologies": {
@@ -20268,16 +20233,14 @@
       "marketDemand": {
         "value": 0,
         "pct": 0,
-        "agree": 4,
-        "of": 4,
+        "agree": 2,
+        "of": 2,
         "sources": [
           "ipowiz",
-          "investorgain",
-          "alphave",
-          "ipomarket"
+          "ipogyani"
         ],
-        "mode": "consensus",
-        "at": "2026-12-23T12:37:55.918Z"
+        "mode": "median",
+        "at": "2026-12-23T13:16:57.592Z"
       }
     },
     "oswal-cables": {
@@ -20367,15 +20330,13 @@
       "marketDemand": {
         "value": 0,
         "pct": 0,
-        "agree": 3,
-        "of": 3,
+        "agree": 1,
+        "of": 1,
         "sources": [
-          "investorgain",
-          "alphave",
-          "ipomarket"
+          "ipogyani"
         ],
-        "mode": "consensus",
-        "at": "2026-12-23T12:37:55.918Z"
+        "mode": "single",
+        "at": "2026-12-23T13:16:57.592Z"
       }
     },
     "utazzo-services": {
