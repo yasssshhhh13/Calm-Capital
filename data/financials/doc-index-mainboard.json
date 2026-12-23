@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T10:14:20.284Z",
+  "generatedAt": "2026-12-23T10:44:57.933Z",
   "since": "2023-05-31",
   "items": {
     "encube-ethicals": {
@@ -373,18 +373,31 @@
       "filedDate": "2026-12-21",
       "nameVerified": true,
       "note": "other candidates: DRHP 2025-10-01"
+    },
+    "sagar-defence-engineering-udrhp-i": {
+      "docType": "UDRHP",
+      "title": "Sagar Defence Engineering Limited -UDRHP- I",
+      "pageUrl": "https://www.sebi.gov.in/filings/public-issues/nov-2026/sagar-defence-engineering-limited-udrhp-i_105801.html",
+      "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/nov-2026/Sagar%20Defence%20Engineering%20Limited%20-%20Draft%20Abridged%20Prospectus_p.pdf",
+      "abridged": true,
+      "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/nov-2026/1795158305846.pdf",
+      "abridgedPdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/nov-2026/Sagar%20Defence%20Engineering%20Limited%20-%20Draft%20Abridged%20Prospectus_p.pdf",
+      "filedDate": "2026-11-19",
+      "nameVerified": true,
+      "note": ""
+    },
+    "transline-technologies": {
+      "docType": "DRHP",
+      "title": "Transline Technologies Limited",
+      "pageUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2025/transline-technologies-limited_96056.html",
+      "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/aug-2025/1755070204199_915.pdf",
+      "abridged": false,
+      "mainPdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/aug-2025/1755070204199_915.pdf",
+      "abridgedPdfUrl": null,
+      "filedDate": "2025-08-13",
+      "nameVerified": true,
+      "note": ""
     }
   },
-  "unmatched": [
-    {
-      "id": "sagar-defence-engineering-udrhp-i",
-      "name": "Sagar Defence Engineering Limited -UDRHP- I Limited",
-      "reason": "no listing title matched names [\"Sagar Defence Engineering Limited\",\"sagar defence engineering limited\"]"
-    },
-    {
-      "id": "transline-technologies",
-      "name": "Transline Technologies Limited",
-      "reason": "no listing title matched names [\"Transline Technologies Limited\",\"Transline Technologies\",\"transline technologies limited\"]"
-    }
-  ]
+  "unmatched": []
 }
