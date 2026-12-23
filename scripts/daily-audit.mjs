@@ -17,7 +17,7 @@
  *  4. Premium            prices/codes, members-only APIs locked, no Premium data in public files
  *  5. APIs & security    auth required where it must be, webhooks signed, methods enforced
  *  6. Automation         data bot running & succeeding, site deploy current, data fresh,
- *                        KV + Gmail login healthy, 2 PM brief sent on bidding days
+ *                        KV + Gmail login healthy, 3 PM + 4 PM briefs sent on bidding days
  *  7. Test suites        every scripts/test-*.mjs + the data quality gate
  */
 import fs from "node:fs";
@@ -296,8 +296,8 @@ async function apis() {
     ["GET", "/api/refresh", null, 405, "Refresh trigger accepts POST only"],
     ["POST", "/api/check-allotment", {}, 400, "Allotment check rejects empty requests"],
     ["GET", "/api/check-allotment", null, 200, "Allotment check online"],
-    ["GET", "/api/premium-digest?action=preview", null, 401, "2 PM brief preview needs sign-in"],
-    ["GET", "/api/premium-digest?action=unsubscribe&e=a@b.c&t=bad", null, 200, "2 PM brief unsubscribe rejects bad links"],
+    ["GET", "/api/premium-digest?action=preview", null, 401, "IPO brief preview needs sign-in"],
+    ["GET", "/api/premium-digest?action=unsubscribe&e=a@b.c&t=bad", null, 200, "IPO brief unsubscribe rejects bad links"],
   ];
   for (const [m, u, body, want, label] of cases) {
     const r = await get(`${SITE}${u}`, { method: m, headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined }).catch((e) => ({ status: e.message, text: "" }));
@@ -347,16 +347,21 @@ async function automation() {
   check(h.json.kv?.configured && h.json.kv?.ok, `Database (KV) reachable${h.json.kv?.error ? `: ${h.json.kv.error}` : ""}`);
   check(h.json.mail?.ok, `Email login works (${h.json.mail?.provider || "none"}${h.json.mail?.error ? `: ${h.json.mail.error}` : ""})`);
 
-  // 2 PM brief: on the last weekday, if a mainboard IPO was open, it must have been sent.
+  // IPO briefs: on the last weekday, if a mainboard IPO was open, the 3 PM and
+  // 4 PM briefs must both have been sent (one 2 PM send before 24 Dec 2026).
   let day = TODAY; const ist = new Date(NOW.getTime() + 5.5 * 3600000);
-  const after1630 = ist.getUTCHours() * 60 + ist.getUTCMinutes() >= 16 * 60 + 30;
-  if (!after1630) day = addDays(day, -1);
+  const afterSlots = ist.getUTCHours() * 60 + ist.getUTCMinutes() >= 17 * 60;
+  if (!afterSlots) day = addDays(day, -1);
   while ([0, 6].includes(new Date(`${day}T12:00:00Z`).getUTCDay())) day = addDays(day, -1);
   const wasOpen = merged.some((i) => i.type === "Mainboard" && ymd(i.open) && ymd(i.close) && ymd(i.open) <= day && day <= ymd(i.close));
-  const entry = (h.json.digest || []).find((d) => d.day === day);
-  if (day < "2026-12-21") pass(`2 PM brief: first scheduled send is Mon 21 Dec 2026 (went live after the 18 Dec window)`);
-  else if (wasOpen) check(entry?.ok, `2 PM brief sent on ${day} (mainboard IPO open that day)${entry ? "" : ": no send recorded"}`);
-  else pass(`2 PM brief: no mainboard IPO open on ${day}, nothing due`);
+  const entries = (h.json.digest || []).filter((d) => d.day === day);
+  if (day < "2026-12-21") pass(`IPO brief: first scheduled send is Mon 21 Dec 2026 (went live after the 18 Dec window)`);
+  else if (!wasOpen) pass(`IPO briefs: no mainboard IPO open on ${day}, nothing due`);
+  else if (day < "2026-12-24") check(entries.some((e) => e.ok), `IPO brief sent on ${day} (mainboard IPO open that day)${entries.length ? "" : ": no send recorded"}`);
+  else for (const [slot, label] of [["3pm", "3 PM"], ["4pm", "4 PM"]]) {
+    const e = entries.find((x) => x.slot === slot);
+    check(e?.ok, `${label} brief sent on ${day} (mainboard IPO open that day)${e ? "" : ": no send recorded"}`);
+  }
 }
 
 // ── 7. Test suites ──────────────────────────────────────────────────────────

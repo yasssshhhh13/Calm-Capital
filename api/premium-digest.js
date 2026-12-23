@@ -1,5 +1,5 @@
 /**
- * Premium 2 PM IPO brief.
+ * Premium IPO briefs: two emails on bidding days, at 3 PM and 4 PM IST.
  *
  *   GET|POST /api/premium-digest                  run: sends the day's brief once
  *   GET      /api/premium-digest?action=preview   admins (Google sign-in): see today's email, nothing sent
@@ -8,12 +8,14 @@
  *   GET      /api/premium-digest?action=mail-check[&to=owner]  sends one test email from the
  *            sending address to itself, or (to=owner) to the ADMIN_EMAILS owners. Never to any
  *            other address; at most once per 10 minutes per target.
- *            &sample=purchase|digest (owner only): a sample purchase email / today's 2 PM brief.
+ *            &sample=purchase|digest (owner only): a sample purchase email / the brief as it would go out now.
  *
- * Triggers: the data pipeline (GitHub Actions, every 30 min) calls it on its
- * first run after 2:00 PM IST; a Vercel cron at 2:30-3:30 PM IST is the backup.
- * Safe to call by anyone: it only sends on weekdays between 2:00 and 4:30 PM
- * IST, at most once a day (KV set-once key), and only when an IPO is open.
+ * Triggers: the data pipeline (GitHub Actions, every ~30 min) calls it on its
+ * runs between 3:00 and 4:50 PM IST; a Vercel cron (3:30-4:30 PM IST) is the backup.
+ * Safe to call by anyone: it only sends on weekdays in the 3 PM slot (15:00-15:59)
+ * or the 4 PM slot (16:00-16:50), each slot at most once a day (KV set-once key),
+ * and only when a mainboard IPO is open. Subscription figures (QIB, NII, retail)
+ * come from the live feed (InvestorGain + IPOWiz, ~3 min old), not the 30-min data.
  * If CRON_SECRET is set, run calls must carry "Authorization: Bearer <it>".
  */
 import crypto from "crypto";
@@ -26,6 +28,7 @@ import { isAdmin } from "./_lib/creators.js";
 import { kvConfig } from "./_lib/rateLimit.js";
 import { requireFirebaseUser } from "./_lib/verifyFirebaseToken.js";
 import { buildPurchaseEmail } from "./_lib/purchaseEmail.js";
+import { getLiveSub } from "./_lib/liveSub.js";
 
 const OFF_KEY = "cc:digest:off";
 const LOG_KEY = "cc:digest:log";
@@ -34,12 +37,42 @@ const secret = () => process.env.DIGEST_SECRET || process.env.RAZORPAY_WEBHOOK_S
 export const unsubToken = (email) => crypto.createHmac("sha256", secret()).update(String(email).toLowerCase()).digest("hex").slice(0, 32);
 const unsubUrl = (email, action = "unsubscribe") => `${SITE}/api/premium-digest?action=${action}&e=${encodeURIComponent(email)}&t=${unsubToken(email)}`;
 
-/** Weekday and 14:00 <= IST time < 16:30. */
-export function inSendWindow(now = new Date()) {
+/** Weekday send slot: "3pm" (15:00-15:59 IST), "4pm" (16:00-16:50 IST), else null. */
+export function briefSlot(now = new Date()) {
   const ist = new Date(now.getTime() + 5.5 * 3600e3);
   const day = ist.getUTCDay();
   const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
-  return day >= 1 && day <= 5 && mins >= 14 * 60 && mins < 16 * 60 + 30;
+  if (day < 1 || day > 5) return null;
+  if (mins >= 15 * 60 && mins < 16 * 60) return "3pm";
+  if (mins >= 16 * 60 && mins <= 16 * 60 + 50) return "4pm";
+  return null;
+}
+export const inSendWindow = (now = new Date()) => !!briefSlot(now);
+export const SLOT_LABEL = { "3pm": "3 PM", "4pm": "4 PM" };
+
+/** IPO data with the newest live subscription figures merged in (QIB etc. ~3 min old).
+ *  Returns the oldest "as of" time across open mainboard IPOs, so the email never
+ *  claims data is fresher than it is. Falls back to the 30-min data on any error. */
+export async function freshBriefData(now = new Date(), liveSub = getLiveSub) {
+  const { ipos, updatedAt } = await getIpos({ fresh: true });
+  let live = {};
+  try {
+    live = (await Promise.race([liveSub(now.getTime()), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 20000))]))?.ipos || {};
+  } catch (e) { console.warn("[digest] live subscription unavailable:", e.message); }
+  const base = Date.parse(updatedAt) || 0;
+  const today = istYmd(now);
+  let oldest = null;
+  const merged = ipos.map((i) => {
+    const f = live[i.id];
+    const fresh = f && f.sub && Date.parse(f.asOf) > base ? f : null;
+    const out = fresh ? { ...i, sub: { ...(i.sub || {}), ...fresh.sub }, subAsOf: fresh.asOf } : i;
+    if (i.type === "Mainboard" && i.status === "Open" && i.close >= today) {
+      const t = fresh ? Date.parse(fresh.asOf) : base;
+      if (t && (oldest === null || t < oldest)) oldest = t;
+    }
+    return out;
+  });
+  return { ipos: merged, updatedAt: oldest ? new Date(oldest).toISOString() : updatedAt };
 }
 
 export async function recipients() {
@@ -91,13 +124,13 @@ export default async function handler(req, res) {
         return res.status(200).json({ ok: !!r.sent, provider: r.provider, sample });
       }
       if (sample === "digest") {
-        const { ipos, updatedAt } = await getIpos({ fresh: true });
-        const d = buildDigest({ ipos, updatedAt, unsubscribeUrl: `${SITE}/premium` });
+        const { ipos, updatedAt } = await freshBriefData();
+        const d = buildDigest({ ipos, updatedAt, slot: briefSlot() || "3pm", unsubscribeUrl: `${SITE}/premium` });
         if (!d) return res.status(200).json({ ok: false, reason: "No mainboard IPO open right now, so there is no brief to show" });
         const r = await sendMail({ to, subject: "[SAMPLE] " + d.subject, html: d.html, text: d.text });
         return res.status(200).json({ ok: !!r.sent, provider: r.provider, sample, open: d.counts.open });
       }
-      const r = await sendMail({ to, subject: "Calm Capital: Gmail sending works", text: "This test confirms calmcapital.space can send email from this Gmail account (purchase emails and the 2 PM brief).", html: "<p>This test confirms <b>calmcapital.space</b> can send email from this Gmail account (purchase emails and the 2 PM brief).</p>" });
+      const r = await sendMail({ to, subject: "Calm Capital: Gmail sending works", text: "This test confirms calmcapital.space can send email from this Gmail account (purchase emails and the IPO briefs).", html: "<p>This test confirms <b>calmcapital.space</b> can send email from this Gmail account (purchase emails and the IPO briefs).</p>" });
       return res.status(200).json({ ok: !!r.sent, provider: r.provider, to: owner ? "owner" : "self" });
     } catch (e) {
       return res.status(200).json({ ok: false, reason: String(e.message || e).slice(0, 200) });
@@ -111,7 +144,7 @@ export default async function handler(req, res) {
       await kvGetJson("cc:health:probe");
       out.kv.ok = out.kv.configured;
       const log = (await kvGetJson(LOG_KEY)) || [];
-      out.digest = log.slice(-10).map((r) => ({ day: r.day, ok: r.sent > 0 && !r.failed, open: r.open }));
+      out.digest = log.slice(-10).map((r) => ({ day: r.day, slot: r.slot || null, ok: r.sent > 0 && !r.failed, open: r.open }));
     } catch (e) {
       out.kv.error = String(e.message || e).slice(0, 80);
     }
@@ -124,9 +157,9 @@ export default async function handler(req, res) {
     let user;
     try { user = await requireFirebaseUser(req); } catch { return res.status(401).json({ error: "Sign in." }); }
     if (!isAdmin(user.email)) return res.status(403).json({ error: "Admins only." });
-    const { ipos, updatedAt } = await getIpos({ fresh: true });
-    const d = buildDigest({ ipos, updatedAt, unsubscribeUrl: unsubUrl(user.email) });
-    if (!d) return page(res, "Nothing to send today", "No IPO is open for bidding, so no 2 PM brief goes out today.");
+    const { ipos, updatedAt } = await freshBriefData();
+    const d = buildDigest({ ipos, updatedAt, slot: briefSlot() || "3pm", unsubscribeUrl: unsubUrl(user.email) });
+    if (!d) return page(res, "Nothing to send today", "No IPO is open for bidding, so no IPO brief goes out today.");
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     return res.status(200).send(d.html);
   }
@@ -137,27 +170,28 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: "Unauthorized" });
   }
   const now = new Date();
-  if (!inSendWindow(now)) return res.status(200).json({ sent: 0, skipped: "outside 2:00-4:30 PM IST on weekdays" });
+  const slot = briefSlot(now);
+  if (!slot) return res.status(200).json({ sent: 0, skipped: "outside the 3 PM (15:00-15:59) and 4 PM (16:00-16:50) IST slots on weekdays" });
   const today = istYmd(now);
-  const onceKey = `cc:digest:sent:${today}`;
-  if (!(await kvSetOnce(onceKey, { at: now.toISOString() }, 3 * 86400))) return res.status(200).json({ sent: 0, skipped: "already sent today" });
+  const onceKey = `cc:digest:sent:${today}:${slot}`;
+  if (!(await kvSetOnce(onceKey, { at: now.toISOString() }, 3 * 86400))) return res.status(200).json({ sent: 0, slot, skipped: `${SLOT_LABEL[slot]} brief already sent today` });
 
   try {
-    const { ipos, updatedAt } = await getIpos({ fresh: true });
+    const { ipos, updatedAt } = await freshBriefData(now);
     const to = await recipients();
-    const sample = buildDigest({ ipos, now, updatedAt });
+    const sample = buildDigest({ ipos, now, updatedAt, slot });
     if (!sample) return res.status(200).json({ sent: 0, skipped: "no IPO open for bidding today" });
     if (!to.length) { await kvDel(onceKey); return res.status(200).json({ sent: 0, skipped: "no members yet" }); }
     const messages = to.map((email) => {
       const url = unsubUrl(email);
-      const d = buildDigest({ ipos, now, updatedAt, unsubscribeUrl: url });
+      const d = buildDigest({ ipos, now, updatedAt, slot, unsubscribeUrl: url });
       return { to: email, subject: d.subject, html: d.html, text: d.text, headers: { "List-Unsubscribe": `<${url}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } };
     });
     const out = await sendMailBatch(messages);
     if (!out.provider) { await kvDel(onceKey); return res.status(200).json({ sent: 0, skipped: "mail not configured" }); }
-    const log = ((await kvGetJson(LOG_KEY)) || []).slice(-29);
-    await kvSetJson(LOG_KEY, [...log, { day: today, at: now.toISOString(), to: to.length, sent: out.sent, failed: out.failed, open: sample.counts.open }]);
-    return res.status(200).json({ sent: out.sent, failed: out.failed, recipients: to.length, open: sample.counts.open });
+    const log = ((await kvGetJson(LOG_KEY)) || []).slice(-59);
+    await kvSetJson(LOG_KEY, [...log, { day: today, slot, at: now.toISOString(), to: to.length, sent: out.sent, failed: out.failed, open: sample.counts.open }]);
+    return res.status(200).json({ sent: out.sent, failed: out.failed, slot, recipients: to.length, open: sample.counts.open, dataAsOf: updatedAt });
   } catch (e) {
     await kvDel(onceKey).catch(() => {});
     console.error("[digest]", e);

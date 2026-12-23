@@ -1,5 +1,5 @@
 /**
- * Premium 2 PM IPO brief: one email per member on weekdays when at least one
+ * Premium IPO brief (3 PM and 4 PM IST): one email per member per slot on weekdays when at least one
  * mainboard IPO is open for bidding (SME IPOs are left out). Each open IPO gets its CalmCapital Score with the
  * 3 tests, subscription so far, Market Demand (unofficial, est.) when fresh,
  * and the "similar past IPOs" listing record for mainboard issues. Also lists
@@ -116,7 +116,8 @@ export function anchorUnlocks(books, today) {
   return out.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
 }
 
-export function buildDigest({ ipos: all, now = new Date(), updatedAt = null, unsubscribeUrl = `${SITE}/premium`, anchorBooks = ANCHOR_BOOKS }) {
+export function buildDigest({ ipos: all, now = new Date(), updatedAt = null, unsubscribeUrl = `${SITE}/premium`, anchorBooks = ANCHOR_BOOKS, slot = "3pm" }) {
+  const label = slot === "4pm" ? "4 PM" : "3 PM";
   const today = istYmd(now);
   // Calm Capital is mainboard-focused: the brief leaves SME IPOs out entirely.
   const ipos = (all || []).filter((i) => i.type === "Mainboard");
@@ -140,8 +141,8 @@ export function buildDigest({ ipos: all, now = new Date(), updatedAt = null, uns
   const top = closing[0] || shown[0];
   const topScore = calculateCalmCapitalScore(top).score;
   const subject = closing.length
-    ? `2 PM IPO brief: ${top.company || top.name} closes today (score ${topScore}/100)${closing.length > 1 ? ` + ${closing.length - 1} more` : ""}`
-    : `2 PM IPO brief: ${open.length} IPO${open.length > 1 ? "s" : ""} open for bidding`;
+    ? `${label} IPO brief: ${top.company || top.name} closes today (score ${topScore}/100)${closing.length > 1 ? ` + ${closing.length - 1} more` : ""}`
+    : `${label} IPO brief: ${open.length} IPO${open.length > 1 ? "s" : ""} open for bidding`;
 
   const list = (title, rows) => rows.length
     ? `<div style="margin:18px 0 6px;font-size:13px;font-weight:700;color:${INK}">${esc(title)}</div><table role="presentation" width="100%" cellspacing="0" cellpadding="0">${rows.join("")}</table>`
@@ -153,9 +154,9 @@ export function buildDigest({ ipos: all, now = new Date(), updatedAt = null, uns
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#ffffff;border-radius:18px;overflow:hidden">
 <tr><td style="background:linear-gradient(135deg,#10b981,#14b8a6);background-color:#10b981;padding:22px 24px;color:#fff">
-<div style="font-size:12px;font-weight:700;letter-spacing:.08em;opacity:.9">CALM CAPITAL PREMIUM · 2 PM IPO BRIEF</div>
+<div style="font-size:12px;font-weight:700;letter-spacing:.08em;opacity:.9">CALM CAPITAL PREMIUM · ${label} IPO BRIEF</div>
 <div style="font-size:22px;font-weight:800;margin-top:6px">${esc(dateText)}</div>
-<div style="font-size:13px;margin-top:6px;opacity:.95">${open.length} IPO${open.length > 1 ? "s" : ""} open for bidding${closing.length ? ` · <b>${closing.length} closing today at 5 PM</b>` : ""}${asOf ? ` · data as of ${esc(asOf)} IST` : ""}</div>
+<div style="font-size:13px;margin-top:6px;opacity:.95">${open.length} IPO${open.length > 1 ? "s" : ""} open for bidding${closing.length ? ` · <b>${closing.length} closing today at 5 PM</b>` : ""}${asOf ? ` · subscription as of ${esc(asOf)} IST` : ""}</div>
 </td></tr>
 <tr><td style="padding:20px 20px 8px">
 ${cards.map((c) => c.html).join("\n")}
@@ -167,11 +168,11 @@ ${unlocks.length ? `${list("Anchor lock-in ends", unlocks.map((u) => line(`<a hr
 </td></tr>
 <tr><td style="padding:8px 24px 24px;font-size:11px;color:${MUTED};line-height:1.6">
 Scores use subscription so far and can change until bidding closes at 5 PM. Market Demand is unofficial and every figure marked est. is an estimate. Similar past IPOs show real listing-day results, not a prediction. Educational only, not investment advice; Calm Capital is not registered with SEBI as an investment adviser or research analyst.<br><br>
-You get this because you're a Calm Capital Premium member. <a href="${esc(unsubscribeUrl)}" style="color:${MUTED}">Stop the 2 PM brief</a>
+You get this because you're a Calm Capital Premium member. <a href="${esc(unsubscribeUrl)}" style="color:${MUTED}">Stop the IPO briefs</a>
 </td></tr></table></td></tr></table></body></html>`;
 
   const text = [
-    `Calm Capital Premium · 2 PM IPO brief · ${dateText}`,
+    `Calm Capital Premium · ${label} IPO brief · ${dateText}`,
     `${open.length} IPO(s) open for bidding${closing.length ? `, ${closing.length} closing today at 5 PM` : ""}.`,
     "",
     ...cards.map((c) => c.text + "\n"),
@@ -180,7 +181,7 @@ You get this because you're a Calm Capital Premium member. <a href="${esc(unsubs
     listings.length ? `Listing soon:\n${listings.map((i) => `  ${i.company || i.name}: lists ${dayLabel(i.listing)}`).join("\n")}\n` : "",
     unlocks.length ? `Anchor lock-in ends:\n${unlocks.map((u) => `  ${u.name}, ${unlockWhen(u)}: ${unlockWhat(u)}`).join("\n")}\n(These shares can be sold after the lock-in ends. That doesn't mean they will be.)\n` : "",
     "Scores use subscription so far and can change until 5 PM. Educational, not investment advice.",
-    `Stop the 2 PM brief: ${unsubscribeUrl}`,
+    `Stop the IPO briefs: ${unsubscribeUrl}`,
   ].join("\n");
   return { subject, html, text, counts: { open: open.length, closing: closing.length } };
 }

@@ -1,4 +1,4 @@
-// Offline checks for the Premium 2 PM brief and "similar past IPOs".
+// Offline checks for the Premium 3 PM / 4 PM briefs and "similar past IPOs".
 // Run: node scripts/test-premium-digest.mjs   (no network; KV in memory; reads public/*.json)
 delete process.env.KV_REST_API_URL;
 delete process.env.KV_REST_API_TOKEN;
@@ -40,18 +40,41 @@ for (const i of [...mb("Listed").slice(0, 3), ...mb("Open").slice(0, 3)]) {
   ok(r.summary.listedUp === r.matches.filter((m) => m.closePct > 0).length, `${i.id}: summary counts are right`);
 }
 
-// Send window (IST weekdays 14:00-16:30)
-ok(!D.inSendWindow(new Date("2026-12-18T13:59:00+05:30")), "13:59 IST → no");
-ok(D.inSendWindow(new Date("2026-12-18T14:00:00+05:30")), "Fri 14:00 IST → yes");
-ok(D.inSendWindow(new Date("2026-12-18T16:29:00+05:30")), "16:29 IST → yes");
-ok(!D.inSendWindow(new Date("2026-12-18T16:30:00+05:30")), "16:30 IST → no");
-ok(!D.inSendWindow(new Date("2026-12-19T14:30:00+05:30")), "Saturday → no");
+// Send slots (IST weekdays): 3 PM = 15:00-15:59, 4 PM = 16:00-16:50
+const at = (t) => D.briefSlot(new Date(t));
+ok(at("2026-12-18T14:59:00+05:30") === null, "14:59 IST → no slot");
+ok(at("2026-12-18T15:00:00+05:30") === "3pm", "Fri 15:00 IST → 3 PM slot");
+ok(at("2026-12-18T15:59:00+05:30") === "3pm", "15:59 IST → 3 PM slot");
+ok(at("2026-12-18T16:00:00+05:30") === "4pm", "16:00 IST → 4 PM slot");
+ok(at("2026-12-18T16:50:00+05:30") === "4pm", "16:50 IST → 4 PM slot");
+ok(at("2026-12-18T16:51:00+05:30") === null, "16:51 IST → no slot");
+ok(at("2026-12-19T15:30:00+05:30") === null, "Saturday → no slot");
+
+// Live subscription is merged in only when newer than the 30-min data
+{
+  const { ipos: base, updatedAt: baseAt } = await getIpos({ fresh: true });
+  const open = base.find((i) => i.type === "Mainboard" && i.status === "Open");
+  if (open) {
+    const nowT = new Date(open.close + "T15:05:00+05:30");
+    const newer = new Date(Date.parse(baseAt) + 3600e3).toISOString();
+    const r1 = await D.freshBriefData(nowT, async () => ({ ipos: { [open.id]: { sub: { qib: 999.99, overall: 123.4 }, asOf: newer } } }));
+    const m1 = r1.ipos.find((i) => i.id === open.id);
+    ok(m1.sub.qib === 999.99 && m1.subAsOf === newer, "newer live QIB replaces the 30-min figure");
+    const older = new Date(Date.parse(baseAt) - 3600e3).toISOString();
+    const r2 = await D.freshBriefData(nowT, async () => ({ ipos: { [open.id]: { sub: { qib: 1.11 }, asOf: older } } }));
+    ok(r2.ipos.find((i) => i.id === open.id).sub?.qib !== 1.11, "older live figure is ignored");
+    const r3 = await D.freshBriefData(nowT, async () => { throw new Error("down"); });
+    ok(r3.ipos.length === base.length, "live feed down → falls back to 30-min data");
+  } else ok(true, "no open mainboard IPO in local data; merge test skipped");
+}
 
 // Email content
 const now = new Date("2026-12-18T14:05:00+05:30");
 const d = buildDigest({ ipos, now, updatedAt: new Date().toISOString(), unsubscribeUrl: "https://x/unsub" });
 ok(d && d.counts.open > 0, `brief built (${d?.counts.open} open)`);
-ok(/2 PM IPO brief/.test(d.subject), "subject: " + d.subject);
+ok(/3 PM IPO brief/.test(d.subject), "subject: " + d.subject);
+const d4 = buildDigest({ ipos, now, updatedAt: new Date().toISOString(), slot: "4pm", unsubscribeUrl: "https://x/unsub" });
+ok(/^4 PM IPO brief/.test(d4.subject) && d4.html.includes("4 PM IPO BRIEF") && !/2 PM/.test(d4.html + d4.text), "4 PM brief labelled 4 PM, no 2 PM left");
 ok(d.html.includes("https://x/unsub") && d.text.includes("https://x/unsub"), "stop link in html and text");
 ok(d.html.includes("/100") && d.html.includes("Investor demand") && d.html.includes("QIB demand"), "score and tests shown");
 ok(!/\bGMP\b|grey market/i.test(d.html + d.text), "never says GMP / grey market");
