@@ -1,33 +1,16 @@
 {
-  "at": "2026-12-23T18:22:31.954Z",
+  "at": "2026-12-23T18:51:38.567Z",
   "sources": {
     "ipowiz": {
       "rows": 15,
-      "matched": 15
+      "matched": 11
     },
     "ipogyani": {
       "rows": 27,
-      "matched": 17
+      "matched": 12
     }
   },
   "ipos": {
-    "ujin-pharma": {
-      "result": "published",
-      "mode": "median",
-      "value": 6,
-      "agree": 2,
-      "of": 2,
-      "quotes": [
-        {
-          "source": "ipowiz",
-          "gmp": 7
-        },
-        {
-          "source": "ipogyani",
-          "gmp": 6
-        }
-      ]
-    },
     "anjali-labtech-udrhp-i": {
       "result": "published",
       "mode": "median",
@@ -58,23 +41,6 @@
         }
       ]
     },
-    "carlsberg-india-udrhp-1": {
-      "result": "published",
-      "mode": "median",
-      "value": 119,
-      "agree": 2,
-      "of": 2,
-      "quotes": [
-        {
-          "source": "ipowiz",
-          "gmp": 119
-        },
-        {
-          "source": "ipogyani",
-          "gmp": 122
-        }
-      ]
-    },
     "sagar-defence-engineering-udrhp-i": {
       "result": "published",
       "mode": "single",
@@ -92,41 +58,7 @@
         }
       ]
     },
-    "appl-containers": {
-      "result": "published",
-      "mode": "median",
-      "value": 21.38,
-      "agree": 2,
-      "of": 2,
-      "quotes": [
-        {
-          "source": "ipowiz",
-          "gmp": 22
-        },
-        {
-          "source": "ipogyani",
-          "gmp": 21.38
-        }
-      ]
-    },
     "ndr-invit-trust-invit": {
-      "result": "published",
-      "mode": "median",
-      "value": 0,
-      "agree": 2,
-      "of": 2,
-      "quotes": [
-        {
-          "source": "ipowiz",
-          "gmp": 0
-        },
-        {
-          "source": "ipogyani",
-          "gmp": 0
-        }
-      ]
-    },
-    "hotel-polo-towers": {
       "result": "published",
       "mode": "median",
       "value": 0,
@@ -154,19 +86,6 @@
           "source": "ipowiz",
           "gmp": 0
         },
-        {
-          "source": "ipogyani",
-          "gmp": 0
-        }
-      ]
-    },
-    "harit-industries": {
-      "result": "published",
-      "mode": "single",
-      "value": 0,
-      "agree": 1,
-      "of": 1,
-      "quotes": [
         {
           "source": "ipogyani",
           "gmp": 0
