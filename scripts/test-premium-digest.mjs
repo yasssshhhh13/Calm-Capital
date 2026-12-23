@@ -66,6 +66,23 @@ ok(at("2026-12-19T15:30:00+05:30") === null, "Saturday → no slot");
   } else ok(true, "no open mainboard IPO in local data; merge test skipped");
 }
 
+// Market Demand watch (owner alert): dead tracker / stale step / IPO missing a value
+{
+  const now = new Date();
+  const good = { at: now.toISOString(), sources: { a: { rows: 10 }, b: { rows: 5 } }, ipos: {} };
+  const p1 = await D.marketDemandProblems(now, async () => good);
+  ok(!p1.some((x) => /Tracker|last ran|could not be read/.test(x)), 'healthy trackers → no tracker problems: ' + JSON.stringify(p1.slice(0, 2)));
+  const p2 = await D.marketDemandProblems(now, async () => ({ ...good, sources: { ...good.sources, ipoguru: { rows: 0, error: 'HTTP 403' } } }));
+  ok(p2.some((x) => /Tracker "ipoguru" returned no rows: HTTP 403/.test(x)), 'dead tracker is reported');
+  const p3 = await D.marketDemandProblems(now, async () => ({ ...good, at: new Date(now - 3 * 3600e3).toISOString() }));
+  ok(p3.some((x) => /last ran 180 min ago/.test(x)), 'stuck Market Demand step is reported');
+  const p4 = await D.marketDemandProblems(now, async () => null);
+  ok(p4.some((x) => /could not be read/.test(x)), 'missing report is reported');
+  const { ipos: all } = await getIpos({ fresh: true });
+  const lacking = all.filter((i) => i.type === 'Mainboard' && ['Open', 'Closed'].includes(i.status) && !(i.listing && i.listing <= now.toISOString().slice(0, 10)) && !i.marketDemand);
+  ok(p1.filter((x) => /has no Market Demand/.test(x)).length === lacking.length, `IPOs without Market Demand reported (${lacking.length})`);
+}
+
 // Email content
 const now = new Date("2026-12-18T14:05:00+05:30");
 const d = buildDigest({ ipos, now, updatedAt: new Date().toISOString(), unsubscribeUrl: "https://x/unsub" });

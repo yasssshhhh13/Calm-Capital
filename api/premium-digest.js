@@ -8,6 +8,9 @@
  *   GET      /api/premium-digest?action=mail-check[&to=owner]  sends one test email from the
  *            sending address to itself, or (to=owner) to the ADMIN_EMAILS owners. Never to any
  *            other address; at most once per 10 minutes per target.
+ *   GET      /api/premium-digest?action=md-watch   checks every open / closed mainboard IPO
+ *            shows Market Demand and every tracker responds; emails the ADMIN_EMAILS owners
+ *            about problems (same problem at most once per 6 h). Called by the data bot.
  *            &sample=purchase|digest (owner only): a sample purchase email / the brief as it would go out now.
  *
  * Triggers: the data pipeline (GitHub Actions, every ~30 min) calls it on its
@@ -74,6 +77,49 @@ export async function freshBriefData(now = new Date(), liveSub = getLiveSub) {
   return { ipos: merged, updatedAt: oldest ? new Date(oldest).toISOString() : updatedAt };
 }
 
+const REPO = process.env.GITHUB_REPOSITORY || "yasssshhhh13/Calm-Capital";
+/** Problems that would make users see IPOs without Market Demand / Est. Profit. */
+export async function marketDemandProblems(now = new Date(), fetchDebug = null) {
+  const today = istYmd(now);
+  const { ipos } = await getIpos({ fresh: true });
+  let dbg = null;
+  try {
+    dbg = fetchDebug ? await fetchDebug() : await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/market-demand-debug.json?t=${now.getTime()}`, { signal: AbortSignal.timeout(10000) }).then((r) => (r.ok ? r.json() : null));
+  } catch { dbg = null; }
+  const problems = [];
+  for (const i of ipos) {
+    if (i.type !== "Mainboard" || !["Open", "Closed"].includes(i.status) || (i.listing && i.listing <= today) || i.marketDemand) continue;
+    const q = (dbg?.ipos?.[i.id]?.quotes || []).map((x) => `${x.source} ₹${x.gmp}`).join(", ");
+    problems.push(`${i.company || i.name} (${i.status}) has no Market Demand / Est. Profit. Tracker quotes: ${q || "none"}`);
+  }
+  if (!dbg?.at) problems.push("Market Demand report (data/market-demand-debug.json) could not be read");
+  else {
+    const mins = (now.getTime() - Date.parse(dbg.at)) / 60000;
+    if (mins > 120) problems.push(`Market Demand step last ran ${Math.round(mins)} min ago (data bot stuck?)`);
+    for (const [k, v] of Object.entries(dbg.sources || {})) if (!(v.rows > 0)) problems.push(`Tracker "${k}" returned no rows${v.error ? `: ${String(v.error).slice(0, 100)}` : " (blocked or page changed?)"}`);
+  }
+  return problems;
+}
+async function marketDemandWatch() {
+  const problems = await marketDemandProblems();
+  if (!problems.length) return { ok: true, problems: [] };
+  const owners = String(process.env.ADMIN_EMAILS || "").split(",").map((e) => e.trim()).filter(Boolean);
+  const sig = crypto.createHash("sha1").update(problems.slice().sort().join("|")).digest("hex").slice(0, 16);
+  let emailed = false;
+  if (owners.length && (await kvSetOnce(`cc:mdwatch:${sig}`, { at: new Date().toISOString() }, 6 * 3600))) {
+    const list = problems.map((p) => `• ${p}`).join("\n");
+    const r = await sendMail({
+      to: owners.join(","),
+      subject: `Calm Capital alert: Market Demand problem (${problems.length})`,
+      text: `The data bot found problems that can make IPOs show without Market Demand / Est. Profit:\n\n${list}\n\nDetails: https://github.com/${REPO}/blob/main/data/market-demand-debug.json\nAsk Claude to fix the tracker that stopped working.`,
+      html: `<p>The data bot found problems that can make IPOs show without <b>Market Demand / Est. Profit</b>:</p><ul>${problems.map((p) => `<li>${p.replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c])}</li>`).join("")}</ul><p><a href="https://github.com/${REPO}/blob/main/data/market-demand-debug.json">Tracker details</a>. Ask Claude to fix the tracker that stopped working.</p>`,
+    }).catch(() => ({}));
+    emailed = !!r?.sent;
+    if (!emailed) await kvDel(`cc:mdwatch:${sig}`).catch(() => {});
+  }
+  return { ok: false, problems, emailed };
+}
+
 export async function recipients() {
   const off = new Set(((await kvGetJson(OFF_KEY)) || []).map((e) => String(e).toLowerCase()));
   const out = new Set();
@@ -137,6 +183,12 @@ export default async function handler(req, res) {
   }
 
   // Daily audit: service health, no personal data (no emails, no member counts).
+  if (action === "md-watch") {
+    const out = await marketDemandWatch();
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json(out);
+  }
+
   if (action === "health") {
     const out = { at: new Date().toISOString(), kv: { configured: !!kvConfig(), ok: false }, mail: null, paywall: paywallEnabled(), digest: [] };
     try {

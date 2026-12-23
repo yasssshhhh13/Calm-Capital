@@ -116,7 +116,7 @@ jobs:
           step "Registrar lists"      node scripts/sync-registrar-ipos.mjs
           step "Scrape IPO data"      node scripts/scrape-ipo-data.mjs
           step "Discover new IPOs"    node scripts/discover-new-ipos.mjs
-          # Market Demand: shown only when 3+ of 5 public trackers agree. Kill switch: set MARKET_DEMAND=off.
+          # Market Demand: 3+ trackers agree, else lower median of 2+ (src/ipoCore.js marketDemandBacked). Kill switch: MARKET_DEMAND=off.
           MARKET_DEMAND=on step "Market demand"  node scripts/update-market-demand.mjs
           step "Forex calendar"       node scripts/sync-forex-news.mjs
           # Visible IPOs: re-check every hard fact against the offer document (validated).
@@ -193,6 +193,17 @@ jobs:
           else
             echo "Not 3:00-4:29 PM IST on a weekday - nothing to do."
           fi
+
+      # Market Demand watch: after this run's deploy, the site checks that every
+      # open / closed (not yet listed) mainboard IPO shows Market Demand and that
+      # every tracker responds. Problems email the owner (same problem at most
+      # once per 6 h), so a dead tracker is fixed before users notice.
+      - name: Market Demand watch
+        if: always() && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: |
+          sleep 90
+          curl -sS -m 60 "https://calmcapital.space/api/premium-digest?action=md-watch" || true
 
       # Daily audit: GitHub runs that workflow's own cron 7-9 h late, so the first
       # data run after 5:30 PM IST starts it (once per IST day).

@@ -77,13 +77,13 @@ let published = 0, withheld = 0, held = 0;
 // line) keeps the last real 3+-tracker consensus for up to HOLD_HOURS, with its
 // original "at" time, instead of wiping it. That stopped values flickering
 // on and off every 30 minutes. After HOLD_HOURS with no fresh agreement it goes.
-const HOLD_HOURS = 6;
+const HOLD_HOURS = 24; // site hides values > 26 h old and shows "as of <time>" once > 1 h old
 const holdable = (md) => marketDemandBacked(md) && Date.now() - Date.parse(md.at || 0) < HOLD_HOURS * 3600e3;
 live.ipos ||= {};
 for (const ipo of candidates) {
   const list = quotes.get(ipo.id) || [];
   const price = ipo.priceMax || ipo.priceMin;
-  const c = sourcesOk >= 3 ? consensus(list, price) : null;
+  const c = sourcesOk >= 2 ? consensus(list, price) : null;
   const patch = live.ipos[ipo.id];
   if (!c) {
     if (patch && holdable(patch.marketDemand)) {
