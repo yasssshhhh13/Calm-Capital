@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T05:12:24.942Z",
+  "generatedAt": "2026-12-23T05:43:29.033Z",
   "items": {
     "q-t-foods": {
       "docType": "Prospectus",
@@ -697,13 +697,31 @@
           "url": "https://nsearchives.nseindia.com/emerge/corporates/content/AD_IPO_7799_30092026011058.zip"
         }
       ]
+    },
+    "utazzo-services": {
+      "docType": "Prospectus",
+      "exchange": "BSE SME",
+      "title": "Utazzo Services Final Prospectus",
+      "pageUrl": "https://www.investorgain.com/ipo/utazzo-services-ipo/2301/",
+      "pdfUrl": "https://www.chittorgarh.net/reports/ipo_notes/utazzo_final_prospectus_.pdf",
+      "filedDate": "2026-09-03",
+      "nameVerified": true,
+      "note": "",
+      "format": "pdf",
+      "host": "www.chittorgarh.net",
+      "source": "InvestorGain",
+      "numPages": 319,
+      "alternates": [
+        {
+          "docType": "Prospectus",
+          "url": "https://www.chittorgarh.net/reports/ipo_notes/utazzo_final_prospectus_.pdf"
+        },
+        {
+          "docType": "DRHP",
+          "url": "https://www.bsesme.com/download/388326/SME_IPO%20InPrinciple/Utazzo_DP_and_Abridged_20260612215018.zip"
+        }
+      ]
     }
   },
-  "unmatched": [
-    {
-      "id": "utazzo-services",
-      "name": "Utazzo Services Limited",
-      "reason": "all candidate documents failed: DRHP zip download failed (fetch failed): https://www.bsesme.com/download/388326/SME_IPO%20InPrinciple/Utazzo_DP_and_Abridged_20260612215018.zip"
-    }
-  ]
+  "unmatched": []
 }

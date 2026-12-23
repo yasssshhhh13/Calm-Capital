@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-23T05:14:15.719Z"
+      "extractedAt": "2026-12-23T05:45:49.955Z"
     },
     "airpro-technology": {
       "source": {
@@ -330,7 +330,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-23T05:15:45.639Z"
+      "extractedAt": "2026-12-23T05:47:15.518Z"
     },
     "appl-containers": {
       "source": {
@@ -946,7 +946,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-23T05:16:41.185Z"
+      "extractedAt": "2026-12-23T05:48:07.877Z"
     },
     "encube-ethicals": {
       "source": {
@@ -2775,7 +2775,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-23T05:13:38.916Z"
+      "extractedAt": "2026-12-23T05:45:14.378Z"
     },
     "neptune-holidays": {
       "source": {
@@ -2790,7 +2790,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-23T05:16:12.948Z"
+      "extractedAt": "2026-12-23T05:47:41.016Z"
     },
     "oswal-cables": {
       "source": {
@@ -2912,7 +2912,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-23T05:12:32.733Z"
+      "extractedAt": "2026-12-23T05:43:38.866Z"
     },
     "paptech": {
       "source": {
@@ -2927,7 +2927,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-23T05:15:15.098Z"
+      "extractedAt": "2026-12-23T05:46:46.521Z"
     },
     "sagar-defence-engineering-udrhp-i": {
       "source": {
@@ -3478,7 +3478,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-23T05:14:43.342Z"
+      "extractedAt": "2026-12-23T05:46:16.293Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -4366,6 +4366,21 @@
       },
       "status": "verified"
     },
+    "utazzo-services": {
+      "source": {
+        "docType": "Prospectus",
+        "pdfUrl": "https://www.chittorgarh.net/reports/ipo_notes/utazzo_final_prospectus_.pdf",
+        "pageUrl": "https://www.investorgain.com/ipo/utazzo-services-ipo/2301/"
+      },
+      "status": "needs-review",
+      "checks": {
+        "failed": [
+          "summary table not found"
+        ],
+        "warnings": []
+      },
+      "extractedAt": "2026-12-23T05:48:29.115Z"
+    },
     "veritas-finance": {
       "source": {
         "docType": "RHP",
@@ -4717,5 +4732,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-23T05:16:41.186Z"
+  "generatedAt": "2026-12-23T05:48:29.115Z"
 }
