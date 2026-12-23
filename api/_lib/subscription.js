@@ -12,7 +12,8 @@
  *   RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET   - Razorpay (used only when Cashfree isn't set)
  *   RAZORPAY_WEBHOOK_SECRET                - for api/razorpay-webhook
  *   SUB_CODE_MONTHLY, SUB_CODE_YEARLY      - discount codes (comma-separated for several)
- *   TELEGRAM_INVITE_URL                    - given only to active members
+ *   WHATSAPP_INVITE_URL                    - members' WhatsApp Community invite (preferred), active members only
+ *   TELEGRAM_INVITE_URL                    - given only to active members (fallback / "also on Telegram")
  *   SUB_CURRENCY                           - "INR" (default) or "USD" (Razorpay only); Cashfree is always INR
  *   SUB_INR_PRICES                         - optional override, rupees: {"monthly":[full,withCode],"yearly":[full,withCode]}
  *                                            default: monthly ₹999 (creator ₹449), yearly ₹9,999 (creator ₹3,599)
@@ -241,5 +242,6 @@ export function publicStatus(rec) {
     plan: rec?.plan || null,
     until: rec?.until || null,
     telegram: active ? process.env.TELEGRAM_INVITE_URL || null : null,
+    whatsapp: active ? process.env.WHATSAPP_INVITE_URL || null : null,
   };
 }

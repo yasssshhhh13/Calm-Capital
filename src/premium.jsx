@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { Lock, Crown, Check, Send, Loader2, ShieldCheck, Target, Sparkles, X, Scale, Tag, Rocket, Users, History, Landmark, Mail } from "lucide-react";
+import { Lock, Crown, Check, Send, MessageCircle, Loader2, ShieldCheck, Target, Sparkles, X, Scale, Tag, Rocket, Users, History, Landmark, Mail } from "lucide-react";
 import { useAuth } from "./auth.jsx";
 import { getFirebaseIdToken } from "./firebase.js";
 
@@ -358,6 +358,10 @@ export function PremiumPage() {
 
   const untilText = status?.until ? new Date(status.until).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
   const telegram = status?.telegram;
+  // Members' group: WhatsApp Community (preferred, owner 23 Dec 2026) or Telegram.
+  const invite = status?.whatsapp
+    ? { url: status.whatsapp, name: "WhatsApp group", color: "#25D366", Icon: MessageCircle, note: "Tap below and send a join request. We approve paid members, and other members can't see your phone number." }
+    : telegram ? { url: telegram, name: "Telegram", color: "#229ED9", Icon: Send, note: "Tap below and send a join request. Requests from members are approved by our team." } : null;
 
   return (
     <div className="space-y-5">
@@ -397,7 +401,7 @@ export function PremiumPage() {
         </div>
       </div>
 
-      {/* Right after payment: welcome + Telegram invite */}
+      {/* Right after payment: welcome + members' group invite (WhatsApp or Telegram) */}
       {welcome && active && (
         <div data-testid="paid-welcome" role="dialog" aria-modal="true" aria-labelledby="paid-welcome-title"
           className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setWelcome(false)}>
@@ -409,15 +413,15 @@ export function PremiumPage() {
             <p className="text-sm text-muted mt-2">
               {status?.plan === "yearly" ? "Yearly" : "Monthly"} plan{untilText ? ` · access until ${untilText}` : ""}. CalmCapital Score is now unlocked across the site.
             </p>
-            {telegram ? (
+            {invite ? (
               <>
-                <div className="mt-5 rounded-2xl bg-[#229ED9]/[0.08] ring-1 ring-[#229ED9]/25 p-4 text-left">
-                  <p className="text-sm font-semibold text-ink flex items-center gap-2"><Send size={15} className="text-[#229ED9]" /> Join the members-only Telegram</p>
-                  <p className="text-xs text-muted mt-1 leading-relaxed">Tap below and send a join request. Requests from members are approved by our team.</p>
+                <div className="mt-5 rounded-2xl p-4 text-left ring-1" style={{ background: `${invite.color}14`, "--tw-ring-color": `${invite.color}40` }}>
+                  <p className="text-sm font-semibold text-ink flex items-center gap-2"><invite.Icon size={15} style={{ color: invite.color }} /> Join the members-only {invite.name}</p>
+                  <p className="text-xs text-muted mt-1 leading-relaxed">{invite.note}</p>
                 </div>
-                <a href={telegram} target="_blank" rel="noopener noreferrer" data-testid="paid-welcome-telegram"
-                  className="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-[#229ED9] hover:opacity-95 no-underline">
-                  <Send size={16} /> Join our Telegram
+                <a href={invite.url} target="_blank" rel="noopener noreferrer" data-testid="paid-welcome-telegram"
+                  className="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white hover:opacity-95 no-underline" style={{ background: invite.color }}>
+                  <invite.Icon size={16} /> Join our {invite.name}
                 </a>
                 <button type="button" onClick={() => setWelcome(false)} className="mt-2 w-full py-2.5 text-sm font-medium text-muted hover:text-ink">Later</button>
               </>
@@ -439,13 +443,16 @@ export function PremiumPage() {
               <p className="text-xs text-muted mt-0.5">{status?.plan === "admin" ? "Owner access" : `${status?.plan === "yearly" ? "Yearly" : "Monthly"} plan · access until ${untilText}`}. CalmCapital Score is unlocked across the site.</p>
             </div>
           </div>
-          {telegram ? (
-            <a href={telegram} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#229ED9] hover:opacity-95 no-underline shrink-0">
-              <Send size={15} /> Join our Telegram
-            </a>
+          {invite ? (
+            <div className="flex flex-col items-stretch sm:items-end gap-1.5 shrink-0">
+              <a href={invite.url} target="_blank" rel="noopener noreferrer" data-testid="member-invite"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white hover:opacity-95 no-underline" style={{ background: invite.color }}>
+                <invite.Icon size={15} /> Join our {invite.name}
+              </a>
+              {status?.whatsapp && telegram ? <a href={telegram} target="_blank" rel="noopener noreferrer" className="text-[11px] text-muted hover:text-ink text-center">Also on Telegram</a> : null}
+            </div>
           ) : (
-            <p className="text-xs text-muted">Telegram invite coming soon.</p>
+            <p className="text-xs text-muted">Members' group invite coming soon.</p>
           )}
         </div>
       )}

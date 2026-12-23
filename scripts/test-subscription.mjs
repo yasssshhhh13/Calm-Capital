@@ -65,6 +65,12 @@ const d2 = (Date.parse(r2.until) - Date.now()) / 86400e3;
 ok(d2 > 394.9 && d2 <= 395, "yearly bought while active extends from current expiry (30 + 365)");
 const st = S.publicStatus(await S.getAccess("u1"));
 ok(st.active && st.plan === "yearly" && st.telegram === "https://t.me/+example", "active member gets Telegram link");
+process.env.WHATSAPP_INVITE_URL = "https://chat.whatsapp.com/example";
+ok(S.publicStatus(await S.getAccess("u1")).whatsapp === "https://chat.whatsapp.com/example", "active member gets WhatsApp link");
+ok(S.publicStatus(null).whatsapp === null, "no record → no WhatsApp link");
+const waMail = (await import("../api/_lib/purchaseEmail.js")).buildPurchaseEmail({ email: "x@y.z", planId: "yearly", amount: 399900, currency: "INR", paymentId: "pay_2", paidAt: "2026-12-18T09:00:00Z", until: "2027-01-17T10:00:00.000Z", telegramUrl: "https://t.me/+example", whatsappUrl: "https://chat.whatsapp.com/example" });
+ok(waMail.html.includes("chat.whatsapp.com/example") && /Join the WhatsApp group/.test(waMail.html) && !waMail.html.includes("t.me/") && waMail.text.includes("chat.whatsapp.com/example"), "purchase email uses WhatsApp when set");
+delete process.env.WHATSAPP_INVITE_URL;
 ok(!S.accessActive({ until: new Date(Date.now() - 1000).toISOString() }), "expired record is locked");
 
 // Public code

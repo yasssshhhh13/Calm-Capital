@@ -28,7 +28,10 @@ export function invoiceNumber(paymentId, atIso) {
 
 const METHOD = { upi: "UPI", card: "Card", netbanking: "Net banking", wallet: "Wallet", emi: "EMI", paylater: "Pay later", credit_card: "Credit card", debit_card: "Debit card", net_banking: "Net banking", cardless_emi: "EMI", pay_later: "Pay later" };
 
-export function buildPurchaseEmail({ name, email, planId, amount, currency, paymentId, orderId, method, paidAt, until, telegramUrl }) {
+export function buildPurchaseEmail({ name, email, planId, amount, currency, paymentId, orderId, method, paidAt, until, telegramUrl, whatsappUrl }) {
+  // WhatsApp Community (preferred) or Telegram: members-only, request to join, approved by us.
+  const inviteUrl = whatsappUrl || telegramUrl || "";
+  const isWa = !!whatsappUrl;
   const plan = PLANS[planId] || { label: planId, days: 30 };
   const inv = invoiceNumber(paymentId, paidAt);
   const start = new Date(Date.parse(until) - plan.days * 86400e3).toISOString();
@@ -42,13 +45,13 @@ export function buildPurchaseEmail({ name, email, planId, amount, currency, paym
 
   const row = (k, v, strong = false) => `<tr><td style="padding:7px 0;color:#64748b;font-size:13px">${esc(k)}</td><td style="padding:7px 0;text-align:right;font-size:13px;color:#0f172a;${strong ? "font-weight:700" : ""}">${esc(v)}</td></tr>`;
 
-  const telegramBlock = telegramUrl ? `
+  const telegramBlock = inviteUrl ? `
       <tr><td style="padding:24px 32px 0">
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f0fdf9;border:1px solid #a7f3d0;border-radius:14px">
           <tr><td style="padding:20px">
-            <p style="margin:0;font-size:15px;font-weight:700;color:#065f46">Step 1: Join the members-only channel</p>
-            <p style="margin:6px 0 16px;font-size:13px;line-height:1.55;color:#047857">Member-only updates and announcements from Calm Capital. Tap the button and request to join. We approve every paid member, usually within a few hours.</p>
-            <a href="${esc(telegramUrl)}" style="display:inline-block;background:#10b981;background-image:linear-gradient(90deg,#10b981,#14b8a6);color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:12px 22px;border-radius:10px">Join the Premium channel</a>
+            <p style="margin:0;font-size:15px;font-weight:700;color:#065f46">Step 1: Join the members-only ${isWa ? "WhatsApp group" : "channel"}</p>
+            <p style="margin:6px 0 16px;font-size:13px;line-height:1.55;color:#047857">Member-only updates and announcements from Calm Capital. Tap the button and request to join. We approve every paid member, usually within a few hours.${isWa ? " Other members can't see your phone number." : ""}</p>
+            <a href="${esc(inviteUrl)}" style="display:inline-block;background:${isWa ? "#25D366" : "#10b981"};${isWa ? "" : "background-image:linear-gradient(90deg,#10b981,#14b8a6);"}color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:12px 22px;border-radius:10px">${isWa ? "Join the WhatsApp group" : "Join the Premium channel"}</a>
             <p style="margin:12px 0 0;font-size:11px;color:#059669">This link is for paid members only. Please don't share it.</p>
           </td></tr>
         </table>
@@ -66,7 +69,7 @@ export function buildPurchaseEmail({ name, email, planId, amount, currency, paym
     </td></tr>
     ${telegramBlock}
     <tr><td style="padding:24px 32px 0">
-      <p style="margin:0;font-size:15px;font-weight:700;color:#0f172a">${telegramUrl ? "Step 2: " : ""}Open your scores</p>
+      <p style="margin:0;font-size:15px;font-weight:700;color:#0f172a">${inviteUrl ? "Step 2: " : ""}Open your scores</p>
       <p style="margin:6px 0 14px;font-size:13px;line-height:1.55;color:#475569">Sign in with this Google account and everything is unlocked:</p>
       <table role="presentation" cellspacing="0" cellpadding="0" style="font-size:13px;color:#334155;line-height:1.5">
         <tr><td style="padding:3px 10px 3px 0;color:#10b981;font-weight:700">✓</td><td>CalmCapital Score on every IPO, with why it passes or fails each test</td></tr>
@@ -124,7 +127,7 @@ export function buildPurchaseEmail({ name, email, planId, amount, currency, paym
     `Welcome aboard, ${who}.`,
     ``,
     `Your payment of ${amt} went through. Calm Capital Premium is active on ${email} until ${fmtDate(until)}.`,
-    ...(telegramUrl ? [``, `Join the members-only channel (request to join, we approve paid members within a few hours):`, telegramUrl, `This link is for paid members only. Please don't share it.`] : []),
+    ...(inviteUrl ? [``, `Join the members-only ${isWa ? "WhatsApp group" : "channel"} (request to join, we approve paid members within a few hours):`, inviteUrl, `This link is for paid members only. Please don't share it.`] : []),
     ``,
     `Open your scores: ${SITE}/calmcapital-score`,
     ``,
@@ -153,7 +156,7 @@ export async function sendPurchaseEmail({ email, name, planId, amount, currency,
   try {
     if (!(await kvSetOnce(key, { at: new Date().toISOString() }))) return { sent: false, reason: "already" };
     const paidAt = new Date().toISOString();
-    const msg = buildPurchaseEmail({ name, email, planId, amount, currency, paymentId, orderId, method, paidAt, until, telegramUrl: process.env.TELEGRAM_INVITE_URL || "" });
+    const msg = buildPurchaseEmail({ name, email, planId, amount, currency, paymentId, orderId, method, paidAt, until, telegramUrl: process.env.TELEGRAM_INVITE_URL || "", whatsappUrl: process.env.WHATSAPP_INVITE_URL || "" });
     const r = await sendMail({ to: email, subject: msg.subject, html: msg.html, text: msg.text });
     if (!r.sent) {
       await kvDel(key).catch(() => {});
