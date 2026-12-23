@@ -18289,14 +18289,16 @@
       "marketDemand": {
         "value": 21.38,
         "pct": 2.61,
-        "agree": 2,
+        "ok": true,
+        "agree": 3,
+        "trackers": 2,
         "of": 2,
         "sources": [
           "ipowiz",
           "ipogyani"
         ],
         "mode": "median",
-        "at": "2026-12-23T17:19:15.759Z"
+        "at": "2026-12-23T17:28:39.511Z"
       }
     },
     "paptech": {
@@ -18535,14 +18537,16 @@
       "marketDemand": {
         "value": 119,
         "pct": 28,
-        "agree": 2,
+        "ok": true,
+        "agree": 3,
+        "trackers": 2,
         "of": 2,
         "sources": [
           "ipowiz",
           "ipogyani"
         ],
         "mode": "median",
-        "at": "2026-12-23T17:19:15.759Z"
+        "at": "2026-12-23T17:28:39.511Z"
       }
     },
     "ujin-pharma": {
@@ -18659,14 +18663,16 @@
       "marketDemand": {
         "value": 6,
         "pct": 3.92,
-        "agree": 2,
+        "ok": true,
+        "agree": 3,
+        "trackers": 2,
         "of": 2,
         "sources": [
           "ipowiz",
           "ipogyani"
         ],
         "mode": "median",
-        "at": "2026-12-23T17:19:15.759Z"
+        "at": "2026-12-23T17:28:39.511Z"
       }
     },
     "hotel-polo-towers": {
@@ -18782,14 +18788,16 @@
       "marketDemand": {
         "value": 0,
         "pct": 0,
-        "agree": 2,
+        "ok": true,
+        "agree": 3,
+        "trackers": 2,
         "of": 2,
         "sources": [
           "ipowiz",
           "ipogyani"
         ],
         "mode": "median",
-        "at": "2026-12-23T17:19:15.759Z"
+        "at": "2026-12-23T17:28:39.511Z"
       }
     },
     "apar-advertisers": {
@@ -18905,14 +18913,16 @@
       "marketDemand": {
         "value": 0,
         "pct": 0,
-        "agree": 2,
+        "ok": true,
+        "agree": 3,
+        "trackers": 2,
         "of": 2,
         "sources": [
           "ipowiz",
           "ipogyani"
         ],
         "mode": "median",
-        "at": "2026-12-23T17:19:15.759Z"
+        "at": "2026-12-23T17:28:39.511Z"
       }
     },
     "harit-industries": {
@@ -19028,13 +19038,15 @@
       "marketDemand": {
         "value": 0,
         "pct": 0,
-        "agree": 1,
+        "ok": true,
+        "agree": 3,
+        "trackers": 1,
         "of": 1,
         "sources": [
           "ipogyani"
         ],
         "mode": "single",
-        "at": "2026-12-23T17:19:15.759Z"
+        "at": "2026-12-23T17:28:39.511Z"
       }
     },
     "anjali-labtech-udrhp-i": {
@@ -19150,14 +19162,16 @@
       "marketDemand": {
         "value": 271,
         "pct": 50.28,
-        "agree": 2,
+        "ok": true,
+        "agree": 3,
+        "trackers": 2,
         "of": 2,
         "sources": [
           "ipowiz",
           "ipogyani"
         ],
         "mode": "median",
-        "at": "2026-12-23T17:19:15.759Z"
+        "at": "2026-12-23T17:28:39.511Z"
       }
     },
     "ndr-invit-trust-invit": {
@@ -19252,14 +19266,16 @@
       "marketDemand": {
         "value": 0,
         "pct": 0,
-        "agree": 2,
+        "ok": true,
+        "agree": 3,
+        "trackers": 2,
         "of": 2,
         "sources": [
           "ipowiz",
           "ipogyani"
         ],
         "mode": "median",
-        "at": "2026-12-23T17:19:15.759Z"
+        "at": "2026-12-23T17:28:39.511Z"
       }
     },
     "neptune-holidays": {
@@ -19375,14 +19391,16 @@
       "marketDemand": {
         "value": 0,
         "pct": 0,
-        "agree": 2,
+        "ok": true,
+        "agree": 3,
+        "trackers": 2,
         "of": 2,
         "sources": [
           "ipowiz",
           "ipogyani"
         ],
         "mode": "median",
-        "at": "2026-12-23T17:19:15.759Z"
+        "at": "2026-12-23T17:28:39.511Z"
       }
     },
     "ecofuel-systems-india": {
@@ -19498,13 +19516,15 @@
       "marketDemand": {
         "value": 12,
         "pct": 11.11,
-        "agree": 1,
+        "ok": true,
+        "agree": 3,
+        "trackers": 1,
         "of": 2,
         "sources": [
           "ipogyani"
         ],
         "mode": "single",
-        "at": "2026-12-23T17:19:15.759Z"
+        "at": "2026-12-23T17:28:39.511Z"
       }
     },
     "transline-technologies": {
@@ -19594,14 +19614,16 @@
       "marketDemand": {
         "value": 18,
         "pct": 6.79,
-        "agree": 2,
+        "ok": true,
+        "agree": 3,
+        "trackers": 2,
         "of": 2,
         "sources": [
           "ipowiz",
           "ipogyani"
         ],
         "mode": "median",
-        "at": "2026-12-23T17:19:15.759Z"
+        "at": "2026-12-23T17:28:39.511Z"
       }
     },
     "sagar-defence-engineering-udrhp-i": {
@@ -19699,13 +19721,15 @@
       "marketDemand": {
         "value": 1.75,
         "pct": 1.79,
-        "agree": 1,
+        "ok": true,
+        "agree": 3,
+        "trackers": 1,
         "of": 2,
         "sources": [
           "ipogyani"
         ],
         "mode": "single",
-        "at": "2026-12-23T17:19:15.759Z"
+        "at": "2026-12-23T17:28:39.511Z"
       }
     },
     "krishna-buildspace": {
@@ -19821,14 +19845,16 @@
       "marketDemand": {
         "value": 4,
         "pct": 2.94,
-        "agree": 2,
+        "ok": true,
+        "agree": 3,
+        "trackers": 2,
         "of": 2,
         "sources": [
           "ipowiz",
           "ipogyani"
         ],
         "mode": "median",
-        "at": "2026-12-23T17:19:15.759Z"
+        "at": "2026-12-23T17:28:39.511Z"
       }
     },
     "supreet-chemicals": {
@@ -19944,14 +19970,16 @@
       "marketDemand": {
         "value": 5,
         "pct": 3.52,
-        "agree": 2,
+        "ok": true,
+        "agree": 3,
+        "trackers": 2,
         "of": 2,
         "sources": [
           "ipowiz",
           "ipogyani"
         ],
         "mode": "median",
-        "at": "2026-12-23T17:19:15.759Z"
+        "at": "2026-12-23T17:28:39.511Z"
       }
     },
     "maharaja-polyfab": {
@@ -20046,14 +20074,16 @@
       "marketDemand": {
         "value": 0,
         "pct": 0,
-        "agree": 2,
+        "ok": true,
+        "agree": 3,
+        "trackers": 2,
         "of": 2,
         "sources": [
           "ipowiz",
           "ipogyani"
         ],
         "mode": "median",
-        "at": "2026-12-23T17:19:15.759Z"
+        "at": "2026-12-23T17:28:39.511Z"
       }
     },
     "conceptia-technologies": {
@@ -20228,14 +20258,16 @@
       "marketDemand": {
         "value": 0,
         "pct": 0,
-        "agree": 2,
+        "ok": true,
+        "agree": 3,
+        "trackers": 2,
         "of": 2,
         "sources": [
           "ipowiz",
           "ipogyani"
         ],
         "mode": "median",
-        "at": "2026-12-23T17:19:15.759Z"
+        "at": "2026-12-23T17:28:39.511Z"
       }
     },
     "oswal-cables": {
@@ -20325,13 +20357,15 @@
       "marketDemand": {
         "value": 0,
         "pct": 0,
-        "agree": 1,
+        "ok": true,
+        "agree": 3,
+        "trackers": 1,
         "of": 1,
         "sources": [
           "ipogyani"
         ],
         "mode": "single",
-        "at": "2026-12-23T17:19:15.759Z"
+        "at": "2026-12-23T17:28:39.511Z"
       }
     },
     "utazzo-services": {
