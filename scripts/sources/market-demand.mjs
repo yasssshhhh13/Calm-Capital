@@ -1,5 +1,10 @@
-// Market Demand (unofficial grey-market premium) — consensus of several public
-// trackers. Nothing is published unless at least MIN_AGREE sources agree.
+// Market Demand (unofficial grey-market premium) from two trackers ONLY:
+// IPOWiz and IPOGyani (owner decision 23 Dec 2026, after the 5-tracker mix
+// showed wrong values: "just use ipowiz and ipogyani").
+//   both quote  -> the lower of the two (conservative; they usually agree);
+//                  if only one shows ₹0, the other (₹0 = not updated yet)
+//   one quotes  -> that value
+//   none        -> nothing (last value held up to 24 h by the pipeline)
 //
 // Each source: one page load per pipeline run. Parsing is generic over the
 // tracker's HTML table: a company column, a GMP column and (if present) a
@@ -8,18 +13,14 @@
 
 export const SOURCES = [
   { key: "ipowiz", label: "IPOwiz", url: "https://www.ipowiz.in/ipo-grey-market-premium-live-ipo-gmp" },
-  // IPO Guru (ipoguru.in) was dropped on 23 Dec 2026: it now blocks automated
-  // access (403 "Automated access detected") and sells a paid API instead.
-  // InvestorGain publishes GMP % and issue price in its page data (the rupee GMP
-  // itself is not in the HTML), so GMP = % x price, rounded to the nearest ₹0.50.
-  { key: "investorgain", label: "InvestorGain", url: "https://www.investorgain.com/report/ipo-gmp-live/331/", fetchRows: investorgainRows },
-  { key: "alphave", label: "Alphave", url: "https://www.alphave.in/ipo" },
-  { key: "ipomarket", label: "IPO Market", url: "https://www.ipomarket.in/gmp" },
-  { key: "ipotrack", label: "IPO Track", url: "https://ipotrack.in/" },
+  // IPOGyani "Live GMP" table: IPO / status | GMP (₹ and %) | Issue price | Implied price | Recorded at.
+  { key: "ipogyani", label: "IPOGyani", url: "https://ipogyani.com/ipo-gmp-today" },
 ];
+// Not used any more (owner: wrong values): IPO Guru (blocks bots), InvestorGain,
+// Alphave, IPO Market, IPO Track.
 export const MIN_AGREE = 3;
-// Fewest trackers that must quote an IPO before Market Demand is shown (owner, 23 Dec 2026: 2).
-export const MIN_QUOTES = 2;
+// Fewest trackers that must quote an IPO before Market Demand is shown (2 trusted trackers: 1).
+export const MIN_QUOTES = 1;
 
 // InvestorGain: rows from the escaped JSON records embedded in the report page.
 export function parseInvestorgainGmp(html) {
@@ -76,7 +77,7 @@ function extractRowsInPage() {
     if (head.some((h) => /listing gain|listed/.test(h))) continue; // past-listing tables
     const iG = head.findIndex((h) => /\bgmp\b/.test(h));
     if (iG < 0) continue;
-    let iN = head.findIndex((h) => /company|^ipo$|ipo name/.test(h));
+    let iN = head.findIndex((h) => /company|^ipo$|ipo name|^ipo\s*\//.test(h));
     if (iN < 0) iN = 0;
     const iP = head.findIndex((h, k) => k !== iG && /price/.test(h) && !/listing/.test(h));
     for (const tr of [...t.rows].slice(1)) {
@@ -139,6 +140,13 @@ export function matchIpo(row, candidates) {
 //     Withheld if quotes are wildly apart (spread > 40% of issue price, min ₹5).
 export function consensus(values, issuePrice) {
   if (values.length < MIN_QUOTES) return null;
+  if (values.length === 1) return { value: values[0].gmp, agree: 1, of: 1, sources: [values[0].source], mode: "single" };
+  // Two trackers, one shows ₹0 and the other a premium: the ₹0 is a tracker that has
+  // not updated that IPO yet (IPOWiz 0 vs IPOGyani 12 for Ecofuel, 23 Dec), so use the premium.
+  if (values.length === 2 && values.filter((v) => v.gmp === 0).length === 1) {
+    const v = values.find((x) => x.gmp !== 0);
+    return { value: v.gmp, agree: 1, of: 2, sources: [v.source], mode: "single" };
+  }
   const agreed = strictConsensus(values, issuePrice);
   if (agreed) return agreed;
   const sorted = [...values].sort((a, b) => a.gmp - b.gmp);

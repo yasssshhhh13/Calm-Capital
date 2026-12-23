@@ -83,7 +83,7 @@ live.ipos ||= {};
 for (const ipo of candidates) {
   const list = quotes.get(ipo.id) || [];
   const price = ipo.priceMax || ipo.priceMin;
-  const c = sourcesOk >= 2 ? consensus(list, price) : null;
+  const c = sourcesOk >= 1 ? consensus(list, price) : null;
   const patch = live.ipos[ipo.id];
   if (!c) {
     if (patch && holdable(patch.marketDemand)) {
@@ -102,7 +102,7 @@ for (const ipo of candidates) {
   p.marketDemand = { value: c.value, pct: Math.round((c.value / price) * 10000) / 100, agree: c.agree, of: c.of, sources: c.sources, mode: c.mode, at };
   published++;
   debug.ipos[ipo.id] = { result: "published", mode: c.mode, value: c.value, agree: c.agree, of: c.of, quotes: list };
-  console.log(`  ${ipo.id.padEnd(34)} ₹${c.value} (${p.marketDemand.pct}%)  ${c.mode === "median" ? `median of ${c.of}` : `${c.agree}/${c.of} agree`}  [${list.map((q) => `${q.source}=${q.gmp}`).join(", ")}]`);
+  console.log(`  ${ipo.id.padEnd(34)} ₹${c.value} (${p.marketDemand.pct}%)  ${c.mode === "median" ? `lower of ${c.of}` : c.mode === "single" ? `from ${c.sources[0]}` : `${c.agree}/${c.of} agree`}  [${list.map((q) => `${q.source}=${q.gmp}`).join(", ")}]`);
 }
 // Listed / unknown IPOs never carry Market Demand.
 const keep = new Set(candidates.map((i) => i.id));

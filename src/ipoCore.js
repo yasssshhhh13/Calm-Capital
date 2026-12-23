@@ -41,9 +41,9 @@ export function subscriptionDemand(ipo) {
 // Market Demand (unofficial): the pipeline's consensus of public trackers.
 // Valid only with 3+ agreeing sources, a numeric value, < 26 h old, not listed.
 /** The ONE tracker-support rule for Market Demand, shared by the pipeline
- *  (update-market-demand, sanitize-and-sync) and the site: 3+ trackers agree,
- *  or 2+ trackers quote and this is their lower median. */
-export const marketDemandBacked = (md) => !!md && typeof md.value === "number" && Number.isFinite(md.value) && (md.agree >= 3 || (md.mode === "median" && md.of >= 2));
+ *  (update-market-demand, sanitize-and-sync) and the site. Trackers are IPOWiz +
+ *  IPOGyani only: lower of the two ("median"), or the one that quotes ("single"). */
+export const marketDemandBacked = (md) => !!md && typeof md.value === "number" && Number.isFinite(md.value) && (md.agree >= 3 || (["median", "single", "consensus"].includes(md.mode) && md.of >= 1));
 
 export function validMarketDemand(ipo) {
   const md = ipo?.marketDemand;

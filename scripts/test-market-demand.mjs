@@ -8,10 +8,10 @@ let failed = 0;
 const ok = (c, m) => { console.log(`${c ? "PASS" : "FAIL"}  ${m}`); if (!c) failed++; };
 const q = (...v) => v.map((gmp, i) => ({ source: `s${i}`, gmp }));
 
-ok(!SOURCES.some((s) => s.key === "ipoguru"), "IPO Guru (blocks automated access) is not used");
-ok(SOURCES.length >= 5, `${SOURCES.length} trackers configured`);
+ok(SOURCES.map((s) => s.key).sort().join(",") === "ipogyani,ipowiz", "only IPOWiz and IPOGyani are used (owner)");
+c = undefined;
 
-let c = consensus(q(271, 271, 271, 271), 539);
+var c = consensus(q(271, 271, 271, 271), 539);
 ok(c?.value === 271 && c.mode === "consensus" && c.agree === 4, "4 trackers agree → consensus");
 c = consensus(q(119, 114, 98, 98), 425);
 ok(c?.value === 98 && c.mode === "median" && c.of === 4, "spread-out trackers (Carlsberg 23 Dec) → lower median ₹98, not blank");
@@ -22,8 +22,15 @@ c = consensus(q(20, 20), 81);
 ok(c?.value === 20 && c.mode === "median" && c.of === 2, "2 trackers agreeing → shown");
 c = consensus(q(10, 14), 300);
 ok(c?.value === 10, "2 trackers differing → lower one (₹10)");
-ok(consensus(q(20), 81) === null, "only 1 tracker → no value");
-ok(consensus(q(0, 60), 100) === null, "2 trackers wildly apart → withheld");
+c = consensus(q(20), 81);
+ok(c?.value === 20 && c.mode === "single", "only 1 tracker quotes → that value");
+c = consensus(q(119, 118.18), 425);
+ok(c?.value === 118.18 && c.mode === "median", "IPOWiz ₹119 + IPOGyani ₹118.18 → ₹118.18 (lower)");
+c = consensus([{ source: "ipowiz", gmp: 0 }, { source: "ipogyani", gmp: 12 }], 108);
+ok(c?.value === 12, "IPOWiz ₹0 (not updated) + IPOGyani ₹12 → ₹12");
+c = consensus(q(0, 0), 108);
+ok(c?.value === 0, "both ₹0 → ₹0");
+ok(consensus(q(5, 60), 100) === null, "2 trackers wildly apart → withheld");
 c = consensus(q(0, 0, 0, 1), 75);
 ok(c?.value === 0 && c.mode === "consensus", "zero premium is a real value");
 for (const vals of [q(119, 114, 98, 98), q(5, 5, 15, 15, 11), q(1, 2, 30, 31), q(10, 40, 41)]) {
@@ -37,7 +44,8 @@ ok(validMarketDemand(ipo({ value: 98, agree: 2, of: 4, mode: "median", at: now }
 { const once = validMarketDemand(ipo({ value: 98, agree: 2, of: 4, mode: "median", at: now }));
   ok(validMarketDemand(ipo(once))?.value === 98, "median value survives a second validation (client re-merge)"); }
 ok(validMarketDemand(ipo({ value: 98, agree: 2, of: 2, mode: "median", at: now }))?.value === 98, "value from 2 trackers is shown");
-ok(validMarketDemand(ipo({ value: 98, agree: 1, of: 1, mode: "median", at: now })) === null, "value from 1 tracker is rejected");
+ok(validMarketDemand(ipo({ value: 98, agree: 1, of: 1, mode: "single", at: now }))?.value === 98, "value from 1 trusted tracker is shown");
+ok(validMarketDemand(ipo({ value: 98, agree: 1, of: 1, at: now })) === null, "value without a mode from 1 tracker is rejected");
 ok(validMarketDemand(ipo({ value: 98, agree: 2, of: 4, at: now })) === null, "2-agree without median mode is rejected");
 ok(validMarketDemand(ipo({ value: 98, agree: 3, of: 4, at: now })) !== null, "old 3-agree format still accepted");
 
