@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-23T09:11:36.768Z",
+  "at": "2026-12-23T09:42:22.767Z",
   "sources": {
     "ipowiz": {
       "rows": 15,
@@ -18,16 +18,14 @@
       "matched": 10
     },
     "ipotrack": {
-      "rows": 16,
-      "matched": 16
+      "rows": 0,
+      "matched": 0
     }
   },
   "ipos": {
     "ujin-pharma": {
-      "result": "published",
-      "value": 7,
-      "agree": 3,
-      "of": 3,
+      "result": "held",
+      "heldFrom": "2026-12-23T09:11:36.768Z",
       "quotes": [
         {
           "source": "ipowiz",
@@ -35,19 +33,13 @@
         },
         {
           "source": "alphave",
-          "gmp": 7
-        },
-        {
-          "source": "ipotrack",
           "gmp": 7
         }
       ]
     },
     "anjali-labtech-udrhp-i": {
-      "result": "published",
-      "value": 271,
-      "agree": 3,
-      "of": 3,
+      "result": "held",
+      "heldFrom": "2026-12-23T09:11:36.768Z",
       "quotes": [
         {
           "source": "ipowiz",
@@ -55,10 +47,6 @@
         },
         {
           "source": "alphave",
-          "gmp": 271
-        },
-        {
-          "source": "ipotrack",
           "gmp": 271
         }
       ]
@@ -83,18 +71,14 @@
         {
           "source": "alphave",
           "gmp": 98
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 98
         }
       ]
     },
     "sagar-defence-engineering-udrhp-i": {
       "result": "published",
       "value": 1,
-      "agree": 4,
-      "of": 4,
+      "agree": 3,
+      "of": 3,
       "quotes": [
         {
           "source": "ipowiz",
@@ -107,18 +91,12 @@
         {
           "source": "ipomarket",
           "gmp": 1
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 1
         }
       ]
     },
     "appl-containers": {
-      "result": "published",
-      "value": 22,
-      "agree": 3,
-      "of": 3,
+      "result": "held",
+      "heldFrom": "2026-12-23T09:11:36.768Z",
       "quotes": [
         {
           "source": "ipowiz",
@@ -127,18 +105,12 @@
         {
           "source": "alphave",
           "gmp": 25
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 24
         }
       ]
     },
     "ndr-invit-trust-invit": {
-      "result": "published",
-      "value": 0,
-      "agree": 3,
-      "of": 3,
+      "result": "held",
+      "heldFrom": "2026-12-23T09:11:36.768Z",
       "quotes": [
         {
           "source": "ipowiz",
@@ -146,19 +118,13 @@
         },
         {
           "source": "alphave",
-          "gmp": 0
-        },
-        {
-          "source": "ipotrack",
           "gmp": 0
         }
       ]
     },
     "hotel-polo-towers": {
-      "result": "published",
-      "value": 0,
-      "agree": 3,
-      "of": 3,
+      "result": "held",
+      "heldFrom": "2026-12-23T09:11:36.768Z",
       "quotes": [
         {
           "source": "ipowiz",
@@ -166,19 +132,13 @@
         },
         {
           "source": "alphave",
-          "gmp": 0
-        },
-        {
-          "source": "ipotrack",
           "gmp": 0
         }
       ]
     },
     "apar-advertisers": {
-      "result": "published",
-      "value": 0,
-      "agree": 3,
-      "of": 3,
+      "result": "held",
+      "heldFrom": "2026-12-23T09:11:36.768Z",
       "quotes": [
         {
           "source": "ipowiz",
@@ -187,10 +147,6 @@
         {
           "source": "alphave",
           "gmp": 0
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 1
         }
       ]
     },
@@ -200,18 +156,14 @@
         {
           "source": "alphave",
           "gmp": 0
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 0
         }
       ]
     },
     "neptune-holidays": {
       "result": "published",
       "value": 0,
-      "agree": 4,
-      "of": 4,
+      "agree": 3,
+      "of": 3,
       "quotes": [
         {
           "source": "ipowiz",
@@ -223,19 +175,13 @@
         },
         {
           "source": "ipomarket",
-          "gmp": 0
-        },
-        {
-          "source": "ipotrack",
           "gmp": 0
         }
       ]
     },
     "ecofuel-systems-india": {
-      "result": "published",
-      "value": 17,
-      "agree": 3,
-      "of": 4,
+      "result": "held",
+      "heldFrom": "2026-12-23T09:11:36.768Z",
       "quotes": [
         {
           "source": "ipowiz",
@@ -247,10 +193,6 @@
         },
         {
           "source": "ipomarket",
-          "gmp": 17
-        },
-        {
-          "source": "ipotrack",
           "gmp": 17
         }
       ]
@@ -258,8 +200,8 @@
     "transline-technologies": {
       "result": "published",
       "value": 18,
-      "agree": 4,
-      "of": 4,
+      "agree": 3,
+      "of": 3,
       "quotes": [
         {
           "source": "ipowiz",
@@ -271,10 +213,6 @@
         },
         {
           "source": "ipomarket",
-          "gmp": 18
-        },
-        {
-          "source": "ipotrack",
           "gmp": 18
         }
       ]
@@ -284,7 +222,7 @@
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 12
+          "gmp": 5
         },
         {
           "source": "alphave",
@@ -293,10 +231,6 @@
         {
           "source": "ipomarket",
           "gmp": 15
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 11
         }
       ]
     },
@@ -314,18 +248,14 @@
         {
           "source": "ipomarket",
           "gmp": 10
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 5
         }
       ]
     },
     "maharaja-polyfab": {
       "result": "published",
       "value": 0,
-      "agree": 4,
-      "of": 4,
+      "agree": 3,
+      "of": 3,
       "quotes": [
         {
           "source": "ipowiz",
@@ -337,10 +267,6 @@
         },
         {
           "source": "ipomarket",
-          "gmp": 0
-        },
-        {
-          "source": "ipotrack",
           "gmp": 0
         }
       ]
@@ -355,10 +281,6 @@
         {
           "source": "ipomarket",
           "gmp": 20
-        },
-        {
-          "source": "ipotrack",
-          "gmp": 0
         }
       ]
     },
@@ -376,5 +298,5 @@
       ]
     }
   },
-  "sourcesOk": 4
+  "sourcesOk": 3
 }
