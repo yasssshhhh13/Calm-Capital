@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T04:13:22.469Z",
+  "generatedAt": "2026-12-23T04:13:43.734Z",
   "items": {
     "q-t-foods": {
       "docType": "Prospectus",
@@ -699,5 +699,11 @@
       ]
     }
   },
-  "unmatched": []
+  "unmatched": [
+    {
+      "id": "utazzo-services",
+      "name": "Utazzo Services Limited",
+      "reason": "all candidate documents failed: DRHP zip download failed (fetch failed): https://www.bsesme.com/download/388326/SME_IPO%20InPrinciple/Utazzo_DP_and_Abridged_20260612215018.zip"
+    }
+  ]
 }
