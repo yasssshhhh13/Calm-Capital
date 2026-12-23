@@ -6,8 +6,10 @@
 //
 // For every IPO that is Upcoming / Open / Closed (not listed), collects the
 // quote from each tracker in sources/market-demand.mjs and publishes
-// patch.marketDemand = { value, pct, agree, of, sources, at } only when at
-// least 3 trackers agree. Otherwise the IPO gets no Market Demand at all.
+// patch.marketDemand = { value, pct, agree, of, sources, mode, at } when at
+// least 3 trackers quote it: their agreed value, or (when they are spread out)
+// the lower median (see consensus()). Fewer than 3 quotes: the last value is
+// held for HOLD_HOURS, then removed.
 
 import { chromium } from "playwright";
 import { readFile, writeFile } from "node:fs/promises";
@@ -75,7 +77,7 @@ let published = 0, withheld = 0, held = 0;
 // original "at" time, instead of wiping it. That stopped values flickering
 // on and off every 30 minutes. After HOLD_HOURS with no fresh agreement it goes.
 const HOLD_HOURS = 6;
-const holdable = (md) => md && typeof md.value === "number" && md.agree >= 3 && Date.now() - Date.parse(md.at || 0) < HOLD_HOURS * 3600e3;
+const holdable = (md) => md && typeof md.value === "number" && (md.agree >= 3 || (md.mode === "median" && md.of >= 3)) && Date.now() - Date.parse(md.at || 0) < HOLD_HOURS * 3600e3;
 live.ipos ||= {};
 for (const ipo of candidates) {
   const list = quotes.get(ipo.id) || [];
@@ -96,10 +98,10 @@ for (const ipo of candidates) {
   }
   const p = (live.ipos[ipo.id] ||= {});
   strip(p);
-  p.marketDemand = { value: c.value, pct: Math.round((c.value / price) * 10000) / 100, agree: c.agree, of: c.of, sources: c.sources, at };
+  p.marketDemand = { value: c.value, pct: Math.round((c.value / price) * 10000) / 100, agree: c.agree, of: c.of, sources: c.sources, mode: c.mode, at };
   published++;
-  debug.ipos[ipo.id] = { result: "published", value: c.value, agree: c.agree, of: c.of, quotes: list };
-  console.log(`  ${ipo.id.padEnd(34)} ₹${c.value} (${p.marketDemand.pct}%)  ${c.agree}/${c.of} agree  [${list.map((q) => `${q.source}=${q.gmp}`).join(", ")}]`);
+  debug.ipos[ipo.id] = { result: "published", mode: c.mode, value: c.value, agree: c.agree, of: c.of, quotes: list };
+  console.log(`  ${ipo.id.padEnd(34)} ₹${c.value} (${p.marketDemand.pct}%)  ${c.mode === "median" ? `median of ${c.of}` : `${c.agree}/${c.of} agree`}  [${list.map((q) => `${q.source}=${q.gmp}`).join(", ")}]`);
 }
 // Listed / unknown IPOs never carry Market Demand.
 const keep = new Set(candidates.map((i) => i.id));
@@ -110,5 +112,5 @@ if (!DRY) {
   const dbg = path.join(__dirname, "..", "data", "market-demand-debug.json");
   await import("node:fs").then((fs) => { fs.mkdirSync(path.dirname(dbg), { recursive: true }); fs.writeFileSync(dbg, JSON.stringify(debug, null, 2) + "\n"); });
 }
-console.log(`Market Demand: ${published} published, ${held} held (last consensus < ${HOLD_HOURS} h), ${withheld} withheld (no ${3}-source agreement), sources responding ${sourcesOk}/${SOURCES.length}`);
+console.log(`Market Demand: ${published} published, ${held} held (last consensus < ${HOLD_HOURS} h), ${withheld} withheld (< 3 trackers quoting, or quotes wildly apart), sources responding ${sourcesOk}/${SOURCES.length}`);
 if (!DRY) await writeFile(LIVE, JSON.stringify(live, null, 2), "utf8");

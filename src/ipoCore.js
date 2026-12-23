@@ -42,7 +42,8 @@ export function subscriptionDemand(ipo) {
 // Valid only with 3+ agreeing sources, a numeric value, < 26 h old, not listed.
 export function validMarketDemand(ipo) {
   const md = ipo?.marketDemand;
-  if (!md || typeof md.value !== "number" || !Number.isFinite(md.value) || !(md.agree >= 3)) return null;
+  // 3+ trackers agree, or 3+ trackers quote and this is their lower median (pipeline).
+  if (!md || typeof md.value !== "number" || !Number.isFinite(md.value) || !(md.agree >= 3 || (md.mode === "median" && md.of >= 3))) return null;
   const age = Date.now() - Date.parse(md.at || 0);
   if (!(age >= 0 && age < 26 * 3600e3)) return null;
   if (ipo.status === "Listed") return null;
@@ -53,7 +54,7 @@ export function validMarketDemand(ipo) {
   const estListing = price ? Math.round((price + md.value) * 100) / 100 : null;
   const lot = Number(ipo.lot) > 0 ? Number(ipo.lot) : null;
   const lotProfit = lot ? Math.round(md.value * lot) : null;
-  return { value: md.value, pct, agree: md.agree, of: md.of || md.agree, at: md.at, estListing, lot, lotProfit };
+  return { value: md.value, pct, agree: md.agree, of: md.of || md.agree, mode: md.mode || "consensus", at: md.at, estListing, lot, lotProfit };
 }
 
 const _scoreCache = new WeakMap();

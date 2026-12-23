@@ -1183,7 +1183,7 @@ function getLiveIPOS() {
       finalIpo.currentPrice = null;
     }
     // Raw GMP fields are never used. Market Demand is shown only as the
-    // pipeline's consensus (3+ of 5 trackers agree), only while fresh, and
+    // pipeline value (3+ trackers agree, or lower median of 3+), only while fresh, and
     // never once listed.
     finalIpo.gmp = null;
     finalIpo.estListing = null;
@@ -4600,7 +4600,7 @@ const CompareTab = React.memo(function CompareTab({ onOpen, tick }) {
 });
 
 /* =====================================================================
-   MARKET DEMAND TAB (route /market-demand): unofficial consensus of public IPO trackers (3+ must agree, enforced in validMarketDemand)
+   MARKET DEMAND TAB (route /market-demand): unofficial consensus of public IPO trackers (3+ trackers: agreed value or lower median, enforced in validMarketDemand)
 ===================================================================== */
 const GMP_STATUS_ORDER = { Open: 1, Upcoming: 2, Closed: 3 };
 const DEMAND_STATUS = {
@@ -5647,7 +5647,7 @@ function MultiPanAllotmentModal({ ipo, onClose, familyPans, familyAllotments, on
     .reduce((sum, o) => sum + (Number(o.outcome?.lots) || 1), 0);
   const totalApplied = currentOutcomes.filter(o => o.outcome?.status === "Allotted" || o.outcome?.status === "Not Allotted").length;
   // Once listed: the actual listing-day gain. Before listing: an estimate from
-  // Market Demand (unofficial, 3+ trackers agree) x lots allotted.
+  // Market Demand (unofficial, 3+ trackers) x lots allotted.
   const actualPerLot = listingProfitLossPerLot(ipo);
   const isListedGain = actualPerLot != null && Number.isFinite(actualPerLot) && ipo?.status === "Listed";
   const mdPerLot = ipo?.marketDemand?.lotProfit;

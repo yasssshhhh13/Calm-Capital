@@ -8,12 +8,36 @@
 
 export const SOURCES = [
   { key: "ipowiz", label: "IPOwiz", url: "https://www.ipowiz.in/ipo-grey-market-premium-live-ipo-gmp" },
-  { key: "ipoguru", label: "IPO Guru", url: "https://www.ipoguru.in/live-ipo-gmp" },
+  // IPO Guru (ipoguru.in) was dropped on 23 Dec 2026: it now blocks automated
+  // access (403 "Automated access detected") and sells a paid API instead.
+  // InvestorGain publishes GMP % and issue price in its page data (the rupee GMP
+  // itself is not in the HTML), so GMP = % x price, rounded to the nearest ₹0.50.
+  { key: "investorgain", label: "InvestorGain", url: "https://www.investorgain.com/report/ipo-gmp-live/331/", fetchRows: investorgainRows },
   { key: "alphave", label: "Alphave", url: "https://www.alphave.in/ipo" },
   { key: "ipomarket", label: "IPO Market", url: "https://www.ipomarket.in/gmp" },
   { key: "ipotrack", label: "IPO Track", url: "https://ipotrack.in/" },
 ];
 export const MIN_AGREE = 3;
+
+// InvestorGain: rows from the escaped JSON records embedded in the report page.
+export function parseInvestorgainGmp(html) {
+  const s = String(html || "").replace(/\\"/g, '"');
+  const rows = [];
+  const field = (chunk, k) => { const i = chunk.indexOf(`"${k}":"`); if (i < 0) return null; const a = i + k.length + 4; const b = chunk.indexOf('"', a); return b < 0 ? null : chunk.slice(a, b); };
+  for (const chunk of s.split('{"~orderby1"').slice(1)) {
+    const name = field(chunk, "~ipo_name");
+    const pct = Number(field(chunk, "~gmp_percent_calc"));
+    const price = parsePrice(field(chunk, "Price (₹)"));
+    if (!name || !Number.isFinite(pct) || !(price > 0)) continue;
+    rows.push({ name, gmp: Math.round(((pct * price) / 100) * 2) / 2, price });
+  }
+  return rows;
+}
+async function investorgainRows(src) {
+  const r = await fetch(src.url, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", Accept: "text/html" }, signal: AbortSignal.timeout(30000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return parseInvestorgainGmp(await r.text());
+}
 
 // "₹100 (+23.5%)" -> 100, "₹ 303" -> 303, "−₹2" / "₹-2" -> -2, "—" -> null
 export function parseRupee(text) {
@@ -63,9 +87,14 @@ function extractRowsInPage() {
 }
 
 export async function scrapeSource(page, src) {
-  await page.goto(src.url, { waitUntil: "domcontentloaded", timeout: 45000 });
-  await page.waitForTimeout(3500);
-  const raw = await page.evaluate(extractRowsInPage);
+  let raw;
+  if (src.fetchRows) {
+    raw = (await src.fetchRows(src)).map((r) => ({ name: r.name, gmpText: `₹${r.gmp}`, priceText: String(r.price ?? "") }));
+  } else {
+    await page.goto(src.url, { waitUntil: "domcontentloaded", timeout: 45000 });
+    await page.waitForTimeout(3500);
+    raw = await page.evaluate(extractRowsInPage);
+  }
   const rows = [];
   const seen = new Set();
   for (const r of raw) {
@@ -99,9 +128,26 @@ export function matchIpo(row, candidates) {
   return null;
 }
 
-// values: [{ source, gmp }] -> { value, agree, of, sources } or null
+// values: [{ source, gmp }] -> { value, agree, of, sources, mode } or null
+//   mode "consensus": 3+ trackers within 1% of the issue price (or ₹1) of each other.
+//   mode "median": no 3-way agreement, but 3+ trackers quote. Trackers update at
+//     different times, so on busy days they spread out (e.g. ₹98 / ₹98 / ₹111 /
+//     ₹114). Then we publish the LOWER median: a value a tracker actually quotes,
+//     with at least half the trackers at or above it. Conservative, never invented.
+//     Withheld if quotes are wildly apart (spread > 40% of issue price, min ₹5).
 export function consensus(values, issuePrice) {
   if (values.length < MIN_AGREE) return null;
+  const agreed = strictConsensus(values, issuePrice);
+  if (agreed) return agreed;
+  const sorted = [...values].sort((a, b) => a.gmp - b.gmp);
+  const spread = sorted[sorted.length - 1].gmp - sorted[0].gmp;
+  if (spread > Math.max(5, (issuePrice || 0) * 0.4)) return null;
+  const value = sorted[Math.floor((sorted.length - 1) / 2)].gmp;
+  const tol = Math.max(1, (issuePrice || 0) * 0.01);
+  const near = values.filter((w) => Math.abs(w.gmp - value) <= tol);
+  return { value, agree: near.length, of: values.length, sources: values.map((x) => x.source), mode: "median" };
+}
+function strictConsensus(values, issuePrice) {
   const tol = Math.max(1, (issuePrice || 0) * 0.01);
   let best = [];
   for (const v of values) {
@@ -113,5 +159,5 @@ export function consensus(values, issuePrice) {
   const counts = new Map();
   for (const x of best) counts.set(x.gmp, (counts.get(x.gmp) || 0) + 1);
   const top = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
-  return { value: top, agree: best.length, of: values.length, sources: best.map((x) => x.source) };
+  return { value: top, agree: best.length, of: values.length, sources: best.map((x) => x.source), mode: "consensus" };
 }

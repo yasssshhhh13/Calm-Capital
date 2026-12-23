@@ -342,6 +342,21 @@ async function automation() {
     }
   } else warn(`Could not read GitHub commits (HTTP ${commits.status})`);
 
+  // Market Demand trackers: catch a tracker that went dead (blocked / redesigned)
+  // before IPOs lose their Market Demand and Est. Profit (IPO Guru, 23 Dec 2026).
+  const mdDbg = await get(`https://raw.githubusercontent.com/${REPO}/main/data/market-demand-debug.json?${bust()}`);
+  if (mdDbg.status === 200 && mdDbg.json?.at) {
+    const d = mdDbg.json;
+    check(minsAgo(d.at) < 180, `Market Demand step ran ${Math.round(minsAgo(d.at))} min ago`);
+    const srcs = Object.entries(d.sources || {});
+    const dead = srcs.filter(([, v]) => !(v.rows > 0)).map(([k, v]) => `${k}${v.error ? ` (${String(v.error).slice(0, 60)})` : ""}`);
+    check(srcs.length > 0 && !dead.length, `Market Demand trackers responding: ${srcs.length - dead.length}/${srcs.length}${dead.length ? `; not working: ${dead.join(", ")}` : ""}`, srcs.length - dead.length < 3 ? "fail" : "warn");
+    // Every open / not-yet-listed mainboard IPO shown on the site should carry Market Demand.
+    const missing = merged.filter((i) => i.type === "Mainboard" && ["Open", "Closed"].includes(i.status) && !(i.listing && ymd(i.listing) <= TODAY) && !validMarketDemand(i))
+      .map((i) => `${i.id} [${(d.ipos?.[i.id]?.quotes || []).map((x) => `${x.source}=${x.gmp}`).join(", ") || "no quotes"}]`);
+    check(!missing.length, missing.length ? `Open/closed mainboard IPOs without Market Demand / Est. Profit: ${missing.join("; ")}` : "Every open/closed mainboard IPO shows Market Demand and Est. Profit", "warn");
+  } else warn(`Could not read Market Demand debug report (HTTP ${mdDbg.status})`);
+
   const h = await get(`${SITE}/api/premium-digest?action=health&${bust()}`);
   if (h.status !== 200 || !h.json) return fail(`Health endpoint failed (HTTP ${h.status})`);
   check(h.json.kv?.configured && h.json.kv?.ok, `Database (KV) reachable${h.json.kv?.error ? `: ${h.json.kv.error}` : ""}`);
