@@ -132,18 +132,16 @@ const listingProfitLossPerLot = (i) => (i.listedAt && i.priceMax && i.lot) ? (i.
    2. Good Financials & Reasonable Valuation (+33.33%) (PAT > 0, Margin >= 8%/ROE >= 12%, PE <= 45x)
    3. QIB Subscription >= 50X (+33.33%)
 ===================================================================== */
-const mdTime = (iso) => { try { return new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }); } catch { return ""; } };
 const mdSign = (v) => (v > 0 ? "+" : v < 0 ? "−" : "");
 // Compact "Market Demand" line used on cards, the demand board and the detail page.
 export function MarketDemandLine({ md, compact = false }) {
   if (!md) return null;
   const tone = md.value > 0 ? "text-up" : md.value < 0 ? "text-down" : "text-muted";
   return (
-    <div className={`flex items-center justify-between gap-2 ${compact ? "text-[11px]" : "text-xs"}`} title={`Unofficial · updated ${mdTime(md.at)} IST. Not an exchange price.`}>
+    <div className={`flex items-center justify-between gap-2 ${compact ? "text-[11px]" : "text-xs"}`} title="Unofficial. Not an exchange price.">
       <span className="text-muted">Market Demand <span className="text-subtle">· unofficial</span></span>
       <span className={`font-semibold tabular-nums ${tone}`}>
         {mdSign(md.value)}₹{formatDecimal(Math.abs(md.value))}{md.pct != null ? ` (${mdSign(md.pct)}${Math.abs(md.pct).toFixed(1)}%)` : ""}
-        {Date.now() - Date.parse(md.at || 0) > 60 * 60000 && <span className="ml-1 font-normal text-subtle">· as of {mdTime(md.at)}</span>}
       </span>
     </div>
   );
@@ -4756,7 +4754,7 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
                 <button
                   type="button"
                   onClick={() => onOpen?.(ipo)}
-                  className="group relative w-full text-left grid grid-cols-[1fr_auto] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.6fr)_96px_120px] items-center gap-x-4 gap-y-2.5 px-4 sm:px-5 py-3.5 border-b border-line last:border-b-0 hover:bg-panel-2/60 transition-colors cursor-pointer"
+                  className="group relative w-full text-left grid grid-cols-[1fr_auto] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.6fr)_120px] items-center gap-x-4 gap-y-2.5 px-4 sm:px-5 py-3.5 border-b border-line last:border-b-0 hover:bg-panel-2/60 transition-colors cursor-pointer"
                 >
                   <span aria-hidden="true" className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full opacity-0 group-hover:opacity-100 transition-opacity" style={{ background: `rgb(${st.glow})` }} />
                   {/* Company */}
@@ -4794,9 +4792,6 @@ const GMPTab = React.memo(function GMPTab({ tick, onOpen, query }) {
                       <p className="text-[10px] text-subtle mt-1 tabular-nums">Issue ₹{formatDecimal(ipo.priceMax)}{ipo.marketDemand.estListing != null ? <> → est. listing ₹{formatDecimal(ipo.marketDemand.estListing)}</> : null}{ipo.marketDemand.lotProfit != null ? <> · est. profit <span className={ipo.marketDemand.lotProfit > 0 ? "text-up" : ipo.marketDemand.lotProfit < 0 ? "text-down" : ""}>{ipo.marketDemand.lotProfit > 0 ? "+" : ""}{rupee(ipo.marketDemand.lotProfit)}</span> / lot</> : null}</p>
                     ) : null}
                   </div>
-
-                  {/* Updated */}
-                  <div className="hidden lg:block text-center text-[11px] text-subtle tabular-nums">{mdTime(ipo.marketDemand.at)} IST</div>
 
                   {/* Value (desktop) */}
                   <div className="hidden lg:block text-right">
