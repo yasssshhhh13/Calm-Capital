@@ -18,6 +18,8 @@ export const SOURCES = [
   { key: "ipotrack", label: "IPO Track", url: "https://ipotrack.in/" },
 ];
 export const MIN_AGREE = 3;
+// Fewest trackers that must quote an IPO before Market Demand is shown (owner, 23 Dec 2026: 2).
+export const MIN_QUOTES = 2;
 
 // InvestorGain: rows from the escaped JSON records embedded in the report page.
 export function parseInvestorgainGmp(html) {
@@ -130,13 +132,13 @@ export function matchIpo(row, candidates) {
 
 // values: [{ source, gmp }] -> { value, agree, of, sources, mode } or null
 //   mode "consensus": 3+ trackers within 1% of the issue price (or ₹1) of each other.
-//   mode "median": no 3-way agreement, but 3+ trackers quote. Trackers update at
+//   mode "median": no 3-way agreement, but 2+ trackers quote (MIN_QUOTES). Trackers update at
 //     different times, so on busy days they spread out (e.g. ₹98 / ₹98 / ₹111 /
 //     ₹114). Then we publish the LOWER median: a value a tracker actually quotes,
 //     with at least half the trackers at or above it. Conservative, never invented.
 //     Withheld if quotes are wildly apart (spread > 40% of issue price, min ₹5).
 export function consensus(values, issuePrice) {
-  if (values.length < MIN_AGREE) return null;
+  if (values.length < MIN_QUOTES) return null;
   const agreed = strictConsensus(values, issuePrice);
   if (agreed) return agreed;
   const sorted = [...values].sort((a, b) => a.gmp - b.gmp);

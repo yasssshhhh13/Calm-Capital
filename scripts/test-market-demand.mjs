@@ -17,7 +17,12 @@ ok(c?.value === 98 && c.mode === "median" && c.of === 4, "spread-out trackers (C
 c = consensus(q(5, 5, 15, 15, 11), 142);
 ok(c?.value === 11 && c.mode === "median", "5 spread quotes → middle value ₹11");
 ok(consensus(q(50, 20, 20, 0), 81) === null, "wildly apart quotes (spread > 40% of price) → withheld");
-ok(consensus(q(20, 20), 81) === null, "only 2 trackers → no value");
+c = consensus(q(20, 20), 81);
+ok(c?.value === 20 && c.mode === "median" && c.of === 2, "2 trackers agreeing → shown");
+c = consensus(q(10, 14), 300);
+ok(c?.value === 10, "2 trackers differing → lower one (₹10)");
+ok(consensus(q(20), 81) === null, "only 1 tracker → no value");
+ok(consensus(q(0, 60), 100) === null, "2 trackers wildly apart → withheld");
 c = consensus(q(0, 0, 0, 1), 75);
 ok(c?.value === 0 && c.mode === "consensus", "zero premium is a real value");
 for (const vals of [q(119, 114, 98, 98), q(5, 5, 15, 15, 11), q(1, 2, 30, 31), q(10, 40, 41)]) {
@@ -30,7 +35,8 @@ const ipo = (md) => ({ status: "Open", priceMax: 425, lot: 35, marketDemand: md 
 ok(validMarketDemand(ipo({ value: 98, agree: 2, of: 4, mode: "median", at: now }))?.lotProfit === 3430, "site shows median value and est. profit per lot (₹98 × 35)");
 { const once = validMarketDemand(ipo({ value: 98, agree: 2, of: 4, mode: "median", at: now }));
   ok(validMarketDemand(ipo(once))?.value === 98, "median value survives a second validation (client re-merge)"); }
-ok(validMarketDemand(ipo({ value: 98, agree: 2, of: 2, mode: "median", at: now })) === null, "median from < 3 trackers is rejected");
+ok(validMarketDemand(ipo({ value: 98, agree: 2, of: 2, mode: "median", at: now }))?.value === 98, "value from 2 trackers is shown");
+ok(validMarketDemand(ipo({ value: 98, agree: 1, of: 1, mode: "median", at: now })) === null, "value from 1 tracker is rejected");
 ok(validMarketDemand(ipo({ value: 98, agree: 2, of: 4, at: now })) === null, "2-agree without median mode is rejected");
 ok(validMarketDemand(ipo({ value: 98, agree: 3, of: 4, at: now })) !== null, "old 3-agree format still accepted");
 

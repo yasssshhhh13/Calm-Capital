@@ -7,8 +7,8 @@
 // For every IPO that is Upcoming / Open / Closed (not listed), collects the
 // quote from each tracker in sources/market-demand.mjs and publishes
 // patch.marketDemand = { value, pct, agree, of, sources, mode, at } when at
-// least 3 trackers quote it: their agreed value, or (when they are spread out)
-// the lower median (see consensus()). Fewer than 3 quotes: the last value is
+// least 2 trackers quote it: their agreed value (3+ agree), or the lower median
+// (see consensus()). Fewer than 2 quotes: the last value is
 // held for HOLD_HOURS, then removed.
 
 import { chromium } from "playwright";
@@ -77,7 +77,7 @@ let published = 0, withheld = 0, held = 0;
 // original "at" time, instead of wiping it. That stopped values flickering
 // on and off every 30 minutes. After HOLD_HOURS with no fresh agreement it goes.
 const HOLD_HOURS = 6;
-const holdable = (md) => md && typeof md.value === "number" && (md.agree >= 3 || (md.mode === "median" && md.of >= 3)) && Date.now() - Date.parse(md.at || 0) < HOLD_HOURS * 3600e3;
+const holdable = (md) => md && typeof md.value === "number" && (md.agree >= 3 || (md.mode === "median" && md.of >= 2)) && Date.now() - Date.parse(md.at || 0) < HOLD_HOURS * 3600e3;
 live.ipos ||= {};
 for (const ipo of candidates) {
   const list = quotes.get(ipo.id) || [];
@@ -112,5 +112,5 @@ if (!DRY) {
   const dbg = path.join(__dirname, "..", "data", "market-demand-debug.json");
   await import("node:fs").then((fs) => { fs.mkdirSync(path.dirname(dbg), { recursive: true }); fs.writeFileSync(dbg, JSON.stringify(debug, null, 2) + "\n"); });
 }
-console.log(`Market Demand: ${published} published, ${held} held (last consensus < ${HOLD_HOURS} h), ${withheld} withheld (< 3 trackers quoting, or quotes wildly apart), sources responding ${sourcesOk}/${SOURCES.length}`);
+console.log(`Market Demand: ${published} published, ${held} held (last consensus < ${HOLD_HOURS} h), ${withheld} withheld (< 2 trackers quoting, or quotes wildly apart), sources responding ${sourcesOk}/${SOURCES.length}`);
 if (!DRY) await writeFile(LIVE, JSON.stringify(live, null, 2), "utf8");
