@@ -60,6 +60,23 @@ for (const f of ["sanitize-and-sync.mjs", "update-market-demand.mjs"]) {
   ok(/marketDemandBacked/.test(src) && !/md\.agree\s*>=/.test(src), `${f} uses the shared Market Demand rule`);
 }
 
+// Site builds still open in old phone tabs re-check Market Demand with their own
+// rule. What the pipeline publishes must pass ALL of them, or those users see none.
+{
+  const src = fs.readFileSync(new URL("./update-market-demand.mjs", import.meta.url), "utf8");
+  const m = src.match(/p\.marketDemand = \{[^}]*\}/);
+  ok(!!m && /ok: true/.test(m[0]) && /agree: 3\b/.test(m[0]), "pipeline publishes ok:true and legacy agree:3");
+  const published = { value: 6, pct: 3.9, ok: true, agree: 3, trackers: 1, of: 2, mode: "median", at: now };
+  const oldRules = {
+    "before 23 Dec": (md) => md.agree >= 3,
+    "23 Dec 17:13": (md) => md.agree >= 3 || (md.mode === "median" && md.of >= 3),
+    "23 Dec 17:57": (md) => md.agree >= 3 || (md.mode === "median" && md.of >= 2),
+    "23 Dec 22:00": (md) => md.agree >= 3 || (["median", "single", "consensus"].includes(md.mode) && md.of >= 1),
+  };
+  for (const [name, rule] of Object.entries(oldRules)) ok(rule(published), `site build "${name}" still shows the value`);
+  ok(marketDemandBacked(published) && validMarketDemand(ipo(published))?.value === 6, "current site shows it");
+}
+
 const html = String.raw`x{\"~orderby1\":1,\"~ipo_status1\":\"C\",\"Price (₹)\":\"425\",\"~gmp_percent_calc\":\"26.82\",\"~ipo_name\":\"Carlsberg India\"},{\"~orderby1\":2,\"Price (₹)\":\"539\",\"~gmp_percent_calc\":\"50.28\",\"~ipo_name\":\"Anjali Labtech\"},{\"~orderby1\":3,\"Price (₹)\":\"\",\"~gmp_percent_calc\":\"0.00\",\"~ipo_name\":\"No Price Yet\"}`;
 const rows = parseInvestorgainGmp(html);
 ok(rows.length === 2, "InvestorGain rows parsed; IPO without a price skipped");

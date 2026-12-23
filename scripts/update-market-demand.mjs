@@ -99,7 +99,11 @@ for (const ipo of candidates) {
   }
   const p = (live.ipos[ipo.id] ||= {});
   strip(p);
-  p.marketDemand = { value: c.value, pct: Math.round((c.value / price) * 10000) / 100, agree: c.agree, of: c.of, sources: c.sources, mode: c.mode, at };
+  // ok: true = approved by this step (the site trusts it; no second copy of the rule).
+  // agree is a legacy approval flag: site builds older than 23 Dec 2026 (still open in
+  // phone tabs for days) accepted only agree >= 3 and showed NOTHING otherwise. The real
+  // tracker count is in "trackers"; the UI never shows either.
+  p.marketDemand = { value: c.value, pct: Math.round((c.value / price) * 10000) / 100, ok: true, agree: 3, trackers: c.agree, of: c.of, sources: c.sources, mode: c.mode, at };
   published++;
   debug.ipos[ipo.id] = { result: "published", mode: c.mode, value: c.value, agree: c.agree, of: c.of, quotes: list };
   console.log(`  ${ipo.id.padEnd(34)} ₹${c.value} (${p.marketDemand.pct}%)  ${c.mode === "median" ? `lower of ${c.of}` : c.mode === "single" ? `from ${c.sources[0]}` : `${c.agree}/${c.of} agree`}  [${list.map((q) => `${q.source}=${q.gmp}`).join(", ")}]`);

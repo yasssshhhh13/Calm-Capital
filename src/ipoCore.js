@@ -43,7 +43,7 @@ export function subscriptionDemand(ipo) {
 /** The ONE tracker-support rule for Market Demand, shared by the pipeline
  *  (update-market-demand, sanitize-and-sync) and the site. Trackers are IPOWiz +
  *  IPOGyani only: lower of the two ("median"), or the one that quotes ("single"). */
-export const marketDemandBacked = (md) => !!md && typeof md.value === "number" && Number.isFinite(md.value) && (md.agree >= 3 || (["median", "single", "consensus"].includes(md.mode) && md.of >= 1));
+export const marketDemandBacked = (md) => !!md && typeof md.value === "number" && Number.isFinite(md.value) && (md.ok === true || md.agree >= 3 || (["median", "single", "consensus"].includes(md.mode) && md.of >= 1));
 
 export function validMarketDemand(ipo) {
   const md = ipo?.marketDemand;
@@ -58,7 +58,7 @@ export function validMarketDemand(ipo) {
   const estListing = price ? Math.round((price + md.value) * 100) / 100 : null;
   const lot = Number(ipo.lot) > 0 ? Number(ipo.lot) : null;
   const lotProfit = lot ? Math.round(md.value * lot) : null;
-  return { value: md.value, pct, agree: md.agree, of: md.of || md.agree, mode: md.mode || "consensus", at: md.at, estListing, lot, lotProfit };
+  return { value: md.value, pct, ok: true, agree: md.agree, of: md.of || md.agree, mode: md.mode || "consensus", at: md.at, estListing, lot, lotProfit };
 }
 
 const _scoreCache = new WeakMap();

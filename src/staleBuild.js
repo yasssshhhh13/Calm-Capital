@@ -50,6 +50,34 @@ export function reloadForNewVersion() {
   return true;
 }
 
+/**
+ * Phone tabs stay open for days and keep polling fresh data with OLD code; when the
+ * data format moves on, that old code can hide things (all Market Demand vanished
+ * for such tabs on 23 Dec 2026). When the tab becomes visible again, and every 10
+ * minutes, compare our entry script with the one the live index.html points to; if
+ * it changed, reload (not while the user is typing; at most twice per 2 minutes).
+ */
+export function startVersionWatch() {
+  if (typeof document === "undefined") return;
+  const entry = (html) => (String(html).match(/\/assets\/index-[A-Za-z0-9_-]+\.js/) || [])[0] || null;
+  const mine = [...document.querySelectorAll("script[src]")].map((s) => entry(s.getAttribute("src") || "")).find(Boolean);
+  if (!mine) return; // dev server: no hashed entry
+  let busy = false;
+  const check = async () => {
+    if (busy || document.hidden || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
+    const el = document.activeElement;
+    if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;
+    busy = true;
+    try {
+      const r = await fetch(`/?v=${Date.now()}`, { cache: "no-store", credentials: "same-origin" });
+      const live = r.ok ? entry(await r.text()) : null;
+      if (live && live !== mine) reloadForNewVersion();
+    } catch { /* offline / blocked: try again later */ } finally { busy = false; }
+  };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+  setInterval(check, 10 * 60 * 1000);
+}
+
 /** Wrap a dynamic import so a stale-build failure reloads into the new version. */
 export function importWithReload(loader) {
   return () => loader().catch((err) => {

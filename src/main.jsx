@@ -5,7 +5,8 @@ import "./index.css";
 import { initAnalytics } from "./analytics.js";
 import { AuthProvider } from "./auth.jsx";
 import { PremiumProvider } from "./premium.jsx";
-import { isStaleBuildError, reloadForNewVersion, hardReload } from "./staleBuild.js";
+import { isStaleBuildError, reloadForNewVersion, hardReload, startVersionWatch } from "./staleBuild.js";
+startVersionWatch();
 
 // Wipe legacy non-Google local storage authentication keys
 try {
