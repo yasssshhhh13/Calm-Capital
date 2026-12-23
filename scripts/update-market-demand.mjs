@@ -16,6 +16,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SOURCES, scrapeSource, matchIpo, consensus } from "./sources/market-demand.mjs";
+import { marketDemandBacked } from "../src/ipoCore.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LIVE = path.join(__dirname, "..", "public", "live-data.json");
@@ -77,7 +78,7 @@ let published = 0, withheld = 0, held = 0;
 // original "at" time, instead of wiping it. That stopped values flickering
 // on and off every 30 minutes. After HOLD_HOURS with no fresh agreement it goes.
 const HOLD_HOURS = 6;
-const holdable = (md) => md && typeof md.value === "number" && (md.agree >= 3 || (md.mode === "median" && md.of >= 2)) && Date.now() - Date.parse(md.at || 0) < HOLD_HOURS * 3600e3;
+const holdable = (md) => marketDemandBacked(md) && Date.now() - Date.parse(md.at || 0) < HOLD_HOURS * 3600e3;
 live.ipos ||= {};
 for (const ipo of candidates) {
   const list = quotes.get(ipo.id) || [];

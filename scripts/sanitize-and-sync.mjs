@@ -10,6 +10,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { fixUpcomingIssueSizes } from "./fix-upcoming-issue-sizes.mjs";
+import { marketDemandBacked } from "../src/ipoCore.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -214,11 +215,12 @@ export function sanitizeAndSync() {
         }
       }
 
-      // Market Demand: only a fresh (< 26 h) consensus of 3+ trackers, never for listed IPOs.
+      // Market Demand: only fresh (< 26 h), tracker-backed (marketDemandBacked, the same
+      // rule the site uses), never for listed IPOs.
       if (patch.marketDemand) {
         const md = patch.marketDemand;
         const age = Date.now() - Date.parse(md.at || 0);
-        if (!(md.agree >= 3) || !(typeof md.value === "number") || !(age >= 0 && age < 26 * 3600e3) || baseIpo.status === "Listed") {
+        if (!marketDemandBacked(md) || !(age >= 0 && age < 26 * 3600e3) || baseIpo.status === "Listed") {
           delete patch.marketDemand;
           liveCleanups++;
         }

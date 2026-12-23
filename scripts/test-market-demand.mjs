@@ -1,7 +1,8 @@
 // Offline checks for the Market Demand rules (no network).
 // Run: node scripts/test-market-demand.mjs
 import { consensus, parseInvestorgainGmp, SOURCES } from "./sources/market-demand.mjs";
-import { validMarketDemand } from "../src/ipoCore.js";
+import { validMarketDemand, marketDemandBacked } from "../src/ipoCore.js";
+import fs from "node:fs";
 
 let failed = 0;
 const ok = (c, m) => { console.log(`${c ? "PASS" : "FAIL"}  ${m}`); if (!c) failed++; };
@@ -39,6 +40,17 @@ ok(validMarketDemand(ipo({ value: 98, agree: 2, of: 2, mode: "median", at: now }
 ok(validMarketDemand(ipo({ value: 98, agree: 1, of: 1, mode: "median", at: now })) === null, "value from 1 tracker is rejected");
 ok(validMarketDemand(ipo({ value: 98, agree: 2, of: 4, at: now })) === null, "2-agree without median mode is rejected");
 ok(validMarketDemand(ipo({ value: 98, agree: 3, of: 4, at: now })) !== null, "old 3-agree format still accepted");
+
+// Every published consensus() result must pass the shared rule (pipeline, sanitize and site agree).
+for (const vals of [q(119, 114, 98, 98), q(5, 5, 15, 15, 11), q(20, 20), q(10, 14), q(271, 271, 271)]) {
+  const r = consensus(vals, 300);
+  ok(r && marketDemandBacked(r), `consensus [${vals.map((v) => v.gmp)}] passes the shared rule`);
+}
+// No pipeline script may carry its own copy of the rule (the 23 Dec sanitize bug).
+for (const f of ["sanitize-and-sync.mjs", "update-market-demand.mjs"]) {
+  const src = fs.readFileSync(new URL(`./${f}`, import.meta.url), "utf8");
+  ok(/marketDemandBacked/.test(src) && !/md\.agree\s*>=/.test(src), `${f} uses the shared Market Demand rule`);
+}
 
 const html = String.raw`x{\"~orderby1\":1,\"~ipo_status1\":\"C\",\"Price (₹)\":\"425\",\"~gmp_percent_calc\":\"26.82\",\"~ipo_name\":\"Carlsberg India\"},{\"~orderby1\":2,\"Price (₹)\":\"539\",\"~gmp_percent_calc\":\"50.28\",\"~ipo_name\":\"Anjali Labtech\"},{\"~orderby1\":3,\"Price (₹)\":\"\",\"~gmp_percent_calc\":\"0.00\",\"~ipo_name\":\"No Price Yet\"}`;
 const rows = parseInvestorgainGmp(html);
