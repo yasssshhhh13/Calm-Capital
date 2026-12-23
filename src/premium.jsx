@@ -380,7 +380,7 @@ export function PremiumPage() {
             { icon: Target, t: "Listing Strength %", d: "How often IPOs like this one listed 5%+ above the issue price, from years of NSE listing data" },
             { icon: History, t: "Similar past IPOs", d: "The 5 past IPOs most like this one, side by side, and how each actually listed" },
             { icon: Landmark, t: "Full anchor investor list", d: "Every anchor by name and amount, mutual fund and insurer share, and when they can sell" },
-            { icon: Mail, t: "3 PM & 4 PM IPO briefs", d: "Two emails on bidding days before the 5 PM close: live QIB, NII and retail subscription, scores, demand and anchor unlocks" },
+            { icon: Mail, t: "3 PM IPO brief", d: "An email on bidding days before the 5 PM close: live QIB, NII and retail subscription, scores, demand and anchor unlocks" },
             { icon: Scale, t: "Score comparison", d: "Put any two IPOs side by side: score, every test and Listing Strength, with a clear winner" },
             { icon: Users, t: "Private members community", d: "A direct invite to our members-only community, unlocked right after payment" },
           ].map(({ icon: I, t, d }) => (
@@ -454,7 +454,7 @@ export function PremiumPage() {
         <div className="rounded-2xl border border-dashed border-line bg-panel p-8 text-center">
           <Sparkles size={26} className="mx-auto text-amber-500 mb-2" />
           <p className="text-sm font-semibold text-ink">Premium is launching soon</p>
-          <p className="text-xs text-muted mt-1">Payments are being set up. The CalmCapital Score, Listing Strength %, similar past IPOs, the anchor investor list, the 3 PM & 4 PM briefs and score comparison unlock for members as soon as plans open.</p>
+          <p className="text-xs text-muted mt-1">Payments are being set up. The CalmCapital Score, Listing Strength %, similar past IPOs, the anchor investor list, the 3 PM brief and score comparison unlock for members as soon as plans open.</p>
         </div>
       ) : (
         <>

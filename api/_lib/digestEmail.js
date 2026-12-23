@@ -1,5 +1,5 @@
 /**
- * Premium IPO brief (3 PM and 4 PM IST): one email per member per slot on weekdays when at least one
+ * Premium 3 PM IPO brief: one email per member on weekdays when at least one
  * mainboard IPO is open for bidding (SME IPOs are left out). Each open IPO gets its CalmCapital Score with the
  * 3 tests, subscription so far, Market Demand (unofficial, est.) when fresh,
  * and the "similar past IPOs" listing record for mainboard issues. Also lists
@@ -117,7 +117,7 @@ export function anchorUnlocks(books, today) {
 }
 
 export function buildDigest({ ipos: all, now = new Date(), updatedAt = null, unsubscribeUrl = `${SITE}/premium`, anchorBooks = ANCHOR_BOOKS, slot = "3pm" }) {
-  const label = slot === "4pm" ? "4 PM" : "3 PM";
+  const label = "3 PM";
   const today = istYmd(now);
   // Calm Capital is mainboard-focused: the brief leaves SME IPOs out entirely.
   const ipos = (all || []).filter((i) => i.type === "Mainboard");
@@ -168,7 +168,7 @@ ${unlocks.length ? `${list("Anchor lock-in ends", unlocks.map((u) => line(`<a hr
 </td></tr>
 <tr><td style="padding:8px 24px 24px;font-size:11px;color:${MUTED};line-height:1.6">
 Scores use subscription so far and can change until bidding closes at 5 PM. Market Demand is unofficial and every figure marked est. is an estimate. Similar past IPOs show real listing-day results, not a prediction. Educational only, not investment advice; Calm Capital is not registered with SEBI as an investment adviser or research analyst.<br><br>
-You get this because you're a Calm Capital Premium member. <a href="${esc(unsubscribeUrl)}" style="color:${MUTED}">Stop the IPO briefs</a>
+You get this because you're a Calm Capital Premium member. <a href="${esc(unsubscribeUrl)}" style="color:${MUTED}">Stop the 3 PM brief</a>
 </td></tr></table></td></tr></table></body></html>`;
 
   const text = [
@@ -181,7 +181,7 @@ You get this because you're a Calm Capital Premium member. <a href="${esc(unsubs
     listings.length ? `Listing soon:\n${listings.map((i) => `  ${i.company || i.name}: lists ${dayLabel(i.listing)}`).join("\n")}\n` : "",
     unlocks.length ? `Anchor lock-in ends:\n${unlocks.map((u) => `  ${u.name}, ${unlockWhen(u)}: ${unlockWhat(u)}`).join("\n")}\n(These shares can be sold after the lock-in ends. That doesn't mean they will be.)\n` : "",
     "Scores use subscription so far and can change until 5 PM. Educational, not investment advice.",
-    `Stop the IPO briefs: ${unsubscribeUrl}`,
+    `Stop the 3 PM brief: ${unsubscribeUrl}`,
   ].join("\n");
   return { subject, html, text, counts: { open: open.length, closing: closing.length } };
 }

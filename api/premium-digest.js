@@ -1,5 +1,5 @@
 /**
- * Premium IPO briefs: two emails on bidding days, at 3 PM and 4 PM IST.
+ * Premium 3 PM IPO brief: one email on bidding days at 3 PM IST.
  *
  *   GET|POST /api/premium-digest                  run: sends the day's brief once
  *   GET      /api/premium-digest?action=preview   admins (Google sign-in): see today's email, nothing sent
@@ -11,9 +11,9 @@
  *            &sample=purchase|digest (owner only): a sample purchase email / the brief as it would go out now.
  *
  * Triggers: the data pipeline (GitHub Actions, every ~30 min) calls it on its
- * runs between 3:00 and 4:50 PM IST; a Vercel cron (3:30-4:30 PM IST) is the backup.
- * Safe to call by anyone: it only sends on weekdays in the 3 PM slot (15:00-15:59)
- * or the 4 PM slot (16:00-16:50), each slot at most once a day (KV set-once key),
+ * first run after 3:00 PM IST; a Vercel cron (3:30-4:29 PM IST) is the backup.
+ * Safe to call by anyone: it only sends on weekdays between 3:00 and 4:29 PM IST,
+ * at most once a day (KV set-once key),
  * and only when a mainboard IPO is open. Subscription figures (QIB, NII, retail)
  * come from the live feed (InvestorGain + IPOWiz, ~3 min old), not the 30-min data.
  * If CRON_SECRET is set, run calls must carry "Authorization: Bearer <it>".
@@ -37,18 +37,17 @@ const secret = () => process.env.DIGEST_SECRET || process.env.RAZORPAY_WEBHOOK_S
 export const unsubToken = (email) => crypto.createHmac("sha256", secret()).update(String(email).toLowerCase()).digest("hex").slice(0, 32);
 const unsubUrl = (email, action = "unsubscribe") => `${SITE}/api/premium-digest?action=${action}&e=${encodeURIComponent(email)}&t=${unsubToken(email)}`;
 
-/** Weekday send slot: "3pm" (15:00-15:59 IST), "4pm" (16:00-16:50 IST), else null. */
+/** Weekday send slot: "3pm" (15:00-16:29 IST; the late part is for the backup cron), else null. */
 export function briefSlot(now = new Date()) {
   const ist = new Date(now.getTime() + 5.5 * 3600e3);
   const day = ist.getUTCDay();
   const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
   if (day < 1 || day > 5) return null;
-  if (mins >= 15 * 60 && mins < 16 * 60) return "3pm";
-  if (mins >= 16 * 60 && mins <= 16 * 60 + 50) return "4pm";
+  if (mins >= 15 * 60 && mins < 16 * 60 + 30) return "3pm";
   return null;
 }
 export const inSendWindow = (now = new Date()) => !!briefSlot(now);
-export const SLOT_LABEL = { "3pm": "3 PM", "4pm": "4 PM" };
+export const SLOT_LABEL = { "3pm": "3 PM" };
 
 /** IPO data with the newest live subscription figures merged in (QIB etc. ~3 min old).
  *  Returns the oldest "as of" time across open mainboard IPOs, so the email never
@@ -171,7 +170,7 @@ export default async function handler(req, res) {
   }
   const now = new Date();
   const slot = briefSlot(now);
-  if (!slot) return res.status(200).json({ sent: 0, skipped: "outside the 3 PM (15:00-15:59) and 4 PM (16:00-16:50) IST slots on weekdays" });
+  if (!slot) return res.status(200).json({ sent: 0, skipped: "outside 3:00-4:29 PM IST on weekdays" });
   const today = istYmd(now);
   const onceKey = `cc:digest:sent:${today}:${slot}`;
   if (!(await kvSetOnce(onceKey, { at: now.toISOString() }, 3 * 86400))) return res.status(200).json({ sent: 0, slot, skipped: `${SLOT_LABEL[slot]} brief already sent today` });

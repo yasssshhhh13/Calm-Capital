@@ -180,18 +180,18 @@ jobs:
           echo "::notice title=Data push skipped::main moved during this run; newer data is already published or will be on the next run."
           exit 0
 
-      # Premium IPO briefs at 3 PM and 4 PM IST: runs between 3:00 and 4:50 PM IST
-      # ask the site to send (after Vercel has deployed this run's data). The
-      # endpoint sends each slot (15:00-15:59, 16:00-16:50) at most once a day,
-      # weekdays only, so extra calls are harmless. Vercel cron is the backup.
-      - name: Premium 3 PM / 4 PM brief
+      # Premium 3 PM IPO brief: the first run after 3:00 PM IST asks the site to
+      # send it (after Vercel has deployed this run's data). The endpoint sends
+      # at most once a day, weekdays 3:00-4:29 PM IST only, so extra calls are
+      # harmless. A Vercel cron (vercel.json) is the backup trigger.
+      - name: Premium 3 PM brief
         run: |
           hm=$(TZ=Asia/Kolkata date +%H%M); dow=$(TZ=Asia/Kolkata date +%u)
-          if [ "$dow" -le 5 ] && [ "$hm" -ge 1500 ] && [ "$hm" -le 1648 ]; then
+          if [ "$dow" -le 5 ] && [ "$hm" -ge 1500 ] && [ "$hm" -le 1627 ]; then
             sleep 100
             curl -sS -m 60 -X POST https://calmcapital.space/api/premium-digest || true
           else
-            echo "Not 3:00-4:50 PM IST on a weekday - nothing to do."
+            echo "Not 3:00-4:29 PM IST on a weekday - nothing to do."
           fi
 
       # Daily audit: GitHub runs that workflow's own cron 7-9 h late, so the first
