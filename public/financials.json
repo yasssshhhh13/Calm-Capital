@@ -85,7 +85,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-23T06:13:17.575Z"
+      "extractedAt": "2026-12-23T06:43:39.057Z"
     },
     "airpro-technology": {
       "source": {
@@ -330,7 +330,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-23T06:14:28.486Z"
+      "extractedAt": "2026-12-23T06:45:39.662Z"
     },
     "appl-containers": {
       "source": {
@@ -946,7 +946,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-23T06:15:10.975Z"
+      "extractedAt": "2026-12-23T06:46:55.296Z"
     },
     "encube-ethicals": {
       "source": {
@@ -2775,7 +2775,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-23T06:12:50.389Z"
+      "extractedAt": "2026-12-23T06:42:43.331Z"
     },
     "neptune-holidays": {
       "source": {
@@ -2790,7 +2790,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-23T06:14:47.772Z"
+      "extractedAt": "2026-12-23T06:46:16.900Z"
     },
     "oswal-cables": {
       "source": {
@@ -2912,7 +2912,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-23T06:11:50.795Z"
+      "extractedAt": "2026-12-23T06:41:29.748Z"
     },
     "paptech": {
       "source": {
@@ -2927,7 +2927,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-23T06:14:05.603Z"
+      "extractedAt": "2026-12-23T06:44:58.953Z"
     },
     "sagar-defence-engineering-udrhp-i": {
       "source": {
@@ -3254,17 +3254,29 @@
     },
     "shriram-food-industry": {
       "source": {
-        "docType": "DRHP",
-        "title": "SHRIRAM FOOD INDUSTRY LIMITED",
-        "pdfUrl": "https://www.sebi.gov.in/sebi_data/attachdocs/sep-2025/1758612610710_953.pdf",
-        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/sep-2025/shriram-food-industry-limited_96783.html",
-        "filedDate": "2025-09-23",
+        "docType": "RHP",
+        "title": "Shriram Food Industry Limited - Red Herring Prospectus",
+        "pdfUrl": "https://www.sebi.gov.in/sebi_data/commondocs/dec-2026/Shriram%20Food%20Industry%20Limited%20%20-%20AP_p.pdf",
+        "pageUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/shriram-food-industry-limited-red-herring-prospectus_106436.html",
+        "filedDate": "2026-12-23",
         "exchange": null
       },
       "unit": "₹ Cr",
       "unitRaw": "lakhs",
-      "heading": "Summary of Restated Financial Statements",
+      "heading": "6. Summary of Restated Consolidated Financial Information",
       "periods": [
+        {
+          "label": "Jun 2026",
+          "fy": "FY2027",
+          "months": 3,
+          "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
         {
           "label": "FY2025",
           "fy": "FY2025",
@@ -3276,75 +3288,71 @@
           "fy": "FY2024",
           "months": 12,
           "stub": false
-        },
-        {
-          "label": "FY2023",
-          "fy": "FY2023",
-          "months": 12,
-          "stub": false
         }
       ],
       "values": {
         "netWorth": [
+          191.36,
+          177.45,
           145.69,
-          102.96,
-          89.06
+          102.96
         ],
         "revenueOps": [
+          507.22,
+          1346.15,
           1359.45,
-          666.05,
-          1259.66
-        ],
-        "ebitda": [
-          73.55,
-          27.82,
-          54.56
+          666.05
         ],
         "pat": [
+          13.76,
+          32.35,
           42.76,
-          14.48,
-          33.91
+          14.48
         ],
         "epsBasic": [
+          1.64,
+          3.85,
           5.09,
-          1.72,
-          4.04
+          1.72
         ],
         "epsDiluted": [
+          1.64,
+          3.85,
           5.09,
-          1.72,
-          4.04
+          1.72
         ],
         "nav": [
+          22.78,
+          21.13,
           17.34,
-          12.26,
-          10.6
+          12.26
         ],
         "borrowings": [
+          254.51,
+          162.83,
           222.36,
-          24.03,
-          71.16
+          24.03
         ],
-        "totalIncome": [
-          1370.71,
-          674.07,
-          1273.9
+        "ebitda": [
+          22.68,
+          57.18,
+          73.55,
+          27.82
         ]
       },
       "labels": {
-        "netWorth": "Net worth",
+        "netWorth": "Net Worth",
         "revenueOps": "Revenue from Operations",
-        "ebitda": "EBITDA",
-        "pat": "Net Profit after tax",
-        "epsBasic": "Basic Earnings Per Share (in )",
-        "epsDiluted": "Diluted Earnings Per Share (in )",
-        "nav": "Net asset value per Share (in )",
-        "borrowings": "Total borrowings",
-        "totalIncome": "Total Income (I+II)"
+        "pat": "Profit After Tax",
+        "epsBasic": "Earnings Per Share – Basic ( )",
+        "epsDiluted": "Earnings Per Share – Diluted ( )",
+        "nav": "Net Asset Value per Equity Share ( )",
+        "borrowings": "Total Borrowings",
+        "ebitda": "EBITDA"
       },
-      "latestFullYear": 0,
+      "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-22T04:50:00.096Z",
+      "extractedAt": "2026-12-23T06:42:48.454Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -3478,7 +3486,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-23T06:13:42.200Z"
+      "extractedAt": "2026-12-23T06:44:17.595Z"
     },
     "social-worth-technologies": {
       "source": {
@@ -4379,7 +4387,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-23T06:15:31.151Z"
+      "extractedAt": "2026-12-23T06:47:26.244Z"
     },
     "veritas-finance": {
       "source": {
@@ -4732,5 +4740,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-23T06:15:31.151Z"
+  "generatedAt": "2026-12-23T06:47:26.244Z"
 }
