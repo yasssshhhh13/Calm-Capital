@@ -6,10 +6,11 @@ name: Daily Audit
 # GitHub emails the repo owner. The full report is on the run's Summary page.
 on:
   schedule:
-    # Exactly once a day at 5:37 PM IST (12:07 UTC), after bidding closes and the
-    # 2 PM brief. Off the hour because GitHub delays on-the-hour schedules.
+    # Backup only. The data bot starts this audit on its first run after 5:30 PM
+    # IST (GitHub ran this cron 7-9 h late). A cron run skips if today's audit
+    # already ran, or if it fires before 5:30 PM IST.
     - cron: "7 12 * * *"
-  workflow_dispatch: {} # manual "Run workflow" button only; no runs on push
+  workflow_dispatch: {} # started daily by the data bot, or the manual "Run workflow" button
 
 permissions:
   contents: read
@@ -20,7 +21,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Once per IST day: a late or duplicate cron run exits cleanly here.
+  guard:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.g.outputs.run }}
+    steps:
+      - id: g
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SELF_ID: ${{ github.run_id }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != "schedule" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          hm=$(TZ=Asia/Kolkata date +%H%M)
+          since=$(date -u -d "$(TZ=Asia/Kolkata date +%Y-%m-%d) 00:00 +0530" +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh run list --repo "$REPO" --workflow daily-audit.yml --limit 10 --json databaseId,createdAt | jq --argjson me "$SELF_ID" --arg s "$since" '[.[] | select(.databaseId != $me) | select(.createdAt >= $s)] | length')
+          if [ "$((10#$hm))" -lt 1730 ] || [ "${n:-0}" -gt 0 ]; then echo "Skipping: before 5:30 PM IST or already audited today."; echo "run=false" >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
+
   audit:
+    needs: guard
+    if: needs.guard.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
