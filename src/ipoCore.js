@@ -45,12 +45,21 @@ export function subscriptionDemand(ipo) {
  *  IPOGyani only: lower of the two ("median"), or the one that quotes ("single"). */
 export const marketDemandBacked = (md) => !!md && typeof md.value === "number" && Number.isFinite(md.value) && (md.ok === true || md.agree >= 3 || (["median", "single", "consensus"].includes(md.mode) && md.of >= 1));
 
+/** Market Demand ends when the actual listing price is known, or after the listing day. */
+export function marketDemandOver(ipo, now = Date.now()) {
+  if (Number(ipo?.listedAt) > 0) return true;
+  const today = new Date(now + 5.5 * 3600e3).toISOString().slice(0, 10);
+  return !!(ipo?.listing && String(ipo.listing).slice(0, 10) < today) || (ipo?.status === "Listed" && !ipo?.listing);
+}
+
 export function validMarketDemand(ipo) {
   const md = ipo?.marketDemand;
   if (!marketDemandBacked(md)) return null;
   const age = Date.now() - Date.parse(md.at || 0);
   if (!(age >= 0 && age < 26 * 3600e3)) return null;
-  if (ipo.status === "Listed") return null;
+  // Hidden once the real listing price is in (or the listing day has passed). On the
+  // listing morning (status Listed, no price yet, before ~10 AM) it stays visible.
+  if (marketDemandOver(ipo)) return null;
   const price = ipo.priceMax || ipo.priceMin;
   const pct = price ? Math.round((md.value / price) * 10000) / 100 : null;
   // Estimates only (labelled "est." everywhere): issue price + Market Demand,

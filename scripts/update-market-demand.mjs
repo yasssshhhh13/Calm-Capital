@@ -16,7 +16,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SOURCES, scrapeSource, matchIpo, consensus } from "./sources/market-demand.mjs";
-import { marketDemandBacked } from "../src/ipoCore.js";
+import { marketDemandBacked, marketDemandOver } from "../src/ipoCore.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LIVE = path.join(__dirname, "..", "public", "live-data.json");
@@ -38,7 +38,8 @@ if (OFF) {
 
 const todayIst = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 // Not yet listed (listing date in the future or unknown), and priced.
-const candidates = ipos.filter((i) => i && (i.priceMax || i.priceMin) && i.status !== "Listed" && (!i.listing || i.listing > todayIst));
+// Not yet listed, or listing today with no listing price yet (listing morning before ~10 AM). Priced.
+const candidates = ipos.filter((i) => i && (i.priceMax || i.priceMin) && !marketDemandOver(i) && (i.status !== "Listed" || i.listing === todayIst));
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" });

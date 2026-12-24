@@ -11,7 +11,7 @@ import { getIpos } from "./_lib/ipoData.js";
 import { similarPastIpos } from "./_lib/similarIpos.js";
 import { ANCHOR_BOOKS } from "./_lib/anchorBooks.js";
 import {
-  activeCreator, recordSale, recordUse, creatorView, isAdmin, listCodes, creatorReport, codesForEmail,
+  activeCreator, recordSale, recordUse, creatorView, isAdmin, giftedUntil, listCodes, creatorReport, codesForEmail,
   createCreator, updateCreator, recordPayout, normCode,
 } from "./_lib/creators.js";
 
@@ -97,12 +97,17 @@ export default async function handler(req, res) {
         return res.status(200).json({ enabled: paywallEnabled(), ...publicStatus({ plan: "admin", until }) });
       }
       const rec = await getAccess(user.uid);
+      // Free Premium from the owner (PREMIUM_EMAILS), unless a paid plan runs longer.
+      const gift = giftedUntil(user.email);
+      if (gift && !(accessActive(rec) && Date.parse(rec.until) > Date.parse(gift))) {
+        return res.status(200).json({ enabled: paywallEnabled(), ...publicStatus({ plan: "gift", until: gift }) });
+      }
       return res.status(200).json({ enabled: paywallEnabled(), ...publicStatus(rec) });
     }
 
     // ── Premium: similar past IPOs ──
     if (action === "similar") {
-      const allowed = isAdmin(user.email) || accessActive(await getAccess(user.uid));
+      const allowed = isAdmin(user.email) || !!giftedUntil(user.email) || accessActive(await getAccess(user.uid));
       if (!allowed) return res.status(403).json({ error: "Premium members only." });
       const id = String(req.query?.id || body.id || "").trim().slice(0, 160);
       if (!id) return res.status(400).json({ error: "Missing IPO." });
@@ -115,7 +120,7 @@ export default async function handler(req, res) {
 
     // ── Premium: anchor investor list ──
     if (action === "anchors") {
-      const allowed = isAdmin(user.email) || accessActive(await getAccess(user.uid));
+      const allowed = isAdmin(user.email) || !!giftedUntil(user.email) || accessActive(await getAccess(user.uid));
       if (!allowed) return res.status(403).json({ error: "Premium members only." });
       const id = String(req.query?.id || body.id || "").trim().slice(0, 160);
       const book = id && Object.prototype.hasOwnProperty.call(ANCHOR_BOOKS, id) ? ANCHOR_BOOKS[id] : null;

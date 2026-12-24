@@ -65,6 +65,16 @@ const d2 = (Date.parse(r2.until) - Date.now()) / 86400e3;
 ok(d2 > 394.9 && d2 <= 395, "yearly bought while active extends from current expiry (30 + 365)");
 const st = S.publicStatus(await S.getAccess("u1"));
 ok(st.active && st.plan === "yearly" && st.telegram === "https://t.me/+example", "active member gets Telegram link");
+{
+  const C = await import("../api/_lib/creators.js");
+  process.env.PREMIUM_EMAILS = "Friend@Example.com, dated@example.com:2099-01-31, old@example.com:2020-01-01";
+  ok(!!C.giftedUntil("friend@example.com") && !!C.giftedUntil("FRIEND@example.com"), "gifted email (any case) has free Premium");
+  ok(C.giftedUntil("dated@example.com")?.startsWith("2099-01-31"), "gift with an end date runs to that day");
+  ok(C.giftedUntil("old@example.com") === null, "expired gift gives nothing");
+  ok(C.giftedUntil("someone@example.com") === null && C.giftedUntil("") === null, "other emails get nothing");
+  ok(C.giftedEmails().sort().join(",") === "dated@example.com,friend@example.com", "brief goes to active gifted emails");
+  delete process.env.PREMIUM_EMAILS;
+}
 process.env.WHATSAPP_INVITE_URL = "https://chat.whatsapp.com/example";
 ok(S.publicStatus(await S.getAccess("u1")).whatsapp === "https://chat.whatsapp.com/example", "active member gets WhatsApp link");
 ok(S.publicStatus(null).whatsapp === null, "no record → no WhatsApp link");

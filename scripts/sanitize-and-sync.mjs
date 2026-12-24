@@ -10,7 +10,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { fixUpcomingIssueSizes } from "./fix-upcoming-issue-sizes.mjs";
-import { marketDemandBacked } from "../src/ipoCore.js";
+import { marketDemandBacked, marketDemandOver } from "../src/ipoCore.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -220,7 +220,7 @@ export function sanitizeAndSync() {
       if (patch.marketDemand) {
         const md = patch.marketDemand;
         const age = Date.now() - Date.parse(md.at || 0);
-        if (!marketDemandBacked(md) || !(age >= 0 && age < 26 * 3600e3) || baseIpo.status === "Listed") {
+        if (!marketDemandBacked(md) || !(age >= 0 && age < 26 * 3600e3) || marketDemandOver(baseIpo)) {
           delete patch.marketDemand;
           liveCleanups++;
         }

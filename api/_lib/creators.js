@@ -31,6 +31,26 @@ const MAX_USES = 5000;
 export const normCode = (c) => String(c || "").trim().toUpperCase();
 export const validCode = (c) => /^[A-Z0-9]{4,20}$/.test(c);
 
+/**
+ * Free Premium given by the owner: Vercel env PREMIUM_EMAILS, comma-separated,
+ * each "email" (no end date) or "email:YYYY-MM-DD" (access through that IST day).
+ * Kept in Vercel, not the repo (public), so the emails stay private.
+ * Returns the access end as ISO, or null if the email has no free access.
+ */
+export function giftedUntil(email, now = Date.now()) {
+  const e = String(email || "").trim().toLowerCase();
+  if (!e) return null;
+  for (const raw of String(process.env.PREMIUM_EMAILS || "").split(",")) {
+    const [who, date] = raw.trim().toLowerCase().split(":");
+    if (!who || who !== e) continue;
+    const end = /^\d{4}-\d{2}-\d{2}$/.test(date || "") ? Date.parse(`${date}T23:59:59+05:30`) : now + 30 * 86400e3;
+    return end > now ? new Date(end).toISOString() : null;
+  }
+  return null;
+}
+export const giftedEmails = (now = Date.now()) =>
+  String(process.env.PREMIUM_EMAILS || "").split(",").map((r) => r.trim().toLowerCase().split(":")[0]).filter((e) => /@/.test(e) && giftedUntil(e, now));
+
 export function isAdmin(email) {
   const e = String(email || "").toLowerCase();
   if (!e) return false;

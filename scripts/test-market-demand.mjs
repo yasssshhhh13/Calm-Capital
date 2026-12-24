@@ -1,7 +1,7 @@
 // Offline checks for the Market Demand rules (no network).
 // Run: node scripts/test-market-demand.mjs
 import { consensus, parseInvestorgainGmp, SOURCES } from "./sources/market-demand.mjs";
-import { validMarketDemand, marketDemandBacked } from "../src/ipoCore.js";
+import { validMarketDemand, marketDemandBacked, marketDemandOver } from "../src/ipoCore.js";
 import fs from "node:fs";
 
 let failed = 0;
@@ -75,6 +75,15 @@ for (const f of ["sanitize-and-sync.mjs", "update-market-demand.mjs"]) {
   };
   for (const [name, rule] of Object.entries(oldRules)) ok(rule(published), `site build "${name}" still shows the value`);
   ok(marketDemandBacked(published) && validMarketDemand(ipo(published))?.value === 6, "current site shows it");
+}
+
+// Listing day: keep Market Demand until the real listing price is in.
+{
+  const t = Date.parse("2026-12-24T09:00:00+05:30");
+  ok(!marketDemandOver({ status: "Listed", listing: "2026-12-24" }, t), "listing morning, no price yet → still shown");
+  ok(marketDemandOver({ status: "Listed", listing: "2026-12-24", listedAt: 509 }, t), "listing price in → hidden (real listing shown)");
+  ok(marketDemandOver({ status: "Listed", listing: "2026-12-23" }, t), "day after listing → hidden");
+  ok(!marketDemandOver({ status: "Closed", listing: "2026-12-28" }, t), "closed, lists later → shown");
 }
 
 const html = String.raw`x{\"~orderby1\":1,\"~ipo_status1\":\"C\",\"Price (₹)\":\"425\",\"~gmp_percent_calc\":\"26.82\",\"~ipo_name\":\"Carlsberg India\"},{\"~orderby1\":2,\"Price (₹)\":\"539\",\"~gmp_percent_calc\":\"50.28\",\"~ipo_name\":\"Anjali Labtech\"},{\"~orderby1\":3,\"Price (₹)\":\"\",\"~gmp_percent_calc\":\"0.00\",\"~ipo_name\":\"No Price Yet\"}`;
