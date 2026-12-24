@@ -1,9 +1,9 @@
 {
-  "at": "2026-12-24T13:39:59.068Z",
+  "at": "2026-12-24T14:08:47.825Z",
   "sources": {
     "ipowiz": {
-      "rows": 15,
-      "matched": 9
+      "rows": 11,
+      "matched": 11
     },
     "ipogyani": {
       "rows": 27,
@@ -20,7 +20,7 @@
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 270
+          "gmp": 271
         },
         {
           "source": "ipogyani",
@@ -43,14 +43,14 @@
     },
     "sagar-defence-engineering-udrhp-i": {
       "result": "published",
-      "mode": "median",
+      "mode": "single",
       "value": 0.1,
       "agree": 1,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 3
+          "gmp": 0
         },
         {
           "source": "ipogyani",
@@ -111,14 +111,14 @@
     },
     "ecofuel-systems-india": {
       "result": "published",
-      "mode": "median",
+      "mode": "single",
       "value": 12,
       "agree": 1,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 23
+          "gmp": 0
         },
         {
           "source": "ipogyani",
@@ -128,11 +128,15 @@
     },
     "transline-technologies": {
       "result": "published",
-      "mode": "single",
+      "mode": "median",
       "value": 16,
-      "agree": 1,
-      "of": 1,
+      "agree": 2,
+      "of": 2,
       "quotes": [
+        {
+          "source": "ipowiz",
+          "gmp": 18
+        },
         {
           "source": "ipogyani",
           "gmp": 16
@@ -143,12 +147,12 @@
       "result": "published",
       "mode": "median",
       "value": 4.25,
-      "agree": 1,
+      "agree": 2,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 15
+          "gmp": 5
         },
         {
           "source": "ipogyani",
@@ -160,12 +164,12 @@
       "result": "published",
       "mode": "median",
       "value": 3,
-      "agree": 1,
+      "agree": 2,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 7
+          "gmp": 4
         },
         {
           "source": "ipogyani",
@@ -192,11 +196,15 @@
     },
     "shriram-food-industry": {
       "result": "published",
-      "mode": "single",
+      "mode": "median",
       "value": 0,
-      "agree": 1,
-      "of": 1,
+      "agree": 2,
+      "of": 2,
       "quotes": [
+        {
+          "source": "ipowiz",
+          "gmp": 0
+        },
         {
           "source": "ipogyani",
           "gmp": 0
