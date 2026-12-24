@@ -28,6 +28,7 @@ import { getIpos } from "./_lib/ipoData.js";
 import { buildDigest, istYmd, SITE } from "./_lib/digestEmail.js";
 import { listMembers, getAccess, accessActive, paywallEnabled } from "./_lib/subscription.js";
 import { isAdmin, giftedEmails } from "./_lib/creators.js";
+import { giftEmails } from "./_lib/gifts.js";
 import { kvConfig } from "./_lib/rateLimit.js";
 import { requireFirebaseUser } from "./_lib/verifyFirebaseToken.js";
 import { buildPurchaseEmail } from "./_lib/purchaseEmail.js";
@@ -128,7 +129,8 @@ export async function recipients() {
     if (accessActive(rec) && rec.email) out.add(String(rec.email).toLowerCase());
   }
   for (const e of String(process.env.ADMIN_EMAILS || "").split(",")) if (e.trim()) out.add(e.trim().toLowerCase());
-  for (const e of giftedEmails()) out.add(e); // free Premium from the owner
+  for (const e of giftedEmails()) out.add(e); // free Premium from the owner (Vercel env)
+  for (const e of await giftEmails()) out.add(e); // free Premium: trial links / owner dashboard
   return [...out].filter((e) => /@/.test(e) && !off.has(e));
 }
 

@@ -75,6 +75,37 @@ ok(st.active && st.plan === "yearly" && st.telegram === "https://t.me/+example",
   ok(C.giftedEmails().sort().join(",") === "dated@example.com,friend@example.com", "brief goes to active gifted emails");
   delete process.env.PREMIUM_EMAILS;
 }
+// Trial links + free access by email (owner dashboard, KV)
+{
+  const G = await import("../api/_lib/gifts.js");
+  const t0 = Date.parse("2026-12-24T10:00:00+05:30");
+  const t = await G.createTrial({ label: "Rahul", days: 7, maxUses: 2, validDays: 10 }, t0);
+  ok(/^[A-Z2-9]{8}$/.test(t.code) && t.days === 7 && t.maxUses === 2, "trial link created");
+  const r1 = await G.redeemTrial(t.code.toLowerCase(), "Creator@Gmail.com", t0);
+  ok(!r1.already && Date.parse(r1.until) === t0 + 7 * 86400e3, "trial gives 7 days of Premium");
+  ok((await G.giftUntil("creator@gmail.com", t0)) === r1.until, "trial user has free Premium");
+  const r2 = await G.redeemTrial(t.code, "creator@gmail.com", t0 + 3600e3);
+  ok(r2.already && r2.until === r1.until, "opening the link again does not add more days or use it up");
+  await G.redeemTrial(t.code, "second@gmail.com", t0);
+  let e3 = ""; try { await G.redeemTrial(t.code, "third@gmail.com", t0); } catch (e) { e3 = e.message; }
+  ok(/already been used/.test(e3), "use limit enforced: " + e3);
+  const t2 = await G.createTrial({ days: 3, maxUses: 5, validDays: 1 }, t0);
+  let e4 = ""; try { await G.redeemTrial(t2.code, "late@gmail.com", t0 + 2 * 86400e3); } catch (e) { e4 = e.message; }
+  ok(/expired/.test(e4), "expired link refused");
+  await G.setTrialOff(t2.code);
+  let e5 = ""; try { await G.redeemTrial(t2.code, "x@gmail.com", t0); } catch (e) { e5 = e.message; }
+  ok(/switched off/.test(e5), "switched-off link refused");
+  let e6 = ""; try { await G.redeemTrial("NOPE2345", "x@gmail.com", t0); } catch (e) { e6 = e.message; }
+  ok(/not valid/.test(e6), "unknown link refused");
+  await G.setGift("vip@gmail.com", 30, "manual", t0);
+  const r7 = await G.redeemTrial((await G.createTrial({ days: 2 }, t0)).code, "vip@gmail.com", t0);
+  ok(Date.parse(r7.until) === t0 + 30 * 86400e3, "trial never shortens longer free access");
+  ok((await G.giftEmails(t0)).includes("vip@gmail.com"), "free-access emails get the brief");
+  ok(await G.removeGift("VIP@gmail.com") && (await G.giftUntil("vip@gmail.com", t0)) === null, "remove works");
+  ok((await G.giftUntil("creator@gmail.com", t0 + 8 * 86400e3)) === null, "trial ends after its days");
+  let e8 = ""; try { await G.setGift("not-an-email", 5); } catch (e) { e8 = e.message; }
+  ok(/valid email/.test(e8), "bad email refused");
+}
 process.env.WHATSAPP_INVITE_URL = "https://chat.whatsapp.com/example";
 ok(S.publicStatus(await S.getAccess("u1")).whatsapp === "https://chat.whatsapp.com/example", "active member gets WhatsApp link");
 ok(S.publicStatus(null).whatsapp === null, "no record → no WhatsApp link");

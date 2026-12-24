@@ -559,6 +559,116 @@ function AdminCreate({ email, onCreated }) {
   );
 }
 
+const trialLink = (code) => `https://calmcapital.space/premium?trial=${code}`;
+
+/** Owner: free Premium without touching Vercel. Trial links for creators + access by email. */
+function FreeAccess({ email }) {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState("");
+  const [copied, copy] = useCopy();
+  const [label, setLabel] = useState("");
+  const [days, setDays] = useState("7");
+  const [uses, setUses] = useState("1");
+  const [valid, setValid] = useState("30");
+  const [gEmail, setGEmail] = useState("");
+  const [gDays, setGDays] = useState("30");
+  const [msg, setMsg] = useState("");
+  const load = useCallback(async () => {
+    try { setData(await api(email, "GET", null, "admin-gifts")); setErr(""); } catch (e) { setErr(e.message); }
+  }, [email]);
+  useEffect(() => { load(); }, [load]);
+  const run = async (key, body, done) => {
+    setBusy(key); setMsg("");
+    try { const d = await api(email, "POST", body); if (done) done(d); await load(); } catch (e) { setMsg(e.message); } finally { setBusy(""); }
+  };
+  const fmt = (iso) => (iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "");
+  const inp = "mt-1 w-full px-3 py-2 rounded-lg text-sm bg-panel-2 border border-line text-ink";
+  const trials = data?.trials || [];
+  const gifts = (data?.gifts || []).filter((g) => g.active);
+  return (
+    <div data-testid="free-access" className="relative overflow-hidden rounded-2xl border border-line bg-panel p-4 sm:p-5 space-y-5">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-20 -right-16 w-56 h-56 rounded-full" style={{ background: "radial-gradient(closest-side, rgb(245 158 11 / 0.12), transparent)" }} />
+      <div className="relative">
+        <p className="text-sm font-semibold text-ink flex items-center gap-2"><span className="w-7 h-7 rounded-lg flex items-center justify-center text-white bg-gradient-to-br from-amber-400 to-orange-500"><Gift size={15} /></span> Free Premium</p>
+        <p className="text-[11px] text-subtle mt-1">Let creators try Premium before collaborating. Send a trial link: they open it, sign in with Google and get Premium for the days you choose. Nothing to set in Vercel.</p>
+      </div>
+
+      {/* Trial link */}
+      <form className="relative space-y-3" onSubmit={(e) => { e.preventDefault(); run("create", { action: "admin-trial-create", label, days, maxUses: uses, validDays: valid }, (d) => { setLabel(""); copy(trialLink(d.trial.code), d.trial.code); setMsg("Link created and copied. Send it to the creator."); }); }}>
+        <p className="text-xs font-semibold text-ink flex items-center gap-1.5"><Link2 size={13} /> New trial link</p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <label className="text-[11px] text-muted col-span-2 lg:col-span-1">Who it's for (only you see this)
+            <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Rahul Trades" maxLength={60} className={inp} />
+          </label>
+          <label className="text-[11px] text-muted">Premium for (days)
+            <input value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, ""))} inputMode="numeric" className={inp} />
+          </label>
+          <label className="text-[11px] text-muted">How many people can use it
+            <input value={uses} onChange={(e) => setUses(e.target.value.replace(/\D/g, ""))} inputMode="numeric" className={inp} />
+          </label>
+          <label className="text-[11px] text-muted">Link works for (days)
+            <input value={valid} onChange={(e) => setValid(e.target.value.replace(/\D/g, ""))} inputMode="numeric" className={inp} />
+          </label>
+        </div>
+        <button type="submit" disabled={busy === "create"} className="h-10 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-sm font-semibold cursor-pointer disabled:opacity-60 flex items-center gap-1.5 border-0">{busy === "create" ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />} Create trial link</button>
+      </form>
+
+      {trials.length > 0 && (
+        <div className="relative rounded-xl border border-line divide-y divide-line">
+          {trials.map((t) => (
+            <div key={t.code} data-testid="trial-row" className="p-3 flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
+              <div className="min-w-0">
+                <p className="text-[13px] font-semibold text-ink truncate">{t.label} <span className={`ml-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full ring-1 ${t.live ? "text-up ring-up/30" : "text-muted ring-line"}`}>{t.off ? "Switched off" : t.live ? "Active" : t.uses >= t.maxUses ? "Used up" : "Expired"}</span></p>
+                <p className="text-[11px] text-muted mt-0.5">{t.days} days of Premium · used {t.uses}/{t.maxUses} · link works until {fmt(t.expiresAt)}{t.redeemed?.length ? ` · ${t.redeemed.map((r) => r.email).join(", ")}` : ""}</p>
+              </div>
+              <div className="flex gap-1.5 shrink-0">
+                {t.live && <button type="button" onClick={() => copy(trialLink(t.code), t.code)} className="h-8 px-3 rounded-lg border border-line bg-panel text-[11px] font-semibold text-ink cursor-pointer inline-flex items-center gap-1">{copied === t.code ? <Check size={12} /> : <Copy size={12} />} {copied === t.code ? "Copied" : "Copy link"}</button>}
+                {!t.off && t.live && <button type="button" disabled={busy === t.code} onClick={() => run(t.code, { action: "admin-trial-off", code: t.code })} className="h-8 px-3 rounded-lg border border-line bg-panel text-[11px] font-semibold text-down cursor-pointer disabled:opacity-60">Switch off</button>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* By email */}
+      <form className="relative space-y-3" onSubmit={(e) => { e.preventDefault(); run("gift", { action: "admin-gift", email: gEmail, days: gDays }, (d) => { setGEmail(""); setMsg(`${d.gift.email} has Premium until ${fmt(d.gift.until)}.`); }); }}>
+        <p className="text-xs font-semibold text-ink flex items-center gap-1.5"><Mail size={13} /> Give Premium to an email</p>
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px_auto] gap-3 items-end">
+          <label className="text-[11px] text-muted">Their Google email
+            <input required type="email" value={gEmail} onChange={(e) => setGEmail(e.target.value)} placeholder="name@gmail.com" className={inp} />
+          </label>
+          <label className="text-[11px] text-muted">Days
+            <input value={gDays} onChange={(e) => setGDays(e.target.value.replace(/\D/g, ""))} inputMode="numeric" className={inp} />
+          </label>
+          <button type="submit" disabled={busy === "gift"} className="h-10 px-4 rounded-xl bg-ink text-panel text-sm font-semibold cursor-pointer disabled:opacity-60 flex items-center gap-1.5 border-0">{busy === "gift" && <Loader2 size={14} className="animate-spin" />} Give access</button>
+        </div>
+      </form>
+
+      {msg && <p className={`relative text-xs ${/until|copied/i.test(msg) ? "text-up" : "text-down"}`}>{msg}</p>}
+      {err && <p className="relative text-xs text-down">{err}</p>}
+
+      <div className="relative">
+        <p className="text-xs font-semibold text-ink">People with free Premium ({gifts.length})</p>
+        {gifts.length === 0 ? <p className="text-[11px] text-muted mt-1">Nobody yet.</p> : (
+          <div className="mt-2 rounded-xl border border-line divide-y divide-line">
+            {gifts.map((g) => (
+              <div key={g.email} data-testid="gift-row" className="p-3 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[13px] font-medium text-ink truncate">{g.email}</p>
+                  <p className="text-[11px] text-muted">until {fmt(g.until)} · {String(g.source || "").startsWith("trial:") ? `trial link${g.label ? ` (${g.label})` : ""}` : "given by you"}</p>
+                </div>
+                <button type="button" disabled={busy === g.email} onClick={() => run(g.email, { action: "admin-gift-remove", email: g.email })} className="h-8 px-3 rounded-lg border border-line bg-panel text-[11px] font-semibold text-down cursor-pointer disabled:opacity-60 shrink-0">Remove</button>
+              </div>
+            ))}
+          </div>
+        )}
+        <p className="text-[11px] text-subtle mt-2">Emails in PREMIUM_EMAILS on Vercel keep working too.</p>
+      </div>
+    </div>
+  );
+}
+
 function AdminOverview({ reports, defaultCur }) {
   const cur = reports.find((r) => r.totals?.[0])?.totals[0].currency || defaultCur;
   const sum = (k) => reports.reduce((a, r) => a + (r.totals?.find((t) => t.currency === cur)?.[k] || 0), 0);
@@ -760,6 +870,7 @@ export function CreatorPage() {
             <div className="space-y-4">
               <AdminOverview reports={all || []} defaultCur={defaultCur} />
               <AdminCreate email={email} onCreated={load} />
+              <FreeAccess email={email} />
               {(all || []).length > 0 && <Leaderboard reports={all} defaultCur={defaultCur} onOpen={openCreator} />}
               {(all || []).length === 0 ? (
                 <p className="text-sm text-muted">No creator codes yet. Create the first one above.</p>

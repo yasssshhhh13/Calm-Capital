@@ -30,6 +30,37 @@ export function PremiumProvider({ children }) {
   const [config, setConfig] = useState(() => readCache(CONFIG_CACHE) || { enabled: false, plans: [], currency: "USD" });
   const [status, setStatus] = useState(() => (email ? readCache(statusCache(email)) : null));
   const [checking, setChecking] = useState(false);
+  // Trial links: /premium?trial=CODE. Kept until the visitor is signed in, then redeemed once.
+  const [trial, setTrial] = useState(null); // { state: "pending"|"ok"|"error", code, until, days, msg }
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get("trial");
+      if (q) {
+        sessionStorage.setItem("cc_trial_code", q.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20));
+        const u = new URL(window.location.href); u.searchParams.delete("trial");
+        window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash);
+      }
+      const c = sessionStorage.getItem("cc_trial_code");
+      if (c) setTrial({ state: "pending", code: c });
+    } catch { /* storage blocked */ }
+  }, []);
+  useEffect(() => {
+    if (!email || trial?.state !== "pending") return;
+    let alive = true;
+    (async () => {
+      try {
+        const token = await getFirebaseIdToken(email);
+        if (!token || !alive) return;
+        const r = await fetch("/api/subscription", { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ action: "redeem-trial", code: trial.code }) });
+        const d = await r.json().catch(() => null);
+        try { sessionStorage.removeItem("cc_trial_code"); } catch { /* ignore */ }
+        if (!alive) return;
+        if (r.ok && d) { setStatus(d); writeCache(statusCache(email), d); setTrial({ state: "ok", until: d.until, days: d.trial?.days, already: d.trial?.already }); }
+        else setTrial({ state: "error", msg: d?.error || "Could not start the free trial." });
+      } catch { /* network: try again on next visit */ }
+    })();
+    return () => { alive = false; };
+  }, [email, trial?.state, trial?.code]);
 
   useEffect(() => {
     let alive = true;
@@ -72,8 +103,10 @@ export function PremiumProvider({ children }) {
     checking,
     locked: !active,
     refresh,
+    trial,
+    clearTrial: () => setTrial(null),
     setStatus: (s) => { setStatus(s); if (email) writeCache(statusCache(email), s); },
-  }), [config, status, active, checking, refresh, email]);
+  }), [config, status, active, checking, refresh, email, trial]);
 
   return <PremiumContext.Provider value={value}>{children}</PremiumContext.Provider>;
 }
@@ -363,8 +396,26 @@ export function PremiumPage() {
     ? { url: status.whatsapp, name: "WhatsApp group", color: "#25D366", Icon: MessageCircle, note: "Tap below and send a join request. We approve paid members, and other members can't see your phone number." }
     : telegram ? { url: telegram, name: "Telegram", color: "#229ED9", Icon: Send, note: "Tap below and send a join request. Requests from members are approved by our team." } : null;
 
+  const trial = premium.trial;
   return (
     <div className="space-y-5">
+      {trial && (
+        <div data-testid="trial-banner" className={`rounded-2xl border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${trial.state === "error" ? "border-down/30 bg-down/[0.06]" : "border-amber-400/40 bg-amber-400/[0.08]"}`}>
+          <div className="flex items-start gap-3">
+            <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-white bg-gradient-to-br from-amber-400 to-orange-500"><Sparkles size={18} /></span>
+            <div>
+              {trial.state === "pending" && <><p className="text-sm font-semibold text-ink">You're invited to try Calm Capital Premium free</p><p className="text-xs text-muted mt-0.5">{user?.email ? "Starting your free trial…" : "Sign in with Google to start your free trial. No payment needed."}</p></>}
+              {trial.state === "ok" && <><p className="text-sm font-semibold text-ink">{trial.already ? "Your free trial is active" : "Free trial started. Enjoy Premium!"}</p><p className="text-xs text-muted mt-0.5">Full Premium{trial.until ? ` until ${new Date(trial.until).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}` : ""}: CalmCapital Score, similar past IPOs, anchor investor list and the 3 PM brief.</p></>}
+              {trial.state === "error" && <><p className="text-sm font-semibold text-ink">Free trial couldn't start</p><p className="text-xs text-muted mt-0.5">{trial.msg}</p></>}
+            </div>
+          </div>
+          {trial.state === "pending" && !user?.email ? (
+            <button type="button" onClick={() => openAuthModal?.("signin")} className="h-10 px-4 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-amber-500 to-orange-500 shrink-0 cursor-pointer">Sign in to start</button>
+          ) : trial.state !== "pending" ? (
+            <button type="button" onClick={premium.clearTrial} aria-label="Close" className="w-9 h-9 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-panel-2 shrink-0"><X size={16} /></button>
+          ) : <Loader2 size={18} className="animate-spin text-amber-500 shrink-0" />}
+        </div>
+      )}
       {/* Hero */}
       <div className="relative overflow-hidden rounded-2xl border border-line bg-panel p-5 sm:p-7">
         <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-24 w-[26rem] h-[26rem] rounded-full" style={{ background: "radial-gradient(closest-side, rgb(245 158 11 / 0.16), transparent)" }} />

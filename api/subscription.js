@@ -11,9 +11,10 @@ import { getIpos } from "./_lib/ipoData.js";
 import { similarPastIpos } from "./_lib/similarIpos.js";
 import { ANCHOR_BOOKS } from "./_lib/anchorBooks.js";
 import {
-  activeCreator, recordSale, recordUse, creatorView, isAdmin, giftedUntil, listCodes, creatorReport, codesForEmail,
+  activeCreator, recordSale, recordUse, creatorView, isAdmin, listCodes, creatorReport, codesForEmail,
   createCreator, updateCreator, recordPayout, normCode,
 } from "./_lib/creators.js";
+import { giftUntil, listGifts, setGift, removeGift, listTrials, createTrial, setTrialOff, redeemTrial } from "./_lib/gifts.js";
 
 /** A general env code or an active creator code. Returns { ok, creator }. */
 async function resolveCode(planId, code) {
@@ -98,7 +99,7 @@ export default async function handler(req, res) {
       }
       const rec = await getAccess(user.uid);
       // Free Premium from the owner (PREMIUM_EMAILS), unless a paid plan runs longer.
-      const gift = giftedUntil(user.email);
+      const gift = await giftUntil(user.email);
       if (gift && !(accessActive(rec) && Date.parse(rec.until) > Date.parse(gift))) {
         return res.status(200).json({ enabled: paywallEnabled(), ...publicStatus({ plan: "gift", until: gift }) });
       }
@@ -107,7 +108,7 @@ export default async function handler(req, res) {
 
     // ── Premium: similar past IPOs ──
     if (action === "similar") {
-      const allowed = isAdmin(user.email) || !!giftedUntil(user.email) || accessActive(await getAccess(user.uid));
+      const allowed = isAdmin(user.email) || !!(await giftUntil(user.email)) || accessActive(await getAccess(user.uid));
       if (!allowed) return res.status(403).json({ error: "Premium members only." });
       const id = String(req.query?.id || body.id || "").trim().slice(0, 160);
       if (!id) return res.status(400).json({ error: "Missing IPO." });
@@ -120,7 +121,7 @@ export default async function handler(req, res) {
 
     // ── Premium: anchor investor list ──
     if (action === "anchors") {
-      const allowed = isAdmin(user.email) || !!giftedUntil(user.email) || accessActive(await getAccess(user.uid));
+      const allowed = isAdmin(user.email) || !!(await giftUntil(user.email)) || accessActive(await getAccess(user.uid));
       if (!allowed) return res.status(403).json({ error: "Premium members only." });
       const id = String(req.query?.id || body.id || "").trim().slice(0, 160);
       const book = id && Object.prototype.hasOwnProperty.call(ANCHOR_BOOKS, id) ? ANCHOR_BOOKS[id] : null;
@@ -142,6 +143,17 @@ export default async function handler(req, res) {
       return res.status(200).json({ isCreator: reports.length > 0, isAdmin: isAdmin(user.email), reports });
     }
 
+    // ── Trial link: /premium?trial=CODE (signed in) ──
+    if (action === "redeem-trial") {
+      if (req.method !== "POST") return res.status(405).json({ error: "Use POST." });
+      try {
+        const r = await redeemTrial(body.code, user.email);
+        return res.status(200).json({ enabled: paywallEnabled(), ...publicStatus({ plan: "gift", until: r.until }), trial: { days: r.days, already: r.already } });
+      } catch (e) {
+        return res.status(400).json({ error: e.message || "Could not start the trial." });
+      }
+    }
+
     // ── Admin: manage creators ──
     if (action === "admin" || String(action).startsWith("admin-")) {
       if (!isAdmin(user.email)) return res.status(403).json({ error: "Admins only." });
@@ -150,8 +162,13 @@ export default async function handler(req, res) {
         const reports = (await Promise.all(codes.map((c) => creatorReport(c)))).filter(Boolean);
         return res.status(200).json({ reports });
       }
+      if (action === "admin-gifts") return res.status(200).json({ trials: await listTrials(), gifts: await listGifts() });
       if (req.method !== "POST") return res.status(405).json({ error: "Use POST." });
       try {
+        if (action === "admin-trial-create") return res.status(200).json({ trial: await createTrial(body) });
+        if (action === "admin-trial-off") return res.status(200).json({ trial: await setTrialOff(body.code, body.off !== false) });
+        if (action === "admin-gift") return res.status(200).json({ gift: await setGift(body.email, body.days) });
+        if (action === "admin-gift-remove") return res.status(200).json({ removed: await removeGift(body.email) });
         if (action === "admin-create") {
           const envCodes = [process.env.SUB_CODE_MONTHLY, process.env.SUB_CODE_YEARLY, publicCode()?.code].join(",").split(",").filter(Boolean);
           const rec = await createCreator({ code: body.code, name: body.name, email: body.email, commissionPct: body.commissionPct, envCodes });
