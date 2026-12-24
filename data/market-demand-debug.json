@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-24T15:40:00.314Z",
+  "at": "2026-12-24T16:11:35.510Z",
   "sources": {
     "ipowiz": {
       "rows": 11,
@@ -14,8 +14,8 @@
     "anjali-labtech-udrhp-i": {
       "result": "published",
       "mode": "median",
-      "value": 262,
-      "agree": 1,
+      "value": 266,
+      "agree": 2,
       "of": 2,
       "quotes": [
         {
@@ -24,7 +24,7 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 262
+          "gmp": 266
         }
       ]
     },
@@ -44,7 +44,7 @@
     "sagar-defence-engineering-udrhp-i": {
       "result": "published",
       "mode": "single",
-      "value": 1.55,
+      "value": 0.45,
       "agree": 1,
       "of": 2,
       "quotes": [
@@ -54,7 +54,7 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 1.55
+          "gmp": 0.45
         }
       ]
     },
@@ -129,8 +129,8 @@
     "transline-technologies": {
       "result": "published",
       "mode": "median",
-      "value": 14,
-      "agree": 1,
+      "value": 16,
+      "agree": 2,
       "of": 2,
       "quotes": [
         {
@@ -139,7 +139,7 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 14
+          "gmp": 16
         }
       ]
     },
@@ -147,7 +147,7 @@
       "result": "published",
       "mode": "median",
       "value": 5,
-      "agree": 1,
+      "agree": 2,
       "of": 2,
       "quotes": [
         {
@@ -156,14 +156,14 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 9.25
+          "gmp": 6
         }
       ]
     },
     "krishna-buildspace": {
       "result": "published",
       "mode": "median",
-      "value": 4,
+      "value": 3,
       "agree": 2,
       "of": 2,
       "quotes": [
@@ -173,7 +173,7 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 4.5
+          "gmp": 3
         }
       ]
     },
