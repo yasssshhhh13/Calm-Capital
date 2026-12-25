@@ -50,7 +50,11 @@ let sourcesOk = 0;
 const debug = { at: null, sources: {}, ipos: {} }; // data/market-demand-debug.json (why each IPO was published / held / withheld)
 for (const src of SOURCES) {
   try {
-    const rows = await scrapeSource(page, src);
+    let rows;
+    try { rows = await scrapeSource(page, src); } catch (e) { rows = []; console.log(`  ${src.label} first try failed: ${e.message.slice(0, 80)}`); }
+    // One retry after a pause: trackers sometimes serve an empty/slow page for a
+    // single run (IPOGyani 0 rows at 07:35 UTC 25 Dec, fine before and after).
+    if (!rows.length) { await page.waitForTimeout(20000); rows = await scrapeSource(page, src); }
     let matched = 0;
     for (const row of rows) {
       const ipo = matchIpo(row, candidates);
