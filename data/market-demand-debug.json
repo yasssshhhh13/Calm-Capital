@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-25T17:04:29.574Z",
+  "at": "2026-12-25T17:37:21.875Z",
   "sources": {
     "ipowiz": {
       "rows": 13,
@@ -14,7 +14,7 @@
     "anjali-labtech-udrhp-i": {
       "result": "published",
       "mode": "median",
-      "value": 264,
+      "value": 264.5,
       "agree": 1,
       "of": 2,
       "quotes": [
@@ -24,14 +24,14 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 264
+          "gmp": 264.5
         }
       ]
     },
     "oswal-cables": {
       "result": "published",
       "mode": "median",
-      "value": 4.94,
+      "value": 5.47,
       "agree": 2,
       "of": 2,
       "quotes": [
@@ -41,14 +41,14 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 4.94
+          "gmp": 5.47
         }
       ]
     },
     "sagar-defence-engineering-udrhp-i": {
       "result": "published",
       "mode": "single",
-      "value": 1.73,
+      "value": 0.45,
       "agree": 1,
       "of": 2,
       "quotes": [
@@ -58,7 +58,7 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 1.73
+          "gmp": 0.45
         }
       ]
     },
@@ -133,8 +133,8 @@
     "transline-technologies": {
       "result": "published",
       "mode": "median",
-      "value": 14,
-      "agree": 1,
+      "value": 16,
+      "agree": 2,
       "of": 2,
       "quotes": [
         {
@@ -143,7 +143,7 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 14
+          "gmp": 16
         }
       ]
     },
@@ -151,7 +151,7 @@
       "result": "published",
       "mode": "median",
       "value": 5,
-      "agree": 1,
+      "agree": 2,
       "of": 2,
       "quotes": [
         {
@@ -160,14 +160,14 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 10.5
+          "gmp": 6
         }
       ]
     },
     "krishna-buildspace": {
       "result": "published",
       "mode": "median",
-      "value": 4,
+      "value": 3,
       "agree": 2,
       "of": 2,
       "quotes": [
@@ -177,7 +177,7 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 4.5
+          "gmp": 3
         }
       ]
     },
@@ -200,9 +200,9 @@
     },
     "conceptia-technologies": {
       "result": "published",
-      "mode": "single",
+      "mode": "median",
       "value": 50,
-      "agree": 1,
+      "agree": 2,
       "of": 2,
       "quotes": [
         {
@@ -211,7 +211,7 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 0
+          "gmp": 50
         }
       ]
     },
