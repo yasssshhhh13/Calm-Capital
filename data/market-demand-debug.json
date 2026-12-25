@@ -1,13 +1,13 @@
 {
-  "at": "2026-12-25T10:28:39.023Z",
+  "at": "2026-12-25T10:59:47.854Z",
   "sources": {
     "ipowiz": {
       "rows": 13,
       "matched": 13
     },
     "ipogyani": {
-      "rows": 22,
-      "matched": 12
+      "rows": 23,
+      "matched": 13
     }
   },
   "ipos": {
@@ -200,14 +200,18 @@
     },
     "conceptia-technologies": {
       "result": "published",
-      "mode": "single",
-      "value": 50,
+      "mode": "median",
+      "value": 25,
       "agree": 1,
-      "of": 1,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 50
+        },
+        {
+          "source": "ipogyani",
+          "gmp": 25
         }
       ]
     },
