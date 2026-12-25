@@ -1,90 +1,114 @@
 {
-  "at": "2026-12-25T07:26:58.169Z",
+  "at": "2026-12-25T07:56:44.596Z",
   "sources": {
     "ipowiz": {
       "rows": 13,
       "matched": 13
     },
     "ipogyani": {
-      "rows": 0,
-      "matched": 0
+      "rows": 22,
+      "matched": 12
     }
   },
   "ipos": {
     "anjali-labtech-udrhp-i": {
       "result": "published",
-      "mode": "single",
-      "value": 271,
+      "mode": "median",
+      "value": 264.5,
       "agree": 1,
-      "of": 1,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 271
+        },
+        {
+          "source": "ipogyani",
+          "gmp": 264.5
         }
       ]
     },
     "oswal-cables": {
       "result": "published",
-      "mode": "single",
-      "value": 6,
-      "agree": 1,
-      "of": 1,
+      "mode": "median",
+      "value": 4.94,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 6
+        },
+        {
+          "source": "ipogyani",
+          "gmp": 4.94
         }
       ]
     },
     "sagar-defence-engineering-udrhp-i": {
       "result": "published",
       "mode": "single",
-      "value": 0,
+      "value": 0.45,
       "agree": 1,
-      "of": 1,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 0
+        },
+        {
+          "source": "ipogyani",
+          "gmp": 0.45
         }
       ]
     },
     "ndr-invit-trust-invit": {
       "result": "published",
-      "mode": "single",
+      "mode": "median",
       "value": 0,
-      "agree": 1,
-      "of": 1,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
+          "gmp": 0
+        },
+        {
+          "source": "ipogyani",
           "gmp": 0
         }
       ]
     },
     "apar-advertisers": {
       "result": "published",
-      "mode": "single",
+      "mode": "median",
       "value": 0,
-      "agree": 1,
-      "of": 1,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
+          "gmp": 0
+        },
+        {
+          "source": "ipogyani",
           "gmp": 0
         }
       ]
     },
     "neptune-holidays": {
       "result": "published",
-      "mode": "single",
+      "mode": "median",
       "value": 0,
-      "agree": 1,
-      "of": 1,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
+          "gmp": 0
+        },
+        {
+          "source": "ipogyani",
           "gmp": 0
         }
       ]
@@ -92,64 +116,84 @@
     "ecofuel-systems-india": {
       "result": "published",
       "mode": "single",
-      "value": 0,
+      "value": 12,
       "agree": 1,
-      "of": 1,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 0
+        },
+        {
+          "source": "ipogyani",
+          "gmp": 12
         }
       ]
     },
     "transline-technologies": {
       "result": "published",
-      "mode": "single",
-      "value": 18,
-      "agree": 1,
-      "of": 1,
+      "mode": "median",
+      "value": 16,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 18
+        },
+        {
+          "source": "ipogyani",
+          "gmp": 16
         }
       ]
     },
     "supreet-chemicals": {
       "result": "published",
-      "mode": "single",
+      "mode": "median",
       "value": 5,
-      "agree": 1,
-      "of": 1,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 5
+        },
+        {
+          "source": "ipogyani",
+          "gmp": 6
         }
       ]
     },
     "krishna-buildspace": {
       "result": "published",
-      "mode": "single",
-      "value": 4,
-      "agree": 1,
-      "of": 1,
+      "mode": "median",
+      "value": 3,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 4
+        },
+        {
+          "source": "ipogyani",
+          "gmp": 3
         }
       ]
     },
     "maharaja-polyfab": {
       "result": "published",
-      "mode": "single",
+      "mode": "median",
       "value": 0,
-      "agree": 1,
-      "of": 1,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
+          "gmp": 0
+        },
+        {
+          "source": "ipogyani",
           "gmp": 0
         }
       ]
@@ -169,17 +213,21 @@
     },
     "shriram-food-industry": {
       "result": "published",
-      "mode": "single",
+      "mode": "median",
       "value": 0,
-      "agree": 1,
-      "of": 1,
+      "agree": 2,
+      "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
+          "gmp": 0
+        },
+        {
+          "source": "ipogyani",
           "gmp": 0
         }
       ]
     }
   },
-  "sourcesOk": 1
+  "sourcesOk": 2
 }
