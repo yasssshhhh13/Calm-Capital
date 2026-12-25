@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-25T05:55:46.378Z",
+  "at": "2026-12-25T06:24:44.207Z",
   "sources": {
     "ipowiz": {
       "rows": 13,
@@ -30,14 +30,14 @@
     },
     "oswal-cables": {
       "result": "published",
-      "mode": "single",
+      "mode": "median",
       "value": 1.75,
       "agree": 1,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 0
+          "gmp": 6
         },
         {
           "source": "ipogyani",
