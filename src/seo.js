@@ -6,9 +6,9 @@
 const DEFAULT_SITE_NAME = "Calm Capital";
 const DEFAULT_OG_PATH = "/og-image.png";
 
-const HOME_TITLE = "Calm Capital — IPO Subscription, Allotment Status & Forex Desk";
+const HOME_TITLE = "Calm Capital — IPO GMP Today, Live Subscription & Allotment Status";
 const HOME_DESCRIPTION =
-  "Dual-market financial intelligence platform: Analyze Indian IPOs with live subscription, allotment chances and allotment status, or trade global Forex with real-time macro calendars, position calculators, and cloud discipline journals.";
+  "IPO GMP today (unofficial Market Demand), live IPO subscription by QIB, NII and retail, allotment status for all PANs, anchor book and financials for Indian IPOs. Plus a Forex desk.";
 
 /** Tab id → public path (no trailing slash except root). */
 export const TAB_PATHS = {
@@ -139,9 +139,9 @@ export const SECTION_META = {
     path: "/listed",
   },
   gmp: {
-    title: "IPO Market Demand & Live Subscription Today | Calm Capital",
+    title: "IPO GMP Today – Live Market Demand & Subscription | Calm Capital",
     description:
-      "Unofficial IPO Market Demand plus live official NSE/BSE subscription by QIB, NII (HNI) and retail, on Calm Capital.",
+      "IPO GMP today: unofficial grey market premium (Market Demand), estimated listing price and profit per lot, plus live subscription by QIB, NII (HNI) and retail, on Calm Capital.",
     path: "/market-demand",
   },
   subscriptions: {
@@ -354,9 +354,9 @@ export function buildIpoTitle(ipo, now = new Date()) {
   const name = displayIpoName(ipo);
   if (isInAllotmentWindow(ipo, now)) {
     const d = shortDate(ipo.allotment);
-    return `${name} IPO Allotment Status${d ? ` (${d})` : ""} – ${supportsMultiPanCheck(ipo) ? "Check All PANs" : "Registrar Link & Dates"} | Calm Capital`;
+    return `${name} IPO GMP & Allotment Status${d ? ` (${d})` : ""} – ${supportsMultiPanCheck(ipo) ? "Check All PANs" : "Registrar Link & Dates"} | Calm Capital`;
   }
-  return `${name} IPO Subscription Status | Allotment | Calm Capital`;
+  return `${name} IPO GMP, Subscription Status & Allotment | Calm Capital`;
 }
 
 export function buildIpoDescription(ipo, now = new Date()) {
@@ -369,9 +369,9 @@ export function buildIpoDescription(ipo, now = new Date()) {
     const how = supportsMultiPanCheck(ipo)
       ? "Check allotment for all your family's PANs in one click"
       : "Check allotment on the official registrar portal";
-    return `${name} IPO allotment status${when}. ${how}, plus subscription and refund details on Calm Capital.`;
+    return `${name} IPO allotment status${when}. ${how}, plus GMP (unofficial Market Demand), subscription and refund details on Calm Capital.`;
   }
-  return `Check ${name} IPO subscription status, Calm Capital Score, allotment chances, financials, review, DRHP, RHP, listing dates and more on Calm Capital.`;
+  return `Check ${name} IPO GMP today (unofficial Market Demand), subscription status, Calm Capital Score, allotment chances, financials, review, DRHP, RHP, listing dates and more on Calm Capital.`;
 }
 
 /** Visible + structured-data FAQs for the /allotment page. Keep factual. */
