@@ -54,7 +54,7 @@ export default async function handler(req, res) {
           paymentId: payment.id, orderId: order.id, method: payment.method, until: rec.until,
         });
         if (notes.creator) {
-          await recordSale(normCode(notes.creator), { paymentId: payment.id, plan: notes.plan, amount: payment.amount, currency: payment.currency, buyerEmail: notes.email });
+          await recordSale(normCode(notes.creator), { paymentId: payment.id, plan: notes.plan, amount: payment.amount, currency: payment.currency, buyerEmail: notes.email, uid: notes.uid });
         }
       }
     }

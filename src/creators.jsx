@@ -14,10 +14,11 @@ import { formatPrice, usePremium } from "./premium.jsx";
 /**
  * /creator: Calm Capital creator (affiliate) dashboard.
  *  - Creators (Google email the owner registered) see their code, how many
- *    people used it and how many bought. No money figures: the server never
+ *    people used it, how many bought, and first name + partly hidden email of
+ *    people who were told so at checkout. No money figures: the server never
  *    sends them (commission is agreed with each creator personally).
  *  - Admins (ADMIN_EMAILS on the server) also see every creator, create codes,
- *    pause them, change commission and record payouts.
+ *    rename or pause them, change commission and record payouts.
  */
 async function api(email, method, body, action) {
   const token = await getFirebaseIdToken(email);
@@ -340,7 +341,7 @@ function SalesTable({ sales }) {
                   <tr key={s.paymentId} className="border-b border-line last:border-0 hover:bg-panel-2/50">
                     <td className="py-2.5 px-1 text-muted whitespace-nowrap">{fmtDate(s.at)}</td>
                     <td className="py-2.5 px-1"><span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize ${s.plan === "yearly" ? "bg-violet-500/10 text-violet-500" : "bg-brand/10 text-brand"}`}>{s.plan}</span></td>
-                    <td className="py-2.5 px-1 text-muted font-mono">{s.buyer}</td>
+                    <td className="py-2.5 px-1 text-muted">{s.name && <span className="block text-ink font-medium">{s.name}</span>}<span className="font-mono">{s.buyer}</span></td>
                     <td className="py-2.5 px-1 text-right text-ink tabular-nums">{formatPrice(s.amount, s.currency)}</td>
                     <td className="py-2.5 px-1 text-right text-up font-semibold tabular-nums">+{formatPrice(commissionOf(s), s.currency)}</td>
                   </tr>
@@ -385,6 +386,15 @@ function AdminControls({ creator, cur, email, onChanged }) {
   const [payAmt, setPayAmt] = useState("");
   const [payNote, setPayNote] = useState("");
   const [pct, setPct] = useState(String(creator.commissionPct));
+  const [newCode, setNewCode] = useState(creator.code);
+  const [keepOld, setKeepOld] = useState(true);
+  const [renamed, setRenamed] = useState("");
+  const rename = async () => {
+    const from = creator.code;
+    setRenamed("");
+    if (await run({ action: "admin-rename", code: from, newCode, keepOld })) setRenamed(`Code changed from ${from} to ${newCode}. ${keepOld ? `${from} still works too.` : `${from} no longer works.`}`);
+  };
+  const oldOn = (creator.old || []).filter((o) => o.active).map((o) => o.code);
   const run = async (body) => {
     setBusy(true); setErr("");
     try { await api(email, "POST", body); await onChanged(); return true; } catch (e) { setErr(e.message); return false; } finally { setBusy(false); }
@@ -414,6 +424,17 @@ function AdminControls({ creator, cur, email, onChanged }) {
             className="h-9 px-3 rounded-lg bg-ink text-panel text-xs font-semibold cursor-pointer disabled:opacity-60">Record payout</button>
         </div>
       </div>
+      <div className="border-t border-line pt-3 flex flex-col sm:flex-row sm:items-end gap-2 sm:gap-3">
+        <label className="text-[11px] text-muted sm:w-56">Edit code
+          <input data-testid="rename-code" value={newCode} onChange={(e) => { setNewCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "")); setRenamed(""); }} maxLength={20} className="mt-1 w-full px-3 py-2 rounded-lg text-sm font-mono bg-panel border border-line text-ink" />
+        </label>
+        <button type="button" disabled={busy || newCode === creator.code || newCode.length < 4} onClick={rename} className="h-9 px-3 rounded-lg bg-ink text-panel text-xs font-semibold cursor-pointer disabled:opacity-50">Change code</button>
+        <label className="text-xs text-ink flex items-center gap-2 sm:h-9 cursor-pointer">
+          <input type="checkbox" checked={keepOld} onChange={(e) => setKeepOld(e.target.checked)} /> Keep the old code working too
+        </label>
+      </div>
+      <p className="text-[11px] text-subtle">Sales and history stay with the creator.{oldOn.length ? ` Old codes that still work: ${oldOn.join(", ")}.` : " Keep the old code on if it is already in videos or posts."}</p>
+      {renamed && <p className="text-xs text-up">{renamed}</p>}
       {err && <p className="text-xs text-down">{err}</p>}
     </div>
   );
@@ -437,35 +458,43 @@ function CreatorDashboard({ report, admin = false, email, onChanged, defaultCur 
         <SalesTable sales={sales} />
         <Payouts payouts={payouts} />
       </div>
+      <PeopleList people={report.people || []} title="What the creator sees" />
     </div>
   );
 }
 
-// ── Creator's own dashboard: counts only ──────────────────────────────────
-function PurchasesList({ purchases }) {
+// ── Creator's own dashboard: counts and people, no money ──────────────────────────────────
+function PeopleList({ people, title = "People who used your code" }) {
   const [all, setAll] = useState(false);
-  const rows = all ? purchases : purchases.slice(0, 8);
+  const rows = all ? people : people.slice(0, 8);
   return (
     <div className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
-      <p className="text-sm font-semibold text-ink flex items-center gap-2"><Clock size={16} className="text-brand" /> Recent purchases with your code</p>
-      {purchases.length === 0 ? (
+      <p className="text-sm font-semibold text-ink flex items-center gap-2"><Clock size={16} className="text-brand" /> {title}</p>
+      <p className="text-[11px] text-muted mt-1">First name and partly hidden email, for people told about this at checkout. Earlier buyers show without a name.</p>
+      {people.length === 0 ? (
         <div className="mt-4 rounded-xl border border-dashed border-line p-6 text-center">
           <Rocket size={22} className="mx-auto text-brand mb-2" />
-          <p className="text-sm font-semibold text-ink">No purchases yet</p>
-          <p className="text-xs text-muted mt-1">Share your link in your videos, posts and groups. Every purchase with your code appears here.</p>
+          <p className="text-sm font-semibold text-ink">No one yet</p>
+          <p className="text-xs text-muted mt-1">Share your link in your videos, posts and groups. People who use your code appear here.</p>
         </div>
       ) : (
         <>
           <ul className="mt-3 divide-y divide-line">
             {rows.map((p, i) => (
               <li key={i} className="py-2.5 flex items-center justify-between gap-3 text-xs">
-                <span className="text-muted">{fmtDate(p.at)}</span>
-                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize ${p.plan === "yearly" ? "bg-violet-500/10 text-violet-500" : "bg-brand/10 text-brand"}`}>{p.plan} plan</span>
+                <span className="min-w-0">
+                  <span className={`block truncate ${p.contact ? "text-sm font-medium text-ink" : "text-muted"}`}>{p.name || (p.contact ? "Name not available" : "Name not shared")}</span>
+                  {p.contact && <span className="block font-mono text-muted truncate">{p.contact}</span>}
+                </span>
+                <span className="shrink-0 text-right">
+                  <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full ${p.status === "bought" ? "bg-up/10 text-up" : "bg-amber-500/10 text-amber-600 dark:text-amber-400"}`}>{p.status === "bought" ? `Bought · ${p.plan === "yearly" ? "Yearly" : "Monthly"}` : "Not bought yet"}</span>
+                  <span className="block text-[11px] text-muted mt-1">{fmtDate(p.at)}</span>
+                </span>
               </li>
             ))}
           </ul>
-          {purchases.length > 8 && (
-            <button type="button" onClick={() => setAll((v) => !v)} className="mt-2 text-xs font-semibold text-brand bg-transparent border-0 cursor-pointer">{all ? "Show less" : `Show all ${purchases.length}`}</button>
+          {people.length > 8 && (
+            <button type="button" onClick={() => setAll((v) => !v)} className="mt-2 text-xs font-semibold text-brand bg-transparent border-0 cursor-pointer">{all ? "Show less" : `Show all ${people.length}`}</button>
           )}
         </>
       )}
@@ -501,7 +530,7 @@ function CreatorCountsDashboard({ report }) {
         <Milestones count={purchased} />
         <BuyerOffer showEarn={false} />
       </div>
-      <PurchasesList purchases={purchases} />
+      <PeopleList people={report.people || []} />
     </div>
   );
 }
@@ -720,7 +749,7 @@ function Leaderboard({ reports, defaultCur, onOpen }) {
                   <td className="py-2.5 px-1 text-right tabular-nums text-ink">{t.sales}</td>
                   <td className="py-2.5 px-1 text-right tabular-nums text-ink">{formatPrice(t.revenue, t.currency)}</td>
                   <td className="py-2.5 px-1 text-right tabular-nums text-amber-600 dark:text-amber-400 font-semibold">{formatPrice(t.owed, t.currency)}</td>
-                  <td className="py-2.5 px-1 text-right"><button type="button" onClick={() => onOpen(r.creator.code)} className="text-[11px] font-semibold text-brand bg-transparent border-0 cursor-pointer inline-flex items-center gap-0.5">Open <ArrowUpRight size={12} /></button></td>
+                  <td className="py-2.5 px-1 text-right"><button type="button" onClick={() => onOpen(r.creator.id || r.creator.code)} className="text-[11px] font-semibold text-brand bg-transparent border-0 cursor-pointer inline-flex items-center gap-0.5">Open <ArrowUpRight size={12} /></button></td>
                 </tr>
               );
             })}
@@ -734,7 +763,7 @@ function Leaderboard({ reports, defaultCur, onOpen }) {
 function AdminCreatorDrawer({ report, open, onToggle, ...rest }) {
   const t = totalFor(report.totals, rest.defaultCur);
   return (
-    <div id={`creator-${report.creator.code}`} className="rounded-2xl border border-line bg-panel overflow-hidden scroll-mt-24">
+    <div id={`creator-${report.creator.id || report.creator.code}`} className="rounded-2xl border border-line bg-panel overflow-hidden scroll-mt-24">
       <button type="button" onClick={onToggle} className="w-full flex items-center justify-between gap-3 px-4 py-3.5 bg-transparent border-0 cursor-pointer text-left hover:bg-panel-2/50">
         <span className="flex items-center gap-3 min-w-0">
           <span className="w-9 h-9 rounded-xl flex items-center justify-center text-white bg-gradient-to-br from-amber-400 to-orange-500 text-sm font-bold shrink-0">{(report.creator.name || "?").slice(0, 1).toUpperCase()}</span>
@@ -849,7 +878,7 @@ export function CreatorPage() {
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-600 dark:text-amber-400 flex items-center gap-1.5"><Crown size={13} /> Calm Capital Premium</p>
           <h1 className="font-display text-2xl md:text-[30px] font-semibold text-ink tracking-tight mt-1">Creator dashboard</h1>
-          <p className="text-sm text-muted mt-1 max-w-2xl">Your code, how many people used it and how many bought with it.</p>
+          <p className="text-sm text-muted mt-1 max-w-2xl">Your code, who used it and who bought with it.</p>
         </div>
         {email && mine && (
           <button type="button" onClick={load} disabled={loading} className="h-9 px-3 rounded-xl border border-line bg-panel hover:bg-panel-2 text-xs font-semibold text-ink inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
@@ -875,8 +904,8 @@ export function CreatorPage() {
               {(all || []).length === 0 ? (
                 <p className="text-sm text-muted">No creator codes yet. Create the first one above.</p>
               ) : (all || []).map((r) => (
-                <AdminCreatorDrawer key={r.creator.code} report={r} open={openCode === r.creator.code}
-                  onToggle={() => setOpenCode((c) => (c === r.creator.code ? "" : r.creator.code))}
+                <AdminCreatorDrawer key={r.creator.id || r.creator.code} report={r} open={openCode === (r.creator.id || r.creator.code)}
+                  onToggle={() => setOpenCode((c) => (c === (r.creator.id || r.creator.code) ? "" : r.creator.id || r.creator.code))}
                   email={email} onChanged={load} defaultCur={defaultCur} />
               ))}
             </div>

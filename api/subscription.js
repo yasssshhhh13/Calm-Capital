@@ -12,7 +12,7 @@ import { similarPastIpos } from "./_lib/similarIpos.js";
 import { ANCHOR_BOOKS } from "./_lib/anchorBooks.js";
 import {
   activeCreator, recordSale, recordUse, creatorView, isAdmin, listCodes, creatorReport, codesForEmail,
-  createCreator, updateCreator, recordPayout, normCode,
+  createCreator, updateCreator, renameCreator, recordPayout, normCode,
 } from "./_lib/creators.js";
 import { giftUntil, listGifts, setGift, removeGift, listTrials, createTrial, setTrialOff, redeemTrial } from "./_lib/gifts.js";
 
@@ -41,13 +41,13 @@ function amountFor(prices, resolved) {
  *   GET  ?action=status               signed in: my access
  *   GET  ?action=similar&id=<ipo id>  members: the 5 most similar past IPOs and how they listed
  *   GET  ?action=anchors&id=<ipo id>  members: the validated anchor investor list
- *   POST {action:"order", plan, code[, phone]} signed in: create a Cashfree (phone required)
+ *   POST {action:"order", plan, code[, phone, creatorNotice]} signed in: create a Cashfree (phone required)
  *                                     or Razorpay order, whichever gateway is configured
  *   POST {action:"verify", razorpay_order_id, razorpay_payment_id, razorpay_signature}
  *        {action:"verify", cf_order_id} signed in: verify payment, grant access
  *   GET  ?action=creator              signed in: my creator dashboard (codes, sales, commission)
  *   GET  ?action=admin                admin: every creator with totals
- *   POST {action:"admin-create"|"admin-update"|"admin-payout", ...}  admin: manage creators
+ *   POST {action:"admin-create"|"admin-update"|"admin-rename"|"admin-payout", ...}  admin: manage creators
  * Prices and codes are decided here only; the client never sends an amount.
  */
 export default async function handler(req, res) {
@@ -138,7 +138,7 @@ export default async function handler(req, res) {
     // ── Creator dashboard (any signed-in Google account that owns a code) ──
     if (action === "creator") {
       const mine = await codesForEmail(user.email);
-      // Creators get counts only (no money figures). The owner uses action=admin.
+      // Creators get counts, first names and masked emails (no money figures). The owner uses action=admin.
       const reports = (await Promise.all(mine.map((c) => creatorReport(c.code)))).filter(Boolean).map(creatorView);
       return res.status(200).json({ isCreator: reports.length > 0, isAdmin: isAdmin(user.email), reports });
     }
@@ -169,8 +169,11 @@ export default async function handler(req, res) {
         if (action === "admin-trial-off") return res.status(200).json({ trial: await setTrialOff(body.code, body.off !== false) });
         if (action === "admin-gift") return res.status(200).json({ gift: await setGift(body.email, body.days) });
         if (action === "admin-gift-remove") return res.status(200).json({ removed: await removeGift(body.email) });
+        const envCodes = [process.env.SUB_CODE_MONTHLY, process.env.SUB_CODE_YEARLY, publicCode()?.code].join(",").split(",").filter(Boolean);
+        if (action === "admin-rename") {
+          return res.status(200).json({ creator: await renameCreator(body.code, { newCode: body.newCode, keepOld: body.keepOld !== false, envCodes }) });
+        }
         if (action === "admin-create") {
-          const envCodes = [process.env.SUB_CODE_MONTHLY, process.env.SUB_CODE_YEARLY, publicCode()?.code].join(",").split(",").filter(Boolean);
           const rec = await createCreator({ code: body.code, name: body.name, email: body.email, commissionPct: body.commissionPct, envCodes });
           return res.status(200).json({ creator: rec });
         }
@@ -195,7 +198,7 @@ export default async function handler(req, res) {
       const resolved = await resolveCode(body.plan, body.code);
       const { ok: withCode, creator } = resolved;
       const amount = amountFor(prices, resolved);
-      if (creator) await recordUse(creator.code, user.uid).catch(() => {});
+      if (creator) await recordUse(creator.code, user.uid, { told: body.creatorNotice === true, name: user.name, email: user.email }).catch(() => {});
 
       if (payProvider() === "cashfree") {
         const phone = String(body.phone || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
@@ -279,7 +282,7 @@ export default async function handler(req, res) {
         paymentId, orderId, method: payment.method, until: rec.until,
       });
       if (order.notes.creator) {
-        await recordSale(normCode(order.notes.creator), { paymentId, plan: order.notes.plan, amount: payment.amount, currency: payment.currency, buyerEmail: user.email })
+        await recordSale(normCode(order.notes.creator), { paymentId, plan: order.notes.plan, amount: payment.amount, currency: payment.currency, buyerEmail: user.email, uid: user.uid })
           .catch((e) => console.error("[API Subscription] creator sale", e?.message || e));
       }
       return res.status(200).json({ enabled: true, ...publicStatus(rec) });

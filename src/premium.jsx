@@ -218,6 +218,7 @@ export function PremiumPage() {
   });
   const [quotes, setQuotes] = useState({}); // plan -> {codeValid, amount}
   const [codeMsg, setCodeMsg] = useState("");
+  const [applied, setApplied] = useState(""); // the code the quotes are for
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState("");
   const [justPaid, setJustPaid] = useState(false);
@@ -243,6 +244,7 @@ export function PremiumPage() {
         out[p.id] = d;
       }
       setQuotes(out);
+      setApplied(c.toUpperCase());
       const any = Object.values(out).some((q) => q.codeValid);
       const via = Object.values(out).find((q) => q.creator)?.creator;
       const offs = Object.values(out).filter((q) => q.codeValid).map((q) => q.pctOff).filter((v) => v > 0);
@@ -252,6 +254,9 @@ export function PremiumPage() {
       setCodeMsg("Could not check the code. Try again.");
     }
   };
+
+  // Creator code applied: buyers are told what the creator sees, and only then does the server save it.
+  const creatorVia = applied === code.trim().toUpperCase() ? Object.values(quotes).find((q) => q.creator)?.creator || "" : "";
 
   const cashfreeOn = config.provider === "cashfree";
   const [phone, setPhone] = useState(() => { try { return localStorage.getItem("cc_pay_phone") || ""; } catch { return ""; } });
@@ -294,7 +299,7 @@ export function PremiumPage() {
     const r = await fetch("/api/subscription", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ action: "order", plan: planId, code: code.trim(), phone }),
+      body: JSON.stringify({ action: "order", plan: planId, code: code.trim(), phone, creatorNotice: !!creatorVia }),
     });
     const order = await r.json().catch(() => null);
     if (!r.ok) { setError(order?.error || "Could not start the payment."); return; }
@@ -336,7 +341,7 @@ export function PremiumPage() {
       const r = await fetch("/api/subscription", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ action: "order", plan: planId, code: code.trim() }),
+        body: JSON.stringify({ action: "order", plan: planId, code: code.trim(), creatorNotice: !!creatorVia }),
       });
       const order = await r.json().catch(() => null);
       if (!r.ok) { setError(order?.error || "Could not start the payment."); return; }
@@ -557,6 +562,9 @@ export function PremiumPage() {
             </div>
           </div>
             {codeMsg && <p className={`text-xs mt-2 ${/applied/.test(codeMsg) ? "text-up" : "text-down"}`}>{codeMsg}</p>}
+            {creatorVia && (
+              <p data-testid="creator-notice" className="text-xs mt-1.5 text-muted">If you continue to payment with this code, {creatorVia} will see your first name, partly hidden email (like ra••••@gmail.com) and plan. <a href="/privacy" className="text-brand hover:underline">Privacy Policy</a></p>
+            )}
           </div>
 
           {/* Cashfree needs a mobile number for every payment */}

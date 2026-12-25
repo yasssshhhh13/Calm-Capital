@@ -12,7 +12,7 @@ export async function fulfilPayment({ uid, email, name, planId, paymentId, order
   await sendPurchaseEmail({ email, name, planId, amount, currency, paymentId, orderId, method, until: rec.until })
     .catch((e) => console.error("[fulfil] email", e?.message || e));
   if (creator) {
-    await recordSale(normCode(creator), { paymentId, plan: planId, amount, currency, buyerEmail: email })
+    await recordSale(normCode(creator), { paymentId, plan: planId, amount, currency, buyerEmail: email, uid })
       .catch((e) => console.error("[fulfil] creator sale", e?.message || e));
   }
   return rec;

@@ -10050,7 +10050,8 @@ function PrivacyPage({ onBack }) {
           <ul className="list-disc pl-5 space-y-1">
             <li><strong>Requested Scopes:</strong> We only access standard Google OAuth profile identity scopes (your Name, verified Gmail address, and profile photo URL).</li>
             <li><strong>Zero Inbox or File Access:</strong> We never request, read, or process your personal Gmail messages, attachments, Google Drive files, calendar events, or contacts.</li>
-            <li><strong>No Data Monetization or Resale:</strong> Your Google identity and trading journal data are encrypted and strictly private. We never share, rent, or sell your email address or activity to third parties, brokerages, or advertisers.</li>
+            <li><strong>No Data Monetization or Resale:</strong> Your Google identity and trading journal data are encrypted and strictly private. We never share, rent, or sell your email address or activity to third parties, brokerages, or advertisers. The only exception is the limited creator code information described below.</li>
+            <li><strong>Creator Codes:</strong> If you use a creator's code at Premium checkout, that creator can see your first name, a partly hidden version of your email (for example, ra••••@gmail.com), the date, and whether you bought and which plan. They never see your full email, phone number, or payment details. We tell you this at checkout before you pay. If you don't want to share it, check out without a creator's code.</li>
           </ul>
         </div>
 
