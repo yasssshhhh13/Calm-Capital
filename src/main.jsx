@@ -1,12 +1,18 @@
-import React, { Component } from "react";
+import React, { Component, Suspense, lazy } from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import "./index.css";
 import { initAnalytics } from "./analytics.js";
 import { AuthProvider } from "./auth.jsx";
 import { PremiumProvider } from "./premium.jsx";
+import { isAppPath } from "./mobile-app/navigation/router.js";
 import { isStaleBuildError, reloadForNewVersion, hardReload, startVersionWatch } from "./staleBuild.js";
 startVersionWatch();
+
+// Android app interface (TWA) lives under /app/. Every other path renders the
+// website exactly as before; the app code is only downloaded on /app/.
+const IS_APP = isAppPath(window.location.pathname);
+const MobileApp = lazy(() => import("./mobile-app/MobileApp.jsx"));
 
 // Wipe legacy non-Google local storage authentication keys
 try {
@@ -158,7 +164,7 @@ if (rootEl) {
       <GlobalErrorBoundary>
         <AuthProvider>
           <PremiumProvider>
-            <App />
+            {IS_APP ? <Suspense fallback={null}><MobileApp /></Suspense> : <App />}
           </PremiumProvider>
         </AuthProvider>
       </GlobalErrorBoundary>
