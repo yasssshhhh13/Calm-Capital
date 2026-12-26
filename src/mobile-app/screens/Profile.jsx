@@ -113,12 +113,12 @@ export function PremiumScreen() {
       </div>
       {!auth.isLoggedIn ? (
         <Card>
-          <Row><span className="tile mint"><Ic as={Lock} /></span><div className="grow"><h3>Members: sign in</h3><Note>Sign in with the Google account you use on Calm Capital to unlock your membership.</Note></div></Row>
+          <Row><span className="tile mint"><Ic as={Lock} /></span><div className="grow"><h3>Already a Calm Capital Premium member?</h3><Note>Sign in with the Google account you use on <b className="site">calmcapital.space</b> to unlock your membership.</Note></div></Row>
           <Btn icon={LogIn} tone="green" onClick={signIn} disabled={busy}>{busy ? "Opening Google…" : "Sign in with Google"}</Btn>
         </Card>
       ) : !premium.active ? (
         <Card>
-          <Strip>{m.label === "Membership ended" ? `Your membership ended on ${dateText(premium.status?.until)}.` : `${auth.user?.email} does not have an active membership.`}</Strip>
+          <Strip>{m.label === "Membership ended" ? `Your membership ended on ${dateText(premium.status?.until)}.` : `${auth.user?.email} does not have an active membership.`} If your membership on <b className="site">calmcapital.space</b> is on a different Google account, sign out and sign in with that one.</Strip>
           <Btn icon={RefreshCw} tone="light" onClick={recheck} disabled={checking}>{checking ? "Checking…" : "Check membership again"}</Btn>
         </Card>
       ) : null}
