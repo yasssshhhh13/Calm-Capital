@@ -312,6 +312,8 @@
 .ccm .toolgrid .tool.mint,.ccm .toolgrid .tool.sand,.ccm .toolgrid .tool.violet,.ccm .toolgrid .tool.rose{color:var(--ink)}
 .ccm .profile-card{background:linear-gradient(135deg,var(--paper) 50%,var(--soft))}
 
+.ccm .site{color:var(--blue);font-weight:700;white-space:nowrap}
+
 /* Skeleton */
 .ccm .sk{background:linear-gradient(90deg,var(--edge) 25%,var(--bg) 50%,var(--edge) 75%);background-size:200% 100%;animation:ccm-sk 1.2s infinite;border-radius:8px}
 @keyframes ccm-sk{to{background-position:-200% 0}}

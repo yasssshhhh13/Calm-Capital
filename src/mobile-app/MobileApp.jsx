@@ -291,14 +291,14 @@ function UnlockSheet({ onClose, signinOnly = false }) {
       <div className="row"><span className="tile mint"><Ic as={Lock} /></span><div className="grow"><h3>Calm Capital Premium</h3><p>CC Score, the 3-test breakdown, listing strength, score comparison, similar past IPOs and the full anchor book are for Premium members.</p></div></div>
       {!signedIn ? (
         <>
-          <Note>Already a member? Sign in with the Google account you use on Calm Capital.</Note>
+          <Note><b>Already a Calm Capital Premium member?</b> Sign in with the Google account you use on <b className="site">calmcapital.space</b> to unlock your membership.</Note>
           <Btn icon={LogIn} tone="green" onClick={signIn} disabled={busy}>{busy ? "Opening Google…" : "Sign in with Google"}</Btn>
         </>
       ) : premium.active ? (
         <Strip tone="ok">Your membership is active.</Strip>
       ) : (
         <>
-          <Strip>Signed in as {auth.user?.email}. This account does not have an active membership.</Strip>
+          <Strip>Signed in as {auth.user?.email}. This account does not have an active membership. If your membership on <b className="site">calmcapital.space</b> is on a different Google account, sign out and sign in with that one.</Strip>
           <Btn icon={RefreshCw} tone="light" onClick={recheck} disabled={busy}>{busy ? "Checking…" : "Check membership again"}</Btn>
         </>
       )}
