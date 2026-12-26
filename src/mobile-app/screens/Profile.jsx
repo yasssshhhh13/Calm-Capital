@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Bookmark, Award, Briefcase, Shield, Bell, Moon, LayoutGrid, Info, LogIn, LogOut, User, Anchor, Copy, Clock, MessageCircle, Lock, RefreshCw, Mail, Trash2, Globe, ExternalLink, Calendar, AlertTriangle, ScrollText, FileCheck, ReceiptText, Phone, Crown, Sparkles } from "lucide-react";
 import { useApp } from "../context.js";
 import { Ic, Card, Group, Row, Badge, Btn, Note, Strip, Section, ListRow, Disclaimer, Seg, ExtLink, Empty, Toggle, art } from "../components/ui.jsx";
-import { AboutPage, PrivacyPage, TermsPage, RefundPolicyPage, ContactPage, DisclaimerPage } from "../../App.jsx";
+import { AboutPage, PrivacyPage, TermsPage, DisclaimerPage } from "../../App.jsx";
 
 const SUPPORT_EMAIL = "calmcapital.in@gmail.com"; // same as the website's legal pages
 export const INFO_PAGES = [
@@ -10,9 +10,20 @@ export const INFO_PAGES = [
   ["disclaimer", "Disclaimer", DisclaimerPage, AlertTriangle, "sand"],
   ["privacy", "Privacy policy", PrivacyPage, Lock, "mint"],
   ["terms", "Terms of use", TermsPage, ScrollText, "violet"],
-  ["refund", "Refund policy", RefundPolicyPage, ReceiptText, ""],
-  ["contact", "Contact us", ContactPage, Phone, "mint"],
+  ["contact", "Contact us", AppContact, Phone, "mint"],
 ];
+
+/** App-only contact page: support email, no payment or purchase content
+ *  (Premium is bought on the website only; Google Play billing rules). */
+function AppContact() {
+  return (
+    <Card>
+      <Row><span className="tile mint"><Ic as={Mail} /></span><div className="grow"><h3>Contact us</h3><Note>We reply within 2 working days.</Note></div></Row>
+      <Note>Questions about Calm Capital, your account or the app? Email us from the Google account you sign in with.</Note>
+      <ExtLink href={`mailto:${SUPPORT_EMAIL}`} icon={Mail} tone="">{SUPPORT_EMAIL}</ExtLink>
+    </Card>
+  );
+}
 
 function memberState(premium, auth) {
   if (!auth.isLoggedIn) return { label: "Guest", tone: "grey" };
