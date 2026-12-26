@@ -1,0 +1,16 @@
+{
+  "name": "Calm Capital",
+  "short_name": "Calm Capital",
+  "description": "Indian IPO subscription, allotment status for all PANs, Market Demand and financials.",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#1C9BDA",
+  "background_color": "#F4F6F9",
+  "icons": [
+    { "src": "/logo.png", "sizes": "256x256", "type": "image/png", "purpose": "any" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

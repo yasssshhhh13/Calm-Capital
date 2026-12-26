@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "space.calmcapital.app",
+      "sha256_cert_fingerprints": [
+        "5B:D2:64:CA:E0:B9:32:C4:CE:2B:17:3B:4F:34:F6:38:F8:39:AE:BB:0F:D4:E6:6D:A7:FA:3B:7A:32:C0:D5:43"
+      ]
+    }
+  }
+]

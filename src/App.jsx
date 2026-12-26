@@ -10068,7 +10068,20 @@ function PrivacyPage({ onBack }) {
         </div>
 
         <div className="space-y-3">
-          <h2 className="text-lg font-bold text-slate-800 dark:text-white">7. Contact Information</h2>
+          <h2 id="delete-account" className="text-lg font-bold text-slate-800 dark:text-white">7. Delete Your Account &amp; Data</h2>
+          <p>
+            You can ask us to delete your Calm Capital account at any time, from the website or the Android app. Email <a href="mailto:calmcapital.in@gmail.com?subject=Delete%20my%20Calm%20Capital%20account" className="text-[#1c9bda] hover:underline font-semibold">calmcapital.in@gmail.com</a> from the Google account you sign in with, with the subject "Delete my Calm Capital account".
+          </p>
+          <ul className="list-disc pl-5 space-y-1">
+            <li><strong>What we delete:</strong> your sign-in profile, saved PANs, trading journal, alert settings and Premium membership record, within 30 days.</li>
+            <li><strong>What we keep:</strong> payment and invoice records that the law requires us to keep, for as long as it requires. Our payment provider keeps its own records under its own policy.</li>
+            <li><strong>Premium:</strong> if you have Premium, deleting your account also ends it.</li>
+            <li><strong>Saved on your phone or browser:</strong> data stored only on your device is removed when you sign out and clear the site's data, or uninstall the app.</li>
+          </ul>
+        </div>
+
+        <div className="space-y-3">
+          <h2 className="text-lg font-bold text-slate-800 dark:text-white">8. Contact Information</h2>
           <p>
             If you have any questions or suggestions about our Privacy Policy, do not hesitate to contact us at <a href="mailto:calmcapital.in@gmail.com" className="text-[#1c9bda] hover:underline font-semibold">calmcapital.in@gmail.com</a>.
           </p>
