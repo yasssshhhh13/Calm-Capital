@@ -142,13 +142,14 @@ function triggerWelcomeEmail(email, name) {
   if (!email) return;
   try {
     const cleanEmail = email.toLowerCase().trim();
-    const sentKey = `calmcapital_welcome_sent_${cleanEmail}`;
+    // v2: the old flag was set before sending, so a failed send was never retried.
+    // The server keeps its own once-per-email record, so retries never send twice.
+    const sentKey = `calmcapital_welcome_v2_${cleanEmail}`;
     const alreadySent = localStorage.getItem(sentKey);
     if (alreadySent) return;
 
     getFirebaseIdToken(cleanEmail).then((token) => {
       if (!token) return null; // only real Google sessions can trigger the email
-      localStorage.setItem(sentKey, "true");
       return fetch("/api/send-welcome-email", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
