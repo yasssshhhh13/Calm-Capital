@@ -6,7 +6,6 @@ import { Ic, Card, Group, Seg, Section, ListRow, Empty, Btn, Note, Strip, Discla
 import { BOARDS, boardIndex, times, fmt, subs, day, dayFull, istToday, ru, price, safeUrl } from "../services/format.js";
 import { sortIposLogically } from "../../App.jsx";
 
-const CreatorPage = lazy(() => import("../../creators.jsx").then((m) => ({ default: m.CreatorPage })));
 
 // Owner-approved grid: these five rows, in this order.
 const PRIMARY = [
@@ -145,11 +144,17 @@ export function DematScreen() {
   );
 }
 
+/** Creator programme in the app: information only. The dashboard (earnings,
+ *  codes and links) stays on the website — no purchase content in the app. */
 export function CreatorsScreen() {
   return (
-    <div className="embed">
-      <Suspense fallback={<SkeletonCards n={2} />}><CreatorPage /></Suspense>
-    </div>
+    <>
+      <Card>
+        <Row><span className="tile sand"><Ic as={Users} /></span><div className="grow"><h3>Calm Capital Creators</h3><Note>For finance creators and educators</Note></div></Row>
+        <Note>Creators share Calm Capital's IPO research with their audience. The creator dashboard is available on the Calm Capital website.</Note>
+      </Card>
+      <Disclaimer />
+    </>
   );
 }
 
