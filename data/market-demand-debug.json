@@ -1,9 +1,9 @@
 {
-  "at": "2026-12-26T01:43:49.637Z",
+  "at": "2026-12-26T02:13:42.031Z",
   "sources": {
     "ipowiz": {
-      "rows": 15,
-      "matched": 9
+      "rows": 13,
+      "matched": 13
     },
     "ipogyani": {
       "rows": 23,
@@ -20,7 +20,7 @@
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 270
+          "gmp": 271
         },
         {
           "source": "ipogyani",
@@ -30,11 +30,15 @@
     },
     "oswal-cables": {
       "result": "published",
-      "mode": "single",
+      "mode": "median",
       "value": 5.47,
-      "agree": 1,
-      "of": 1,
+      "agree": 2,
+      "of": 2,
       "quotes": [
+        {
+          "source": "ipowiz",
+          "gmp": 6
+        },
         {
           "source": "ipogyani",
           "gmp": 5.47
@@ -43,14 +47,14 @@
     },
     "sagar-defence-engineering-udrhp-i": {
       "result": "published",
-      "mode": "median",
+      "mode": "single",
       "value": 0.45,
       "agree": 1,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 3
+          "gmp": 0
         },
         {
           "source": "ipogyani",
@@ -111,14 +115,14 @@
     },
     "ecofuel-systems-india": {
       "result": "published",
-      "mode": "median",
+      "mode": "single",
       "value": 12,
       "agree": 1,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 23
+          "gmp": 0
         },
         {
           "source": "ipogyani",
@@ -128,11 +132,15 @@
     },
     "transline-technologies": {
       "result": "published",
-      "mode": "single",
+      "mode": "median",
       "value": 16,
-      "agree": 1,
-      "of": 1,
+      "agree": 2,
+      "of": 2,
       "quotes": [
+        {
+          "source": "ipowiz",
+          "gmp": 18
+        },
         {
           "source": "ipogyani",
           "gmp": 16
@@ -142,13 +150,13 @@
     "supreet-chemicals": {
       "result": "published",
       "mode": "median",
-      "value": 6,
-      "agree": 1,
+      "value": 5,
+      "agree": 2,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 15
+          "gmp": 5
         },
         {
           "source": "ipogyani",
@@ -160,12 +168,12 @@
       "result": "published",
       "mode": "median",
       "value": 3,
-      "agree": 1,
+      "agree": 2,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 7
+          "gmp": 4
         },
         {
           "source": "ipogyani",
@@ -192,11 +200,15 @@
     },
     "conceptia-technologies": {
       "result": "published",
-      "mode": "single",
+      "mode": "median",
       "value": 50,
-      "agree": 1,
-      "of": 1,
+      "agree": 2,
+      "of": 2,
       "quotes": [
+        {
+          "source": "ipowiz",
+          "gmp": 50
+        },
         {
           "source": "ipogyani",
           "gmp": 50
@@ -205,11 +217,15 @@
     },
     "shriram-food-industry": {
       "result": "published",
-      "mode": "single",
+      "mode": "median",
       "value": 0,
-      "agree": 1,
-      "of": 1,
+      "agree": 2,
+      "of": 2,
       "quotes": [
+        {
+          "source": "ipowiz",
+          "gmp": 0
+        },
         {
           "source": "ipogyani",
           "gmp": 0
