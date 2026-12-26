@@ -7218,8 +7218,8 @@ const StatCard = React.memo(function StatCard({ icon: Icon, label, value, onClic
 const IPO_NAV = [
   { id: "overview", label: "Overview", icon: Home },
   { id: "score", label: "CalmCapital Score", icon: ShieldCheck },
-  { id: "premium", label: "Premium", icon: Crown },
   { id: "gmp", label: "Market Demand", icon: TrendingUp },
+  { id: "premium", label: "Premium", icon: Crown },
   { id: "open", label: "Open IPOs", icon: CircleDollarSign },
   { id: "upcoming", label: "Upcoming IPOs", icon: Calendar },
   { id: "closed", label: "Closed IPOs", icon: Clock },
