@@ -121,7 +121,7 @@ const price = (i) => i.priceMax || i.priceMin;
 const investment = (i) => { const p = price(i); return (p && i.lot) ? p * i.lot : null; };
 const listingGainPct = (i) => (i.listedAt && i.priceMax) ? ((i.listedAt - i.priceMax) / i.priceMax) * 100 : null;
 const currentReturnPct = (i) => (i.currentPrice && i.priceMax) ? ((i.currentPrice - i.priceMax) / i.priceMax) * 100 : null;
-const listingProfitLossPerLot = (i) => (i.listedAt && i.priceMax && i.lot) ? (i.listedAt - i.priceMax) * i.lot : null;
+export const listingProfitLossPerLot = (i) => (i.listedAt && i.priceMax && i.lot) ? (i.listedAt - i.priceMax) * i.lot : null;
 
 /* =====================================================================
    CALMCAPITAL SCORE CALCULATION & COMPONENTS
@@ -1111,7 +1111,7 @@ const APP_FACTOR = {
 };
 const fmtOdds = (r) => (r >= 100 ? Math.round(r).toLocaleString("en-IN") : r.toFixed(r >= 10 ? 1 : 2).replace(/\.?0+$/, ""));
 
-function allotmentChance(ipo, label, sharesSub) {
+export function allotmentChance(ipo, label, sharesSub) {
   const b = ipo?.allotmentBasis?.categories?.[BOA_KEY[label]];
   if (b && b.applications > 0 && b.allottees > 0) {
     const ratio = b.applications / b.allottees;
@@ -1271,7 +1271,7 @@ const STATUS_PRIORITY_MAP = {
   Listed: 4
 };
 
-const sortIposLogically = (ipos) => {
+export const sortIposLogically = (ipos) => {
   return [...ipos].sort((a, b) => {
     const statusA = a.status || getComputedStatus(a);
     const statusB = b.status || getComputedStatus(b);
@@ -2058,7 +2058,7 @@ const TrendIcon = ({ trend, size = 13 }) =>
 /* =====================================================================
    PERSISTENT WATCHLIST (survives reloads via browser localStorage)
 ===================================================================== */
-function useWatchlist() {
+export function useWatchlist() {
   const [ids, setIds] = useState([]);
   const [ready, setReady] = useState(false);
 
@@ -2535,7 +2535,7 @@ function getAvatarMeta(safeName) {
   return meta;
 }
 
-function getAvatarSources(safeName, logoUrl, website) {
+export function getAvatarSources(safeName, logoUrl, website) {
   const cacheKey = `${safeName || ""}|${logoUrl || ""}|${website || ""}`;
   if (_avatarSourcesCache.has(cacheKey)) return _avatarSourcesCache.get(cacheKey);
 
@@ -4996,7 +4996,7 @@ function SubscriptionDetailsList({ ipo, dark }) {
 /* =====================================================================
    IPO ALLOTMENT TAB
 ===================================================================== */
-function getRegistrarUrl(name) {
+export function getRegistrarUrl(name) {
   if (!name) return null;
   const n = name.toLowerCase();
   if (n.includes("link intime") || n.includes("intime india") || n.includes("mufg intime") || n.includes("mufg")) {
@@ -5032,7 +5032,7 @@ function getRegistrarUrl(name) {
 /* =====================================================================
    FAMILY PAN & MULTI-ALLOTMENT ENGINE
 ===================================================================== */
-function useFamilyPans() {
+export function useFamilyPans() {
   const { user, updatePans } = useAuth();
   const signedIn = !!user?.email;
   const GUEST_KEY = "calmcapital_family_pans_guest";
@@ -5116,7 +5116,7 @@ function useFamilyPans() {
   };
 }
 
-function useFamilyAllotments() {
+export function useFamilyAllotments() {
   const { user, syncAllotmentsToAccount } = useAuth();
 
   const [allotments, setAllotments] = useState(() => {
@@ -9841,7 +9841,7 @@ class IpoErrorBoundary extends Component {
 /* =====================================================================
    ABOUT CALM CAPITAL PAGE
 ===================================================================== */
-function AboutPage({ navigateToTab }) {
+export function AboutPage({ navigateToTab }) {
   return (
     <div className="space-y-8 max-w-4xl mx-auto py-2">
       {/* Hero Banner */}
@@ -9986,7 +9986,7 @@ function LegalHeader({ title, onBack }) {
   );
 }
 
-function PrivacyPage({ onBack }) {
+export function PrivacyPage({ onBack }) {
   return (
     <div className="bg-panel border border-line rounded-3xl p-6 md:p-8 space-y-6">
       <LegalHeader title="Privacy Policy" onBack={onBack} />
@@ -10091,7 +10091,7 @@ function PrivacyPage({ onBack }) {
   );
 }
 
-function TermsPage({ onBack }) {
+export function TermsPage({ onBack }) {
   return (
     <div className="bg-panel border border-line rounded-3xl p-6 md:p-8 space-y-6">
       <LegalHeader title="Terms of Use" onBack={onBack} />
@@ -10170,7 +10170,7 @@ function TermsPage({ onBack }) {
   );
 }
 
-function RefundPolicyPage({ onBack }) {
+export function RefundPolicyPage({ onBack }) {
   return (
     <div className="bg-panel border border-line rounded-3xl p-6 md:p-8 space-y-6">
       <LegalHeader title="Refund & Cancellation Policy" onBack={onBack} />
@@ -10208,7 +10208,7 @@ function RefundPolicyPage({ onBack }) {
   );
 }
 
-function ContactPage({ onBack }) {
+export function ContactPage({ onBack }) {
   return (
     <div className="bg-panel border border-line rounded-3xl p-6 md:p-8 space-y-6">
       <LegalHeader title="Contact Us" onBack={onBack} />
@@ -10234,7 +10234,7 @@ function ContactPage({ onBack }) {
   );
 }
 
-function DisclaimerPage({ onBack }) {
+export function DisclaimerPage({ onBack }) {
   return (
     <div className="bg-panel border border-line rounded-3xl p-6 md:p-8 space-y-6">
       <LegalHeader title="Regulatory Disclaimer" onBack={onBack} />
