@@ -97,7 +97,8 @@ export async function marketDemandProblems(now = new Date(), fetchDebug = null) 
   else {
     const mins = (now.getTime() - Date.parse(dbg.at)) / 60000;
     if (mins > 120) problems.push(`Market Demand step last ran ${Math.round(mins)} min ago (data bot stuck?)`);
-    for (const [k, v] of Object.entries(dbg.sources || {})) if (!(v.rows > 0)) problems.push(`Tracker "${k}" returned no rows${v.error ? `: ${String(v.error).slice(0, 100)}` : " (blocked or page changed?)"}`);
+    // emptyRuns: consecutive empty runs (pipeline). Alert only from the 2nd in a row; older reports without it alert at once.
+    for (const [k, v] of Object.entries(dbg.sources || {})) if (!(v.rows > 0) && !(Number(v.emptyRuns) === 1)) problems.push(`Tracker "${k}" returned no rows${v.error ? `: ${String(v.error).slice(0, 100)}` : " (blocked or page changed?)"}`);
   }
   return problems;
 }

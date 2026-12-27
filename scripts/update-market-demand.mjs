@@ -118,6 +118,13 @@ const keep = new Set(candidates.map((i) => i.id));
 for (const [id, p] of Object.entries(live.ipos)) if (!keep.has(id)) strip(p);
 
 debug.at = at; debug.sourcesOk = sourcesOk;
+// Consecutive empty runs per tracker, so the owner alert ignores a one-off blip
+// (IPOGyani empty for single runs on 25 Dec and 27 Dec, fine before and after).
+{
+  let prev = {};
+  try { prev = JSON.parse(await readFile(path.join(__dirname, "..", "data", "market-demand-debug.json"), "utf8")).sources || {}; } catch {}
+  for (const [k, v] of Object.entries(debug.sources)) v.emptyRuns = v.rows > 0 ? 0 : (Number(prev[k]?.emptyRuns) || 0) + 1;
+}
 if (!DRY) {
   const dbg = path.join(__dirname, "..", "data", "market-demand-debug.json");
   await import("node:fs").then((fs) => { fs.mkdirSync(path.dirname(dbg), { recursive: true }); fs.writeFileSync(dbg, JSON.stringify(debug, null, 2) + "\n"); });
