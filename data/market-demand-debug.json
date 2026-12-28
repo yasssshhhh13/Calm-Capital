@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-28T12:09:06.116Z",
+  "at": "2026-12-28T12:39:45.696Z",
   "sources": {
     "ipowiz": {
       "rows": 11,
@@ -16,13 +16,13 @@
     "oswal-cables": {
       "result": "published",
       "mode": "median",
-      "value": 4,
+      "value": 3,
       "agree": 2,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 4
+          "gmp": 3
         },
         {
           "source": "ipogyani",
@@ -107,7 +107,7 @@
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 5
+          "gmp": 6
         },
         {
           "source": "ipogyani",
@@ -118,13 +118,13 @@
     "supreet-chemicals": {
       "result": "published",
       "mode": "median",
-      "value": 9,
+      "value": 8,
       "agree": 2,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 10
+          "gmp": 8
         },
         {
           "source": "ipogyani",
@@ -186,17 +186,17 @@
     "shriram-food-industry": {
       "result": "published",
       "mode": "median",
-      "value": 0,
+      "value": 3,
       "agree": 2,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 0
+          "gmp": 3
         },
         {
           "source": "ipogyani",
-          "gmp": 0
+          "gmp": 3
         }
       ]
     }
