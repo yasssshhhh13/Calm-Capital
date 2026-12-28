@@ -1,35 +1,18 @@
 {
-  "at": "2026-12-28T04:01:22.951Z",
+  "at": "2026-12-28T04:31:38.338Z",
   "sources": {
     "ipowiz": {
       "rows": 13,
-      "matched": 13,
+      "matched": 12,
       "emptyRuns": 0
     },
     "ipogyani": {
       "rows": 23,
-      "matched": 13,
+      "matched": 12,
       "emptyRuns": 0
     }
   },
   "ipos": {
-    "anjali-labtech-udrhp-i": {
-      "result": "published",
-      "mode": "median",
-      "value": 262.5,
-      "agree": 1,
-      "of": 2,
-      "quotes": [
-        {
-          "source": "ipowiz",
-          "gmp": 271
-        },
-        {
-          "source": "ipogyani",
-          "gmp": 262.5
-        }
-      ]
-    },
     "oswal-cables": {
       "result": "published",
       "mode": "median",
@@ -49,9 +32,9 @@
     },
     "sagar-defence-engineering-udrhp-i": {
       "result": "published",
-      "mode": "single",
-      "value": 3,
-      "agree": 1,
+      "mode": "median",
+      "value": 0,
+      "agree": 2,
       "of": 2,
       "quotes": [
         {
@@ -60,7 +43,7 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 3
+          "gmp": 0
         }
       ]
     },
@@ -135,7 +118,7 @@
     "transline-technologies": {
       "result": "published",
       "mode": "median",
-      "value": 10.5,
+      "value": 14.25,
       "agree": 1,
       "of": 2,
       "quotes": [
@@ -145,7 +128,7 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 10.5
+          "gmp": 14.25
         }
       ]
     },
@@ -153,7 +136,7 @@
       "result": "published",
       "mode": "median",
       "value": 5,
-      "agree": 1,
+      "agree": 2,
       "of": 2,
       "quotes": [
         {
@@ -162,14 +145,14 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 10.5
+          "gmp": 6
         }
       ]
     },
     "krishna-buildspace": {
       "result": "published",
       "mode": "median",
-      "value": 4,
+      "value": 3,
       "agree": 2,
       "of": 2,
       "quotes": [
@@ -179,7 +162,7 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 4.5
+          "gmp": 3
         }
       ]
     },
