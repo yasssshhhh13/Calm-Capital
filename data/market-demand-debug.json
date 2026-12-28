@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-28T05:03:35.789Z",
+  "at": "2026-12-28T05:33:17.792Z",
   "sources": {
     "ipowiz": {
       "rows": 11,
@@ -185,9 +185,9 @@
     },
     "shriram-food-industry": {
       "result": "published",
-      "mode": "median",
+      "mode": "single",
       "value": 5,
-      "agree": 2,
+      "agree": 1,
       "of": 2,
       "quotes": [
         {
@@ -196,7 +196,7 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 5
+          "gmp": 0
         }
       ]
     }
