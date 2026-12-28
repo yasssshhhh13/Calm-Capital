@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-28T06:35:21.572Z",
+  "at": "2026-12-28T07:04:52.645Z",
   "sources": {
     "ipowiz": {
       "rows": 11,
@@ -17,12 +17,12 @@
       "result": "published",
       "mode": "median",
       "value": 6.74,
-      "agree": 1,
+      "agree": 2,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 8
+          "gmp": 7
         },
         {
           "source": "ipogyani",
@@ -101,13 +101,13 @@
     "transline-technologies": {
       "result": "published",
       "mode": "median",
-      "value": 10.5,
+      "value": 10,
       "agree": 2,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 11
+          "gmp": 10
         },
         {
           "source": "ipogyani",
