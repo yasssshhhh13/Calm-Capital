@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-28T07:04:52.645Z",
+  "at": "2026-12-28T07:34:37.383Z",
   "sources": {
     "ipowiz": {
       "rows": 11,
@@ -16,7 +16,7 @@
     "oswal-cables": {
       "result": "published",
       "mode": "median",
-      "value": 6.74,
+      "value": 6.24,
       "agree": 2,
       "of": 2,
       "quotes": [
@@ -26,7 +26,7 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 6.74
+          "gmp": 6.24
         }
       ]
     },
@@ -101,17 +101,17 @@
     "transline-technologies": {
       "result": "published",
       "mode": "median",
-      "value": 10,
+      "value": 9,
       "agree": 2,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 10
+          "gmp": 9
         },
         {
           "source": "ipogyani",
-          "gmp": 10.5
+          "gmp": 9.75
         }
       ]
     },
