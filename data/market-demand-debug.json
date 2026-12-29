@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-29T04:25:16.579Z",
+  "at": "2026-12-29T04:55:35.847Z",
   "sources": {
     "ipowiz": {
       "rows": 11,
-      "matched": 11,
+      "matched": 9,
       "emptyRuns": 0
     },
     "ipogyani": {
       "rows": 21,
-      "matched": 11,
+      "matched": 9,
       "emptyRuns": 0
     }
   },
@@ -64,40 +64,6 @@
         }
       ]
     },
-    "neptune-holidays": {
-      "result": "published",
-      "mode": "median",
-      "value": 0,
-      "agree": 2,
-      "of": 2,
-      "quotes": [
-        {
-          "source": "ipowiz",
-          "gmp": 0
-        },
-        {
-          "source": "ipogyani",
-          "gmp": 0
-        }
-      ]
-    },
-    "ecofuel-systems-india": {
-      "result": "published",
-      "mode": "single",
-      "value": 3,
-      "agree": 1,
-      "of": 2,
-      "quotes": [
-        {
-          "source": "ipowiz",
-          "gmp": 0
-        },
-        {
-          "source": "ipogyani",
-          "gmp": 3
-        }
-      ]
-    },
     "transline-technologies": {
       "result": "published",
       "mode": "median",
@@ -124,7 +90,7 @@
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 9
+          "gmp": 10
         },
         {
           "source": "ipogyani",
