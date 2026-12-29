@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-29T12:10:11.311Z",
+  "at": "2026-12-29T12:41:24.710Z",
   "sources": {
     "ipowiz": {
       "rows": 11,
@@ -67,17 +67,17 @@
     "transline-technologies": {
       "result": "published",
       "mode": "median",
-      "value": 5,
+      "value": 3,
       "agree": 2,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 6
+          "gmp": 3
         },
         {
           "source": "ipogyani",
-          "gmp": 5
+          "gmp": 4
         }
       ]
     },
