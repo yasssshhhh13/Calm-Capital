@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-29T07:29:59.478Z",
+  "at": "2026-12-29T08:00:47.299Z",
   "sources": {
     "ipowiz": {
       "rows": 0,
       "matched": 0,
-      "emptyRuns": 1
+      "emptyRuns": 2
     },
     "ipogyani": {
       "rows": 21,
@@ -55,13 +55,13 @@
     "transline-technologies": {
       "result": "published",
       "mode": "single",
-      "value": 4,
+      "value": 5,
       "agree": 1,
       "of": 1,
       "quotes": [
         {
           "source": "ipogyani",
-          "gmp": 4
+          "gmp": 5
         }
       ]
     },
@@ -107,13 +107,13 @@
     "conceptia-technologies": {
       "result": "published",
       "mode": "single",
-      "value": 47.5,
+      "value": 50,
       "agree": 1,
       "of": 1,
       "quotes": [
         {
           "source": "ipogyani",
-          "gmp": 47.5
+          "gmp": 50
         }
       ]
     },
