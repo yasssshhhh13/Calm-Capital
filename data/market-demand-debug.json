@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-29T05:27:16.360Z",
+  "at": "2026-12-29T05:59:59.633Z",
   "sources": {
     "ipowiz": {
       "rows": 11,
@@ -16,13 +16,13 @@
     "oswal-cables": {
       "result": "published",
       "mode": "median",
-      "value": 3,
-      "agree": 2,
+      "value": 2,
+      "agree": 1,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 3
+          "gmp": 2
         },
         {
           "source": "ipogyani",
@@ -32,14 +32,14 @@
     },
     "sagar-defence-engineering-udrhp-i": {
       "result": "published",
-      "mode": "median",
+      "mode": "single",
       "value": 0.5,
-      "agree": 2,
+      "agree": 1,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 1
+          "gmp": 0
         },
         {
           "source": "ipogyani",
@@ -84,13 +84,13 @@
     "supreet-chemicals": {
       "result": "published",
       "mode": "median",
-      "value": 9,
+      "value": 8,
       "agree": 2,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 9
+          "gmp": 8
         },
         {
           "source": "ipogyani",
