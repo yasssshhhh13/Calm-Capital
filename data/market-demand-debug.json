@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-29T11:09:43.876Z",
+  "at": "2026-12-29T11:38:47.662Z",
   "sources": {
     "ipowiz": {
       "rows": 11,
@@ -85,12 +85,12 @@
       "result": "published",
       "mode": "median",
       "value": 8,
-      "agree": 2,
+      "agree": 1,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 9
+          "gmp": 11
         },
         {
           "source": "ipogyani",
@@ -102,12 +102,12 @@
       "result": "published",
       "mode": "median",
       "value": 2,
-      "agree": 2,
+      "agree": 1,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 2
+          "gmp": 4
         },
         {
           "source": "ipogyani",
