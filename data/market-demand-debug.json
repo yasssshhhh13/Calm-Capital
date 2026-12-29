@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-29T17:13:41.137Z",
+  "at": "2026-12-29T17:46:26.551Z",
   "sources": {
     "ipowiz": {
       "rows": 11,
@@ -33,7 +33,7 @@
     "sagar-defence-engineering-udrhp-i": {
       "result": "published",
       "mode": "median",
-      "value": 0.5,
+      "value": 1,
       "agree": 2,
       "of": 2,
       "quotes": [
@@ -43,7 +43,7 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 0.5
+          "gmp": 1.5
         }
       ]
     },
@@ -84,7 +84,7 @@
     "supreet-chemicals": {
       "result": "published",
       "mode": "median",
-      "value": 10.25,
+      "value": 11,
       "agree": 2,
       "of": 2,
       "quotes": [
@@ -94,7 +94,7 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 10.25
+          "gmp": 11
         }
       ]
     },
