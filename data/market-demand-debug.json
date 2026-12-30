@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-30T18:08:17.573Z",
+  "at": "2026-12-30T18:37:53.686Z",
   "sources": {
     "ipowiz": {
       "rows": 5,
-      "matched": 5,
+      "matched": 4,
       "emptyRuns": 0
     },
     "ipogyani": {
       "rows": 21,
-      "matched": 5,
+      "matched": 4,
       "emptyRuns": 0
     }
   },
@@ -27,23 +27,6 @@
         {
           "source": "ipogyani",
           "gmp": 1.5
-        }
-      ]
-    },
-    "ndr-invit-trust-invit": {
-      "result": "published",
-      "mode": "median",
-      "value": 0,
-      "agree": 2,
-      "of": 2,
-      "quotes": [
-        {
-          "source": "ipowiz",
-          "gmp": 0
-        },
-        {
-          "source": "ipogyani",
-          "gmp": 0
         }
       ]
     },
