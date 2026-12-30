@@ -34254,7 +34254,7 @@
       "mfCr": 70,
       "insuranceCr": 0,
       "source": "https://www.chittorgarh.com/ipo_subscription/oswal-cables-ipo/2677/",
-      "fetchedAt": "2026-12-30T06:57:12.992Z"
+      "fetchedAt": "2026-12-30T07:31:01.488Z"
     },
     "sub": {
       "qib": 0.47,
@@ -46495,7 +46495,7 @@
       "mfCr": 25,
       "insuranceCr": 0,
       "source": "https://www.chittorgarh.com/ipo_subscription/transline-technologies-ipo/2575/",
-      "fetchedAt": "2026-12-30T06:57:13.017Z"
+      "fetchedAt": "2026-12-30T07:31:01.525Z"
     }
   },
   {
@@ -46693,7 +46693,69 @@
       "fetchedAt": "2026-12-27T18:23:55.464Z"
     },
     "bseCode": "545092",
-    "nseCode": "SUPREET"
+    "nseCode": "SUPREET",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/supreet-chemicals-ipo/2598/",
+      "fetchedAt": "2026-12-30T07:30:59.985Z",
+      "categories": {
+        "qib": {
+          "applications": 72,
+          "allottees": 72,
+          "offered": 5633803,
+          "applied": 162555015,
+          "times": 28.85
+        },
+        "anchor": {
+          "applications": 13,
+          "allottees": 13,
+          "offered": 8450703,
+          "applied": 9154635,
+          "times": 1.08
+        },
+        "qibTotal": {
+          "applications": 85,
+          "allottees": 85,
+          "offered": 14084506,
+          "applied": 171709650,
+          "times": 12.19
+        },
+        "bnii": {
+          "applications": 58230,
+          "allottees": 1916,
+          "offered": 2816902,
+          "applied": 420398895,
+          "times": 149.24
+        },
+        "snii": {
+          "applications": 70368,
+          "allottees": 958,
+          "offered": 1408451,
+          "applied": 106867425,
+          "times": 75.88
+        },
+        "nii": {
+          "applications": 128598,
+          "allottees": 2874,
+          "offered": 4225353,
+          "applied": 527266320,
+          "times": 124.79
+        },
+        "retail": {
+          "applications": 1569618,
+          "allottees": 93896,
+          "offered": 9859155,
+          "applied": 191366805,
+          "times": 19.41
+        },
+        "total": {
+          "applications": 1698301,
+          "allottees": 96855,
+          "offered": 28169014,
+          "applied": 890342775,
+          "times": 31.61
+        }
+      }
+    }
   },
   {
     "id": "krishna-buildspace",
@@ -46890,7 +46952,69 @@
       "fetchedAt": "2026-12-27T18:23:55.497Z"
     },
     "bseCode": "545093",
-    "nseCode": "KBUILD"
+    "nseCode": "KBUILD",
+    "allotmentBasis": {
+      "source": "https://www.chittorgarh.com/ipo_subscription/krishna-buildspace-ipo/2839/",
+      "fetchedAt": "2026-12-30T07:31:01.296Z",
+      "categories": {
+        "qib": {
+          "applications": 13,
+          "allottees": 13,
+          "offered": 1980000,
+          "applied": 3759910,
+          "times": 1.9
+        },
+        "anchor": {
+          "applications": 4,
+          "allottees": 4,
+          "offered": 2970000,
+          "applied": 3676420,
+          "times": 1.24
+        },
+        "qibTotal": {
+          "applications": 17,
+          "allottees": 17,
+          "offered": 4950000,
+          "applied": 7436330,
+          "times": 1.5
+        },
+        "bnii": {
+          "applications": 1043,
+          "allottees": 642,
+          "offered": 990000,
+          "applied": 7738390,
+          "times": 7.82
+        },
+        "snii": {
+          "applications": 4380,
+          "allottees": 321,
+          "offered": 495000,
+          "applied": 6960250,
+          "times": 14.06
+        },
+        "nii": {
+          "applications": 5423,
+          "allottees": 963,
+          "offered": 1485000,
+          "applied": 14698640,
+          "times": 9.9
+        },
+        "retail": {
+          "applications": 210554,
+          "allottees": 31500,
+          "offered": 3465000,
+          "applied": 25884100,
+          "times": 7.47
+        },
+        "total": {
+          "applications": 215994,
+          "allottees": 32480,
+          "offered": 9900000,
+          "applied": 48019070,
+          "times": 4.85
+        }
+      }
+    }
   },
   {
     "id": "maharaja-polyfab",
