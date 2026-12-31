@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-31T03:47:12.504Z",
+  "at": "2026-12-31T04:17:51.883Z",
   "sources": {
     "ipowiz": {
       "rows": 5,
@@ -26,14 +26,14 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 1.5
+          "gmp": 1
         }
       ]
     },
     "transline-technologies": {
       "result": "published",
       "mode": "median",
-      "value": 2,
+      "value": 1.75,
       "agree": 2,
       "of": 2,
       "quotes": [
@@ -43,14 +43,14 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 2.75
+          "gmp": 1.75
         }
       ]
     },
     "conceptia-technologies": {
       "result": "published",
       "mode": "median",
-      "value": 48.5,
+      "value": 50,
       "agree": 1,
       "of": 2,
       "quotes": [
@@ -60,7 +60,7 @@
         },
         {
           "source": "ipogyani",
-          "gmp": 48.5
+          "gmp": 50
         }
       ]
     },
