@@ -330,7 +330,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-31T09:29:44.513Z"
+      "extractedAt": "2026-12-31T09:57:33.572Z"
     },
     "appl-containers": {
       "source": {
@@ -946,7 +946,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-31T09:30:32.520Z"
+      "extractedAt": "2026-12-31T09:58:48.084Z"
     },
     "encube-ethicals": {
       "source": {
@@ -2775,7 +2775,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-31T09:29:16.878Z"
+      "extractedAt": "2026-12-31T09:56:53.639Z"
     },
     "neptune-holidays": {
       "source": {
@@ -2790,15 +2790,15 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-31T09:30:08.060Z"
+      "extractedAt": "2026-12-31T09:58:10.128Z"
     },
     "nexa-defence": {
       "source": {
-        "docType": "DRHP",
-        "title": "Nexa Defence DRHP",
-        "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_23092026182916_DRHP_Nexa_Defence_22-09-2026.pdf",
+        "docType": "RHP",
+        "title": "Nexa Defence RHP",
+        "pdfUrl": "https://www.chittorgarh.net/reports/ipo_notes/rhp_nexa_defence.pdf",
         "pageUrl": "https://www.investorgain.com/ipo/nexa-defence-ipo/2439/",
-        "filedDate": "2026-09-22",
+        "filedDate": "2026-12-30",
         "exchange": "NSE Emerge"
       },
       "unit": "₹ Cr",
@@ -2806,20 +2806,20 @@
       "heading": "SUMMARY OF RESTATED FINANCIAL INFORMATION",
       "periods": [
         {
-          "label": "Jun 2026",
+          "label": "Sep 2026",
           "fy": "FY2027",
-          "months": 3,
+          "months": 6,
           "stub": true
-        },
-        {
-          "label": "FY2026",
-          "fy": "FY2026",
-          "months": 12,
-          "stub": false
         },
         {
           "label": "FY2025",
           "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
           "months": 12,
           "stub": false
         }
@@ -2847,14 +2847,14 @@
         ]
       },
       "labels": {
-        "revenueOps": "Revenue from Operations 1,438.75",
-        "totalIncome": "Total Income (I + II) 1,443.18",
-        "pat": "Profit After Tax (PAT) 229.49",
-        "epsBasic": "Earnings Per Equity Share (EPS) Basic & Diluted EPS ( ) (post- 2.96 bonus)"
+        "revenueOps": "Revenue from Operations 2,893.74",
+        "totalIncome": "Total Income (I + II) 2,900.92",
+        "pat": "Profit After Tax (PAT) 458.07",
+        "epsBasic": "Earnings Per Equity Share (EPS) Basic & Diluted EPS ( ) (post- 5.66 bonus)"
       },
       "latestFullYear": 1,
       "nameVerified": true,
-      "extractedAt": "2026-12-31T02:53:24.529Z",
+      "extractedAt": "2026-12-31T09:59:58.599Z",
       "checks": {
         "failed": [],
         "warnings": []
@@ -4421,7 +4421,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-31T09:30:52.310Z"
+      "extractedAt": "2026-12-31T09:59:18.560Z"
     },
     "veritas-finance": {
       "source": {
@@ -4774,5 +4774,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-31T09:30:52.310Z"
+  "generatedAt": "2026-12-31T09:59:58.600Z"
 }
