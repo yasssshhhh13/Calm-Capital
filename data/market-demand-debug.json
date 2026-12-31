@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-31T04:48:09.698Z",
+  "at": "2026-12-31T05:20:11.669Z",
   "sources": {
     "ipowiz": {
       "rows": 4,
@@ -7,8 +7,8 @@
       "emptyRuns": 0
     },
     "ipogyani": {
-      "rows": 18,
-      "matched": 4,
+      "rows": 19,
+      "matched": 5,
       "emptyRuns": 0
     }
   },
@@ -75,6 +75,19 @@
           "source": "ipowiz",
           "gmp": 0
         },
+        {
+          "source": "ipogyani",
+          "gmp": 0
+        }
+      ]
+    },
+    "nexa-defence": {
+      "result": "published",
+      "mode": "single",
+      "value": 0,
+      "agree": 1,
+      "of": 1,
+      "quotes": [
         {
           "source": "ipogyani",
           "gmp": 0
