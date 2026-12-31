@@ -330,7 +330,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-31T02:20:46.083Z"
+      "extractedAt": "2026-12-31T02:51:50.416Z"
     },
     "appl-containers": {
       "source": {
@@ -946,7 +946,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-31T02:21:59.869Z"
+      "extractedAt": "2026-12-31T02:52:42.938Z"
     },
     "encube-ethicals": {
       "source": {
@@ -2775,7 +2775,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-31T02:20:05.928Z"
+      "extractedAt": "2026-12-31T02:51:25.671Z"
     },
     "neptune-holidays": {
       "source": {
@@ -2790,7 +2790,76 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-31T02:21:22.534Z"
+      "extractedAt": "2026-12-31T02:52:20.598Z"
+    },
+    "nexa-defence": {
+      "source": {
+        "docType": "DRHP",
+        "title": "Nexa Defence DRHP",
+        "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_23092026182916_DRHP_Nexa_Defence_22-09-2026.pdf",
+        "pageUrl": "https://www.investorgain.com/ipo/nexa-defence-ipo/2439/",
+        "filedDate": "2026-09-22",
+        "exchange": "NSE Emerge"
+      },
+      "unit": "₹ Cr",
+      "unitRaw": "lakhs",
+      "heading": "SUMMARY OF RESTATED FINANCIAL INFORMATION",
+      "periods": [
+        {
+          "label": "Jun 2026",
+          "fy": "FY2027",
+          "months": 3,
+          "stub": true
+        },
+        {
+          "label": "FY2026",
+          "fy": "FY2026",
+          "months": 12,
+          "stub": false
+        },
+        {
+          "label": "FY2025",
+          "fy": "FY2025",
+          "months": 12,
+          "stub": false
+        }
+      ],
+      "values": {
+        "revenueOps": [
+          53.24,
+          21.81,
+          0
+        ],
+        "totalIncome": [
+          53.45,
+          21.81,
+          0
+        ],
+        "pat": [
+          4.97,
+          2.21,
+          -0.02
+        ],
+        "epsBasic": [
+          11.67,
+          5.19,
+          -0.05
+        ]
+      },
+      "labels": {
+        "revenueOps": "Revenue from Operations 1,438.75",
+        "totalIncome": "Total Income (I + II) 1,443.18",
+        "pat": "Profit After Tax (PAT) 229.49",
+        "epsBasic": "Earnings Per Equity Share (EPS) Basic & Diluted EPS ( ) (post- 2.96 bonus)"
+      },
+      "latestFullYear": 1,
+      "nameVerified": true,
+      "extractedAt": "2026-12-31T02:53:24.529Z",
+      "checks": {
+        "failed": [],
+        "warnings": []
+      },
+      "status": "verified"
     },
     "oswal-cables": {
       "source": {
@@ -4352,7 +4421,7 @@
         ],
         "warnings": []
       },
-      "extractedAt": "2026-12-31T02:22:29.947Z"
+      "extractedAt": "2026-12-31T02:53:00.909Z"
     },
     "veritas-finance": {
       "source": {
@@ -4705,5 +4774,5 @@
       "status": "needs-review"
     }
   },
-  "generatedAt": "2026-12-31T02:22:29.948Z"
+  "generatedAt": "2026-12-31T02:53:24.529Z"
 }
