@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T04:25:11.238Z",
+  "generatedAt": "2026-12-31T04:50:42.688Z",
   "items": {
     "q-t-foods": {
       "docType": "Prospectus",
@@ -721,13 +721,27 @@
           "url": "https://www.bsesme.com/download/388326/SME_IPO%20InPrinciple/Utazzo_DP_and_Abridged_20260612215018.zip"
         }
       ]
+    },
+    "nexa-defence": {
+      "docType": "DRHP",
+      "exchange": "NSE Emerge",
+      "title": "Nexa Defence DRHP",
+      "pageUrl": "https://www.investorgain.com/ipo/nexa-defence-ipo/2439/",
+      "pdfUrl": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_23092026182916_DRHP_Nexa_Defence_22-09-2026.pdf",
+      "filedDate": "2026-09-22",
+      "nameVerified": true,
+      "note": "Chittorgarh page name mismatch (\"Nexa Defence (I) IPO\")",
+      "format": "pdf",
+      "host": "nsearchives.nseindia.com",
+      "source": "InvestorGain",
+      "numPages": 513,
+      "alternates": [
+        {
+          "docType": "DRHP",
+          "url": "https://nsearchives.nseindia.com/emerge/corporates/content/Registration_23092026182916_DRHP_Nexa_Defence_22-09-2026.pdf"
+        }
+      ]
     }
   },
-  "unmatched": [
-    {
-      "id": "nexa-defence",
-      "name": "Nexa Defence Limited",
-      "reason": "all candidate documents failed: Chittorgarh page name mismatch (\"Nexa Defence (I) IPO\"); DRHP pdf download failed (too slow): https://nsearchives.nseindia.com/emerge/corporates/content/Registration_23092026182916_DRHP_Nexa_Defence_22-09-2026.pdf"
-    }
-  ]
+  "unmatched": []
 }
