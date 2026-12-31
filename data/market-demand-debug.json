@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-31T10:24:23.744Z",
+  "at": "2026-12-31T10:55:05.845Z",
   "sources": {
     "ipowiz": {
       "rows": 4,
@@ -17,12 +17,12 @@
       "result": "published",
       "mode": "median",
       "value": 1,
-      "agree": 2,
+      "agree": 1,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 1
+          "gmp": 3
         },
         {
           "source": "ipogyani",
