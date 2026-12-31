@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-31T08:51:30.835Z",
+  "at": "2026-12-31T09:24:17.444Z",
   "sources": {
     "ipowiz": {
       "rows": 4,
@@ -7,81 +7,52 @@
       "emptyRuns": 0
     },
     "ipogyani": {
-      "rows": 19,
-      "matched": 5,
-      "emptyRuns": 0
+      "rows": 0,
+      "matched": 0,
+      "emptyRuns": 1
     }
   },
   "ipos": {
     "oswal-cables": {
       "result": "published",
-      "mode": "median",
+      "mode": "single",
       "value": 1,
-      "agree": 2,
-      "of": 2,
+      "agree": 1,
+      "of": 1,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 1
-        },
-        {
-          "source": "ipogyani",
           "gmp": 1
         }
       ]
     },
     "transline-technologies": {
       "result": "published",
-      "mode": "median",
-      "value": 1.75,
-      "agree": 2,
-      "of": 2,
+      "mode": "single",
+      "value": 2,
+      "agree": 1,
+      "of": 1,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 2
-        },
-        {
-          "source": "ipogyani",
-          "gmp": 1.75
         }
       ]
     },
     "conceptia-technologies": {
       "result": "published",
-      "mode": "median",
-      "value": 50,
+      "mode": "single",
+      "value": 52,
       "agree": 1,
-      "of": 2,
+      "of": 1,
       "quotes": [
         {
           "source": "ipowiz",
           "gmp": 52
-        },
-        {
-          "source": "ipogyani",
-          "gmp": 50
         }
       ]
     },
     "shriram-food-industry": {
-      "result": "published",
-      "mode": "median",
-      "value": 0,
-      "agree": 2,
-      "of": 2,
-      "quotes": [
-        {
-          "source": "ipowiz",
-          "gmp": 0
-        },
-        {
-          "source": "ipogyani",
-          "gmp": 0
-        }
-      ]
-    },
-    "nexa-defence": {
       "result": "published",
       "mode": "single",
       "value": 0,
@@ -89,11 +60,16 @@
       "of": 1,
       "quotes": [
         {
-          "source": "ipogyani",
+          "source": "ipowiz",
           "gmp": 0
         }
       ]
+    },
+    "nexa-defence": {
+      "result": "held",
+      "heldFrom": "2026-12-31T08:51:30.835Z",
+      "quotes": []
     }
   },
-  "sourcesOk": 2
+  "sourcesOk": 1
 }
