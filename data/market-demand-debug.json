@@ -1,5 +1,5 @@
 {
-  "at": "2027-01-02T13:31:53.099Z",
+  "at": "2027-01-02T14:03:40.685Z",
   "sources": {
     "ipowiz": {
       "rows": 4,
@@ -15,14 +15,14 @@
   "ipos": {
     "oswal-cables": {
       "result": "published",
-      "mode": "median",
+      "mode": "single",
       "value": 2,
-      "agree": 2,
+      "agree": 1,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 3
+          "gmp": 0
         },
         {
           "source": "ipogyani",
@@ -49,14 +49,14 @@
     },
     "conceptia-technologies": {
       "result": "published",
-      "mode": "median",
+      "mode": "single",
       "value": 51,
-      "agree": 2,
+      "agree": 1,
       "of": 2,
       "quotes": [
         {
           "source": "ipowiz",
-          "gmp": 52
+          "gmp": 0
         },
         {
           "source": "ipogyani",
